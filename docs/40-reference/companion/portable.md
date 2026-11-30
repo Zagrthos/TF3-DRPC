@@ -70,7 +70,7 @@ The app turns off window state restoration and further frame saves; stopping the
 ## Logs
 
 - NReco.Logging.File writes one file per day, `DATA/logs/TF3-DRPC_<yyyy-MM-dd>.log`, and files older than 7 days are deleted at start (a locked file is skipped).
-- A day's file holds at most 5 MiB; then NReco goes on in `TF3-DRPC_<yyyy-MM-dd>1.log` and, when that is full too, overwrites the first file, so a day takes at most 10 MiB however much is logged ([security review S09](../../../reviews/security/2026-11-30/findings.md)).
+- A day's file holds at most 5 MiB; then NReco goes on in `TF3-DRPC_<yyyy-MM-dd>1.log` and, when that is full too, overwrites the first file, so a day takes at most 10 MiB however much is logged.
 - Paths in the log are shortened: the user's home folder is written as `~` and the Steam account folder under `userdata` as `<steam-account>`, so a pasted log carries neither (`PathUtils.ForLog`).
   Exceptions are logged as they are, with whatever path they contain.
 - The log folder is probed on its own: if it can't be written, or the file logger fails to start, the app runs without a log file.

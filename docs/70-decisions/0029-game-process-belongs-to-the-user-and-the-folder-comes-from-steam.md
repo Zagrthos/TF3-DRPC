@@ -14,7 +14,6 @@ last-reviewed: 2026-11-30
 
 The app took the first process called `TransportFever3` for the game, whoever owned it, and on macOS it used the folder of that process as the game folder.
 On a computer with a second account, that account's process of the same name has no readable start time, which removes the guard of [decision 0019](0019-ignore-log-lines-from-before-the-game-started.md), and its folder supplies the game's texts (`base.mo`), whose labels are joined into the preset templates.
-The security review of 2026-11-30 found this as S04.
 
 ## Decision
 
