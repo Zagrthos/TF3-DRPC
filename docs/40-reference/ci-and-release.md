@@ -8,13 +8,14 @@ covers:
   - .github/codeql/**
   - tools/build-release.ps1
   - tools/new-third-party-notices.ps1
-last-reviewed: 2026-11-15
+last-reviewed: 2026-11-30
 ---
 
 # CI and releases
 
 The GitHub Actions workflows in `.github/workflows/` and the release they publish.
 Every action is pinned to a commit hash.
+The repository's Actions settings require that pinning and allow only actions owned by GitHub or by verified creators, plus the pattern `lycheeverse/lychee-action@*`; a workflow that uses any other action fails at startup until its pattern is added there (Settings → Actions → General).
 
 ## Workflows
 

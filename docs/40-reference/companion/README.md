@@ -3,7 +3,7 @@ title: The companion app
 type: index
 audience: [contributor, agent]
 area: [app]
-last-reviewed: 2026-11-11
+last-reviewed: 2026-11-30
 ---
 
 # The companion app
@@ -27,7 +27,7 @@ Decisions are in [70-decisions/](../../70-decisions/README.md), open work in [st
 ## References
 
 - .NET 11 MAUI: [What's new](https://learn.microsoft.com/dotnet/maui/whats-new/dotnet-11), [release notes](https://github.com/dotnet/core/tree/main/release-notes/11.0)
-- .NET MAUI: [Native AOT on iOS and Mac Catalyst](https://learn.microsoft.com/dotnet/maui/deployment/nativeaot), [Publish an unpackaged Windows app](https://learn.microsoft.com/dotnet/maui/windows/deployment/publish-unpackaged-cli), [Windows App SDK 1.6 (PublishAot for WinUI 3)](https://learn.microsoft.com/windows/apps/windows-app-sdk/release-notes-archive/stable-channel-1.6)
+- .NET MAUI: [Native AOT on iOS and Mac Catalyst](https://learn.microsoft.com/dotnet/maui/deployment/nativeaot), [Publish an unpackaged Windows app](https://learn.microsoft.com/dotnet/maui/windows/deployment/publish-unpackaged-cli), [Windows App SDK 1.6 (PublishAot for WinUI 3)](https://learn.microsoft.com/windows/apps/windows-app-sdk/release-notes/windows-app-sdk-1-6)
 - .NET SDK: [workload sets and `global.json`](https://learn.microsoft.com/dotnet/core/tools/dotnet-workload-sets)
 - Tray: [WinUIEx `TrayIcon`](https://dotmorten.github.io/WinUIEx/concepts/TrayIcon.html), [Drastic.Tray](https://www.nuget.org/packages/Drastic.Tray)
 - Discord: <https://discord.com/developers/docs>, [Rich Presence overview](https://docs.discord.com/developers/rich-presence/overview)
