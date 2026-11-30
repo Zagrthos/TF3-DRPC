@@ -54,6 +54,24 @@ App and tray icons are made from `assets/discord/cover.png`.
 The tray icon is a committed multi-size `Tf3Drpc.App/Resources/Tray/tray.ico` (16–64 px), the menu bar icon on macOS a committed `Tray/tray.png` (36 px for 18 points), bundled as `tray.png`.
 The window's title bar takes the one of its platform (`OnPlatform`).
 
+## Process owner check
+
+`GameProcessService` takes the first process called `TransportFever3` that belongs to the current user, through `PlatformProcessOwnerUtils.IsOwnedByCurrentUser(Process)` (alias in `PlatformServices.cs`); any failure counts as "not owned".
+A process of another account can have the name too, and its start time would stay unreadable, which is what keeps the previous session's log out ([decision 0019](../../70-decisions/0019-ignore-log-lines-from-before-the-game-started.md)).
+A process that cannot be read for its start time or path is still accepted when it is the user's.
+
+- **Windows** (`Platforms/Windows/ProcessOwnerUtils.cs`): `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION` and `OpenProcessToken` with `TOKEN_QUERY` through `[LibraryImport]`, then the token's user as `WindowsIdentity.User` against the user of `WindowsIdentity.GetCurrent()`.
+  A process of another account normally fails at `OpenProcess` or `OpenProcessToken`.
+- **macOS** (`Platforms/MacCatalyst/ProcessOwnerUtils.cs`): `proc_pidinfo` with `PROC_PIDTBSDINFO` from libSystem, whose `pbi_uid` (the effective user ID) is compared with `geteuid()`.
+  The effective ID is the one the process acts with, so a process with the user's real ID but another effective ID does not count.
+
+`AllowUnsafeBlocks` is on in both platform groups of the project file, because `[LibraryImport]` needs it.
+
+## Game folder
+
+Each path service (`WindowsPathService`, `MacPathService`) gives the shared `PathServiceBase` the Steam folder and the rule for comparing paths: `OrdinalIgnoreCase` on Windows, `Ordinal` on macOS.
+The base class finds the game folder from Steam's library list ([the game log](../game-log.md#finding-the-game-and-its-log)).
+
 ## Menu bar (macOS)
 
 `MacTrayService` creates the `NSStatusItem`, its menu and a small Objective-C target object for the menu actions through `ObjCRuntimeUtils` (`objc_msgSend` through `[LibraryImport]`, one declaration per signature).

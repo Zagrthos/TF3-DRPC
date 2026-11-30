@@ -14,6 +14,7 @@ using Tf3Drpc.App.Services.Interfaces;
 using Tf3Drpc.App.Views;
 using Tf3Drpc.Core.Enums;
 using Tf3Drpc.Core.Settings;
+using Tf3Drpc.Core.Utilities;
 
 namespace Tf3Drpc.App;
 
@@ -97,21 +98,21 @@ internal sealed partial class CompanionApplication : Application, IRecipient<Set
 
     private void StartServices()
     {
-        _logger.AppStarted(ThisAssembly.Info.InformationalVersion, _paths.DataDirectory);
+        _logger.AppStarted(ThisAssembly.Info.InformationalVersion, PathUtils.ForLog(_paths.DataDirectory));
 
         bool showSettings = false;
 
         if (_paths.IsTranslocated)
-            _logger.AppTranslocated(_paths.DataDirectory);
+            _logger.AppTranslocated(PathUtils.ForLog(_paths.DataDirectory));
 
         if (!_paths.IsDataWritable)
         {
-            _logger.DataNotWritable(_paths.DataDirectory);
+            _logger.DataNotWritable(PathUtils.ForLog(_paths.DataDirectory));
             showSettings = true;
         }
         else if (!_paths.IsLogDirectoryWritable)
         {
-            _logger.LogDirectoryNotWritable(_paths.LogDirectory);
+            _logger.LogDirectoryNotWritable(PathUtils.ForLog(_paths.LogDirectory));
             showSettings = true;
         }
 

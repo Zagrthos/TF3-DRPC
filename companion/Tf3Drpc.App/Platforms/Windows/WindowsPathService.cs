@@ -18,6 +18,9 @@ internal sealed class WindowsPathService : PathServiceBase
     public WindowsPathService() : base(AppContext.BaseDirectory)
     { }
 
+    protected override StringComparison PathComparison
+        => StringComparison.OrdinalIgnoreCase;
+
     protected override string? FindSteamDirectory()
     {
         try

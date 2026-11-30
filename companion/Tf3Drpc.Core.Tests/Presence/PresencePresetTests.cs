@@ -185,6 +185,18 @@ public sealed class PresencePresetTests
         => Assert.Equal("Stationen 74 · 1905 · Pausiert", Build(Status(speedup: 0), PresencePreset.Network, German, GermanTexts).State);
 
     /// <summary>
+    /// A label of the game that contains the placeholder <c language="text">{saveName}</c> reaches the template without its braces, so it is not read as a placeholder.
+    /// </summary>
+    [Fact]
+    public void ALabelWithAPlaceholderGetsNoBracesInTheTemplate()
+    {
+        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Lines"] = "{saveName}Lines", ["Vehicles"] = "{Vehicles", ["Stations"] = "Stations}" });
+
+        Assert.Equal("saveNameLines {lines} · Vehicles {vehicles}", PresencePresets.GetDetails(PresencePreset.Network, English, texts));
+        Assert.Equal("Stations {stations} · {year}", PresencePresets.GetState(PresencePreset.Network, texts));
+    }
+
+    /// <summary>
     /// A paused alternating preset appends the label to whichever layout the step selects, here career, network and era for steps 0 to 2.
     /// </summary>
     [Fact]

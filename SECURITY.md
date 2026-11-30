@@ -10,6 +10,8 @@ Describe what you found, how to reproduce it, and which app version or commit it
 - The app treats paths, log content and file input as untrusted: it reads the game log, the game's language setting and its own `settings.json`, and talks only to the Discord app on the same computer.
 - Any mod in the game can write lines into the game log, including the mod's [status line](docs/40-reference/mod/status-line.md), so the app treats its free text as untrusted and reduces the save name to one plain line before Discord sees it.
 - The app talks only to a Discord pipe or socket that belongs to the current user ([Discord connection](docs/40-reference/companion/discord-connection.md#transport)).
+- The app's log shortens the paths it writes: the user's home folder becomes `~` and the Steam account folder under `userdata` becomes `<steam-account>`, so a log pasted into an issue carries neither; check it before you share it all the same.
+- The app accepts the game's process only when it belongs to the current user, and takes the game's folder from Steam's library list, not from the process.
 - The repository holds no tokens or credentials; the Discord application ID is public and not a secret.
 - Build output, `DATA/` folders, logs and machine-specific settings stay out of commits.
 

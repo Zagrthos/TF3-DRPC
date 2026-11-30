@@ -12,6 +12,7 @@ using Tf3Drpc.Core.Enums;
 using Tf3Drpc.Core.Languages;
 using Tf3Drpc.Core.Resources;
 using Tf3Drpc.Core.Translation;
+using Tf3Drpc.Core.Utilities;
 
 namespace Tf3Drpc.App.Services;
 
@@ -98,7 +99,7 @@ internal sealed class TranslationService(TimeProvider timeProvider, ILogger<Tran
             cache.Texts = new GameTexts(entries);
             cache.LoadedKey = key;
             cache.FailedKey = null;
-            _logger.GameTextsLoaded(language.Code, path);
+            _logger.GameTextsLoaded(language.Code, PathUtils.ForLog(path));
 
             return cache.Texts;
         }
@@ -107,7 +108,7 @@ internal sealed class TranslationService(TimeProvider timeProvider, ILogger<Tran
         cache.FailedTimestamp = _timeProvider.GetTimestamp();
 
         if (!retry)
-            _logger.GameTextsNotFound(language.Code, gameDirectory);
+            _logger.GameTextsNotFound(language.Code, PathUtils.ForLog(gameDirectory));
 
         return cache.Texts;
     }
