@@ -59,6 +59,6 @@ Example values in brackets:
 - **Strings** escape exactly what JSON requires (bytes 0–31, `"` and `\`); UTF-8 bytes stay as they are under every C locale.
 - The mod sends everything; the companion decides what Discord shows, so the mod has no parameters.
 - The line proves nothing about its writer: every script mod in the game logs through the same `log.message`, so any mod can write a status line or one of the game's event texts.
-  The companion reads `saveName` as one plain line: it drops control characters and the direction controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and turns runs of white space into one space; a name left empty counts as missing ([security review S03](../../../reviews/security/2026-11-30/findings.md)).
+  The companion reads `saveName` as one plain line: it drops control characters and the direction controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and turns runs of white space into one space; a name left empty counts as missing.
 - `rankName` and a "New Game" `saveName` are in the game's language; see [status values in the game's language](../presence/texts-and-languages.md#status-values-in-the-games-language).
 - Real lines: [log-samples/session.log](../log-samples/session.log).

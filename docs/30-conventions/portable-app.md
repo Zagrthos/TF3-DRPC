@@ -19,4 +19,4 @@ How that works, and what the operating system writes by itself, is in [portable 
 - The app doesn't start with the system: no `Run` key, no login item.
 - `DATA/` stays outside the macOS bundle, because changing files inside it breaks the code signature.
 - The app's folder must be one only the user can write to, and the README says so.
-  The app doesn't guard its own files against links or junctions planted in `DATA/`, because an account that can write there can also replace the app itself (security review of 2026-11-30, S06).
+  The app doesn't guard its own files against links or junctions planted in `DATA/`, because an account that can write there can also replace the app itself.

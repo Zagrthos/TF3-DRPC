@@ -6,4 +6,3 @@ A review whose fixes are merged can be removed with its row; git history keeps i
 
 | Date | Area | Findings | Folder |
 |---|---|---|---|
-| 2026-11-30 | security | S01–S10 | [security/2026-11-30/](security/2026-11-30/README.md) |

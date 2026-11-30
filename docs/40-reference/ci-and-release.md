@@ -59,6 +59,6 @@ Everything goes through the `gh` CLI: GitHub's own release actions are archived,
 - Releases are immutable (Settings → General → Releases): once published, a release's tag and files can't change and its tag name can't be used again, so a fix needs a new version.
 - A tag whose run failed before publishing can be moved, or its run re-run.
 - A download is checked against the release attestation with `gh release verify-asset <tag> <zip>`, and against the build provenance, which names the workflow and the commit that built it, with `gh attestation verify <zip> --repo Zagrthos/TF3-DRPC`.
-- The NuGet restore has no lock files: the app's target framework depends on the operating system, so each platform would need its own, and a locked restore could refuse `publish -r` and a rolled-forward SDK; this was not tried (security review of 2026-11-30, S07).
+- The NuGet restore has no lock files: the app's target framework depends on the operating system, so each platform would need its own, and a locked restore could refuse `publish -r` and a rolled-forward SDK; this was not tried.
 - The release has `TF3-DRPC-<version>-windows-x64.zip`, `TF3-DRPC-<version>-macos-arm64.zip` and `SHA256SUMS.txt`; each zip holds `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`, which `tools/new-third-party-notices.ps1` writes from the publish's restore output.
 - The mod has no workflow: it is uploaded by hand from the game's Mod Hub, the only place that validates it and prepares it for consoles.
