@@ -38,10 +38,12 @@ internal sealed class GameProcessService : IGameProcessService
 
         try
         {
-            if (processes.Length is 0)
+            // A process of another account has the name too; the first one of the current user is the game.
+            Process? process = FindOwnedProcess(processes);
+
+            if (process is null)
                 return new GameProcessInfoStruct();
 
-            Process process = processes[0];
             GameProcessInfoStruct game = new() { IsRunning = true, ExecutablePath = TryGetExecutablePath(process), StartTime = TryGetStartTime(process) };
 
             // Without the path or the start time the next check searches again, as the values may be readable then.
@@ -60,6 +62,17 @@ internal sealed class GameProcessService : IGameProcessService
                 process.Dispose();
             }
         }
+    }
+
+    private static Process? FindOwnedProcess(Process[] processes)
+    {
+        for (int i = 0; i < processes.Length; i++)
+        {
+            if (PlatformProcessOwnerUtils.IsOwnedByCurrentUser(processes[i]))
+                return processes[i];
+        }
+
+        return null;
     }
 
     private bool IsStillRunning(int processId)

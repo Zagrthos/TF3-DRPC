@@ -40,7 +40,7 @@
 
   <!-- Mac Catalyst Platform Needings -->
   <PropertyGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'maccatalyst'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- [LibraryImport] for the Objective-C runtime -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- [LibraryImport] for the Objective-C runtime and the process owner check -->
     <NoDSymUtil>true</NoDSymUtil> <!-- Since .NET 11 a Native AOT build writes a 44 MB .dSYM next to the .app; Release has no symbols -->
     <RuntimeIdentifier>maccatalyst-arm64</RuntimeIdentifier>
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>

@@ -220,6 +220,7 @@ Everyone else: enjoy the trains.
   Your money, your company's value and your savegame's name appear only if you add them to a custom status.
 - The app reads the game's log file and language setting.
   It writes only to the `DATA` folder next to itself: your settings (`settings.json`) and a log of the last 7 days (`logs/`).
+  Keep the app in a folder that only your account can change, such as one in your Documents folder: whoever can write there can change the app and its settings.
   It changes nothing in the registry or your user folders, and doesn't start with your computer.
   On macOS the system itself also writes two small files the app can't prevent: the window's position in `~/Library/Preferences/com.zagrthos.tf3drpc.plist` and `~/Library/Saved Application State/com.zagrthos.tf3drpc~iosmac.savedState`.
 

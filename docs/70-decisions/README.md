@@ -3,7 +3,7 @@ title: Decisions
 type: index
 audience: [contributor, maintainer, agent]
 area: [docs]
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 ---
 
 # Decisions
@@ -43,3 +43,4 @@ Rows of that table that gave no reason, or that only restated the privacy rules 
 | [0026](0026-runtime-async.md) | Runtime async for all our assemblies | accepted | 2026-11-13 |
 | [0027](0027-every-analyser-rule-at-least-a-warning.md) | Every analyser rule that is on reports at least a warning | accepted | 2026-11-13 |
 | [0028](0028-dotnet-analysers-are-the-baseline.md) | The .NET analysers are the baseline and win over extension analysers | accepted | 2026-11-13 |
+| [0029](0029-game-process-belongs-to-the-user-and-the-folder-comes-from-steam.md) | The game process belongs to the current user and the game folder comes from Steam's library list | accepted | 2026-11-30 |

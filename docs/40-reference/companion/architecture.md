@@ -38,9 +38,9 @@ The rules the parts follow are in [architecture patterns](../../30-conventions/a
 | Service | Does |
 |---|---|
 | `IMonitorService` | the background loop: the timer and the messenger around Core's `GameMonitor` |
-| `IPathService` | `DATA` folder (probed again on a save when it wasn't writable), Steam folder, user data (the account whose log isn't dated in the future), game log, game folder; whether the daily log file is written |
+| `IPathService` | `DATA` folder (probed again on a save when it wasn't writable), Steam folder, user data (the account whose log isn't dated in the future), game log, game folder (from Steam's library list); whether the daily log file is written |
 | `ISettingsService` | `DATA/settings.json`: language, theme, preset, templates, store button |
-| `IGameProcessService` | whether the game runs, its executable path |
+| `IGameProcessService` | whether the game runs (the first process of that name that belongs to the current user), its executable path |
 | `ITranslationService` | game texts from the `.mo` files in the chosen language and in the game's language (for "New Game"), own texts, the chosen language |
 | `IPresenceService` | builds the presence from state, status, settings and texts, and the preview from the last status (also for the preset tooltips) |
 | `IDiscordService` | Discord connection, reconnect, rate limit; closes the connection when there is nothing to show |
@@ -58,7 +58,7 @@ Used wherever they exist:
 | `System.Text.Json` source generation (`JsonSerializerContext`) | settings, the status line, Discord frames; reflection is off (`JsonSerializerIsReflectionEnabledByDefault=false`) |
 | `[LoggerMessage]` | all logging, in `Logging/LogMessages.cs` |
 | `[GeneratedRegex]` (with a timeout, in `Utilities/RegexUtils.cs`) | log line header, the `Campaign/mission:` line, the language code in `profile.lua` (after `LuaUtils.StripComments` removed its Lua comments) |
-| `[LibraryImport]` | native calls on macOS: the translocation check and the Objective-C runtime |
+| `[LibraryImport]` | native calls: on macOS the translocation check, the process owner check and the Objective-C runtime, on Windows the process owner check |
 | CommunityToolkit.Mvvm | properties and commands of the ViewModels |
 | MAUI XAML source generation | the settings window |
 | `ThisAssembly.AssemblyInfo` | app name and version without reflection |

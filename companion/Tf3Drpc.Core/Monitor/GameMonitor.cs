@@ -11,6 +11,7 @@ using Tf3Drpc.Core.Languages;
 using Tf3Drpc.Core.Logging;
 using Tf3Drpc.Core.State;
 using Tf3Drpc.Core.Structs;
+using Tf3Drpc.Core.Utilities;
 
 namespace Tf3Drpc.Core.Monitor;
 
@@ -104,7 +105,7 @@ internal sealed class GameMonitor
         if (snapshot.UsesLogFallback && !_fallbackLogged)
         {
             _fallbackLogged = true;
-            _logger.GameLogUnusable(_paths.LogPath);
+            _logger.GameLogUnusable(PathUtils.ForLog(_paths.LogPath));
         }
 
         PresenceContentStruct? desired = (_presenceBuilder.TryBuild(snapshot, _language, out PresenceContentStruct content)) ? content : null;
@@ -119,7 +120,7 @@ internal sealed class GameMonitor
 
         if (_processTracker.Update(process.IsRunning, process.StartTime))
         {
-            _logger.GameStarted(process.ExecutablePath);
+            _logger.GameStarted(PathUtils.ForLog(process.ExecutablePath));
             _paths = _pathResolver.ResolveGamePaths(process.ExecutablePath);
             _pathAttemptTimestamp = _timeProvider.GetTimestamp();
             _profileReadTimestamp = null;
@@ -172,7 +173,7 @@ internal sealed class GameMonitor
         _pathsNotFoundLogged = false;
 
         if (isChange)
-            _logger.GamePathsResolved(_paths.LogPath, _paths.ProfilePath, _paths.GameDirectory);
+            _logger.GamePathsResolved(PathUtils.ForLog(_paths.LogPath), PathUtils.ForLog(_paths.ProfilePath), PathUtils.ForLog(_paths.GameDirectory));
     }
 
     private async Task PollLogAsync(DateTimeOffset? startedAt, CancellationToken cancellationToken)
