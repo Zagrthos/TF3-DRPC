@@ -49,6 +49,9 @@ internal sealed partial class MacPathService : PathServiceBase
         return AppContext.BaseDirectory;
     }
 
+    protected override StringComparison PathComparison
+        => StringComparison.Ordinal;
+
     protected override string? FindSteamDirectory()
     {
         try

@@ -29,6 +29,8 @@ The changes since `0.1.0` (the .NET 11 adoption in pull request #11) were built 
 - [ ] **macOS:** the [manual test on a Mac](../50-testing/manual-test-macos.md) with the release zip from CI.
 - [ ] **Game process lookup on macOS:** with the game, `Process.TryGetProcessById` keeps finding it from the Mac Catalyst app while it runs, and its end is noticed ([Windows and macOS parity](../40-reference/platform-parity.md)).
 - [ ] **Discord connection with the owner check:** on Windows and on macOS, the app connects to the real Discord through `PipeOptions.CurrentUserOnly` and shows the presence; on Windows also with Discord started as administrator, the app refuses "Run as administrator", and with UAC off the app starts and connects ([Discord connection](../40-reference/companion/discord-connection.md#transport)).
+- [ ] **Game process owner check on Windows:** with the game, the app still finds it (`OpenProcess` and `OpenProcessToken` succeed for the user's own process, also when the game runs elevated) and shows the status ([platform](../40-reference/companion/platform.md#process-owner-check)).
+- [ ] **Game process owner check on macOS:** with the game, the app still finds it, and the game folder comes from the library list.
 - [ ] The changelog's `0.1.1` heading carries the release date in place of "not released yet".
 
 ## Known limits
@@ -38,7 +40,6 @@ These are accepted as they are.
 - The edge cases of the mod's hardening (NaN or infinity, a clock set back, a balance above 2^31, a failing date field, values of an unexpected type, a malformed configuration pair) are covered only by the reviews' Lua harnesses in [reviews/mod/](../../reviews/mod/); none occurred in the game runs.
 - A real second Steam account with a log dated in the future is covered by unit tests only.
 - While a new game's map is generated (up to a minute) the app shows the main menu: the log has `Seed text:` there, but no line the app uses for Loading ([the game log](../40-reference/game-log.md#lines-that-matter)).
-- The game folder is looked for in the default Steam library only (no `libraryfolders.vdf`); a game in another library is found through its running process.
 
 ## To do
 

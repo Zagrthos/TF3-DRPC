@@ -24,11 +24,14 @@ The companion learns everything from the game's log: the mod's [status lines](mo
 | Steam folder | `HKCU\Software\Valve\Steam` → `SteamPath` | `~/Library/Application Support/Steam` |
 | User data | `<Steam>\userdata\<steamid>\3493540\local\` | `<Steam>/userdata/<steamid>/3493540/local/`, created at the first game start |
 | Game log | `<userdata>\crash_dump\stdout.txt` | `<userdata>/crash_dump/stdout.txt`, the same lines as on Windows |
-| Game folder (translation files) | from the process path, `…\steamapps\common\Transport Fever 3\` | `<Steam>/steamapps/common/Transport Fever 3/`, no app bundle; translations in `base/strings/<lang>/LC_MESSAGES/base.mo` |
+| Game folder (translation files) | from Steam's library list, `<library>\steamapps\common\Transport Fever 3\` | `<library>/steamapps/common/Transport Fever 3/`, no app bundle; translations in `base/strings/<lang>/LC_MESSAGES/base.mo` |
 
-- **Game process:** on both platforms the app searches for it by name (`Process.GetProcessesByName`, which works from the Mac Catalyst app as well).
+- **Game process:** on both platforms the app searches for it by name (`Process.GetProcessesByName`, which works from the Mac Catalyst app as well) and takes the first process of that name that belongs to the current user; a process of another account with the same name is ignored ([decision 0029](../70-decisions/0029-game-process-belongs-to-the-user-and-the-folder-comes-from-steam.md)).
   Once found with its path and start time, the app looks the running game up by its process ID and checks the start time (`Process.TryGetProcessById`); the search by name runs again when that fails.
   Which of the two is checked on which platform is in [Windows and macOS parity](platform-parity.md).
+- **Game folder:** the app reads `<Steam>/steamapps/libraryfolders.vdf` (at most 1 MiB; an unreadable file counts as empty) and adds the Steam folder itself when it isn't listed.
+  A library holds the game when `steamapps/appmanifest_3493540.acf` and `steamapps/common/Transport Fever 3` both exist there.
+  When the running executable lies in one of those game folders, that one is used, otherwise the first; the folder of the process is never used on its own, because a process can have any name and any place.
 - `3493540` is TF3's Steam app id.
   With several Steam accounts, use the one whose log was written last.
   A log dated more than a minute in the future (after a clock set back) counts only when every account's log is.

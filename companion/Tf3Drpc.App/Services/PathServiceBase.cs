@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security;
+using System.Text;
 using System.Threading;
 
 using Tf3Drpc.App.Constants;
@@ -71,24 +72,128 @@ internal abstract class PathServiceBase : IPathService
     /// </summary>
     protected abstract string? FindSteamDirectory();
 
-    private static string? FindGameDirectory(string? steam, string? runningExecutablePath)
+    /// <summary>
+    /// How this platform compares paths: the rule for letter case.
+    /// </summary>
+    protected abstract StringComparison PathComparison { get; }
+
+    // The game folder comes from Steam's library list, never from the path of the process: the name of a process proves nothing about its folder.
+    // The running executable only chooses between several installed copies.
+    private string? FindGameDirectory(string? steam, string? runningExecutablePath)
     {
-        string? fromProcess = (runningExecutablePath is null) ? null : Path.GetDirectoryName(runningExecutablePath);
-
-        if (fromProcess is not null)
-            return fromProcess;
-
         if (steam is null)
             return null;
 
-        string fallback = Path.Combine(steam, "steamapps", "common", AppConstants.GameFolderName);
+        List<string> candidates = FindGameDirectories(steam);
 
-        return (Directory.Exists(fallback)) ? fallback : null;
+        if (candidates.Count is 0)
+            return null;
+
+        if (runningExecutablePath is not null)
+        {
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                if (IsInside(runningExecutablePath, candidates[i]))
+                    return candidates[i];
+            }
+        }
+
+        return candidates[0];
+    }
+
+    // The game folders of the libraries in which Steam has installed the game: the manifest of the app and its folder both exist.
+    private List<string> FindGameDirectories(string steam)
+    {
+        List<string> libraries = ReadLibraryPaths(steam);
+        string? defaultLibrary = NormalizePath(steam);
+        List<string> candidates = [];
+
+        if (defaultLibrary is not null)
+        {
+            bool isListed = false;
+
+            for (int i = 0; i < libraries.Count; i++)
+            {
+                isListed |= string.Equals(libraries[i], defaultLibrary, PathComparison);
+            }
+
+            if (!isListed)
+                libraries.Add(defaultLibrary);
+        }
+
+        for (int i = 0; i < libraries.Count; i++)
+        {
+            string apps = Path.Join(libraries[i], AppConstants.SteamAppsFolderName);
+            string manifest = Path.Join(apps, AppConstants.SteamAppManifestPrefix + AppConstants.GameSteamAppId + AppConstants.SteamAppManifestExtension);
+            string game = Path.Join(apps, AppConstants.SteamCommonFolderName, AppConstants.GameFolderName);
+
+            if (File.Exists(manifest) && Directory.Exists(game))
+                candidates.Add(game);
+        }
+
+        return candidates;
+    }
+
+    // The folders of Steam's library list as full paths; a file that is missing, too large or unreadable gives no library.
+    private static List<string> ReadLibraryPaths(string steam)
+    {
+        string file = Path.Join(steam, AppConstants.SteamAppsFolderName, AppConstants.SteamLibraryFoldersFileName);
+        List<string> libraries = [];
+
+        try
+        {
+            using FileStream stream = new(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+            if (stream.Length > AppConstants.MaxLibraryFoldersBytes)
+                return libraries;
+
+            using StreamReader reader = new(stream, Encoding.UTF8);
+            List<string> values = KeyValuesUtils.CollectValues(reader.ReadToEnd(), AppConstants.SteamLibraryPathKey);
+
+            for (int i = 0; i < values.Count; i++)
+            {
+                string? library = NormalizePath(values[i]);
+
+                if (library is not null)
+                    libraries.Add(library);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException)
+        {
+            libraries.Clear();
+        }
+
+        return libraries;
+    }
+
+    // Only an absolute path counts: a relative one would depend on the working directory.
+    private static string? NormalizePath(string path)
+    {
+        try
+        {
+            return (Path.IsPathFullyQualified(path)) ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)) : null;
+        }
+        catch (Exception exception) when (exception is IOException or SecurityException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    private bool IsInside(string path, string directory)
+    {
+        try
+        {
+            return PathUtils.IsInside(path, directory, PathComparison);
+        }
+        catch (Exception exception) when (exception is IOException or SecurityException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
     }
 
     private static string? FindUserDataDirectory(string steam, in DateTime utcNow)
     {
-        string root = Path.Combine(steam, "userdata");
+        string root = Path.Join(steam, AppConstants.SteamUserDataFolderName);
         List<UserDataCandidateStruct> candidates = [];
 
         try

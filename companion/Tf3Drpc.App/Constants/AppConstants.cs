@@ -15,6 +15,20 @@ internal static class AppConstants
 
     public const string GameFolderName = "Transport Fever 3";
 
+    public const string SteamAppsFolderName = "steamapps";
+
+    public const string SteamCommonFolderName = "common";
+
+    public const string SteamUserDataFolderName = "userdata";
+
+    public const string SteamLibraryFoldersFileName = "libraryfolders.vdf";
+
+    public const string SteamLibraryPathKey = "path";
+
+    public const string SteamAppManifestPrefix = "appmanifest_";
+
+    public const string SteamAppManifestExtension = ".acf";
+
     public const string DataFolderName = "DATA";
 
     public const string LogFolderName = "logs";
@@ -63,6 +77,8 @@ internal static class AppConstants
     public const double SettingsWindowMinimumHeight = 500;
 
     public const int MaxProfileBytes = 1024 * 1024;
+
+    public const int MaxLibraryFoldersBytes = 1024 * 1024;
 
     public static readonly TimeSpan TemplateSaveDelay = TimeSpan.FromSeconds(1);
 

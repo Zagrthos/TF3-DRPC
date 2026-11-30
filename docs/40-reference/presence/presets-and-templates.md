@@ -7,7 +7,7 @@ covers:
   - companion/Tf3Drpc.Core/Presence/**
   - companion/Tf3Drpc.Core/Constants/PresenceConstants.cs
   - companion/Tf3Drpc.Core/Settings/PresenceTemplates.cs
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 ---
 
 # Presets and templates
@@ -59,6 +59,7 @@ Each preset is a pair of [templates](#templates).
 
 - Labels come before numbers ("Lines 44"), so the game's labels work without plural rules.
   They are the game's own texts, except "In game", which is ours.
+  A label loses any `{` and `}` before it joins the template, so a label from the game's files cannot bring a placeholder of its own.
 - Hovering an entry of the "Status appearance" picker shows what that preset would show with the values the app already has (the last status, or the example values): the two lines, built like the preview when the tooltip opens (on macOS when the menu opens); nothing new is read.
   "Alternating" lists its three layouts in rotation order, separated by a blank line.
 - Details that end up empty show "Playing"; a pause appends " · Paused" to the state, as in design A.
