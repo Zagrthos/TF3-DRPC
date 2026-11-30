@@ -29,6 +29,7 @@ The repository's Actions settings require that pinning and allow only actions ow
 
 `.github/dependabot.yml` lets Dependabot open one grouped pull request a week for the pinned actions and one for the NuGet packages of `companion/`; it keeps every action pinned to a commit and updates the version comment.
 The CodeQL packs and the SDK in `companion/global.json` are raised by hand.
+On Dependabot's pull requests `docs.yml` runs `Test-Docs.ps1` without `-Base`: a version bump changes files that documents cover without changing what they describe, so the docs gate would only ask for `last-reviewed` bumps; the document checks still run.
 
 ## CI
 

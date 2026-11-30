@@ -8,7 +8,7 @@ covers:
   - docs/00-meta/templates/**
   - .github/workflows/docs.yml
   - .github/PULL_REQUEST_TEMPLATE.md
-last-reviewed: 2026-11-11
+last-reviewed: 2026-11-30
 ---
 
 # Documentation guide
@@ -179,4 +179,5 @@ Records are history: test runs, releases and reviews.
 `pwsh ./tools/docs/Test-Docs.ps1` checks the rules marked _(checked)_ for the whole repository; `-Base <ref>` adds the [docs gate](#docs-gate) checks against that commit; `-Json` prints the findings as JSON for tools and agents.
 Its settings (the allowed values, the folder rules, the exemptions) are in `tools/docs/docs-config.psd1`.
 The `Docs` workflow runs it on every pull request and push to `main`, and the `CI on main` ruleset requires it to pass.
+On a pull request it adds `-Base`, except on Dependabot's, whose version bumps change covered files without changing what the documents describe ([CI and releases](../40-reference/ci-and-release.md#workflows)).
 External links are checked once a week by the `Links` workflow, because a site that is down for a while must not fail a pull request.

@@ -30,13 +30,16 @@ jobs:
           persist-credentials: false
 
       # The base branch name comes in through the environment, never inside the script text.
+      # Dependabot's version bumps change files that documents cover without changing what they
+      # describe, so its pull requests get the document checks without the docs gate.
       - name: Check the documentation
         shell: pwsh
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
-          if ($env:EVENT_NAME -eq 'pull_request') {
+          if ($env:EVENT_NAME -eq 'pull_request' -and $env:PR_AUTHOR -ne 'dependabot[bot]') {
             ./tools/docs/Test-Docs.ps1 -Base "origin/$env:BASE_REF"
           } else {
             ./tools/docs/Test-Docs.ps1
