@@ -15,6 +15,11 @@ Describe what you found, how to reproduce it, and which app version or commit it
 - The repository holds no tokens or credentials; the Discord application ID is public and not a secret.
 - Build output, `DATA/` folders, logs and machine-specific settings stay out of commits.
 
+## Security reviews
+
+Security reviews and their evidence (findings, reproductions, attack scenarios) are not committed and not quoted in commit messages or pull requests, because the repository is public.
+They stay private with the maintainer; a fix says what it changes, not how the old behaviour could be attacked.
+
 ## Keeping personal data out
 
 Everything in this repository is public.

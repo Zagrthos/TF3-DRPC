@@ -43,6 +43,8 @@ On Dependabot's pull requests `docs.yml` runs `Test-Docs.ps1` without `-Base`: a
   CodeQL's macOS job builds nothing (buildless extraction after a restore), so it runs on the regular `macos-26` image.
 - Jobs that build nothing use the `ubuntu-slim` runner, which has PowerShell and the GitHub CLI.
 - A full run takes about 6 minutes on Windows and 3 on macOS.
+- GitHub's macOS runners sometimes never pick a job up; such a job stays queued and is cancelled after about 15 minutes without a log.
+  A macOS job that has no runner after 3 minutes isn't waited for: a pull request merges once the other checks pass, and a required check stuck that way is re-run instead of bypassed.
 
 ## Release
 
