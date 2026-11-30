@@ -1,7 +1,7 @@
 # Checks the external links of the Markdown documentation once a week with lychee. Links inside the
 # repository are checked on every pull request by the Docs workflow (tools/docs/Test-Docs.ps1); this one
 # only reaches the network, so a site that is down for a while fails this run and no pull request.
-# Code reviews (reviews/<area>/<date>/) are records and keep their links as written.
+# Code reviews (reviews/<area>/<date>/) are left out: their links describe the code of their date.
 name: Links
 
 on:

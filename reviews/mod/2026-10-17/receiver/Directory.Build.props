@@ -1,5 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <BaseIntermediateOutputPath>../artifacts/receiver-obj/</BaseIntermediateOutputPath>
-  </PropertyGroup>
-</Project>
