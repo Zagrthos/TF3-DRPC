@@ -7,7 +7,7 @@ covers:
   - companion/Directory.Build.props
   - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
   - companion/Tf3Drpc.App/Platforms/MacCatalyst/Info.plist
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 ---
 
 # Build pitfalls
