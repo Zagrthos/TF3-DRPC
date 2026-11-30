@@ -15,16 +15,16 @@ Confidence says how sure the review is that the finding is real, from 0 to 1; it
 
 | ID | Severity | Priority | Confidence | Title | Reproduction | Outcome |
 |---|---|---|---|---|---|---|
-| S01 | Medium | P2 | 0.7 | On Windows the app talks to whoever owns the pipe `discord-ipc-0` and lets it impersonate the user | not executed (Windows); `windows/pipe-squat-check.ps1` | open |
-| S02 | Low | P3 | 0.8 | On macOS the app does not check who owns the socket `discord-ipc-0`, and looks in `/tmp` without the directory variables | executed, `core/SecurityReviewTests.cs` | open |
-| S03 | Low | P3 | 0.8 | Any writer of the game log can set the status, and the save name reaches Discord unfiltered | executed, `core/SecurityReviewTests.cs` | open |
-| S04 | Low | P3 | 0.6 | The game is recognised by its process name alone, also when the process belongs to another account | executed for the Core parts, `core/SecurityReviewTests.cs` | open |
-| S05 | Low | P3 | 0.8 | The app log names the user folder and the Steam account, and the bug report asks for that log | executed, `core/SecurityReviewTests.cs` | open |
-| S06 | Informational | P3 | 0.8 | Saving the settings writes through a link planted in the `DATA` folder | executed, `core/SecurityReviewTests.cs` | open |
-| S07 | Low | P3 | 0.7 | A release build does not record its inputs and leaves no proof of where it was built | executed, `tooling/supply-chain-check.ps1` | open |
-| S08 | Low | P3 | 0.5 | `main` and the `v*` tags are protected only by required checks | executed, `tooling/main-ruleset.json` | open |
-| S09 | Low | P3 | 0.7 | Error messages from the Discord endpoint are logged without a limit | executed, `core/SecurityReviewTests.cs` | open |
-| S10 | Low | P3 | 0.6 | A listener on `discord-ipc-0` that never answers keeps the app from the real Discord | executed, `core/SecurityReviewTests.cs` | open |
+| S01 | Medium | P2 | 0.7 | On Windows the app talks to whoever owns the pipe `discord-ipc-0` and lets it impersonate the user | not executed (Windows); `windows/pipe-squat-check.ps1` | fixed in [#14](https://github.com/Zagrthos/TF3-DRPC/pull/14); Windows not run |
+| S02 | Low | P3 | 0.8 | On macOS the app does not check who owns the socket `discord-ipc-0`, and looks in `/tmp` without the directory variables | executed, `core/SecurityReviewTests.cs` | fixed in [#14](https://github.com/Zagrthos/TF3-DRPC/pull/14) |
+| S03 | Low | P3 | 0.8 | Any writer of the game log can set the status, and the save name reaches Discord unfiltered | executed, `core/SecurityReviewTests.cs` | fixed in [#14](https://github.com/Zagrthos/TF3-DRPC/pull/14) |
+| S04 | Low | P3 | 0.6 | The game is recognised by its process name alone, also when the process belongs to another account | executed for the Core parts, `core/SecurityReviewTests.cs` | fixed in [#15](https://github.com/Zagrthos/TF3-DRPC/pull/15); not run with the game |
+| S05 | Low | P3 | 0.8 | The app log names the user folder and the Steam account, and the bug report asks for that log | executed, `core/SecurityReviewTests.cs` | fixed in [#15](https://github.com/Zagrthos/TF3-DRPC/pull/15) |
+| S06 | Informational | P3 | 0.8 | Saving the settings writes through a link planted in the `DATA` folder | executed, `core/SecurityReviewTests.cs` | documented in [#15](https://github.com/Zagrthos/TF3-DRPC/pull/15) |
+| S07 | Low | P3 | 0.7 | A release build does not record its inputs and leaves no proof of where it was built | executed, `tooling/supply-chain-check.ps1` | partly fixed in [#16](https://github.com/Zagrthos/TF3-DRPC/pull/16); lock files and signing open |
+| S08 | Low | P3 | 0.5 | `main` and the `v*` tags are protected only by required checks | executed, `tooling/main-ruleset.json` | fixed in the repository settings |
+| S09 | Low | P3 | 0.7 | Error messages from the Discord endpoint are logged without a limit | executed, `core/SecurityReviewTests.cs` | fixed in [#14](https://github.com/Zagrthos/TF3-DRPC/pull/14) |
+| S10 | Low | P3 | 0.6 | A listener on `discord-ipc-0` that never answers keeps the app from the real Discord | executed, `core/SecurityReviewTests.cs` | fixed in [#14](https://github.com/Zagrthos/TF3-DRPC/pull/14) |
 
 The test output quoted below is in [core/results-macos.txt](core/results-macos.txt).
 
