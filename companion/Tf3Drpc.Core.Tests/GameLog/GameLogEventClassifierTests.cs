@@ -176,6 +176,23 @@ public sealed class GameLogEventClassifierTests
     }
 
     /// <summary>
+    /// The save name, which any mod can write, is read as one plain line: control and direction characters are dropped and line breaks become a space.
+    /// </summary>
+    [Theory]
+    [InlineData("\\u202Egpj.evas\\u202C\\nJoin discord.gg/example\\u0007", "gpj.evas Join discord.gg/example")]
+    [InlineData("Archipelago2", "Archipelago2")]
+    [InlineData("\\n\\u0007 ", null)]
+    public void StatusSaveNameIsReadAsOnePlainLine(string json, string? expected)
+    {
+        GameLogEntryStruct entry = Entry("[drpc-status] {\"v\":1,\"saveName\":\"" + json + "\"}");
+
+        bool classified = GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent);
+
+        Assert.True(classified);
+        Assert.Equal(expected, Assert.IsType<StatusEvent>(gameEvent).Status.SaveName);
+    }
+
+    /// <summary>
     /// A fractional value for an integer key is rounded toward zero, so 1.5 becomes 1 and -2.9 becomes -2.
     /// </summary>
     [Fact]

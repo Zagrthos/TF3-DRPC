@@ -11,6 +11,9 @@ of the GitHub release and the Mod Hub upload, and both show every line break.
 An update of the companion app. The mod stays at revision 1 and needs no update.
 
 - The app runs on the final release of .NET 11 instead of a release candidate.
+- The app talks only to a Discord that runs under your own user account, and finds Discord even when an unresponsive program holds its first connection.
+- A savegame name is shown as one plain line: line breaks, control characters and characters that turn the text around are left out.
+- A day's log file stays below 10 MB.
 
 **Good to know**
 

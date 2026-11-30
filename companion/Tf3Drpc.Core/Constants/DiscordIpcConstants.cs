@@ -23,6 +23,10 @@ internal static class DiscordIpcConstants
 
     public const int CloseTimeoutMilliseconds = 1000;
 
+    public const int MaxLoggedErrorsPerConnection = 5;
+
+    public const int MaxLoggedErrorLength = 256;
+
 #pragma warning disable S5443 // The fallback is the documented Discord socket location when no runtime directory variable is set.
     public const string FallbackDirectory = "/tmp";
 #pragma warning restore S5443

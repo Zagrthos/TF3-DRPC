@@ -8,7 +8,7 @@ covers:
   - companion/Tf3Drpc.App/Platforms/*/*PathService.cs
   - companion/Tf3Drpc.App/Utilities/LogFileUtils.cs
   - companion/Tf3Drpc.App/Services/AppLifecycleService.cs
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 verified:
   - macos 2026-10-20
 ---
@@ -70,6 +70,7 @@ The app turns off window state restoration and further frame saves; stopping the
 ## Logs
 
 - NReco.Logging.File writes one file per day, `DATA/logs/TF3-DRPC_<yyyy-MM-dd>.log`, and files older than 7 days are deleted at start (a locked file is skipped).
+- A day's file holds at most 5 MiB; then NReco goes on in `TF3-DRPC_<yyyy-MM-dd>1.log` and, when that is full too, overwrites the first file, so a day takes at most 10 MiB however much is logged ([security review S09](../../../reviews/security/2026-11-30/findings.md)).
 - The log folder is probed on its own: if it can't be written, or the file logger fails to start, the app runs without a log file.
 - A log file that can't be written (for example because another program holds today's file open) is reported once by NReco's `HandleFileError`; the settings window then shows its own warning, separate from the one about settings, through `IPathService.IsLogFileAvailable` and a message.
 - NReco can't retry with another name and still report a second failure (it doesn't call the handler recursively), so there is no retry.
