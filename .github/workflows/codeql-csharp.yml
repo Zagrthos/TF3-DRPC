@@ -53,7 +53,7 @@ jobs:
           # The workload and the restore give buildless extraction the Mac Catalyst references. Nothing is
           # built, so Xcode 27.2 and the xcode-27 preview image aren't needed: a regular image does.
           - name: macOS
-            os: macos-15
+            os: macos-26
             workload: maui-maccatalyst
             build-mode: none
             sarif-filter: |
