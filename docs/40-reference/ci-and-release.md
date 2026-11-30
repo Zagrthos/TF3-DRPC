@@ -35,6 +35,7 @@ The repository's Actions settings require that pinning and allow only actions ow
 - Pull requests always start the CI jobs, because a workflow that a path filter never starts leaves its required checks pending.
 - Both jobs call `tools/build-release.ps1`, the same script a developer runs by hand ([build and publish](../20-development/build-and-publish.md)).
 - macOS runs on the `xcode-27` preview image, the only one with Xcode 27.2, which the .NET 11 Mac Catalyst SDK requires; a step selects it with `xcode-select`.
+  CodeQL's macOS job builds nothing (buildless extraction after a restore), so it runs on the regular `macos-26` image.
 - Jobs that build nothing use the `ubuntu-slim` runner, which has PowerShell and the GitHub CLI.
 - A full run takes about 6 minutes on Windows and 3 on macOS.
 
