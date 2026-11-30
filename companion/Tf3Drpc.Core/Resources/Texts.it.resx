@@ -162,4 +162,7 @@
   <data name="ThemeDark" xml:space="preserve">
     <value>Modalità scura</value>
   </data>
+  <data name="RunningWithAdministratorRights" xml:space="preserve">
+    <value>TF3-DRPC non funziona con i diritti di amministratore. Riavvialo come utente normale, senza diritti di amministratore.</value>
+  </data>
 </root>

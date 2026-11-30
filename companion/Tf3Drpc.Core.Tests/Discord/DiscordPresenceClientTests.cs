@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -372,6 +373,52 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
 
         Assert.Contains(_logger.Messages, static message => message.Contains("Bad activity", StringComparison.Ordinal));
         Assert.True(_client.IsConnected);
+    }
+
+    /// <summary>
+    /// The error message of the peer reaches the log as one line of at most 256 characters, and only the first five errors of a connection are logged.
+    /// </summary>
+    [Fact]
+    public async Task ErrorResponsesAreLoggedShortSingleLineAndFewAsync()
+    {
+        await UpdateAsync(Content("A"));
+        string message = "Line one\\nLine two\\u0007" + new string('x', 1000);
+
+        for (int i = 0; i < 20; i++)
+        {
+            await _connector.Current.SendAsync
+            (
+                DiscordOpcode.Frame,
+                "{\"cmd\":\"SET_ACTIVITY\",\"evt\":\"ERROR\",\"data\":{\"code\":4000,\"message\":\"" + message + "\"}}"
+            );
+        }
+
+        await _connector.Current.SendAsync(DiscordOpcode.Ping, "{\"last\":true}");
+        _ = await _connector.Current.ReadFrameAsync(Token);
+        _ = await _connector.Current.ReadFrameAsync(Token);
+        List<string> errors = _logger.Messages.FindAll(static logged => logged.Contains("4000", StringComparison.Ordinal));
+
+        Assert.Equal(5, errors.Count);
+        Assert.Contains("Line one Line two" + new string('x', 239) + ".", errors[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("xxx" + new string('x', 239), errors[0], StringComparison.Ordinal);
+        Assert.DoesNotContain('\n', errors[0]);
+        Assert.True(_client.IsConnected);
+    }
+
+    /// <summary>
+    /// An endpoint that accepts the connection but never answers the handshake does not keep the client from Discord on the next endpoint.
+    /// </summary>
+    [Fact]
+    public async Task ASilentFirstEndpointDoesNotHideDiscordOnTheNextAsync()
+    {
+        _connector.EndpointCount = 3;
+        _connector.SilentEndpoints.Add(0);
+
+        await UpdateAsync(Content("A"));
+
+        Assert.True(_client.IsConnected);
+        Assert.Equal([0, 1], _connector.Endpoints);
+        Assert.Contains(_logger.Messages, static message => message.Contains("handshake failed", StringComparison.Ordinal));
     }
 
     /// <summary>

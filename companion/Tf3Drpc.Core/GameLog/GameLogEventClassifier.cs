@@ -126,13 +126,26 @@ internal static class GameLogEventClassifier
         return (parsed) ? build : null;
     }
 
+    private static string? ToPlainLineOrNull(string text)
+    {
+        string plain = TextUtils.ToPlainLine(text);
+
+        return (plain.Length is 0) ? null : plain;
+    }
+
     private static ModStatus? ParseStatus(string json)
     {
         try
         {
             ModStatus? status = JsonSerializer.Deserialize(json, JsonSourceGenContext.Default.ModStatus);
 
-            return (status is { Version: GameLogConstants.SupportedStatusVersion }) ? status : null;
+            if (status is not { Version: GameLogConstants.SupportedStatusVersion })
+                return null;
+
+            // Any mod can write the status line, so its free text reaches the presence as one plain line.
+            return (status.SaveName is string saveName)
+                ? status with { SaveName = ToPlainLineOrNull(saveName) }
+                : status;
         }
         catch (JsonException)
         {

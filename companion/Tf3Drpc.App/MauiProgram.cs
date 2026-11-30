@@ -92,6 +92,10 @@ internal static class MauiProgram
             FileLoggerOptions options = new()
             {
                 FormatLogFileName = static name => string.Format(CultureInfo.InvariantCulture, name, DateTime.Now),
+
+                // A day's log rolls over between two files of 5 MiB, so nothing written to the log can fill the disk.
+                FileSizeLimitBytes = AppConstants.LogFileSizeLimitBytes,
+                MaxRollingFiles = AppConstants.LogFilesPerDay,
                 HandleFileError = _ => ReportLogFileFailure(pathService)
             };
             FileLoggerProvider provider = new(template, options);

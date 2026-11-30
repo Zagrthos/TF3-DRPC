@@ -13,6 +13,38 @@ namespace Tf3Drpc.Core.Tests.Utilities;
 public sealed class TextUtilsTests
 {
     /// <summary>
+    /// Control characters are dropped, line breaks and runs of white space become one space, and the ends are trimmed.
+    /// </summary>
+    [Fact]
+    public void ToPlainLineDropsControlsAndJoinsWhiteSpace()
+        => Assert.Equal("Join discord.gg/example now", TextUtils.ToPlainLine(" \tJoin\r\ndiscord.gg/example\u0007  now\n"));
+
+    /// <summary>
+    /// Every direction control is dropped, so a text cannot be shown reversed.
+    /// </summary>
+    [Theory]
+    [InlineData('\u061C')]
+    [InlineData('\u200E')]
+    [InlineData('\u200F')]
+    [InlineData('\u202A')]
+    [InlineData('\u202E')]
+    [InlineData('\u2066')]
+    [InlineData('\u2069')]
+    public void ToPlainLineDropsDirectionControls(char control)
+        => Assert.Equal("gpj.evas", TextUtils.ToPlainLine(control + "gpj.evas" + control));
+
+    /// <summary>
+    /// The zero-width joiner of an emoji sequence and ordinary letters of any script stay.
+    /// </summary>
+    [Fact]
+    public void ToPlainLineKeepsEmojiJoinersAndLetters()
+    {
+        const string Text = "Bahnhof Süd \U0001F468\u200D\U0001F469\u200D\U0001F467 東京";
+
+        Assert.Equal(Text, TextUtils.ToPlainLine(Text));
+    }
+
+    /// <summary>
     /// A text shorter than the limit of 31 bytes is returned unchanged.
     /// </summary>
     [Fact]

@@ -25,6 +25,7 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
     private volatile bool _dead;
     private string? _activityNonce;
     private string? _rejectedNonce;
+    private int _loggedErrors;
     private bool _disposed;
 
     private DiscordIpcConnection(Stream stream, Action<int?, string?> onError, in TimeSpan writeTimeout)
@@ -274,7 +275,15 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
         if ((message.Nonce is string nonce) && string.Equals(nonce, Volatile.Read(ref _activityNonce), StringComparison.Ordinal))
             Volatile.Write(ref _rejectedNonce, nonce);
 
-        _onError(message.Data?.Code, message.Data?.Message);
+        // The peer chooses the text and how often it sends it, so the log takes a short, single-line excerpt of a few only.
+        if (_loggedErrors >= DiscordIpcConstants.MaxLoggedErrorsPerConnection)
+            return;
+
+        _loggedErrors++;
+        string? text = (message.Data?.Message is string raw)
+            ? TextUtils.CutToLength(TextUtils.ToPlainLine(raw), DiscordIpcConstants.MaxLoggedErrorLength)
+            : null;
+        _onError(message.Data?.Code, text);
     }
 
     #endregion Handshake and reading

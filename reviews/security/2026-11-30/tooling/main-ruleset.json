@@ -1,0 +1,44 @@
+{
+  "note": "Recorded on 2026-11-30 with: gh api repos/Zagrthos/TF3-DRPC/rulesets (one ruleset) and gh api repos/Zagrthos/TF3-DRPC/rulesets/26352588. Trimmed to the fields that say what is enforced.",
+  "rulesets": [
+    {
+      "id": 26352588,
+      "name": "CI on main",
+      "target": "branch",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": ["~DEFAULT_BRANCH"]
+        }
+      },
+      "rules": [
+        {
+          "type": "required_status_checks",
+          "parameters": {
+            "do_not_enforce_on_create": false,
+            "strict_required_status_checks_policy": false,
+            "required_status_checks": [
+              { "context": "Windows", "integration_id": 15368 },
+              { "context": "macOS", "integration_id": 15368 },
+              { "context": "Docs", "integration_id": 15368 }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "release": {
+    "note": "gh release view v0.1.0 --json isImmutable,isDraft",
+    "tagName": "v0.1.0",
+    "isDraft": false,
+    "isImmutable": true
+  },
+  "privateVulnerabilityReporting": { "enabled": true },
+  "notReadable": [
+    "code scanning alerts (HTTP 403)",
+    "Dependabot alerts (HTTP 403)",
+    "secret scanning alerts (HTTP 404)",
+    "Actions permissions and secrets (HTTP 403)"
+  ]
+}

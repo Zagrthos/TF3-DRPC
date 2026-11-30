@@ -23,6 +23,10 @@ internal static class AppConstants
 
     public const string LogFileExtension = ".log";
 
+    public const long LogFileSizeLimitBytes = 5 * 1024 * 1024;
+
+    public const int LogFilesPerDay = 2;
+
     public const string SettingsFileName = "settings.json";
 
     public const string WriteProbePrefix = ".write-test-";

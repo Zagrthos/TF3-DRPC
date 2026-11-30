@@ -28,6 +28,7 @@ The changes since `0.1.0` (the .NET 11 adoption in pull request #11) were built 
 - [ ] **Windows:** the [manual test](../50-testing/manual-test.md) with the release zip from CI, including the settings window's build label, the pickers, the preview and the custom templates.
 - [ ] **macOS:** the [manual test on a Mac](../50-testing/manual-test-macos.md) with the release zip from CI.
 - [ ] **Game process lookup on macOS:** with the game, `Process.TryGetProcessById` keeps finding it from the Mac Catalyst app while it runs, and its end is noticed ([Windows and macOS parity](../40-reference/platform-parity.md)).
+- [ ] **Discord connection with the owner check:** on Windows and on macOS, the app connects to the real Discord through `PipeOptions.CurrentUserOnly` and shows the presence; on Windows also with Discord started as administrator, the app refuses "Run as administrator", and with UAC off the app starts and connects ([Discord connection](../40-reference/companion/discord-connection.md#transport)).
 - [ ] The changelog's `0.1.1` heading carries the release date in place of "not released yet".
 
 ## Known limits

@@ -7,7 +7,7 @@ covers:
   - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
   - companion/Tf3Drpc.App/Platforms/**
   - companion/Tf3Drpc.App/Resources/Tray/**
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 ---
 
 # Companion app platform
@@ -31,6 +31,15 @@ What differs between Windows and macOS, and what is decided for each difference,
 - **Native AOT rules:** see [Native AOT](../../30-conventions/native-aot.md).
 - **Window:** [settings window](settings-window.md).
 - **One instance:** [single instance](single-instance.md).
+
+## Administrator rights
+
+The app needs no administrator rights, and on Windows the owner check of the Discord pipe compares the elevation too, so an app elevated on its own would not reach a normal Discord ([Discord connection](discord-connection.md#transport)).
+
+- **Windows:** `AdministratorUtils.ExitIfRunningAsAdministrator` runs first in the constructor of `WinUIApplication`.
+  When the token's elevation type is `TokenElevationTypeFull`, the token of "Run as administrator" under UAC, it shows the text `RunningWithAdministratorRights` in the system's language in a `MessageBoxW` and ends the process.
+  The default type, which every program has with UAC off or on the built-in Administrator account, passes: Discord then has full rights too, so the owner check still matches, and blocking would lock these players out.
+- **macOS:** `Program.Main` refuses root (`Environment.IsPrivilegedProcess`): it writes the same text to standard error and returns before UIKit starts, because there is no window yet to show it in.
 
 ## Release zip
 
