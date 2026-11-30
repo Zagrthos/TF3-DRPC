@@ -123,9 +123,9 @@ internal abstract class PathServiceBase : IPathService
 
         for (int i = 0; i < libraries.Count; i++)
         {
-            string apps = Path.Combine(libraries[i], AppConstants.SteamAppsFolderName);
-            string manifest = Path.Combine(apps, AppConstants.SteamAppManifestPrefix + AppConstants.GameSteamAppId + AppConstants.SteamAppManifestExtension);
-            string game = Path.Combine(apps, AppConstants.SteamCommonFolderName, AppConstants.GameFolderName);
+            string apps = Path.Join(libraries[i], AppConstants.SteamAppsFolderName);
+            string manifest = Path.Join(apps, AppConstants.SteamAppManifestPrefix + AppConstants.GameSteamAppId + AppConstants.SteamAppManifestExtension);
+            string game = Path.Join(apps, AppConstants.SteamCommonFolderName, AppConstants.GameFolderName);
 
             if (File.Exists(manifest) && Directory.Exists(game))
                 candidates.Add(game);
@@ -137,7 +137,7 @@ internal abstract class PathServiceBase : IPathService
     // The folders of Steam's library list as full paths; a file that is missing, too large or unreadable gives no library.
     private static List<string> ReadLibraryPaths(string steam)
     {
-        string file = Path.Combine(steam, AppConstants.SteamAppsFolderName, AppConstants.SteamLibraryFoldersFileName);
+        string file = Path.Join(steam, AppConstants.SteamAppsFolderName, AppConstants.SteamLibraryFoldersFileName);
         List<string> libraries = [];
 
         try
@@ -193,7 +193,7 @@ internal abstract class PathServiceBase : IPathService
 
     private static string? FindUserDataDirectory(string steam, in DateTime utcNow)
     {
-        string root = Path.Combine(steam, AppConstants.SteamUserDataFolderName);
+        string root = Path.Join(steam, AppConstants.SteamUserDataFolderName);
         List<UserDataCandidateStruct> candidates = [];
 
         try
