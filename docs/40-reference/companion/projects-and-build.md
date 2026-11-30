@@ -15,7 +15,7 @@ covers:
   - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
   - companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj
   - companion/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj
-last-reviewed: 2026-11-16
+last-reviewed: 2026-11-30
 ---
 
 # Projects and build setup

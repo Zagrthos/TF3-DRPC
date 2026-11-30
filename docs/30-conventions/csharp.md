@@ -8,7 +8,7 @@ covers:
   - companion/.editorconfig
   - companion/Analyzers.globalconfig
   - companion/Directory.Build.props
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 ---
 
 # C# style

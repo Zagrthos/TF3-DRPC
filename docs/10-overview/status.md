@@ -3,7 +3,7 @@ title: Project status
 type: explanation
 audience: [player, contributor, maintainer, agent]
 area: [mod, app, docs]
-last-reviewed: 2026-11-15
+last-reviewed: 2026-11-30
 ---
 
 # Project status
@@ -15,9 +15,20 @@ Reference documents describe the current behaviour only; plans and open work liv
 
 - The mod and the companion app are done on Windows and macOS and tested end to end with the game and Discord.
 - The first release, app `0.1.0` and mod revision 1, is public: the app on GitHub, unsigned, and the mod on mod.io.
-- The app is built on .NET 11 GA; the next release brings it to players ([CHANGELOG.md](../../CHANGELOG.md)).
+- The app is built on .NET 11 GA; the next release, app `0.1.1`, brings it to players ([CHANGELOG.md](../../CHANGELOG.md)).
 - The macOS app is experimental and runs on Apple silicon with macOS 26 or later.
 - The app's own texts in the 12 languages other than English are machine-translated and wait for a check by native speakers.
+
+## Before the next release
+
+`VersionPrefix` is `0.1.1` already, so the zips that CI keeps from `main` are the release candidates.
+The changes since `0.1.0` (the .NET 11 adoption in pull request #11) were built and unit-tested on both platforms, but run with the game and Discord only on Windows and only to the main menu.
+`0.1.1` is tagged once these are done:
+
+- [ ] **Windows:** the [manual test](../50-testing/manual-test.md) with the release zip from CI, including the settings window's build label, the pickers, the preview and the custom templates.
+- [ ] **macOS:** the [manual test on a Mac](../50-testing/manual-test-macos.md) with the release zip from CI.
+- [ ] **Game process lookup on macOS:** with the game, `Process.TryGetProcessById` keeps finding it from the Mac Catalyst app while it runs, and its end is noticed ([Windows and macOS parity](../40-reference/platform-parity.md)).
+- [ ] The changelog's `0.1.1` heading carries the release date in place of "not released yet".
 
 ## Known limits
 
@@ -39,4 +50,3 @@ When an issue is opened, its item here is replaced by a link to it.
 - **Translation checks** (`area-translations`): the app's own texts in 12 languages, the translocation text included (DeepL, 2026-10-20), checked by native speakers; each language ships once its check is done, independent of a release.
 - **CI image** (`area-tools`): move macOS from the `xcode-27` preview image to a regular image once one has Xcode 27.2.
 - **Pinned actions** (`area-tools`): raise the commit-pinned actions from time to time.
-- **Game process lookup on macOS** (`area-macos`): check with the game that `Process.TryGetProcessById` keeps finding it from the Mac Catalyst app while it runs, and that its end is noticed ([Windows and macOS parity](../40-reference/platform-parity.md)).
