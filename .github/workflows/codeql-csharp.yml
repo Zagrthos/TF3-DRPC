@@ -78,7 +78,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: companion/global.json
 
@@ -90,7 +90,7 @@ jobs:
         run: dotnet restore Tf3Drpc.App/Tf3Drpc.App.csproj
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@1fc58d04a4d4374f921bdac573c3811c240f9c26 # v4.39.2
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           config-file: ./.github/codeql/codeql-config.yml
           languages: csharp
@@ -102,7 +102,7 @@ jobs:
         run: dotnet build Tf3Drpc.App/Tf3Drpc.App.csproj -c Release --no-restore --no-incremental
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@1fc58d04a4d4374f921bdac573c3811c240f9c26 # v4.39.2
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:csharp/os:${{ matrix.name }}
           output: sarif-results
@@ -116,7 +116,7 @@ jobs:
           output: sarif-results/csharp.sarif
 
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@1fc58d04a4d4374f921bdac573c3811c240f9c26 # v4.39.2
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: sarif-results/csharp.sarif
           category: /language:csharp/os:${{ matrix.name }}
