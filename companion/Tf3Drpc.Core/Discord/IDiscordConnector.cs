@@ -5,12 +5,17 @@ using System.Threading.Tasks;
 namespace Tf3Drpc.Core.Discord;
 
 /// <summary>
-/// Opens a duplex stream to the running Discord client.
+/// Opens a duplex stream to one of the endpoints of the running Discord client.
 /// </summary>
 internal interface IDiscordConnector
 {
     /// <summary>
-    /// Returns a connected stream, or <see langword="null"/> if Discord is not running.
+    /// Gets the number of endpoints, tried from 0 upwards.
     /// </summary>
-    ValueTask<Stream?> ConnectAsync(CancellationToken cancellationToken);
+    int EndpointCount { get; }
+
+    /// <summary>
+    /// Returns a connected stream to the endpoint, or <see langword="null"/> if nothing of the current user listens there.
+    /// </summary>
+    ValueTask<Stream?> ConnectAsync(int endpoint, CancellationToken cancellationToken);
 }

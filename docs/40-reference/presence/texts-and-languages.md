@@ -8,7 +8,7 @@ covers:
   - companion/Tf3Drpc.Core/Languages/**
   - companion/Tf3Drpc.Core/Translation/**
   - companion/Tf3Drpc.Core/Enums/OwnText.cs
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 ---
 
 # Texts and languages
@@ -59,7 +59,7 @@ Month names and numbers come from `CultureInfo` for the chosen language (`de` â†
 Shipped as `.resx` in all 13 languages (`Tf3Drpc.Core/Resources/Texts*.resx`, keys in the `OwnText` enum), ideally checked by native speakers:
 
 - The presence and the tray / menu bar: "Starting the game", "In the main menu", "Playing", "In game", "Language", "Same as the game", "Settingsâ€¦", "Exit".
-- The settings window: "Transport Fever 3 isn't running", "Connected to Discord", "Not connected to Discord", the "can't write to its folder" warning, the "can't write its log file" warning, the macOS warning that the app runs from a hidden temporary copy (App Translocation), "Theme" with "Same as the system", "Light mode" and "Dark mode", "Status appearance" and the preset names ("Career", "Network", "Era", "Alternating", "Minimal", "Custom").
+- The settings window: "Transport Fever 3 isn't running", "Connected to Discord", "Not connected to Discord", the "can't write to its folder" warning, the "can't write its log file" warning, the macOS warning that the app runs from a hidden temporary copy (App Translocation), the notice that the app doesn't run with administrator rights, "Theme" with "Same as the system", "Light mode" and "Dark mode", "Status appearance" and the preset names ("Career", "Network", "Era", "Alternating", "Minimal", "Custom").
 - The custom templates and the preview: "First line", "Second line", "Image tooltip", "Placeholders", an explanation for each placeholder, the note on personal data, "Preview", "Example values".
 - The store button: its label "Get Transport Fever 3", the check box "Show a button to the Steam store", and the hint that others see it below the status but the player doesn't.
 

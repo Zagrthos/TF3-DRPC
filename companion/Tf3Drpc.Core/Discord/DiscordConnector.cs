@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.IO.Pipes;
 using System.Net.Sockets;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,38 +11,44 @@ using Tf3Drpc.Core.Constants;
 namespace Tf3Drpc.Core.Discord;
 
 /// <summary>
-/// Connects to Discord through a named pipe on Windows and a Unix socket elsewhere.
+/// Connects to Discord through a named pipe on Windows and a Unix socket elsewhere, both only when the current user owns them.
 /// </summary>
-internal sealed class DiscordConnector : IDiscordConnector
+/// <param name="socketDirectory">The folder of the Unix sockets; <see langword="null"/> for the one Discord uses.</param>
+internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscordConnector
 {
     private const string PipeDirectoryPrefix = @"\\.\pipe\";
+    private readonly string? _socketDirectory = socketDirectory;
 
     /// <inheritdoc/>
-    public async ValueTask<Stream?> ConnectAsync(CancellationToken cancellationToken)
+    public int EndpointCount
+        => DiscordIpcConstants.EndpointCount;
+
+    /// <inheritdoc/>
+    public async ValueTask<Stream?> ConnectAsync(int endpoint, CancellationToken cancellationToken)
     {
-        for (int index = 0; index is < DiscordIpcConstants.EndpointCount; index++)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
+        cancellationToken.ThrowIfCancellationRequested();
 
-            string name = DiscordIpcConstants.EndpointPrefix + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            Stream? stream = (OperatingSystem.IsWindows())
-                ? await TryConnectPipeAsync(name, cancellationToken)
-                : await TryConnectSocketAsync(name, cancellationToken);
+        string name = DiscordIpcConstants.EndpointPrefix + endpoint.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-            if (stream is not null)
-                return stream;
-        }
+        // An absolute path makes the pipe client connect to that Unix socket.
+        string pipeName = (OperatingSystem.IsWindows()) ? name : Path.Join(_socketDirectory ?? GetSocketDirectory(), name);
 
-        return null;
-    }
+        // Connecting to an endpoint that does not exist waits for the whole timeout, so skip it.
+        string existencePath = (OperatingSystem.IsWindows()) ? (PipeDirectoryPrefix + name) : pipeName;
 
-    private static async Task<Stream?> TryConnectPipeAsync(string name, CancellationToken cancellationToken)
-    {
-        // Connecting to a pipe that does not exist waits for the whole timeout, so skip it.
-        if (!File.Exists(PipeDirectoryPrefix + name))
+        if (!File.Exists(existencePath))
             return null;
 
-        NamedPipeClientStream pipe = new(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
+        // CurrentUserOnly refuses an endpoint that another account owns, and Identification keeps its owner from
+        // impersonating the user.
+        NamedPipeClientStream pipe = new(
+            ".",
+            pipeName,
+            PipeDirection.InOut,
+            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly,
+            TokenImpersonationLevel.Identification,
+            HandleInheritability.None
+        );
 
         try
         {
@@ -63,34 +70,7 @@ internal sealed class DiscordConnector : IDiscordConnector
         }
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The socket is owned by the returned NetworkStream or disposed on failure.")]
-    private static async Task<Stream?> TryConnectSocketAsync(string name, CancellationToken cancellationToken)
-    {
-        Socket socket = new(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-
-        try
-        {
-            string path = System.IO.Path.Combine(GetSocketDirectory(), name);
-            using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(DiscordIpcConstants.ConnectTimeoutMilliseconds);
-            await socket.ConnectAsync(new UnixDomainSocketEndPoint(path), timeout.Token);
-
-            return new NetworkStream(socket, ownsSocket: true);
-        }
-        catch (Exception exception) when (IsConnectFailure(exception) && !cancellationToken.IsCancellationRequested)
-        {
-            socket.Dispose();
-
-            return null;
-        }
-        catch (OperationCanceledException)
-        {
-            socket.Dispose();
-
-            throw;
-        }
-    }
-
+    // A variable counts only with an absolute path; a relative one would depend on the working directory.
     private static string GetSocketDirectory()
     {
         string[] variables = ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"];
@@ -99,7 +79,7 @@ internal sealed class DiscordConnector : IDiscordConnector
         {
             string? value = Environment.GetEnvironmentVariable(variables[i]);
 
-            if (!string.IsNullOrEmpty(value))
+            if (!string.IsNullOrEmpty(value) && Path.IsPathFullyQualified(value))
                 return value;
         }
 

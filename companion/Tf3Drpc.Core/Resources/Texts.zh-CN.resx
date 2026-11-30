@@ -162,4 +162,7 @@
   <data name="ThemeDark" xml:space="preserve">
     <value>深色模式</value>
   </data>
+  <data name="RunningWithAdministratorRights" xml:space="preserve">
+    <value>TF3-DRPC 不能以管理员权限运行。请以普通用户身份重新启动它，不要使用管理员权限。</value>
+  </data>
 </root>

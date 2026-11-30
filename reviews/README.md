@@ -15,3 +15,4 @@ The `review.py` harnesses of the mod reviews assert the behaviour as it was befo
 | 2026-10-15 | mod | F1–F4 | [mod/2026-10-15/](mod/2026-10-15/README.md) |
 | 2026-10-16 | mod | R1–R2 | [mod/2026-10-16/](mod/2026-10-16/findings.md) |
 | 2026-10-17 | mod | R1, O1–O3 | [mod/2026-10-17/](mod/2026-10-17/README.md) |
+| 2026-11-30 | security | S01–S10 | [security/2026-11-30/](security/2026-11-30/README.md) |

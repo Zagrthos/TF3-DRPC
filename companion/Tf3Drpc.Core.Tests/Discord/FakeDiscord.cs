@@ -314,6 +314,15 @@ internal sealed class FakeConnector(CancellationToken cancellationToken) : IDisc
 
     public bool Available { get; set; } = true;
 
+    public int EndpointCount { get; set; } = 1;
+
+    /// <summary>
+    /// Gets the endpoints that accept the connection but never answer the handshake.
+    /// </summary>
+    public HashSet<int> SilentEndpoints { get; } = [];
+
+    public List<int> Endpoints { get; } = [];
+
     public HandshakeReply Reply { get; set; } = HandshakeReply.Ready;
 
     public int Calls { get; private set; }
@@ -332,9 +341,12 @@ internal sealed class FakeConnector(CancellationToken cancellationToken) : IDisc
         => Servers[^1];
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The client owns its stream and the fake server ends live as long as the test.")]
-    public ValueTask<Stream?> ConnectAsync(CancellationToken cancellationToken)
+    public ValueTask<Stream?> ConnectAsync(int endpoint, CancellationToken cancellationToken)
     {
-        Calls++;
+        if (endpoint is 0)
+            Calls++;
+
+        Endpoints.Add(endpoint);
 
         if (!Available)
             return ValueTask.FromResult<Stream?>(null);
@@ -345,7 +357,8 @@ internal sealed class FakeConnector(CancellationToken cancellationToken) : IDisc
         PipeStream serverStream = new(toServer, toClient);
         FakeServer server = new(toServer, serverStream);
         Servers.Add(server);
-        _ = Task.Run(() => RespondToHandshakeAsync(server), CancellationToken.None);
+        HandshakeReply reply = (SilentEndpoints.Contains(endpoint)) ? HandshakeReply.Silent : Reply;
+        _ = Task.Run(() => RespondToHandshakeAsync(server, reply), CancellationToken.None);
 
         if (!UseStallableStreams)
             return ValueTask.FromResult<Stream?>(client);
@@ -375,12 +388,12 @@ internal sealed class FakeConnector(CancellationToken cancellationToken) : IDisc
         }
     }
 
-    private async Task RespondToHandshakeAsync(FakeServer server)
+    private async Task RespondToHandshakeAsync(FakeServer server, HandshakeReply reply)
     {
         ReceivedFrame frame = await server.ReadFrameAsync(_cancellationToken);
         server.HandshakeBytes = DiscordFrameUtils.Encode(frame.Opcode, frame.Payload);
 
-        switch (Reply)
+        switch (reply)
         {
             case HandshakeReply.Ready:
                 await server.SendReadyAsync();

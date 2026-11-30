@@ -129,23 +129,10 @@ internal sealed class DiscordPresenceClient(
             return;
 
         _lastConnectTimestamp = _timeProvider.GetTimestamp();
-        Stream? stream = await _connector.ConnectAsync(cancellationToken);
-
-        if (stream is null)
-        {
-            _logger.DiscordNotAvailable();
-
-            return;
-        }
-
-        DiscordIpcConnection? connection = await DiscordIpcConnection.OpenAsync(stream, _logger.DiscordError, _readyTimeout, _writeTimeout, cancellationToken);
+        DiscordIpcConnection? connection = await OpenFirstEndpointAsync(cancellationToken);
 
         if (connection is null)
-        {
-            _logger.DiscordHandshakeFailed();
-
             return;
-        }
 
         _connection = connection;
         _lastSent = null;
@@ -153,6 +140,33 @@ internal sealed class DiscordPresenceClient(
         ResetRejections();
         _lastSendTimestamp = null;
         _logger.DiscordConnected();
+    }
+
+    // An endpoint that accepts the connection but fails the handshake (a hung client) must not hide Discord on a later one.
+    private async Task<DiscordIpcConnection?> OpenFirstEndpointAsync(CancellationToken cancellationToken)
+    {
+        bool found = false;
+
+        for (int endpoint = 0; endpoint < _connector.EndpointCount; endpoint++)
+        {
+            Stream? stream = await _connector.ConnectAsync(endpoint, cancellationToken);
+
+            if (stream is null)
+                continue;
+
+            found = true;
+            DiscordIpcConnection? connection = await DiscordIpcConnection.OpenAsync(stream, _logger.DiscordError, _readyTimeout, _writeTimeout, cancellationToken);
+
+            if (connection is not null)
+                return connection;
+
+            _logger.DiscordHandshakeFailed();
+        }
+
+        if (!found)
+            _logger.DiscordNotAvailable();
+
+        return null;
     }
 
     #endregion Connection handling

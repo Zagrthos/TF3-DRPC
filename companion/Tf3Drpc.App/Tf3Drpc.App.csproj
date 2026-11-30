@@ -27,6 +27,7 @@
 
   <!-- Windows Platform Needings -->
   <PropertyGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'">
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- [LibraryImport] for the Windows API -->
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <!-- The optimised AOT publish skips PrepareForRun, where the MSIX tooling of the Windows App SDK writes the .pri of an

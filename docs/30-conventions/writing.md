@@ -5,7 +5,7 @@ audience: [contributor, agent]
 area: [docs, translations]
 covers:
   - companion/Tf3Drpc.Core/Resources/Texts.resx
-last-reviewed: 2026-11-10
+last-reviewed: 2026-11-30
 ---
 
 # Written content
