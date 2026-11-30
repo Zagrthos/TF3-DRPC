@@ -45,8 +45,8 @@ internal static partial class AdministratorUtils
     {
         using WindowsIdentity current = WindowsIdentity.GetCurrent();
 
-        return GetTokenInformation(current.AccessToken, TokenElevationTypeClass, out int elevationType, TokenElevationTypeBytes, out _)
-            && (elevationType is TokenElevationTypeFull);
+        return GetTokenInformation(current.AccessToken, TokenElevationTypeClass, out int elevationType, TokenElevationTypeBytes, out _) &&
+            (elevationType is TokenElevationTypeFull);
     }
 
     [LibraryImport("user32.dll", EntryPoint = "MessageBoxW", StringMarshalling = StringMarshalling.Utf16)]
