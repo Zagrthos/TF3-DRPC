@@ -6,7 +6,7 @@ area: [app, mod, discord, windows]
 covers:
   - tools/install-mod.ps1
   - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 ---
 
 # Test by hand on Windows
@@ -107,6 +107,8 @@ grep -n -E "Game is ready|\[drpc|Game is stopped" "$L" | cut -c1-200  # status c
 - **Accessible names:** with the settings window open, `winapp ui inspect -a <pid> --interactive` (WinApp CLI 0.7) lists the pickers, the template entries, the store check box and Exit with their names ("Design", "Sprache", "Statusanzeige", "Erste Zeile", …), not empty.
   On macOS read `AXDescription` of the window's controls through the Accessibility API; a control scrolled out of view takes `AXPress` only after `AXScrollToVisible`, as VoiceOver does.
 - **Minimum window with long texts:** set all three custom templates to 150 characters and make the window as small as it goes (400 × 500); the preview lines end in "…" after two lines, and the pickers and Exit stay on screen.
+- **Administrator rights:** right-click `TF3-DRPC.exe` and choose **Run as administrator**; a warning in the system's language says the app doesn't run with administrator rights, and after OK no process and no tray icon is left.
+  With Discord started as administrator and the app started normally, the app shows that it isn't connected, because the owner check skips the elevated pipe.
 - **Discord quitting and starting:** quit Discord while a game runs.
   The app logs one `DiscordConnectionLost` warning and shows that it isn't connected, with no warning repeated after it; start Discord again and the app connects within about 15 s and sends the presence again.
 - **Screen reader:** start Narrator (Ctrl+Win+Enter), bring the settings window to the front and press Tab through it; Narrator speaks each control's name ("Design", "Sprache", "Statusanzeige", "Erste Zeile", …, "Beenden").

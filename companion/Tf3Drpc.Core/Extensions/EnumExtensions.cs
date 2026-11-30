@@ -63,6 +63,7 @@ internal static class EnumExtensions
                 OwnText.ThemeSystem => nameof(Texts.ThemeSystem),
                 OwnText.ThemeLight => nameof(Texts.ThemeLight),
                 OwnText.ThemeDark => nameof(Texts.ThemeDark),
+                OwnText.RunningWithAdministratorRights => nameof(Texts.RunningWithAdministratorRights),
                 _ => string.Empty
             };
     }

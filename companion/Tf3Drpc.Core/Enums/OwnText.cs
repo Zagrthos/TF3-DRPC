@@ -253,5 +253,10 @@ internal enum OwnText
     /// <summary>
     /// The own text for theme dark.
     /// </summary>
-    ThemeDark
+    ThemeDark,
+
+    /// <summary>
+    /// The own text for running with administrator rights, which the app refuses.
+    /// </summary>
+    RunningWithAdministratorRights
 }

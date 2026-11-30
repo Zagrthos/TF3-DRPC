@@ -162,4 +162,7 @@
   <data name="ThemeDark" xml:space="preserve">
     <value>Donkere modus</value>
   </data>
+  <data name="RunningWithAdministratorRights" xml:space="preserve">
+    <value>TF3-DRPC draait niet met beheerdersrechten. Start het opnieuw als normale gebruiker, zonder beheerdersrechten.</value>
+  </data>
 </root>

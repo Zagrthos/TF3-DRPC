@@ -162,4 +162,7 @@
   <data name="ThemeDark" xml:space="preserve">
     <value>Темный режим</value>
   </data>
+  <data name="RunningWithAdministratorRights" xml:space="preserve">
+    <value>TF3-DRPC не работает с правами администратора. Запустите его снова как обычный пользователь, без прав администратора.</value>
+  </data>
 </root>

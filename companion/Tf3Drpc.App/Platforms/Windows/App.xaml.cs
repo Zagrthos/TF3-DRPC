@@ -16,7 +16,10 @@ public sealed partial class WinUIApplication : MauiWinUIApplication
     /// Creates the application and loads its XAML.
     /// </summary>
     public WinUIApplication()
-        => InitializeComponent();
+    {
+        AdministratorUtils.ExitIfRunningAsAdministrator();
+        InitializeComponent();
+    }
 
     /// <inheritdoc/>
     protected override MauiApp CreateMauiApp()

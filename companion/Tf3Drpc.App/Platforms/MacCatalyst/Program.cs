@@ -1,3 +1,9 @@
+using System;
+using System.Globalization;
+
+using Tf3Drpc.Core.Enums;
+using Tf3Drpc.Core.Resources;
+
 using UIKit;
 
 namespace Tf3Drpc.App.Platforms.MacCatalyst;
@@ -9,6 +15,14 @@ internal static class Program
 {
     private static void Main(string[] args)
     {
+        // The app gains nothing as root, and before UIKit starts there is no window to explain it in.
+        if (Environment.IsPrivilegedProcess)
+        {
+            Console.Error.WriteLine(OwnTexts.Get(OwnText.RunningWithAdministratorRights, CultureInfo.CurrentUICulture));
+
+            return;
+        }
+
         if (MacSingleInstanceService.HandOverToRunningInstance())
             return;
 
