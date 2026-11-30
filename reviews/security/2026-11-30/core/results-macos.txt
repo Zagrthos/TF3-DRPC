@@ -1,0 +1,36 @@
+S02_AnyListenerOnTheSocketPath_ReceivesTheHandshakeAndThePresenceAsync [OUTPUT] socket directory: <scratch>/sr2e5d8297
+S02_AnyListenerOnTheSocketPath_ReceivesTheHandshakeAndThePresenceAsync [OUTPUT] impostor received handshake: {"v":1,"client_id":"1559680023458484244"}
+S02_AnyListenerOnTheSocketPath_ReceivesTheHandshakeAndThePresenceAsync [OUTPUT] impostor received activity:  {"cmd":"SET_ACTIVITY","nonce":"<guid>","args":{"pid":<pid>,"activity":{"details":"My private savegame","state":"$15.6M","assets":{"large_image":"cover","large_text":"Transport Fever 3"},"instance":false}}}
+S02Fix_ThePipeClient_TakesAnAbsoluteSocketPathAndChecksTheUserAsync [OUTPUT] same user: connected, sent 7, received 42
+S02Fix_ThePipeClient_TakesAnAbsoluteSocketPathAndChecksTheUserAsync [OUTPUT] missing socket: TimeoutException after about 300 ms
+S09_ErrorFramesOfThePeer_AreLoggedWithoutALimitAsync [OUTPUT] error frames sent: 300, warnings logged: 300, characters logged: 18024600
+S09_ErrorFramesOfThePeer_AreLoggedWithoutALimitAsync [OUTPUT] line break of the peer kept in the log message: True
+S09_ErrorFramesOfThePeer_AreLoggedWithoutALimitAsync [OUTPUT] still connected: True
+S04_AProcessWithoutAStartTime_ShowsThePreviousSessionAsync [OUTPUT] start time known:   state Starting, save <none>
+S04_AProcessWithoutAStartTime_ShowsThePreviousSessionAsync [OUTPUT] start time unknown: state Playing, save YesterdaysSave, year 1925
+S03_TheSaveName_ReachesThePresenceWithControlAndFormattingCharacters [OUTPUT] details: <U+202E>gpj.evas<U+202C><U+000A>Join discord.gg/example<U+0007><U+200B>
+S03_TheSaveName_ReachesThePresenceWithControlAndFormattingCharacters [OUTPUT] state:   <U+202E>gpj.evas<U+202C><U+000A>Join discord.gg/example<U+0007><U+200B>
+S03_TheSaveName_ReachesThePresenceWithControlAndFormattingCharacters [OUTPUT] hover:   <U+202E>gpj.evas<U+202C><U+000A>Join discord.gg/example<U+0007><U+200B>
+S03_TheSaveName_ReachesThePresenceWithControlAndFormattingCharacters [OUTPUT] sent to Discord: {"cmd":"SET_ACTIVITY","nonce":"nonce","args":{"pid":<pid>,"activity":{"details":"\u202Egpj.evas\u202C\nJoin discord.gg/example\u0007\u200B","state":"\u202Egpj.evas\u202C\nJoin discord.gg/example\u0007\u200B","assets":{"large_image":"cover","large_text":"\u202Egpj.evas\u202C\nJoin discord.gg/example\u0007\u200B"},"instance":false}}}
+S04_AProcessOfAnotherAccount_IsFoundByNameWithoutAStartTime [OUTPUT] processes found by the name launchd: 1
+S04_AProcessOfAnotherAccount_IsFoundByNameWithoutAStartTime [OUTPUT] process 1: start time not readable (Win32Exception), path /sbin/launchd
+S03_AStatusLineFromAnyThreadAndCategory_IsAccepted [OUTPUT] [2026-11-29 20:15:25Z - MESSAGE  - Main Thread      - Main           ]  -> details: Free text from another mod
+S03_AStatusLineFromAnyThreadAndCategory_IsAccepted [OUTPUT] [2026-11-29 20:15:25Z - MESSAGE  - Simulation Threa - SomeOtherMod   ]  -> details: Free text from another mod
+S03_AStatusLineFromAnyThreadAndCategory_IsAccepted [OUTPUT] [2026-11-29 20:15:25Z - WARNING  - xxxxxxxxxxxxxxxx - yyyyyyyyyyyyyyy]  -> details: Free text from another mod
+S03_AStatusLineFromAnyThreadAndCategory_IsAccepted [OUTPUT] [2026-11-29 20:15:25Z - ERROR    - Load Game Pool 2 - Vulkan         ]  -> details: Free text from another mod
+S02_WithoutDirectoryVariables_TheSocketIsLookedUpInTmp [OUTPUT] socket directory without the variables: /tmp
+S02_WithoutDirectoryVariables_TheSocketIsLookedUpInTmp [OUTPUT] mode of that directory: OtherExecute, OtherWrite, OtherRead, GroupExecute, GroupWrite, GroupRead, UserExecute, UserWrite, UserRead, StickyBit
+S05_TheAppLog_CarriesTheUserFolderAndTheSteamAccountAsync [OUTPUT] Information: The game started. Executable: /Users/<name>/Library/Application Support/Steam/steamapps/common/Transport Fever 3/TransportFever3.
+S05_TheAppLog_CarriesTheUserFolderAndTheSteamAccountAsync [OUTPUT] Information: Game paths: log /Users/<name>/Library/Application Support/Steam/userdata/123456789/3493540/local/crash_dump/stdout.txt, profile /Users/<name>/Library/Application Support/Steam/userdata/123456789/3493540/local/profile.lua, game folder /Users/<name>/Library/Application Support/Steam/steamapps/common/Transport Fever 3.
+S05_TheAppLog_CarriesTheUserFolderAndTheSteamAccountAsync [OUTPUT] Information: Game state: Starting, mission (null).
+S04_TheFolderOfTheNamedProcess_WordsThePresence [OUTPUT] details with the default preset: Text chosen by the owner of the decoy
+S04_TheFolderOfTheNamedProcess_WordsThePresence [OUTPUT] state with the default preset:   March 1925 · more of it
+S10_ASilentListenerOnTheFirstEndpoint_KeepsTheAppFromTheSecondAsync [OUTPUT] attempt 1: connected False, real Discord reached False
+S10_ASilentListenerOnTheFirstEndpoint_KeepsTheAppFromTheSecondAsync [OUTPUT] attempt 2: connected False, real Discord reached False
+S10_ASilentListenerOnTheFirstEndpoint_KeepsTheAppFromTheSecondAsync [OUTPUT] attempt 3: connected False, real Discord reached False
+S10_ASilentListenerOnTheFirstEndpoint_KeepsTheAppFromTheSecondAsync [OUTPUT] attempt 4: connected False, real Discord reached False
+S06_SavingTheSettings_WritesThroughAPlantedLink [OUTPUT] saved: True
+S06_SavingTheSettings_WritesThroughAPlantedLink [OUTPUT] victim file now starts with: {<U+000A>  "language": "game",<U+000A>  "preset": "car
+S06_SavingTheSettings_WritesThroughAPlantedLink [OUTPUT] settings.json is a link: True
+=== TEST EXECUTION SUMMARY ===
+Tf3Drpc.Core.Tests  Total: 12, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 1,992s
