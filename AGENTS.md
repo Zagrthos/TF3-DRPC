@@ -16,6 +16,7 @@ When the code and a document disagree, inspect the code and correct the document
 - The app writes only into its `DATA/` folder ([portable app](docs/30-conventions/portable-app.md)).
 - The mod reads every game value inside its own `pcall` and calls only the documented TF3 API ([Lua style](docs/30-conventions/lua.md)).
 - Everything in the repository is public: placeholders for local paths, no personal or machine details ([SECURITY.md](SECURITY.md#keeping-personal-data-out)).
+- Security reviews, vulnerability details and their reproductions stay out of the repository, its commits and its pull requests; ask the maintainer before anything of the kind is published ([SECURITY.md](SECURITY.md#security-reviews)).
 - Prose, documents and commit messages are in British English ([written content](docs/30-conventions/writing.md)).
 - Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer for an AI model and no "Generated with" line ([commits and pull requests](docs/20-development/git-workflow.md)).
 - The commit or pull request names what wasn't verified, for example the other platform.
