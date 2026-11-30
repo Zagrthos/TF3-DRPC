@@ -24,7 +24,7 @@ The decision for the own client is [0010](../../70-decisions/0010-own-source-gen
 
 ## Transport
 
-- **Endpoint:** Windows named pipe `\\.\pipe\discord-ipc-0` … `-9`; macOS Unix socket `discord-ipc-0` … `-9` in the first folder of `XDG_RUNTIME_DIR`, `TMPDIR`, `TMP` and `TEMP` that is set, otherwise `/tmp`, the order Discord uses.
+- **Endpoint:** Windows named pipe `\\.\pipe\discord-ipc-0` … `-9`; macOS Unix socket `discord-ipc-0` … `-9` in the first folder of `XDG_RUNTIME_DIR`, `TMPDIR`, `TMP` and `TEMP` that is set to an absolute path, otherwise `/tmp`, the order Discord uses.
 - **Owner check:** the app connects only to an endpoint that belongs to the current user (`PipeOptions.CurrentUserOnly`), and with `TokenImpersonationLevel.Identification`, so the owner of a pipe can't act with the user's rights.
   A pipe or socket that another account created first is skipped like a missing one ([security review S01, S02](../../../reviews/security/2026-11-30/findings.md)).
 - **Endpoint order:** the app tries `0` to `9` and takes the first endpoint that completes the handshake; one that accepts the connection but fails the handshake, such as a hung client, doesn't hide Discord on a later number.
