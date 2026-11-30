@@ -1,0 +1,21 @@
+# Keeps the pinned actions and the NuGet packages current. Each ecosystem opens one grouped pull
+# request a week; CI and the docs gate check it like any other. Dependabot keeps actions pinned to
+# a commit and updates the version comment next to the hash. The CodeQL packs in
+# .github/codeql/codeql-config.yml and the SDK in companion/global.json are raised by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: nuget
+    directory: /companion
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns: ['*']

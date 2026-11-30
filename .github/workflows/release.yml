@@ -7,7 +7,8 @@
 # changed or deleted, and its tag name can't be used again. So the release is built as a draft,
 # its files are compared with the built ones, and only then is it published; after that the
 # workflow checks GitHub's attestation of the release and of every file. A mistake found after
-# publishing needs a new version.
+# publishing needs a new version. A job of its own signs a build provenance attestation for both
+# zips (which workflow and commit built them) before the release job may start.
 name: Release
 
 on:
@@ -123,9 +124,30 @@ jobs:
           path: artifacts/*.zip
           if-no-files-found: error
 
+  # Kept apart from the build, so the jobs that run the build never hold id-token or attestations
+  # write.
+  provenance:
+    name: Attest the build provenance
+    needs: [build]
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: TF3-DRPC-*
+          path: dist
+          merge-multiple: true
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.zip
+
   release:
     name: Publish the release
-    needs: [check, build]
+    needs: [check, build, provenance]
     runs-on: ubuntu-slim
     permissions:
       contents: write

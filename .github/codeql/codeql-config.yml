@@ -1,12 +1,14 @@
 # Shared by every codeql-*.yml workflow.
 name: "TF3-DRPC CodeQL config"
 
-# The GitHub Security Lab's extra C# queries and models, on top of the standard suite.
+# The GitHub Security Lab's extra C# queries and models, on top of the standard suite. Pinned, so
+# the analysis that guards main changes only through a reviewed commit (Dependabot can't update
+# CodeQL packs; raise the versions by hand).
 packs:
   csharp:
-    - githubsecuritylab/codeql-csharp-queries
-    - githubsecuritylab/codeql-csharp-extensions
-    - githubsecuritylab/codeql-csharp-library-sources
+    - githubsecuritylab/codeql-csharp-queries@0.9.2
+    - githubsecuritylab/codeql-csharp-extensions@0.9.2
+    - githubsecuritylab/codeql-csharp-library-sources@0.9.2
 
 # Dated review evidence and throwaway reproduction scripts, not shipped code. This covers languages
 # analysed without a build; compiled languages exclude it in their build step.

@@ -51,4 +51,5 @@ When an issue is opened, its item here is replaced by a link to it.
 - **macOS signing and notarisation** (`area-macos`): an Apple Developer account (99 USD per year); then the README's "Open Anyway" steps go.
 - **Translation checks** (`area-translations`): the app's own texts in 12 languages, the translocation text included (DeepL, 2026-10-20), checked by native speakers; each language ships once its check is done, independent of a release.
 - **CI image** (`area-tools`): move macOS from the `xcode-27` preview image to a regular image once one has Xcode 27.2.
-- **Pinned actions** (`area-tools`): raise the commit-pinned actions from time to time.
+- **NuGet lock files** (`area-tools`): try `packages.lock.json` per platform, because the app's target framework depends on the operating system; check that a locked restore still allows `publish -r` and a rolled-forward SDK ([CI and releases](../40-reference/ci-and-release.md#release)).
+- **CodeQL packs and SDK** (`area-tools`): raise the pinned CodeQL pack versions and `companion/global.json` from time to time; Dependabot updates the actions and the NuGet packages.
