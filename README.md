@@ -177,7 +177,7 @@ Your text is saved a second after you stop typing.
 | Discord shows "Playing", but no rank or date | The mod isn't on in this savegame. Turn it on in the savegame's gear dialogue and save once (see [step 2](#2-turn-the-mod-on-for-your-game)). |
 | The status says "Paused" although the game runs | The game menu (Escape) was open. The status goes back to normal within about 30 seconds after you close it. |
 | "In the main menu" while a new map is being created | The game doesn't report this step; the status changes once the map is ready. |
-| The app says it doesn't run with administrator rights | Start it again normally, without "Run as administrator". The app needs no administrator rights, and with them it can't reach Discord. |
+| The app says it doesn't run with administrator rights | Start it again normally, without "Run as administrator". The app needs no administrator rights, and started that way it can't reach Discord. |
 | The app says it can't save its settings | Move the app's folder to a place you can write to, for example your Documents folder. |
 | A change doesn't show up at once | Discord accepts a new status at most every 15 seconds. |
 | Discord shows only "Playing", and the app's log says "The game's files were not found yet" | The app found the game but not its log file in Steam's user data folder. It keeps looking every 15 seconds and writes this line once. If it stays like this, [open a bug report](../../issues/new/choose) with the log. |

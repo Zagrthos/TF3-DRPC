@@ -34,10 +34,12 @@ What differs between Windows and macOS, and what is decided for each difference,
 
 ## Administrator rights
 
-The app refuses to run with administrator rights (`Environment.IsPrivilegedProcess`): it needs none, and on Windows the owner check of the Discord pipe compares the elevation too, so an elevated app would not reach a normal Discord ([Discord connection](discord-connection.md#transport)).
+The app needs no administrator rights, and on Windows the owner check of the Discord pipe compares the elevation too, so an app elevated on its own would not reach a normal Discord ([Discord connection](discord-connection.md#transport)).
 
-- **Windows:** `AdministratorUtils.ExitIfRunningAsAdministrator` runs first in the constructor of `WinUIApplication`, shows the text `RunningWithAdministratorRights` in the system's language in a `MessageBoxW` and ends the process.
-- **macOS:** `Program.Main` writes the same text to standard error and returns before UIKit starts, because there is no window yet to show it in.
+- **Windows:** `AdministratorUtils.ExitIfRunningAsAdministrator` runs first in the constructor of `WinUIApplication`.
+  When the token's elevation type is `TokenElevationTypeFull`, the token of "Run as administrator" under UAC, it shows the text `RunningWithAdministratorRights` in the system's language in a `MessageBoxW` and ends the process.
+  The default type, which every program has with UAC off or on the built-in Administrator account, passes: Discord then has full rights too, so the owner check still matches, and blocking would lock these players out.
+- **macOS:** `Program.Main` refuses root (`Environment.IsPrivilegedProcess`): it writes the same text to standard error and returns before UIKit starts, because there is no window yet to show it in.
 
 ## Release zip
 

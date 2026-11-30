@@ -14,7 +14,7 @@ An update of the companion app. The mod stays at revision 1 and needs no update.
 - The app talks only to a Discord that runs under your own user account, and finds Discord even when an unresponsive program holds its first connection.
 - A savegame name is shown as one plain line: line breaks, control characters and characters that turn the text around are left out.
 - A day's log file stays below 10 MB.
-- The app no longer starts with administrator rights: it needs none, and with them it can't reach Discord. It tells you so and closes.
+- The app no longer starts through "Run as administrator": it needs no administrator rights, and started that way it can't reach Discord. It tells you so and closes.
 
 **Good to know**
 
