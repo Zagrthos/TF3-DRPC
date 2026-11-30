@@ -7,7 +7,7 @@ covers:
   - companion/Tf3Drpc.App/Platforms/Windows/WindowsSingleInstanceService.cs
   - companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSingleInstanceService.cs
   - companion/Tf3Drpc.App/Services/Interfaces/ISingleInstanceService.cs
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-30
 verified:
   - macos 2026-10-20
 ---
@@ -23,7 +23,7 @@ MAUI's `OnAppInstanceActivated` hook with `AppInstance.FindOrRegisterForKey`: a 
 ## macOS
 
 - One instance per user session as well, without a file: a new process that finds an older one (a lower process id, not terminated) with the same bundle identifier (`NSRunningApplication`) posts a distributed notification and exits, and the running app shows its settings window.
-- Only the younger process yields, so of two starts at the same moment exactly one keeps running ([review R02](../../../reviews/companion/2026-10-20/findings.md)).
+- Only the younger process yields, so of two starts at the same moment exactly one keeps running.
 - A start that LaunchServices hands to the running app as a reopen event does the same.
 - A lock file in `DATA/` would only cover one folder, so two copies in different folders could run at once.
 - The reopen handler is registered when the window scene first activates; one set earlier is replaced while the app finishes launching.

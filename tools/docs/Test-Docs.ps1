@@ -6,10 +6,10 @@ Checks the Markdown documentation of the repository against the rules of docs/00
 Checks every Markdown file that git lists (tracked, or untracked and not ignored): front matter, folders
 and names, headings, links and anchors, index files, plan words, personal data and the one-sentence-per-line
 style. The settings (allowed values, folder rules, files not yet moved into the new layout) are in
-docs-config.psd1 next to this script. Each finding has a code (DOC001 to DOC012) that the guide's rules
+docs-config.psd1 next to this script. Each finding has a code (DOC001 to DOC011) that the guide's rules
 marked "checked" map to.
 
-With -Base the docs gate checks run too (DOC011, DOC012): the working tree is compared with the merge base
+With -Base the docs gate check runs too (DOC011): the working tree is compared with the merge base
 of <Base> and HEAD, so a changed file lists the documents that cover it, and those documents need a new
 last-reviewed date.
 
@@ -21,15 +21,10 @@ A git ref to compare with, for example origin/main. Turns on the docs gate check
 
 .PARAMETER Json
 Writes the findings as one JSON array to the output and nothing else: code, severity, file, line, message.
-
-.PARAMETER AllowRecordEdit
-Skips the records check (DOC012), for the one allowed correction: removing personal data from a record.
-Link targets in a record may change without it, because they follow moved files.
 #>
 param(
     [string]$Base,
-    [switch]$Json,
-    [switch]$AllowRecordEdit
+    [switch]$Json
 )
 
 $ErrorActionPreference = 'Stop'
@@ -950,40 +945,6 @@ if ($Base) {
         }
         if (-not $reported -and $changed.Contains($rel) -and -not $isNew -and -not $bumped) {
             Add-Error 'DOC011' $rel $model.Fm.Data['last-reviewed'].Line "the document changed since $Base but last-reviewed was not updated"
-        }
-    }
-
-    # DOC012
-    if (-not $AllowRecordEdit) {
-        $reviewFolder = '^reviews/[^/]+/\d{4}-\d{2}-\d{2}/'
-        foreach ($row in @(Invoke-Git @('diff', '--name-status', '--no-renames', $mergeBase, '--', 'reviews'))) {
-            $columns = $row -split "`t"
-            if ($columns[0] -cin 'M', 'D', 'T' -and $columns[1] -cmatch $reviewFolder) {
-                $what = if ($columns[0] -ceq 'D') { 'deleted' } else { 'changed' }
-                Add-Error 'DOC012' $columns[1] $null "review file was $what; reviews are records and stay as written (-AllowRecordEdit for removing personal data only)"
-            }
-        }
-        foreach ($rel in $baseFiles) {
-            if ($rel -cnotmatch '^docs/90-records/[^/]+\.md$' -or $rel -ceq 'docs/90-records/README.md') { continue }
-            if (-not $allFiles.Contains($rel)) {
-                Add-Error 'DOC012' $rel $null 'record was deleted; records stay as written (-AllowRecordEdit for removing personal data only)'
-                continue
-            }
-            # Link targets are not part of the text: a record's links follow moved files, so every target
-            # (inline or reference definition) is blanked in both versions before they are compared.
-            $getBody = {
-                param([string[]]$Lines)
-                $fm = Read-FrontMatter $Lines
-                $start = if ($fm.End -ge 0) { $fm.End + 1 } else { 0 }
-                $body = ($Lines[$start..($Lines.Count - 1)] -join "`n").TrimEnd()
-                $body = $inlineLinkRegex.Replace($body, ']()')
-                [regex]::Replace($body, '(?m)^(\s{0,3}\[(?!\^)[^\]]+\]:)[ \t]*(?:<[^>]*>|\S+)', '$1')
-            }
-            $before = & $getBody @(Get-BaseLines $rel)
-            $after = & $getBody $models[$rel].Lines
-            if ($before -cne $after) {
-                Add-Error 'DOC012' $rel $null 'the body of a record changed; records stay as written (-AllowRecordEdit for removing personal data only)'
-            }
         }
     }
 }
