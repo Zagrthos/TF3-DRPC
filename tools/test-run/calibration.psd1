@@ -27,7 +27,8 @@
     #                 PhotoMode     the three dark patches in the photo mode hint box
 
     # Measured on build 40423; checked unchanged on build 40425 on 2026-10-24, all but the editor points and
-    # DownloadBar (no Mod Hub download ran).
+    # DownloadBar (no Mod Hub download ran). On build 40464 (2026-12-23) the points that load and quit a savegame and
+    # the MainMenu check still fit; the other checks were not tested.
     'windows-720' = @{
         Points = @{
             LoadGameTile    = @(370, 627)

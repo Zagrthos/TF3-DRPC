@@ -6,7 +6,9 @@ area: [mod, app]
 covers:
   - mod/zagrthos_drpc/content/drpc/drpc.script.lua
   - companion/Tf3Drpc.Core/Status/**
-last-reviewed: 2026-11-30
+last-reviewed: 2026-12-23
+verified:
+  - windows 2026-12-23 build 40464
 ---
 
 # The status line

@@ -6,9 +6,9 @@ area: [app, windows, macos]
 covers:
   - companion/Tf3Drpc.Core/GameLog/**
   - docs/40-reference/log-samples/**
-last-reviewed: 2026-11-30
+last-reviewed: 2026-12-23
 verified:
-  - windows 2026-10-21
+  - windows 2026-12-23 build 40464
   - macos 2026-10-24 build 40425
 ---
 
@@ -76,7 +76,8 @@ Measured on Windows:
 
 ## Lines that matter
 
-All of these were seen in the test runs:
+All of these were seen in the test runs.
+On build 40464 (Update 1, Windows) the lines of a normal session were seen again unchanged; the mission line, `Quit requested` and `Ungraceful exit` were only found as texts in its executable:
 
 | Message | Meaning |
 |---|---|

@@ -3,7 +3,7 @@ title: How TF3-DRPC works
 type: explanation
 audience: [player, contributor, maintainer, agent]
 area: [mod, app, discord]
-last-reviewed: 2026-11-10
+last-reviewed: 2026-12-23
 ---
 
 # How TF3-DRPC works
@@ -32,5 +32,5 @@ The decision is recorded in [0001](../70-decisions/0001-mod-and-companion-app.md
 
 ## Sources
 
-The TF3 install (Steam on Windows, build 40420 from 2026-10-08, later 40423 and 40425) with its Teal definitions and base-game scripts, the TF3 modding reference (version `2026.10.23.2`, online at <https://tf3-docs.transportfever.net>), test runs in the game on Windows (2026-10-13 to 2026-10-24) and on macOS 27 (2026-10-20 to 2026-10-24), the .NET MAUI documentation and the .NET 11 release notes up to GA.
+The TF3 install (Steam on Windows, build 40420 from 2026-10-08, later 40423, 40425 and 40464) with its Teal definitions and base-game scripts, the TF3 modding reference (version `2026.12.20.2`, online at <https://tf3-docs.transportfever.net>), test runs in the game on Windows (2026-10-13 to 2026-10-24, and 2026-12-23) and on macOS 27 (2026-10-20 to 2026-10-24), the .NET MAUI documentation and the .NET 11 release notes up to GA.
 Each document lists its own references.

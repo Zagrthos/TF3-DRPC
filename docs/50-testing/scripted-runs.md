@@ -5,7 +5,7 @@ audience: [contributor, agent]
 area: [tools, app, mod, windows, macos]
 covers:
   - tools/test-run/**
-last-reviewed: 2026-11-11
+last-reviewed: 2026-12-23
 verified:
   - windows 2026-10-24 build 40425
   - macos 2026-10-24 build 40425
@@ -117,7 +117,7 @@ The two settings are independent, but the app follows the game by default ("Same
    Without `-SaveName` it loads the first card, the save written last.
    It prints the log line with the file that loads.
    It checks that the main menu is showing, and waits for downloads again (both skipped with a warning where the screen checks are not calibrated).
-   `continue` is the old name and runs `load`: the scripts don't use the "Continue" tile, which build 40423 dropped and which build 40425 shows again above "Load Game" on macOS; on Windows build 40425 shows the tutorial tile there instead, and "Load Game" stays where it was.
+   `continue` is the old name and runs `load`: the scripts don't use the "Continue" tile, which build 40423 dropped and which build 40425 shows again above "Load Game" on macOS; on Windows build 40425 showed the tutorial tile there instead and build 40464 shows "Continue", and "Load Game" stayed where it was in both.
 5. `./game-tests.ps1 -Phase presets -AppFolder <your app folder>`, then `alternating`; then `custom -SaveName <your save>` (the save name is read from the last status line if left out).
    `./ui-tests.ps1` needs no game.
    Add `-Language <code>` if the app's setting is not the language you test.
@@ -152,6 +152,8 @@ F9 outside photo mode does nothing, which is why the hint box is checked first.
 - **Coordinates:** The click points and the screen check boxes use the 1280 px wide screenshot as the coordinate system and are all in `calibration.psd1`, one set per platform and screenshot height (`tf3ctl.ps1 size`).
   - The **Windows set (16:9, UI scale 100%, measured on build 40423, checked on build 40425)**: main menu "Load Game" tile 370,627; filter box of the Load Game screen 180,112; the first card's Load Game button 176,322 (its gear is at 278,322); "Start Game" 1192,653; game menu button at the bottom right 1259,686; game menu entries at x=240: Resume y=235, Save 297, Load 360, Settings 422, Quit 485; Quit flyout "Return to Main Menu" 540,485 and "Return to Desktop" 788,485; main menu settings gear 1079,50 and exit icon 1188,50; photo mode eye icon 1006,710.
   - On Windows, build 40425 left the "Load Game" tile where it was: `start`, `load`, `classify` of the game menu and the Quit flyout, `photo` and `quit` worked with the set unchanged (the map editor's points and the download bar weren't exercised).
+  - On Windows, build 40464 kept the set as well: `start`, `load`, the main menu check and the Quit and Return to Desktop points worked.
+    The game menu, Quit flyout and photo mode checks weren't tested, because the screenshots froze ([known traps](known-traps.md)).
   - The **macOS set (1280x804, measured on build 40425)**: "Load Game" tile 372,670 (build 40425 has a "Continue" tile again, above it); filter box 180,153; the first card's Load Game button 177,366; "Start Game" 1192,736; game menu button 1259,769; game menu entries at x=240: Resume y=277, Save 339, Load 402, Settings 464, Quit 527; Return to Desktop 788,527; exit icon 1188,50; eye icon 1007,794.
   - The map editor's points (240,558 and 788,558) are from older runs and weren't measured again, and the download bar isn't calibrated (no Mod Hub download ran), so `start` doesn't wait for downloads there and `tf3ctl.ps1 state` and `classify` print `downloads=not-calibrated`.
   - A script that needs a value that is `$null` stops before the first click with a message naming it.

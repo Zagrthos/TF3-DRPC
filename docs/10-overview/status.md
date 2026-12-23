@@ -3,7 +3,7 @@ title: Project status
 type: explanation
 audience: [player, contributor, maintainer, agent]
 area: [mod, app, docs]
-last-reviewed: 2026-11-30
+last-reviewed: 2026-12-23
 ---
 
 # Project status
@@ -22,14 +22,16 @@ Reference documents describe the current behaviour only; plans and open work liv
 ## Before the next release
 
 `VersionPrefix` is `0.1.1` already, so the zips that CI keeps from `main` are the release candidates.
-The changes since `0.1.0` (the .NET 11 adoption in pull request #11) were built and unit-tested on both platforms, but run with the game and Discord only on Windows and only to the main menu.
+The changes since `0.1.0` (the .NET 11 adoption in pull request #11) were built and unit-tested on both platforms, but run with the game and Discord only on Windows.
+The run of 2026-12-23 used a local publish and the game's Update 1 (build 40464): the app found the game, connected to Discord, and showed the main menu, the loading, the rank and date of a savegame, both kinds of pause and the build label.
+The mod needed no change for Update 1; macOS hasn't been run with it yet.
 `0.1.1` is tagged once these are done:
 
-- [ ] **Windows:** the [manual test](../50-testing/manual-test.md) with the release zip from CI, including the settings window's build label, the pickers, the preview and the custom templates.
+- [ ] **Windows:** the [manual test](../50-testing/manual-test.md) with the release zip from CI, including the pickers, the preview and the custom templates.
 - [ ] **macOS:** the [manual test on a Mac](../50-testing/manual-test-macos.md) with the release zip from CI.
 - [ ] **Game process lookup on macOS:** with the game, `Process.TryGetProcessById` keeps finding it from the Mac Catalyst app while it runs, and its end is noticed ([Windows and macOS parity](../40-reference/platform-parity.md)).
-- [ ] **Discord connection with the owner check:** on Windows and on macOS, the app connects to the real Discord through `PipeOptions.CurrentUserOnly` and shows the presence; on Windows also with Discord started as administrator, the app refuses "Run as administrator", and with UAC off the app starts and connects ([Discord connection](../40-reference/companion/discord-connection.md#transport)).
-- [ ] **Game process owner check on Windows:** with the game, the app still finds it (`OpenProcess` and `OpenProcessToken` succeed for the user's own process, also when the game runs elevated) and shows the status ([platform](../40-reference/companion/platform.md#process-owner-check)).
+- [ ] **Discord connection with the owner check:** on macOS, the app connects to the real Discord through `PipeOptions.CurrentUserOnly` and shows the presence; on Windows, where the normal connection worked on 2026-12-23, the cases left are Discord started as administrator, the app's refusal of "Run as administrator", and UAC off, where the app starts and connects ([Discord connection](../40-reference/companion/discord-connection.md#transport)).
+- [ ] **Game process owner check on Windows:** with the game running elevated, the app still finds it (`OpenProcess` and `OpenProcessToken` succeed for the user's own process) and shows the status; the normal case worked on 2026-12-23 ([platform](../40-reference/companion/platform.md#process-owner-check)).
 - [ ] **Game process owner check on macOS:** with the game, the app still finds it, and the game folder comes from the library list.
 - [ ] The changelog's `0.1.1` heading carries the release date in place of "not released yet".
 
@@ -53,4 +55,5 @@ When an issue is opened, its item here is replaced by a link to it.
 - **Translation checks** (`area-translations`): the app's own texts in 12 languages, the translocation text included (DeepL, 2026-10-20), checked by native speakers; each language ships once its check is done, independent of a release.
 - **CI image** (`area-tools`): move macOS from the `xcode-27` preview image to a regular image once one has Xcode 27.2.
 - **NuGet lock files** (`area-tools`): try `packages.lock.json` per platform, because the app's target framework depends on the operating system; check that a locked restore still allows `publish -r` and a rolled-forward SDK ([CI and releases](../40-reference/ci-and-release.md#release)).
+- **Frozen screenshots in the test scripts** (`area-tools`): find a capture that works when the game's picture freezes, or stop `run-game.ps1` when two shots are identical ([known traps](../50-testing/known-traps.md)).
 - **CodeQL packs and SDK** (`area-tools`): raise the pinned CodeQL pack versions and `companion/global.json` from time to time; Dependabot updates the actions and the NuGet packages.

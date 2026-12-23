@@ -6,7 +6,7 @@ area: [docs, tools]
 covers:
   - .github/PULL_REQUEST_TEMPLATE.md
   - CHANGELOG.md
-last-reviewed: 2026-11-30
+last-reviewed: 2026-12-23
 ---
 
 # Commits and pull requests
