@@ -2,6 +2,7 @@
 Screenshot of another app's main window without focusing it or sending input.
   winshot.ps1 <processName> <png> [width]
 It asks the window for its content (PrintWindow), so a window behind others still comes out right.
+On Windows it refuses the game's window while the game runs without vsync, because the picture would be an old one.
 Do not use it on the Discord window: it shows content unrelated to the test.
 Example: ./winshot.ps1 TF3-DRPC settings.png
 #>
@@ -38,6 +39,10 @@ public static class WinShot {
 [WinShot]::SetProcessDPIAware() | Out-Null
 $proc = Get-Process $Name | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
 if (-not $proc) { throw "$Name window not found" }
+if ($proc.Name -eq 'TransportFever3') {
+    . "$PSScriptRoot/common.ps1"
+    Assert-LivePicture
+}
 $r = New-Object WinShot+RECT; [WinShot]::GetClientRect($proc.MainWindowHandle, [ref]$r) | Out-Null
 $w = $r.R - $r.L; $h = $r.B - $r.T
 $bmp = New-Object System.Drawing.Bitmap $w, $h

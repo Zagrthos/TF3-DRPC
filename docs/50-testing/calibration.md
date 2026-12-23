@@ -26,7 +26,7 @@ The tools are `./tf3ctl.ps1 shot <png>` (1280 px wide, the picture the numbers r
 
 ## Steps
 
-1. **Capture** with the game in BORDERLESS mode (macOS starts that way), UI scale 100%, and the language you will test in (the layout is the same in every language); name the pictures so that you know them again:
+1. **Capture** with the game in BORDERLESS mode (macOS starts that way), on Windows with VSync on (`run-game.ps1 prepare` sets both), UI scale 100%, and the language you will test in (the layout is the same in every language); name the pictures so that you know them again:
    - `main-bar.png`: main menu while a Mod Hub download runs, if you can arrange one; else skip.
    - `main.png`: main menu, no download.
    - `load.png`: the Load Game screen with at least one save, once with the filter box clicked if the box looks different.
@@ -56,7 +56,7 @@ The tools are `./tf3ctl.ps1 shot <png>` (1280 px wide, the picture the numbers r
 
    | Entry | Box | Must match | Must not match | Windows limit |
    |---|---|---|---|---|
-   | `DarkPanel` | the panels of `GameMenu` and `QuitFlyout` | `menu.png`, `quit.png` | (used by both) | `MaxHigh` 70, `MaxSpread` 14, `MaxDeviation` 8 (measured 37..53, spread up to 7, deviation up to 4) |
+   | `DarkPanel` | the panels of `GameMenu` and `QuitFlyout` | `menu.png`, `quit.png` | (used by both) | `MaxHigh` 70, `MaxSpread` 22, `MaxDeviation` 8 (measured 37..53, spread up to 7, over blue water up to 17.4, deviation up to 4); macOS `MaxSpread` 14, not measured over water |
    | `GameMenu` | `RowYs` the y of the centres of the first four panels, `PanelX0..X1` a patch of panel, `IconX0..X1` the white icon, `HalfHeight` | `menu.png`, `quit.png`: all four panels dark and each icon box with `MinIconBright` or more bright pixels | `main.png`, `game.png`, the settings screens | `MinIconBright` 25 (measured 62..70) |
    | `QuitFlyout` | two patches (`Button1`, `Button2`) of the dark buttons beside Quit, in the row of `Points.Quit` | `quit.png` | `menu.png` | same dark limits (measured 41..53) |
    | `MainMenu` | `IconXs` x0, x1 of the four icons at the top right, rows `Y0..Y1` | `main.png`, `main-bar.png`: `MinBright` or more bright pixels in each box | `menu.png` (the game menu has white text in that corner), `game.png` | `MinBright` 35 (icons 46 or more, menu text at most 25) |

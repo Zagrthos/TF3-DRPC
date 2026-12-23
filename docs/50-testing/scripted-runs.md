@@ -46,7 +46,7 @@ Relative output paths count from where you are.
 | `screen.ps1` | Not run by itself. Pixel checks on a `tf3ctl.ps1` screenshot (Windows and macOS): the Mod Hub download bar, the main menu, the game menu, the Quit flyout, photo mode. They look at the layout, not at text, so they work in every language, and take their boxes from `calibration.psd1`. Dot-sourced by `run-game.ps1` and `tf3ctl.ps1`. | |
 | `tf3mac.swift` | Not run by itself. The macOS helper behind `tf3ctl.ps1` and `winshot.ps1`: finds a window, brings an app to the front, sends clicks, keys and text through CoreGraphics. Text is typed with the keys of the current keyboard layout (Shift and Option included), as a person types it; characters off the layout go as Unicode. In one run a Mac Catalyst text field took real keys but not Unicode-only events; the cause wasn't found, and later runs took both. `tf3mac pixels <png> <out> [width]` writes a PNG's pixels (sRGB, B, G, R, A bytes, optionally scaled to a width) for `screen.ps1`. Formatted with `swift-format` ("Swift: Format document" in VS Code) by the rules in `.swift-format` next to it: 4 spaces, lines up to 140 characters. | |
 | `run-game.ps1` | Game life cycle: `prepare [-Language <code>]`, `start`, `load [-SaveName <name>]`, `quit [-Editor]`, `restore`. Without a command it prints the usage. | `./run-game.ps1 start` |
-| `tf3ctl.ps1` | Drives the game window: `shot`, `size`, `click`, `rclick`, `key`, `type`, `photo <png>`, `state`; and for a saved screenshot, without the game, `classify <png>` (add `-Verbose` for the numbers behind every check) and `measure <png> <x> <y> <w> <h>` (box statistics, for [calibrating](calibration.md)). Screenshots are 1280 px wide and click points are in that picture. Refuses input unless TF3 is in front. | `./tf3ctl.ps1 shot game.png` |
+| `tf3ctl.ps1` | Drives the game window: `shot`, `size`, `click`, `rclick`, `key`, `type`, `photo <png>`, `state`; and for a saved screenshot, without the game, `classify <png>` (add `-Verbose` for the numbers behind every check) and `measure <png> <x> <y> <w> <h>` (box statistics, for [calibrating](calibration.md)). Screenshots are 1280 px wide and click points are in that picture. Refuses input unless TF3 is in front, and on Windows a click where another program's window covers the game. | `./tf3ctl.ps1 shot game.png` |
 | `appctl.ps1` | The same for another process by name (700 px scale), plus `wheel` and `wheeldown`. | `./appctl.ps1 TF3-DRPC shot app.png` |
 | `winshot.ps1` | Screenshot of a window without focusing it or sending input; `-Width` sets the width in pixels (the app window at its native size, for example). On macOS only for a window on the current Space, so not for the game behind another app; use `tf3ctl.ps1 shot` there. | `./winshot.ps1 TF3-DRPC app.png` |
 | `shot.ps1` | Screenshot of the TF3-DRPC window by its DWM bounds (a screen copy), optionally resized first. | `./shot.ps1 small.png 400 500` |
@@ -62,7 +62,7 @@ Screenshots and results go to `artifacts/` in the `tools/test-run/` folder (`-Ou
 
 ## How the scripts work
 
-- **The game:** `run-game.ps1 prepare` switches it to `BORDERLESS` first (see [known traps](known-traps.md)), and `run-game.ps1 start` starts it with `steam://rungameid/3493540` and waits for `Main menu is ready` in the game log.
+- **The game:** `run-game.ps1 prepare` switches it to `BORDERLESS` first, and on Windows turns VSync on (see [known traps](known-traps.md) for both), and `run-game.ps1 start` starts it with `steam://rungameid/3493540` and waits for `Main menu is ready` in the game log.
   `tf3ctl.ps1` sends clicks and keys through `SendInput` (keys as scan codes) after `SetForegroundWindow`; it takes screenshots with `PrintWindow`, and you click by the coordinates in them.
   On macOS the same commands go through a Swift helper (`tf3mac.swift`, CoreGraphics events, the Accessibility API to bring the game to the front, ImageIO to read the screenshot's pixels) and `screencapture`.
 - **The foreground lock:** Windows refuses `SetForegroundWindow` to a process that didn't send the last input, for example after UI Automation calls on the app.
@@ -105,9 +105,9 @@ The two settings are independent, but the app follows the game by default ("Same
 
 ## A typical run
 
-1. `./run-game.ps1 prepare -Language de` with the game closed: backs up `settings.lua` and switches `screenMode` to `BORDERLESS` (see [known traps](known-traps.md)), and with `-Language` backs up `profile.lua` and sets the game language.
+1. `./run-game.ps1 prepare -Language de` with the game closed: backs up `settings.lua`, switches `screenMode` to `BORDERLESS` and on Windows `vsync` to `true` (see [known traps](known-traps.md)), and with `-Language` backs up `profile.lua` and sets the game language.
    Leave `-Language` out to keep the language.
-   On macOS the game starts in `BORDERLESS` already.
+   On macOS the game starts in `BORDERLESS` already, and `vsync` stays as it is.
 2. Start the published `TF3-DRPC.exe` (from its own folder), then start it a second time to show the settings window.
 3. `./run-game.ps1 start`: starts the game through Steam, waits for `Main menu is ready` written after the process start, then waits until the Mod Hub downloads are finished.
    While they run the main menu shows a progress bar under the account box, and loading a game then must be avoided.
@@ -152,8 +152,8 @@ F9 outside photo mode does nothing, which is why the hint box is checked first.
 - **Coordinates:** The click points and the screen check boxes use the 1280 px wide screenshot as the coordinate system and are all in `calibration.psd1`, one set per platform and screenshot height (`tf3ctl.ps1 size`).
   - The **Windows set (16:9, UI scale 100%, measured on build 40423, checked on build 40425)**: main menu "Load Game" tile 370,627; filter box of the Load Game screen 180,112; the first card's Load Game button 176,322 (its gear is at 278,322); "Start Game" 1192,653; game menu button at the bottom right 1259,686; game menu entries at x=240: Resume y=235, Save 297, Load 360, Settings 422, Quit 485; Quit flyout "Return to Main Menu" 540,485 and "Return to Desktop" 788,485; main menu settings gear 1079,50 and exit icon 1188,50; photo mode eye icon 1006,710.
   - On Windows, build 40425 left the "Load Game" tile where it was: `start`, `load`, `classify` of the game menu and the Quit flyout, `photo` and `quit` worked with the set unchanged (the map editor's points and the download bar weren't exercised).
-  - On Windows, build 40464 kept the set as well: `start`, `load`, the main menu check and the Quit and Return to Desktop points worked.
-    The game menu, Quit flyout and photo mode checks weren't tested, because the screenshots froze ([known traps](known-traps.md)).
+  - On Windows, build 40464 kept the points as well: `start`, `load`, `state` in the main menu, the game menu and the Quit flyout, `photo` and `quit` worked (the map editor's points and the download bar weren't exercised).
+    Only the limit for the colour of the dark panels had to go up, because blue water behind the translucent game menu tinted them ([calibrate](calibration.md)).
   - The **macOS set (1280x804, measured on build 40425)**: "Load Game" tile 372,670 (build 40425 has a "Continue" tile again, above it); filter box 180,153; the first card's Load Game button 177,366; "Start Game" 1192,736; game menu button 1259,769; game menu entries at x=240: Resume y=277, Save 339, Load 402, Settings 464, Quit 527; Return to Desktop 788,527; exit icon 1188,50; eye icon 1007,794.
   - The map editor's points (240,558 and 788,558) are from older runs and weren't measured again, and the download bar isn't calibrated (no Mod Hub download ran), so `start` doesn't wait for downloads there and `tf3ctl.ps1 state` and `classify` print `downloads=not-calibrated`.
   - A script that needs a value that is `$null` stops before the first click with a message naming it.
