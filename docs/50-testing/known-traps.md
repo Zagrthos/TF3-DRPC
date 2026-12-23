@@ -28,6 +28,8 @@ The traps of [testing by hand](manual-test.md) and of [scripted test runs](scrip
   The game then writes `presentMode = Immediate` in the `Swapchain recreated` line of its log, and its frames go to the display past the desktop compositor; `PrintWindow`, a screen copy, WinApp CLI and Windows Graphics Capture all gave the old frame (2026-12-23, build 40464, NVIDIA driver 621.47).
   With VSync on the line says `Fifo` and the pictures are live, so `run-game.ps1 prepare` also sets `vsync = true` on Windows and `restore` puts the old value back.
   `tf3ctl.ps1` and `winshot.ps1` stop with a message instead of taking a picture of the game while the last such line says `Immediate`.
+- **The game's update information covers the main menu** at the first start after a game update, and `run-game.ps1 start` waits until someone closes it.
+  The game notes in `settings.lua` that it was shown, so `run-game.ps1 restore` brings it back when the backup is older than that.
 - **An always-on-top window catches the clicks on Windows:** it stays above the game although the game is in front, and a screenshot doesn't show it, because it holds only the game's own window.
   `tf3ctl.ps1` then refuses the click and names the program; close or move its window.
 - **Never take screenshots of the Discord window**; it shows content that has nothing to do with the test.
