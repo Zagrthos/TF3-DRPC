@@ -14,6 +14,7 @@ When the code and a document disagree, inspect the code and correct the document
 - A change adds no build, analyser, trim or AOT warning.
 - The app and `Tf3Drpc.Core` follow the [Native AOT rules](docs/30-conventions/native-aot.md): loops in place of LINQ, compile-time metadata in place of reflection, source generators for JSON, logging and regular expressions.
 - The app writes only into its `DATA/` folder ([portable app](docs/30-conventions/portable-app.md)).
+- Before any work on the mod or on a new game build, update the `tf3-modding` skill when it is outdated ([the TF3 modding skill](docs/20-development/git-workflow.md#the-tf3-modding-skill)).
 - The mod reads every game value inside its own `pcall` and calls only the documented TF3 API ([Lua style](docs/30-conventions/lua.md)).
 - Everything in the repository is public: placeholders for local paths, no personal or machine details ([SECURITY.md](SECURITY.md#keeping-personal-data-out)).
 - Security reviews, vulnerability details and their reproductions stay out of the repository, its commits and its pull requests; ask the maintainer before anything of the kind is published ([SECURITY.md](SECURITY.md#security-reviews)).

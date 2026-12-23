@@ -33,4 +33,17 @@ The maintainers stack work with [`gh stack`](https://github.com/github/gh-stack)
 - A new topic is a new layer on top: `gh stack add <branch>`, later `gh stack submit --auto --open --remote origin` for its pull request.
 - Show the stack with `gh stack view --json`; the bare `gh stack view` opens an interactive screen.
 - Merge with `gh stack merge <top PR> --yes`; it merges that pull request and everything below it.
+- A pull request of a stack merges only through `gh stack merge`, and that can't bypass a required check.
+  When the maintainer decides to bypass one, merge the pull requests below it with `gh stack merge <PR> --yes`, run `gh stack sync`, take the last one out with `gh stack unstack`, and merge it with `gh pr merge <PR> --squash --admin`.
+- `gh pr checks` can end with exit code 0 although a check was cancelled, so read each check's result before a merge.
 - A pull request stacked on a branch that GitHub doesn't know as part of the stack merges into that branch, not into `main`: add it with `gh stack add`, or retarget it to `main` before merging.
+
+## The TF3 modding skill
+
+[.claude/skills/tf3-modding/](../../.claude/skills/tf3-modding/) is a copy of a package that is published online, so it gets old with every game update.
+Work on the mod or on a new game build starts with it:
+
+1. Compare its `VERSION` file with <https://tf3-docs.transportfever.net/agents/skill-version.txt>.
+2. When they differ, replace the folder with the one from <https://tf3-docs.transportfever.net/downloads/tf3-modding-skill.zip>, look at the changes to its instruction files, and pass the docs gate.
+3. Commit that folder alone and push it straight to `main`, without a pull request; this is the only change that goes there directly.
+   Without push rights, open a pull request.

@@ -7,7 +7,7 @@ Tells which screen of Transport Fever 3 a screenshot shows, so that a script nee
 The checks look at the layout (dark grey panels, white icons, a grey and blue bar), never at text,
 so they work in every language. Pixels are read with System.Drawing on Windows and with `tf3mac pixels` (ImageIO)
 on macOS. Every box and threshold comes from calibration.psd1, the set for the platform and the height of the
-screenshot (Windows: 16:9, UI scale 100%, builds 40423 and 40425, the 1280x720 picture). A check whose values are not
+screenshot (Windows: 16:9, UI scale 100%, builds 40423 to 40464, the 1280x720 picture). A check whose values are not
 calibrated stops with a message naming them; another aspect ratio or UI scale needs a set of its own.
 -Verbose prints the numbers behind every answer.
 
