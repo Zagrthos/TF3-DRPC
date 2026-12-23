@@ -15,8 +15,9 @@ on:
     branches: [main]
     paths: *paths
   schedule:
-    # Daily at 05:30 UTC, so new queries also cover code that has not changed.
-    - cron: '30 5 * * *'
+    # Every Saturday at 05:30 UTC, so new queries also cover code that has not changed.
+    # On a Saturday, because GitHub's macOS runners are often short on weekdays.
+    - cron: '30 5 * * 6'
   workflow_dispatch:
 
 permissions:
