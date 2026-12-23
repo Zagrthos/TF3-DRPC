@@ -11,8 +11,8 @@ on:
     branches: [main]
     paths: *paths
   schedule:
-    # Daily at 04:00 UTC, so new queries also cover code that has not changed.
-    - cron: '0 4 * * *'
+    # Every Saturday at 04:00 UTC, so new queries also cover code that has not changed.
+    - cron: '0 4 * * 6'
   workflow_dispatch:
 
 permissions:

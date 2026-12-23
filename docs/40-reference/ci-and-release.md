@@ -8,7 +8,7 @@ covers:
   - .github/codeql/**
   - tools/build-release.ps1
   - tools/new-third-party-notices.ps1
-last-reviewed: 2026-11-30
+last-reviewed: 2026-12-23
 ---
 
 # CI and releases
@@ -25,7 +25,7 @@ The repository's Actions settings require that pinning and allow only actions ow
 | `release.yml` (Release) | a pushed `v*` tag | checks the tag, builds and tests both zips, publishes an immutable GitHub release |
 | `docs.yml` (Docs) | every pull request and push to `main`; `workflow_dispatch` | runs `tools/docs/Test-Docs.ps1`, with the docs gate against the base branch on a pull request ([documentation guide](../00-meta/documentation-guide.md#the-validator)) |
 | `links.yml` (Links) | every Monday; `workflow_dispatch` | checks the external links of the Markdown files with lychee, leaving out the review records in `reviews/` |
-| `codeql-<language>.yml` | per language: Actions, C# (on Windows and macOS), Swift | CodeQL analysis, configured by `.github/codeql/codeql-config.yml`, which leaves out `reviews/` and pins the GitHub Security Lab's C# packs to a version, so the analysis changes only through a commit; Lua and PowerShell have no CodeQL support |
+| `codeql-<language>.yml` | a pull request or a push to `main` that changes the files of its language; every Saturday; `workflow_dispatch` | CodeQL analysis per language (Actions, C# on Windows and macOS, Swift), configured by `.github/codeql/codeql-config.yml`, which leaves out `reviews/` and pins the GitHub Security Lab's C# packs to a version, so the analysis changes only through a commit; Lua and PowerShell have no CodeQL support |
 
 `.github/dependabot.yml` lets Dependabot open one grouped pull request a week for the pinned actions and one for the NuGet packages of `companion/`; it keeps every action pinned to a commit and updates the version comment.
 The CodeQL packs and the SDK in `companion/global.json` are raised by hand.
@@ -43,7 +43,8 @@ On Dependabot's pull requests `docs.yml` runs `Test-Docs.ps1` without `-Base`: a
   CodeQL's macOS job builds nothing (buildless extraction after a restore), so it runs on the regular `macos-26` image.
 - Jobs that build nothing use the `ubuntu-slim` runner, which has PowerShell and the GitHub CLI.
 - A full run takes about 6 minutes on Windows and 3 on macOS.
-- GitHub's macOS runners sometimes never pick a job up; such a job stays queued and is cancelled after about 15 minutes without a log.
+- GitHub's macOS runners sometimes never pick a job up; such a job stays queued and is cancelled after about 15 minutes without a log, which fails its run.
+  The scheduled CodeQL runs are on Saturdays for that reason: from 4 November to 23 December 2026, 12 of 69 C# and Swift runs on weekdays got no macOS runner, and none of 28 at weekends.
   A macOS job that has no runner after 3 minutes isn't waited for: a pull request merges once the other checks pass, and a required check stuck that way is re-run instead of bypassed.
 
 ## Release
