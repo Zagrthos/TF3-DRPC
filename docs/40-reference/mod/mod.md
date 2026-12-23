@@ -5,9 +5,9 @@ audience: [contributor, agent]
 area: [mod]
 covers:
   - mod/zagrthos_drpc/**
-last-reviewed: 2026-11-11
+last-reviewed: 2026-12-23
 verified:
-  - windows 2026-10-18
+  - windows 2026-12-23 build 40464
 ---
 
 # The mod

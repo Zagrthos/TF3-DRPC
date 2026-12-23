@@ -7,7 +7,7 @@ covers:
   - tools/test-run/calibration.psd1
   - tools/test-run/screen.ps1
   - tools/test-run/tf3ctl.ps1
-last-reviewed: 2026-11-11
+last-reviewed: 2026-12-23
 verified:
   - windows 2026-10-24 build 40425
   - macos 2026-10-24 build 40425

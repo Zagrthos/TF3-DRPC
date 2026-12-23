@@ -6,7 +6,7 @@ area: [mod]
 covers:
   - tools/install-mod.ps1
   - mod/zagrthos_drpc/mod.json
-last-reviewed: 2026-11-11
+last-reviewed: 2026-12-23
 ---
 
 # Work on the mod
@@ -28,6 +28,7 @@ Transport Fever 3 is installed, and `pwsh` is available ([set up a development m
 
    The game then loads the mod straight from your checkout ("My Mods" in the game), so the branch you have checked out is the mod you run.
    On Windows the link is a directory junction, on macOS a symbolic link.
+   After you move the checkout, the link points to the old folder and the game no longer finds the mod: delete the link `zagrthos_drpc` in `<userdata>/staging_area` and run the script again.
 2. Turn the mod on in a savegame and save once, as the [README](../../README.md#2-turn-the-mod-on-for-your-game) describes; without the save, the activation counts for that one load only.
 3. After a change, load the savegame again; the game needs no restart.
 4. Look for `[drpc-status]` lines in the [game log](../40-reference/game-log.md).
