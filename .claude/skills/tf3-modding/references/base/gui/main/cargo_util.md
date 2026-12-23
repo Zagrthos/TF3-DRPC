@@ -26,9 +26,9 @@ type `i - 1`.
     - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/account.tl:35`: `return cargo_util.getCargoTypesCount(true)`
 - `getMaxCaroTypeId : function() : integer`  (call as `cargo_util.getMaxCaroTypeId(…)`): Returns the highest cargo type id in `api.res.cargoTypeRep.getAll(true)`.
     - notes: The name is spelled `Caro` in the game files.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:282`: `return cargo_util.getMaxCaroTypeId() + 1`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:285`: `return cargo_util.getMaxCaroTypeId() + 1`
 - `getPassengerCargoTypeId : function() : CargoTypeId`  (call as `cargo_util.getPassengerCargoTypeId(…)`): Returns the cargo type id of passengers (`api.res.cargoTypeRep.getPassengerCargoTypeId()`).
-    - used 41x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_cargo_lifetime.tl:243`: `cargo[cargo_util.getPassengerCargoTypeId()] = nil -- passengers are not welcome here`
+    - used 50x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_cargo_lifetime.tl:243`: `cargo[cargo_util.getPassengerCargoTypeId()] = nil -- passengers are not welcome here`
 - `calculateStockConfigs : function(entity : Engine.Entity, max? : integer, calculateQuality? : boolean, sortByType? : boolean, showEmpty? : boolean, groupStocks? : boolean, producedOnly? : boolean) : {CargoUtil.StockConfig}, integer, boolean`  (call as `cargo_util.calculateStockConfigs(…)`): Groups the stocks of a stock list entity and computes stored amount, capacity, tendency and optionally quality per group.
     - param `entity`: Stock list entity (e.g. `Industry.stockList` or `Warehouse.stockList`).
     - param `max`: Maximum number of cargo icons the caller wants to show per row; adjusted and returned as the second result.
@@ -42,28 +42,28 @@ type `i - 1`.
 3. `true` if at least one group is not an output stock.
 
     - notes: Returns an empty list if the entity does not exist.
-    - used 7x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:508`: `configs, maxIcons, invert = cargo_util.calculateStockConfigs(`
+    - used 7x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:509`: `configs, maxIcons, invert = cargo_util.calculateStockConfigs(`
 - `sortConfigsByStockType : function({CargoUtil.StockConfig}, boolean) : {CargoUtil.StockConfig}`  (call as `cargo_util.sortConfigsByStockType(…)`): input-, output-, storage stock
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:741`: `stockConfigs = cargo_util.sortConfigsByStockType(stockConfigs, false)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:742`: `stockConfigs = cargo_util.sortConfigsByStockType(stockConfigs, false)`
 - `calculateStockCargoCount : function(Engine.Entity, ?boolean, ?{StockId}, ?boolean) : {StockCargoCount}`  (call as `cargo_util.calculateStockCargoCount(…)`): stock ids: [optional] must be stocks of given industry/warehouse entity,
 if given count is calculated only for those, otherwise for all stocks of given industry/warehouse
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1760`: `local stockCargoCount = cargo_util.calculateStockCargoCount(entity, false, stockConfig.ids)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1761`: `local stockCargoCount = cargo_util.calculateStockCargoCount(entity, false, stockConfig.ids)`
 - `calculateSortedVehicleCargoInfo : function(Engine.Entity, calculateQuality? : boolean) : {VehicleCargo}`  (call as `cargo_util.calculateSortedVehicleCargoInfo(…)`): Lists the cargo capacities of a vehicle, sorted by capacity (highest first), then by cargo type.
     - param `#1`: Vehicle entity with a `TRANSPORT_VEHICLE` component.
     - param `calculateQuality`: If `true`, fills `hasGoodCargo` and `hasBadCargo`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistic_vehicles.tl:453`: `local cargoInfo : {CargoUtil.VehicleCargo} = cargo_util.calculateSortedVehicleCargoInfo(key)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistic_vehicles.tl:496`: `local cargoInfo : {CargoUtil.VehicleCargo} = cargo_util.calculateSortedVehicleCargoInfo(key)`
 
 get value usable to for sorting (so that cargoType is most significant)
 - `calculateSortedVehicleCargoInfoCompareValue : function(Engine.Entity) : {{CargoTypeId, integer, integer}}`  (call as `cargo_util.calculateSortedVehicleCargoInfoCompareValue(…)`)
-    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistic_vehicles.tl:363`: `{ name = _("Cargo"), recipe = VehicleCargoTypesCell, getCompareValue = cargo_util.calculateSortedVehicleCargoInfoCompareValue, weight = 2.4, },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistic_vehicles.tl:393`: `{ name = _("Cargo"), recipe = VehicleCargoTypesCell, getCompareValue = cargo_util.calculateSortedVehicleCargoInfoCompareValue, weight = 2.4, },`
 - `calculateSortedLineCargoInfo : function(lineEntity : Engine.Entity, calculateQuality? : boolean) : {CargoUtil.VehicleCargo}`  (call as `cargo_util.calculateSortedLineCargoInfo(…)`): Like `calculateSortedVehicleCargoInfo`, summed over all vehicles of a line.
     - param `lineEntity`: Line entity.
     - param `calculateQuality`: If `true`, fills `hasGoodCargo` and `hasBadCargo`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:2556`: `local cargoInfo : {CargoUtil.VehicleCargo} = cargo_util.calculateSortedLineCargoInfo(key)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:2725`: `local cargoInfo : {CargoUtil.VehicleCargo} = cargo_util.calculateSortedLineCargoInfo(key)`
 - `calculateSortedLineCargoInfoCompareValue : function(lineEntity : Engine.Entity) : {{CargoTypeId, integer, integer}}`  (call as `cargo_util.calculateSortedLineCargoInfoCompareValue(…)`): Returns `{cargoType, fill, capacity}` for each cargo type of a line's vehicles, in the same order as `calculateSortedLineCargoInfo`. Used as a sort key.
-    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistic_lines.tl:407`: `{ name = _("Cargo"), recipe = LineCargoTypesCell, getCompareValue = cargo_util.calculateSortedLineCargoInfoCompareValue, weight = 2 },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistic_lines.tl:414`: `{ name = _("Cargo"), recipe = LineCargoTypesCell, getCompareValue = cargo_util.calculateSortedLineCargoInfoCompareValue, weight = 2 },`
 - `hasLineVehicleWithCapacity : function(lineEntity : Engine.Entity, cargoTypeId : CargoTypeId) : boolean`  (call as `cargo_util.hasLineVehicleWithCapacity(…)`): Tells whether any vehicle of a line can carry the cargo type, based on `TransportVehicle.config.allCaps`.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_passengers/deliver_passengers.script.tl:75`: `if cargo_util.hasLineVehicleWithCapacity(lineEntity, passengerCargoTypeId) then`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_passengers/deliver_passengers.script.tl:81`: `if cargo_util.hasLineVehicleWithCapacity(lineEntity, passengerCargoTypeId) then`
 - `calculateVehicleCargoFill : function({Engine.Entity}, integer) : integer`  (call as `cargo_util.calculateVehicleCargoFill(…)`): Returns the number of loaded items of one cargo type summed over the given vehicles.
     - param `#1`: Vehicle entities.
     - param `#2`: Cargo type id.
@@ -74,27 +74,27 @@ get value usable to for sorting (so that cargoType is most significant)
     - param `cargoTypeFilter`: Function that returns `true` for cargo types to keep.
     - param `allLineCapacities`: Passed to `api.engine.util.line.getLineCapacityUsages` for line locations.
     - notes: In the game's implementation `cargoTypeFilter` only takes effect in the shortcut case (only `vehicleEntity` set, `showEmpty` off, sort order `CAPACITY`); in all other cases the list is returned unfiltered.
-    - used 7x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2208`: `local cargoTypes =  cargo_util.getSortedProducedCargoTypes(locationParams, sortOrder, true, nil)`
+    - used 7x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2177`: `local cargoTypes =  cargo_util.getSortedProducedCargoTypes(locationParams, sortOrder, true, nil)`
 - `getConfiguredStopCargoTypes : function(stopParams : CargoStopParams, passengersFirst? : boolean) : {CargoTypeId}`  (call as `cargo_util.getConfiguredStopCargoTypes(…)`): Lists the cargo types set to load at a line stop (`stopConfig.load`).
     - param `stopParams`: Line and stop.
     - param `passengersFirst`: If `true`, moves passengers to the front.
     - returns: Cargo type ids, or an empty list if the stop does not exist.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_react_util.tl:681`: `sortedCargoTypes = cargo_util.getConfiguredStopCargoTypes(stopParams, true)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_react_util.tl:679`: `sortedCargoTypes = cargo_util.getConfiguredStopCargoTypes(stopParams, true)`
 - `getNumberOfCargoInStock : function(stockListOwnerEntity : Engine.Entity) : integer`  (call as `cargo_util.getNumberOfCargoInStock(…)`): Returns the total number of cargo items in the stock list of an industry, warehouse or town building.
     - returns: Item count, `0` if the entity has no stock list.
-    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistics.tl:79`: `local storedCargoCount = cargo_util.getNumberOfCargoInStock(params.entity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistics.tl:81`: `local storedCargoCount = cargo_util.getNumberOfCargoInStock(params.entity)`
 - `getCargoTypeInfo : function(CargoTypeId, CargoLocationParams) : CargoTypeInfo`  (call as `cargo_util.getCargoTypeInfo(…)`): Collects amount, capacity, quality and, for vehicles, loading state of one cargo type at the given locations.
     - param `#1`: Cargo type id.
     - param `#2`: Locations to count; the values of all set locations are added up.
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2215`: `local info : CargoUtil.CargoTypeInfo = cargo_util.getCargoTypeInfo(cargoType, locationParams)`
+    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2184`: `local info : CargoUtil.CargoTypeInfo = cargo_util.getCargoTypeInfo(cargoType, locationParams)`
 - `getSpecializationClasses : function(stockListEntity : Engine.Entity) : {string}`  (call as `cargo_util.getSpecializationClasses(…)`): Returns the cargo class names a stock list is specialized for.
     - notes: Collects the included cargo classes of storage stocks that only filter by included cargo classes (no excluded classes, no included cargo types).
 - `getCargoClassesOfType : function(CargoTypeId) : {CargoClassId}`  (call as `cargo_util.getCargoClassesOfType(…)`): Returns the ids of the cargo classes of a cargo type. Unknown class tags are skipped.
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:38`: `local cargoClassIds = cargo_util.getCargoClassesOfType(cargoTypeId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:39`: `local cargoClassIds = cargo_util.getCargoClassesOfType(cargoTypeId)`
 - `getWarehouseCountIndicatorTexture : function(integer) : string`  (call as `cargo_util.getWarehouseCountIndicatorTexture(…)`): Returns the arrow icon for a stock tendency value.
     - param `#1`: Tendency from `-3` to `3`; values beyond are clamped.
     - returns: Image path, e.g. `::/gui/entity_window/icons/stock_increasing2.tga`; `stock_stagnating.tga` for `0`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:197`: `local indicatorIconPath = params.tendency ~= nil and cargo_util.getWarehouseCountIndicatorTexture(params.tendency) or nil`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:198`: `local indicatorIconPath = params.tendency ~= nil and cargo_util.getWarehouseCountIndicatorTexture(params.tendency) or nil`
 - `getCargoColorById : function(CargoTypeId) : Vec4f`  (call as `cargo_util.getCargoColorById(…)`): Returns the colour of a cargo type with alpha `1`.
     - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_assets.tl:338`: `local col = cargo_util.getCargoColorById(cargoTypeId)`
 - `getCargoColorByType : function(string) : Vec4f`  (call as `cargo_util.getCargoColorByType(…)`): Returns the colour of a cargo type given by its name in the cargo type repository.
@@ -103,17 +103,17 @@ get value usable to for sorting (so that cargoType is most significant)
     - used 19x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_assets.tl:349`: `unfilteredState.icons[unfilteredIndex] = cargo_util.getCargoIconById(cargoTypeId)`
 - `getCargoIconByType : function(string) : string`  (call as `cargo_util.getCargoIconByType(…)`): Returns the icon path of a cargo type given by its name in the cargo type repository; `""` for `nil`.
 - `getCargoClassIconById : function(CargoClassId) : string`  (call as `cargo_util.getCargoClassIconById(…)`): Returns the icon path of a cargo class.
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:41`: `children[#children + 1] = cargo_react_util.makeIcon(class and class or "", cargo_util.getCargoClassIconById(cargoClassId), cargoClass.name)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:42`: `children[#children + 1] = cargo_react_util.makeIcon(class and class or "", cargo_util.getCargoClassIconById(cargoClassId), cargoClass.name)`
 - `getMixedCargoIcon : function() : string`  (call as `cargo_util.getMixedCargoIcon(…)`): Returns the icon for mixed or any cargo (`::/cargos/icons/cargo_mixed.tga`).
-    - used 6x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3360`: `path = cargo_util.getMixedCargoIcon(),`
+    - used 6x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3374`: `path = cargo_util.getMixedCargoIcon(),`
 - `getPassengerCargoIcon : function() : string`  (call as `cargo_util.getPassengerCargoIcon(…)`): Returns the passenger icon (`::/cargos/passengers/passengers.tga`).
-    - used 3x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3357`: `path = cargo_util.getPassengerCargoIcon(),`
+    - used 3x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3370`: `path = cargo_util.getPassengerCargoIcon(),`
 - `getCargoNameById : function(CargoTypeId) : string`  (call as `cargo_util.getCargoNameById(…)`): Returns the display name of a cargo type.
     - used 17x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_notification_prospection.script.tl:36`: `local cargoName = cargoTypeId >= 0 and cargo_util.getCargoNameById(cargoTypeId) or _("Random Resource")`
 - `getCargoNameByType : function(string) : string`  (call as `cargo_util.getCargoNameByType(…)`): Returns the display name of a cargo type given by its name in the cargo type repository; `""` for `nil`.
 - `getStockListEntityFromOwner : function(stockListOwnerEntity : Engine.Entity) : Engine.Entity`  (call as `cargo_util.getStockListEntityFromOwner(…)`): Returns the stock list entity of a town building, industry or warehouse.
     - returns: The `stockList` of the owner's `TOWN_BUILDING`, `INDUSTRY` or `WAREHOUSE` component, or `nil`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:365`: `local stockListEntity = cargo_util.getStockListEntityFromOwner(params.stockListOwnerEntity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:366`: `local stockListEntity = cargo_util.getStockListEntityFromOwner(params.stockListOwnerEntity)`
 - `getInputOutputStocksForStation : function(stationEntity : Engine.Entity, skipStorage? : boolean) : {CargoTypeId : boolean}, integer, {CargoTypeId : boolean}, integer`  (call as `cargo_util.getInputOutputStocksForStation(…)`): Collects the input and output cargo types of all stock lists in a station's catchment area.
     - param `stationEntity`: Station entity.
     - param `skipStorage`: See `getInputOutputStocksForStockList`.
@@ -122,7 +122,7 @@ get value usable to for sorting (so that cargoType is most significant)
 3. Set of output cargo types.
 4. Number of output entries.
 
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:346`: `local inputCargoTypes, inputCount, outputCargoTypes, _outputCount = cargo_util.getInputOutputStocksForStation(stationGroup.stations[stop.station + 1])`
+    - used 3x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:412`: `local inputCargoTypes, inputCount, outputCargoTypes, _outputCount = cargo_util.getInputOutputStocksForStation(stationGroup.stations[stop.station + 1])`
 - `getInputOutputStocksForStockList : function(stationEntity : Engine.Entity, skipStorage? : boolean) : {CargoTypeId : boolean}, integer, {CargoTypeId : boolean}, integer`  (call as `cargo_util.getInputOutputStocksForStockList(…)`): Collects the input and output cargo types of one stock list.
     - param `stationEntity`: Stock list entity (the parameter name is misleading).
     - param `skipStorage`: If `true`, only input and output stocks count. Otherwise storage stocks count as both input and output.
@@ -131,19 +131,22 @@ get value usable to for sorting (so that cargoType is most significant)
 3. Set of output cargo types.
 4. Number of output entries.
 
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:583`: `local realInputCargoTypes = cargo_util.getInputOutputStocksForStockList(stockListEntity, true)`
+- `getLoadableCargoTypesForStation : function(stationEntity : Engine.Entity) : {CargoTypeId : boolean}`  (call as `cargo_util.getLoadableCargoTypesForStation(…)`)
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:444`: `for cargoTypeId, __ in pairs(cargo_util.getLoadableCargoTypesForStation(station)) do`
 - `getCargoTypesForStockList : function(stationEntity : Engine.Entity) : {CargoTypeId : CargoUtil.StockProperties}`  (call as `cargo_util.getCargoTypesForStockList(…)`): Returns input, output and booster properties per cargo type of a stock list.
     - param `stationEntity`: Stock list entity (the parameter name is misleading).
-    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/pollution_cleanup_facility_hud.script.tl:60`: `result.cargoTypes = cargo_util.getCargoTypesForStockList(subCon)`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/pollution_cleanup_facility_hud.script.tl:60`: `result.cargoTypes = cargo_util.getCargoTypesForStockList(subCon)`
 - `getVehicleUnsetCapacities : function(vehicleEntity : Engine.Entity) : CargoUtil.VehicleUnsetCapacities`  (call as `cargo_util.getVehicleUnsetCapacities(…)`): Returns the capacities of a vehicle whose cargo type is not decided yet, split into single-type and multi-type capacities.
     - notes: Only cargo types produced in the current game are considered. `LocationCargoList` uses this to show empty vehicles in entity windows.
-    - used 3x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:395`: `local unsetCapacities = cargo_util.getVehicleUnsetCapacities(params.locationParams.vehicleEntity)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:396`: `local unsetCapacities = cargo_util.getVehicleUnsetCapacities(params.locationParams.vehicleEntity)`
 - `getCargoFlowCount : function(entityFrom : Engine.Entity, entityTo : Engine.Entity, cargoType : CargoTypeId, toIsTown : boolean) : integer`  (call as `cargo_util.getCargoFlowCount(…)`): Returns how many items of a cargo type were transported per year from one entity to another.
     - param `entityFrom`: Source entity.
     - param `entityTo`: Target entity.
     - param `cargoType`: Cargo type id.
     - param `toIsTown`: If `true`, the log is read on `entityTo` instead of `entityFrom`.
     - returns: Items per year from `api.engine.util.stock.getCargoLogPerYearForTarget(..., "itemsTransported", cargoType)`.
-    - used 6x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:211`: `local count = cargo_util.getCargoFlowCount(entity, entityId, cargoType, town)`
+    - used 6x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:214`: `local count = cargo_util.getCargoFlowCount(entity, entityId, cargoType, town)`
 
 ### CargoUtil.StockConfig (record)
 

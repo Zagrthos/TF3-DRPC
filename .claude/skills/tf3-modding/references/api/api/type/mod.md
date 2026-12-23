@@ -29,7 +29,7 @@ Access: `api.type.ModId`
 Mod identifier
 
 - `new : function() : ModId`  (call as `api.type.ModId.new(…)`): Creates a new, empty `ModId`.
-    - used 12x in the base game, e.g. `base/content/gui/gui/main/script_param_util.tl:666`: `local modId = api.type.mod.ModId.new()`
+    - used 14x in the base game, e.g. `base/content/gui/gui/main/script_param_util.tl:698`: `local modId = api.type.mod.ModId.new()`
 - `equals : function(ModId, ModId) : boolean`  (call as `api.type.ModId.equals(…)`): Returns `true` when both `ModId` values are equal.
 - `name : string`: A string that identify the mod
 
@@ -93,12 +93,25 @@ Access: `api.type.mod.GameModDesc`
 Contains general information about the mod
 
 - `modId : ModId`: Mod id
-- `modSource : string`: The origin of the mod (eg. User Mod, Staging Area, DLC, mod.io, ...)
+- `modSource : string`: The origin of the mod (eg. "Source", "UserMods", "StagingArea", "BuiltInMods", "TestingBuiltInMods", "DLC", "mod.io")
 - `modhubModId : string`: Mod id in the modhub backend
 - `name : string`: Display name of the mod (User facing)
 - `severityRemove : integer`: If removing this mod could cause instability to a savegame.
 Any value above 0 will trigger a message when trying to remove the mod from a savegame
 0: None, 1: Warning, 2:Critical
+
+### Mod.DuplicateMod (record)
+
+```teal
+record DuplicateMod
+```
+Access: `api.type.mod.DuplicateMod`
+
+Duplicate installation of mod with the same mod id
+
+- `modSource : string`: The origin of the mod (eg. "Source", "UserMods", "StagingArea", "BuiltInMods", "TestingBuiltInMods", "DLC", "mod.io")
+- `modhubModId : string`: Mod id in the modhub backend
+- `revision : integer`: version of the mod
 
 ### Mod.ModDesc (record)
 
@@ -144,5 +157,8 @@ Information about the size of the mod
 
 - `numModels : integer`: The number of models contained in the mod
 - `numTextures : integer`: The number of texture contained in the mod
+- `numUITextures : integer`: The number of UI texture contained in the mod
+
+Number of textures the mod contains for the user interface.
 - `numMeshes : integer`: The number of meshes contained in the mod
 - `totalEstimatedSizeMB : integer`: The approximate size of the mod

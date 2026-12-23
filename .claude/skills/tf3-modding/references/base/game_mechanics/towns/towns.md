@@ -18,6 +18,19 @@ global record TownAuthoritySeveredConnection
 - `refund : number`
 - `severedTimestamp : integer`
 
+## TownAuthorityConfig (record)
+
+```teal
+global record TownAuthorityConfig
+```
+
+- `impactPerAsset : number`
+- `impactPerDistrictRemovedFraction : number`
+- `impactPerBrushVolumeAdded : number`
+- `impactPerBrushVolumeRemoved : number`
+- `impactPerTerrainAlignmentVolumeAdded : number`
+- `impactPerTerrainAlignmentVolumeRemoved : number`
+
 ## TownProposalImpact (record)
 
 ```teal
@@ -104,16 +117,16 @@ Keys of the default rating sensitivities in `town_ratings_sensitivity.res`, one 
 global record TownState
 ```
 
-Reputation and rating state of one town in the `town.gs` game script. Get it with `TownUtil.getTownState` or `TownUtil.externalGetTownState`.
+Reputation and rating state of one town in the `town.gs` game script. Get it with `TownUtil.findTownState` or `TownUtil.externalGetTownState`.
 
 - `townEntity : EntityUtil.EntityAndRevision`: Town entity with its revision.
 - `sizeFactors : {number}`
-- `authorityScore : number`: Overall town rating between 0 and 1, the lowest of the six ratings (`TownUtil.calcAuthorityScore`).
+- `authorityScore : number`: Overall town rating between 0 and 1, the lowest of the six ratings (`calcAuthorityScore` in `towns.script.tl`).
 - `deliveryRating : RatingLevel`: Supplies rating level, updated on each town update. A change sends the `Towns`/`DeliveryRatingChanged` event.
 - `constructionBoni : TownConstructionBoni`: Bonuses from nearby constructions.
 - `eventFactors : TownAuthorityEventFactors`: Reputation state of the town.
 - `lastApplyTime : integer`: Game time (ms) of the last town update.
-- `cachedRatings : {string : CachedRating}`: Last computed ratings per rating key, written by `TownUtil.calcAuthorityScore`.
+- `cachedRatings : {string : CachedRating}`: Last computed ratings per rating key, written by `calcAuthorityScore` in `towns.script.tl`.
 - `ratingSensitivity : {string : number}`: Sensitivity per rating key set for this town with the `setTownRatingSensitivity` event; `nil` uses the defaults.
 
 ### TownState.CachedRating (record)
@@ -136,6 +149,7 @@ global record TownsState
 State of the town game script `town.gs` (`towns.script`).
 
 - `townStates : {TownState}`: State of each town.
+- `townEntity2index : {Engine.Entity : integer}`
 - `version : integer`: Version of the state layout; `TownLegacyUtil.updateLegacyState` migrates older versions.
 
 ## CargoTypeSupplyDemand (record)
@@ -325,3 +339,4 @@ Migration of old `TownsState` layouts (`game_mechanics/towns/town_legacy_util.tl
 - `currentVersion : integer`: Current state version (`8`).
 - `updateLegacyState : function(townsState : TownsState)`: Migrates a town script state from an older version to `currentVersion` and sets `version`. The town script calls it on the `handleLegacy` event.
     - param `townsState`: State of the town script; changed in place.
+- `makeInitialTownState : function(townEntity : Engine.Entity) : TownState`

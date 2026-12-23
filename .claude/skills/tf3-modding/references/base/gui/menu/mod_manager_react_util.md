@@ -13,31 +13,29 @@ Load: `local mod_manager_react_util = ug_require "::/gui/menu/mod_manager_react_
 
 Util table of `mod_manager_react_util.tl` with the Mod Hub recipes, dialogs and backend helpers.
 
-- `makeErrorMessage : function(err : Modhub.ModHubErrorCode) : string`  (call as `mod_manager_react_util.makeErrorMessage(…)`): Turns a Mod Hub error into a message for the player.
-  In game: "Please check your network connection and try again later. (Error Code: {code})" (German: „Bitte überprüfe deine Netzwerkverbindung und versuche es später erneut. (Fehlercode: {code})“)
-    - returns: The backend's `error_message` field if present; in debug mode the raw message with the error code; otherwise a
-generic "check your network connection" text with the error code.
-
-- `showMessageBox : function(wc : Builtin.WindowAPI, setBlockedForModal : function(boolean), title : string, message : string)`  (call as `mod_manager_react_util.showMessageBox(…)`): Opens a centred `DialogReactUtil.DialogWindow` with a title, a message and an OK button.
+- `makeErrorMessage : function(err : Modhub.ModHubErrorCode) : string`  (call as `mod_manager_react_util.makeErrorMessage(…)`): Formats the error for the player.
+  In game: "An error occurred, please try again later. (Error Code: {code})" (German: „Ein Fehler ist aufgetreten. Bitte versuche es später erneut. (Fehlercode: {code})“)
+    - returns: The localised message, or a request to try again with the error code if the text is empty. Debug mode adds any diagnostic text and the code.
+- `showMessageBox : function(wc : Builtin.WindowAPI, title : string, message : string)`  (call as `mod_manager_react_util.showMessageBox(…)`): Opens a centred `DialogReactUtil.DialogWindow` with a title, a message and an OK button.
     - param `wc`: Window API to add the dialog to.
-    - param `setBlockedForModal`: Passed to the dialog as `setBlockedForModal`.
     - param `title`: Window title.
     - param `message`: Message text.
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:276`: `mod_manager_react_util.showMessageBox(`
 - `createAsyncRef : function() : ReactRefT<Modhub.UniquePendingRequestId>`  (call as `mod_manager_react_util.createAsyncRef(…)`): Creates a ref for a pending `api.modhub` request that is aborted automatically when the component unmounts.
     - returns: A ref, initially holding nil.
     - notes: Uses `react.useRef` and `react.onUnmount`, so call it inside a recipe function.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:247`: `local subscribeRef = mod_manager_react_util.createAsyncRef()`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:988`: `local reloginAsyncRef = mod_manager_react_util.createAsyncRef()`
 - `setAsyncRef : function(ref : ReactRefT<Modhub.UniquePendingRequestId>, request : Modhub.UniquePendingRequestId)`  (call as `mod_manager_react_util.setAsyncRef(…)`): Stores a new pending request in an async ref, aborting the request it held before. Pass nil to clear it after a request finished.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:311`: `mod_manager_react_util.setAsyncRef(subscribeRef, api.modhub.subscribeModAsync(`
-- `showErrorBox : function(windowApi : Builtin.WindowAPI, setBlockedForModal : function(boolean), title : string, errorCode? : Modhub.ModHubErrorCode)`  (call as `mod_manager_react_util.showErrorBox(…)`): Shows an error dialog with `showMessageBox`.
+    - used 5x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:1006`: `mod_manager_react_util.setAsyncRef(reloginAsyncRef, api.modhub.logoutAsync(remoteModhub, function(result : Modhub.AsyncResult<Modhub.LogoutData>)`
+- `showErrorBox : function(windowApi : Builtin.WindowAPI, title : string, errorCode? : Modhub.ModHubErrorCode)`  (call as `mod_manager_react_util.showErrorBox(…)`): Shows an error dialog with `showMessageBox`.
   In game: "Error" (German: „Error“)
     - param `windowApi`: Window API to add the dialog to.
-    - param `setBlockedForModal`: Passed to the dialog.
     - param `title`: Window title; without `errorCode` it is used as the message and the title becomes "Error".
     - param `errorCode`: Mod Hub error whose `makeErrorMessage` text is shown. Optional.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1477`: `mod_manager_react_util.showErrorBox(wc, modSelectorPage.commonParams.setBlockedForModal, title, errorCode)`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:1012`: `mod_manager_react_util.showErrorBox(windowContainer:get():getApi(), _("Failed to Log out"), result:getError())`
 - `showLoginDialog : function(context : ModManagerContext, onLogin? : function())`  (call as `mod_manager_react_util.showLoginDialog(…)`): Opens the Mod Hub login window for the context's backend.
     - param `onLogin`: Called when the login window closes, whether or not the login succeeded. Optional.
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:1015`: `mod_manager_react_util.showLoginDialog({`
 - `showReportDialog : function(context : ModManagerContext, modId : Modhub.ModId)`  (call as `mod_manager_react_util.showReportDialog(…)`): Opens the "Report Mod" window for a mod and blocks the UI behind it until it closes.
 - `showUninstallDialog : function(context : ModManagerContext, modId : Modhub.ModId, modTitle : string)`  (call as `mod_manager_react_util.showUninstallDialog(…)`): Opens the "Force Uninstall Mod" confirmation window, which calls `api.modhub.forceUninstallModAsync` on confirmation.
     - param `modTitle`: Mod title shown in the question.
@@ -48,48 +46,48 @@ generic "check your network connection" text with the error code.
     - param `asyncRef`: Ref that holds the pending detail requests.
     - param `onDone`: Called with the unsubscribed dependencies (each listed once); called with an empty list when there is no publishing backend.
     - notes: The mod details are requested one after another from the backend returned by `getModPublishBackendId()`. Dependencies of dependencies are not followed.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1174`: `mod_manager_react_util.fetchMissingDependencies(dependents, dependencyRef,`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:2384`: `mod_manager_react_util.fetchMissingDependencies(dependents, dependencyRef,`
 - `showMissingDependenciesDialog : function(context : ModManagerContext, params : MissingDependenciesParams)`  (call as `mod_manager_react_util.showMissingDependenciesDialog(…)`): Opens the missing-dependencies window, which lists the dependencies with a subscribe button each.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1186`: `mod_manager_react_util.showMissingDependenciesDialog({`
-- `showShareSavegameDialog : function(context : ModManagerContext, saveId : SaveGameId, savegame : boolean)`  (call as `mod_manager_react_util.showShareSavegameDialog(…)`): Opens the "Share Savegame" window that stages a save game or saved map as a mod and uploads it to the publishing backend.
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:2396`: `mod_manager_react_util.showMissingDependenciesDialog({`
+- `showShareSavegameDialog : function(context : ModManagerContext, saveId : SaveGameId, savegame : boolean, savegameMods : {Mod.ModId})`  (call as `mod_manager_react_util.showShareSavegameDialog(…)`): Opens the "Share Savegame" window that stages a save game or saved map as a mod and uploads it to the publishing backend.
     - param `saveId`: Save to share.
     - param `savegame`: True for a save game, false for a saved map.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/savegame_react_util.tl:1114`: `mod_manager_react_util.showShareSavegameDialog(context, makeSaveId(selectedSaveOld), savegameNamespace ~= app.SaveGameNamespace.getSavemap())`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/savegame_react_util.tl:1252`: `mod_manager_react_util.showShareSavegameDialog(`
 - `showValidationReportDialog : function(context : ModManagerContext, result : Modhub.ModValidatorResult)`  (call as `mod_manager_react_util.showValidationReportDialog(…)`): Opens the "Validation Report" window with the results of a mod validation.
 - `doRequiredUserAction : function(context : ModManagerContext, action : function())`  (call as `mod_manager_react_util.doRequiredUserAction(…)`): Runs `action` right away when the player is logged in to the context's backend; otherwise opens the login dialog first and runs `action` only if the login succeeded.
 - `getTotalModMemoryMB : function(modIds : {Mod.ModId}) : integer`  (call as `mod_manager_react_util.getTotalModMemoryMB(…)`): Sums the estimated size of the given installed mods.
     - returns: Total of `totalEstimatedSizeMB` from `modRep:getModSize`, in MB. Mods that are not installed are skipped.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:917`: `local totalMemoryMB = mod_manager_react_util.getTotalModMemoryMB(modIds)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1914`: `usageMB = mod_manager_react_util.getTotalModMemoryMB(activeMods),`
 - `ModImage : Recipe<ModImageParams>`: Recipe that loads and shows a mod image from the Mod Hub, with a throbber while loading and the error message over a placeholder on failure.
     - notes: Its API (`react.provideApi`) is a `ModImageApi`. A new request is only sent when `request` changes.
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:964`: `mod_manager_react_util.ModImage{`
 - `ModTile : Recipe<ModTileParams>`: Tile of one mod in the mod browser (image, title, info icons and buttons).
   In game: "Subscribers", "Likes", "Not Public" (German: „Abonnenten“, „Likes“, „Nicht öffentlich“)
     - notes: Unpublished mods (`modInfo.visible` false) get the `unpublished` style class.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:119`: `return mod_manager_react_util.ModTile {`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:124`: `return mod_manager_react_util.ModTile {`
 - `ModTilesNotAvailable : Recipe<ModTilesNotAvailableParams>`: Card shown instead of the mod tiles while loading, on errors or when no mods match the filters.
 - `DisplayRows : integer`: Number of tile rows of the mod browser (15).
 - `DisplayCols : integer`: Number of tile columns of the mod browser (4).
 - `DisplayPerPage : integer`: Mods per page (`DisplayRows * DisplayCols`, 60); passed to `ModBrowserDataProvider.new`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:220`: `dataProviders[tabKey]:set(api.type.modhub.ModBrowserDataProvider.new(backendId, mod_manager_react_util.DisplayPerPage))`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:219`: `dataProviders[tabKey]:set(api.type.modhub.ModBrowserDataProvider.new(backendId, mod_manager_react_util.DisplayPerPage))`
 - `ModListPager : Recipe<ModListPagerParams>`: Row of page buttons with previous/next arrows and "…" gaps. The base game's mod browser no longer uses it.
 - `ModManagementStatus : Recipe<ModManagementStatusParams>`: Progress bar of the backend's pending downloads or uploads, with a "Retry Download" button when `api.modhub.shouldRetryInstall` is true.
   In game: "Downloading Mods", "No Downloads Pending", "Retry Download" (German: „Mods werden heruntergeladen“, „Keine Downloads ausstehend“, „Download erneut versuchen“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:29`: `modManagementBusyState:old() and mod_manager_react_util.ModManagementStatus {`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:33`: `modManagementBusyState:old() and mod_manager_react_util.ModManagementStatus {`
 - `ModListStatus : Recipe<ModListStatusParams>`: Text "Showing 1-n of total Mods". The base game's mod browser no longer uses it.
   In game: "Showing {from}-{to} of {total} Mods" (German: „Zeige {from}–{to} von {total} Mods“)
 - `SortCombobox : Recipe<SortComboboxParams>`: Combo box of the sort orders, labelled with `getSortTypeInfo`.
 - `ModSubscribeButton : Recipe<ModSubscribeButtonParams>`: Subscribe/unsubscribe toggle button of a mod, showing the install state icon.
   In game: "Subscribe", "Unsubscribe", "Failed To Subscribe" (German: „Abonnieren“, „Deabonnieren“, „Abonnieren fehlgeschlagen“)
     - notes: Logs the player in first if needed (`doRequiredUserAction`). For a subscribed mod without enough storage space it shows a dialog that offers to retry or unsubscribe (or only cancel, depending on the backend capabilities).
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:97`: `table.insert(buttons, mod_manager_react_util.ModSubscribeButton {`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:102`: `table.insert(buttons, mod_manager_react_util.ModSubscribeButton {`
 - `ModActivateButton : Recipe<ModActivateButtonParams>`: Activate/deactivate button used in the mod selector's details page.
   In game: "Activate", "Activated" (German: „Aktivieren“, „Aktiviert“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:180`: `buttons[#buttons+1] = mod_manager_react_util.ModActivateButton {`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:327`: `buttons[#buttons+1] = mod_manager_react_util.ModActivateButton {`
 - `ModVoteButtonBar : Recipe<ModVoteButtonBarParams>`: Like and dislike toggle buttons with vote counts. The player's own rating is requested when logged in; until it arrives the buttons are disabled.
   In game: "Failed To Get Rating" (German: „Abrufen der Bewertung fehlgeschlagen“)
 - `ModSearchField : Recipe<ModSearchFieldParams>`: Search text field of the mod browser (at most 80 characters).
   In game: "Search..." (German: „Suche...“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1539`: `table.insert(actionsLayout, mod_manager_react_util.ModSearchField {`
 - `ModFilterMenu : Recipe<ModFilterMenuParams>`: List of collapsible checkbox groups, one per visible tag group, for filtering the mod browser.
 - `UserActions : Recipe<UserActionsParams>`: Account buttons of the mod browser: "Refresh" (if the backend supports manual refresh), "Log In" when logged out, and the account name, which opens an account window with a log-out button.
   In game: "mod.io Refresh", "{num} Mods Refreshed", "Log In" (German: „mod.io aktualisieren“, „{num} Mods aktualisiert“, „Anmelden“)
@@ -113,31 +111,42 @@ generic "check your network connection" text with the error code.
     - notes: Its API (`react.provideApi`) is a `ModGalleryApi`.
 - `ModBrowserTab : Recipe<ModBrowserTabParams>`: Mod browser of one backend: search field, account buttons, sort box, tag filters, scrolling tile list and status bars.
   In game: "Loading Mods...", "No Mods Found for the Selected Filters", "Please log in to access the Mod Hub." (German: „Mods werden geladen…“, „Keine Mods für die ausgewählten Filter gefunden“, „Bitte anmelden, um auf den Mod Hub zuzugreifen.“)
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:250`: `item = mod_manager_react_util.ModBrowserTab {`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:248`: `item = mod_manager_react_util.ModBrowserTab {`
 - `ModDetailsWindow : Recipe<ModDetailsWindowParams>`: Window recipe of the mod details, opened with `addSingletonWindow(mod_manager_react_util.ModDetailsWindow, params)`.
-    - notes: For `modManagerParams` the window replaces the contexts' `setBlockedForModal`, so that dialogs opened from the details disable the window content and hide its close button while they are open.
-    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:145`: `wc.removeAllWindows(mod_manager_react_util.ModDetailsWindow)`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:148`: `wc.removeAllWindows(mod_manager_react_util.ModDetailsWindow)`
 - `getSourceInfo : function(source : string) : SourceInfo`  (call as `mod_manager_react_util.getSourceInfo(…)`): Returns icon and title for a mod source.
   In game: "Built-In", "User Mod", "My Mods" (German: „Built-in Mods“, „Benutzer-Mod“, „Meine Mods“)
     - param `source`: `"UserMods"`, `"StagingArea"`, `"BuiltInMods"`, `"DLC"` or the name of a Mod Hub backend (e.g. `"mod.io"`); unknown values give "System".
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:589`: `local sourceInfo = mod_manager_react_util.getSourceInfo(source)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1206`: `local sourceInfo = mod_manager_react_util.getSourceInfo(entry.modInfo.modSource)`
+- `formatModSource : function(modSource : string, modhubModId : string) : string`  (call as `mod_manager_react_util.formatModSource(…)`): return formatted source info for a mod, e.g. "mod.io (12345)"
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1213`: `local sourceLines = { mod_manager_react_util.formatModSource(entry.modInfo.modSource, modhubModId) }`
+- `formatSummary : function(summary : string) : string`  (call as `mod_manager_react_util.formatSummary(…)`): return formatted summary for display: no line breaks, at most 100 characters (cut with "...")
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1062`: `summary = mod_manager_react_util.formatSummary(modInfo.summary or ""),`
+- `canOpenModFolder : function(modId : Mod.ModId) : boolean`  (call as `mod_manager_react_util.canOpenModFolder(…)`): return true if the mod is installed and its folder can be opened (not on console)
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1210`: `local canOpenFolder = mod_manager_react_util.canOpenModFolder(entry.modId)`
+- `formatModDuplicates : function(modId : Mod.ModId) : string`  (call as `mod_manager_react_util.formatModDuplicates(…)`): returns "Duplicate installations:" followed by one line per duplicate or nil if there are no duplicates
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:813`: `local duplicates = isInstalled and mod_manager_react_util.formatModDuplicates(makeModId(modName)) or nil`
 - `getSortTypeInfo : function(sortType : Modhub.SortType) : SortTypeInfo`  (call as `mod_manager_react_util.getSortTypeInfo(…)`): Returns the display name of a Mod Hub sort type (`"MISSING"` for unknown types).
   In game: "Trending", "Rating", "Activation Order" (German: „Angesagt“, „Bewertung“, „Aktivierungsreihenfolge“)
 - `getTagInfo : function(tag : string) : TagInfo`  (call as `mod_manager_react_util.getTagInfo(…)`): Returns the display name of a mod tag: its translation (`app.getModTagTranslation`), or, when there is none, the title from `getSourceInfo(tag)`.
 - `StorageBar : Recipe<StorageBarParams>`: Bar showing the storage used by the backend's mods (in MB, and as a share of the total when known); shown on consoles.
-- `ModMemoryBar : Recipe<ModMemoryBarParams>`: Bar showing the estimated size of the active mods against a memory budget, with an overflow style when the budget is exceeded; used in the mod selector.
-  In game: "{total} / {budget} MB" (German: „{total} / {budget} MB“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:2019`: `memoryState:old().budgetMB >= 0 and mod_manager_react_util.ModMemoryBar{`
+- `ModMemoryBar : Recipe<ModMemoryBarParams>`: Shows the share of the activation budget that the selected mods use. The bar changes colour when the estimate exceeds the budget.
+  In game: "Mod Activation Budget: {budget}" (German: „Mod-Aktivierungsbudget: {budget}“)
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1925`: `mod_manager_react_util.ModMemoryBar{`
 - `getModPublishBackendId : function() : Modhub.BackendId`  (call as `mod_manager_react_util.getModPublishBackendId(…)`): Returns the Mod Hub backend that can download and publish mods (the first backend that is not info-only), or nil if there is none.
     - notes: Logs an error when there is more than one such backend.
-    - used 8x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:287`: `local remoteModhub = mod_manager_react_util.getModPublishBackendId()`
+    - used 13x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:307`: `local remoteModhub = mod_manager_react_util.getModPublishBackendId()`
+- `isModManagementActive : function(state : Modhub.ModManagementState) : boolean`  (call as `mod_manager_react_util.isModManagementActive(…)`)
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:29`: `return mod_manager_react_util.isModManagementActive(api.modhub.getModManagementState(remoteModhub))`
+- `canSubscribe : function(backendId : Modhub.BackendId, allowLogin : boolean) : boolean`  (call as `mod_manager_react_util.canSubscribe(…)`)
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:96`: `local showSubscribeButton = mod_manager_react_util.canSubscribe(context.backendId, not inPauseMenu)`
 - `getLocalBackendId : function() : Modhub.BackendId`  (call as `mod_manager_react_util.getLocalBackendId(…)`)
 - `checkModManagerAccess : function(windowApi : Builtin.WindowAPI) : boolean`  (call as `mod_manager_react_util.checkModManagerAccess(…)`): Checks whether the Mod Hub can be opened and shows a message box explaining why when it cannot.
   In game: "Mod Hub Unavailable", "The mod hub is currently unavailable, please check your internet connection or try again later.", "You must be 13 or older to access the Mod Hub." (German: „Mod Hub nicht verfügbar.“, „Der Mod Hub ist aktuell nicht verfügbar, bitte Internetverbindung überprüfen oder später erneut versuchen.“, „Ein Mindestalter von 13 Jahren ist für den Zugang zum Mod Hub erforderlich.“)
     - returns: False when the GUI backend or a Mod Hub backend is not initialised, when the player has no access to user-generated
 content, or when the player is younger than 13; otherwise true.
 
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:615`: `if not mod_manager_react_util.checkModManagerAccess(mainPageParams.commonParams.windowContainer:get():getApi()) then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:621`: `if not mod_manager_react_util.checkModManagerAccess(mainPageParams.commonParams.windowContainer:get():getApi()) then`
 
 ### ModManagerReactUtil.ModAction (enum)
 
@@ -159,7 +168,8 @@ enum GalleryState
 Loading state of a mod's images, returned by `ModGalleryApi.getState` and `ModDetailsApi.getGalleryState`.
 
 - `"Loading"`: Not all images have loaded yet.
-- `"Error"`: At least one image failed to load (for mod details, also when the mod has no logo image).
+- `"MissingLogo"`: The mod has no logo to display.
+- `"InvalidImage"`: The gallery could not load an image.
 - `"Ready"`: All images have loaded.
 
 ### ModManagerReactUtil.ModInfoIcon (record)
@@ -174,6 +184,8 @@ An icon with label shown on a mod tile (`ModTileParams.leftInfoIcons`, `ModTileP
 - `title : string`: Label shown next to the icon.
 - `tooltip : string`: Tooltip of the icon.
 - `critical : boolean`: Marks the icon as critical (e.g. "Staging mod not found"); only used for left icons.
+- `onClick : function()`
+- `onClickTooltip : string`
 
 ### ModManagerReactUtil.DialogButton (record)
 
@@ -224,15 +236,13 @@ Backend and UI services passed to most Mod Hub recipes and dialogs.
 
 Notes:
 
-The mod manager page builds one context per backend tab from its `CommonMenuParams` (`windowContainer`,
-`setBlockedForModal`, `calloutContainerRef`) and adds `createModTile`.
+The mod manager page builds one context per backend tab from its `CommonMenuParams` (`windowContainer` and `calloutContainerRef`) and adds `createModTile`.
 
 - `backendId : Modhub.BackendId`: Mod Hub backend that requests go to.
 - `wc : ReactRefWrapApiT<Builtin.WindowContainerDelegateParam, Builtin.WindowAPI>`: Window container used for dialogs; call `wc:get():getApi()`.
-- `setBlockedForModal : function(blocked : boolean)`: Called with true/false when a modal dialog opens or closes (see `CommonMenuParams.setBlockedForModal`).
 - `calloutContainerRef : ReactRefWrapApi0<CalloutApi>`: Callout container passed on to tiles and dialogs.
 - `onRefresh : function()`
-- `createModTile : function(displayData : Modhub.ModBrowserDisplayData, index : integer, isCurated : boolean) : TreeNodeId`: Builds the tile of one entry of the mod browser; `ModBrowserTab` calls it for every entry it displays.
+- `createModTile : function(displayData : Modhub.ModBrowserDisplayData, entry : Modhub.ModBrowserDisplayData.Entry, index : integer, isCurated : boolean) : TreeNodeId`: Builds the tile of one entry of the mod browser; `ModBrowserTab` calls it for every entry it displays.
     - param `displayData`: Current display data of the browser.
     - param `index`: Index of the entry in `displayData.entries`.
     - param `isCurated`: True when the mod has the `Curated` tag.
@@ -251,6 +261,7 @@ Parameters of `ModImage`.
 - `result : Modhub.AsyncResult<Modhub.ModMediaData>`: Already loaded result; when set, it is shown instead of the result of `request`.
 - `imagePath : string`: Local image shown when `request` is nil; defaults to a placeholder.
 - `modMediaType : Modhub.ModMediaType`: Media type used by `ImageGallery` when it builds the request for this entry.
+- `contentKey : string`: identifies the file content (optional), prevent unnecessary reloads when the content hasn't changed
 
 ### ModManagerReactUtil.ModImageApi (record)
 
@@ -279,9 +290,13 @@ Parameters of `ModTile`.
 - `sortType : Modhub.SortType`: Current sort type; selects which statistic is shown on the right of the tile.
 - `onClick : function`: Called when the tile or its details button is clicked.
 - `leftInfoIcons : {ModInfoIcon}`
+- `hideModhubStats : boolean`: optional, don't show stats if leftInfoIcons empty
 - `customSortInfoIcon : ModInfoIcon`: Icon on the right of the tile when sorting by `Custom` (activation order).
 - `createButtons : function() : {TreeNodeId}`: Returns the buttons of the tile (e.g. a `ModSubscribeButton`).
 - `onRefresh : function()`: Called after the cover image of a staging mod was changed.
+- `logoContentKey : string`: see ModImageParams.contentKey
+- `detailsIconPath : string`: optional, defaults to a gear
+- `detailsIconTooltip : string`: optional, defaults to "Details"
 
 ### ModManagerReactUtil.ModTilesNotAvailableParams (record)
 
@@ -318,6 +333,7 @@ Parameters of `ModManagementStatus`.
 
 - `context : ModManagerContext`: Context of the backend to watch.
 - `upload : boolean`: Uses upload texts ("Uploading Mods") instead of download texts.
+- `calloutBelow : boolean`
 
 ### ModManagerReactUtil.ModListStatusParams (record)
 
@@ -354,8 +370,10 @@ Parameters of `ModSubscribeButton`.
 
 - `context : ModManagerContext`: Context of the backend to subscribe through.
 - `modId : Modhub.ModId`: Mod Hub id of the mod.
-- `checkExists : boolean`: Requests the mod details first and disables subscribing when the backend does not find the mod.
+- `modExists : boolean`: If `false`, a player who has not subscribed cannot subscribe to this mod.
 - `checkDependencies : boolean`: Set to false to skip `checkMissingDependencies` after subscribing; nil or true checks them.
+- `useIcons : boolean`
+- `allowUnsubscribe : boolean`
 
 ### ModManagerReactUtil.ModActivateButtonParams (record)
 
@@ -433,7 +451,9 @@ Parameters of `ModUploadForm` and `ModUploadNotAvailable`.
 - `onRefresh : function()`: Called after the staging mod data was changed.
 - `publishSettings : Modhub.PublishSettings`: Fixed publish settings; when set, the visibility, metadata and changelog inputs are hidden.
 - `onClose : function()`: Called by the "Ok" button after a successful upload.
+- `onPublish : function()`
 - `disableValidator : boolean`: Skips mod validation and publishes as a save game (`PublishSettings.isSavegame`); set by the save-game sharing dialog.
+- `canUpload : boolean`
 
 ### ModManagerReactUtil.ModDetailsParams (record)
 
@@ -571,6 +591,8 @@ Parameters of `ModBrowserTab`.
 - `additionalBottomBarItems : {TreeNodeId}`: Extra items for the bottom bar (e.g. a `ModMemoryBar`).
 - `aboveMainContentItem : TreeNodeId`: Item placed above the mod tiles.
 - `showComboBox : boolean`: Shows the status filter combo box (from the tag group at `statusTagGroupIndex`) above the filter menu.
+- `hideSortComboBox : boolean`: Hides the sort menu on this tab.
+- `createMainContent : function(displayData : Modhub.ModBrowserDisplayData) : TreeNodeId`: Builds the main panel from the current browser data and returns its root node.
 
 ### ModManagerReactUtil.ModManagerDetailsPageParams (record)
 
@@ -672,4 +694,4 @@ Parameters of `ModMemoryBar`; all values in MB.
 
 - `budgetMB : integer`: Memory budget for mods.
 - `usageMB : integer`: Estimated size of the active mods.
-- `deltaMB : integer`: Size that the focused mod adds; shown as a second bar on top of `usageMB`. Negative values are subtracted.
+- `deltaMB : integer`: Change in memory use when the player toggles the selected mod. A negative value marks the memory the player would free.

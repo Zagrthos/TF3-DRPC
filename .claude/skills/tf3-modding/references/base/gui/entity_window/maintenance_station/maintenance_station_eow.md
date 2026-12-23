@@ -14,7 +14,7 @@ Load: `local maintenance_station_eow = ug_require "::/gui/entity_window/maintena
 Plugin types of the maintenance station window (depots and buildings with a maintenance pool).
 
 - `MaintenanceStationEowExtensionPoint : ExtensionPoint<MaintenanceStationWidgetPluginParams>`: Extension point of the maintenance station window; register plugins with a resource of type `"react-plugin ::MaintenanceStationEowExtensionPoint"`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:76`: `local pluginWidgets = gui_react_util.usePlugins(maintenance_station_eow.MaintenanceStationEowExtensionPoint, {lastRef = lastInScrollAreaRef}, extensionParams)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:77`: `local pluginWidgets = gui_react_util.usePlugins(maintenance_station_eow.MaintenanceStationEowExtensionPoint, {lastRef = lastInScrollAreaRef}, extensionParams)`
 - `MaintenanceStationMaintenancePoolPlugin : Recipe<MaintenanceStationEow.MaintenanceStationWidgetPluginParams>`: "Maintenance Pool" card with the pool usage bar; registered with order 20.
   In game: "Maintenance Pool" (German: „Wartungspool“)
 - `conditionMaintenanceStationBalance : function(extensionParams : MaintenanceStationEow.MaintenanceStationWidgetPluginParams) : boolean`  (call as `maintenance_station_eow.conditionMaintenanceStationBalance(…)`): Plugin condition of `MaintenanceStationBalancePlugin`; true if the station is owned by the player, `state.constructionHasAccount` is set and `state.infiniteMoney` is not.

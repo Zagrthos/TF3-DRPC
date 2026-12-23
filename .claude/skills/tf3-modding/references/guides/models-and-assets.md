@@ -1,7 +1,7 @@
 
 # Models and assets
 
-Everything visible in the game is a model (`.mdl`) built from meshes (`.msh` plus `.msh.blob`) with materials (`.mtl`) that reference textures (`.dds`, `.tga`, `.hdr`). The base game ships 4,473 models and 6,806 materials. Models, mesh index files, materials and extracted animations (`.ani`) are Lua text files with a `data()` function; only the `.msh.blob` mesh data and the textures are binary ([Resource types](https://wiki.transportfever3.com/doku.php?id=modding:general:resourcetypes)). The unpacked game files these docs quote contain no `.msh`, `.msh.blob` or `.ani` files, so their format comes from the wiki alone.
+Everything visible in the game is a model (`.mdl`) built from meshes (`.msh` plus `.msh.blob`) with materials (`.mtl`) that reference textures (`.dds`, `.tga`, `.hdr`). The base game ships 4,727 models and 7,214 materials. Models, mesh index files, materials and extracted animations (`.ani`) are Lua text files with a `data()` function; only the `.msh.blob` mesh data and the textures are binary ([Resource types](https://wiki.transportfever3.com/doku.php?id=modding:general:resourcetypes)). The unpacked game files these docs quote contain no `.msh`, `.msh.blob` or `.ani` files, so their format comes from the wiki alone.
 
 Models are imported and edited with the Model Editor that ships with the game. Its workflow (setup, FBX import naming rules, metadata and material editors, validation, icons) is on its own page: [Model editor](model-editor.md).
 

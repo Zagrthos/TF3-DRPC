@@ -18,7 +18,7 @@ Access: `api.type.modhub`
 modhub types
 
 - `BackendId : integer`: Integer handle of a modhub backend (e.g. mod.io or the local staging area). List them with `api.modhub.getBackendIDs()`.
-    - used 6x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:16`: `browsingBackend : Modhub.BackendId`
+    - used 14x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:12`: `showLoginWithBackendId : Modhub.BackendId`
 
 ### Modhub.ModValidatorMessage (record)
 
@@ -34,6 +34,7 @@ Message from mod validator
 - `level : LogLevel`: The severity level of the message
 - `message : string`: The validation message
 - `consoleOnly : boolean`: Whether this issue only affects console platforms
+- `pcOnly : boolean`: Whether this issue only affects PC platforms
 
 ### Modhub.ModValidatorResult (record)
 
@@ -59,14 +60,15 @@ record ModHubErrorCode
 ```
 Access: `api.type.modhub.ModHubErrorCode`
 
-Error returned by a failed modhub request, e.g. from `Modhub.AsyncResult.getError`.
-
-Notes:
-
-The base mod manager shows `fields["error_message"]` to the user when it is set; otherwise it shows `message` and `code` only in debug mode and a generic network error with the code.
+The mod manager displays `localizedMessage` when it contains text. In debug mode it also appends `debugMessage` and the error code if diagnostic text is available.
 
 - `code : integer`: Error Code Number
-- `message : string`: Error Message (not localized, for debug purposes only)
+- `debugMessage : string`: Error Message (not localized, for debug purposes only)
+
+Technical details that the mod manager appends in debug mode.
+- `localizedMessage : string`: Localized error message to show to the user (optional)
+
+Message in the player's language. An empty string triggers the generic error message.
 - `fields : {string : string}`: Additional fields with more information about the error
 
 ### Modhub.SortType (record)
@@ -79,21 +81,21 @@ Access: `api.type.modhub.SortType`
 Sort orders for mod lists in the mod browser. Values are accessed as `api.type.modhub.SortType.<Name>`.
 
 - `Trending : SortType`: Sort by trend; the mod tiles then show the subscriber count.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:400`: `if sortType == api.type.modhub.SortType.Trending or sortType == api.type.modhub.SortType.SubscriberCount then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:516`: `if sortType == api.type.modhub.SortType.Trending or sortType == api.type.modhub.SortType.SubscriberCount then`
 - `Rating : SortType`: Sort by rating; the mod tiles then show the rating as a percentage.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:391`: `if sortType == api.type.modhub.SortType.Rating then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:507`: `if sortType == api.type.modhub.SortType.Rating then`
 - `SubscriberCount : SortType`: Sort by number of subscribers.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:400`: `if sortType == api.type.modhub.SortType.Trending or sortType == api.type.modhub.SortType.SubscriberCount then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:516`: `if sortType == api.type.modhub.SortType.Trending or sortType == api.type.modhub.SortType.SubscriberCount then`
 - `DateAdded : SortType`: Sort by publication date (`ModInfo.publishedUnixTimestamp`).
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:409`: `if sortType == api.type.modhub.SortType.DateAdded then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:529`: `if sortType == api.type.modhub.SortType.DateAdded then`
 - `DateUpdated : SortType`: Sort by last update (`ModInfo.updatedUnixTimestamp`).
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:418`: `if sortType == api.type.modhub.SortType.DateUpdated then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:538`: `if sortType == api.type.modhub.SortType.DateUpdated then`
 - `Name : SortType`: Sort by mod name.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:5017`: `elseif sortType == api.type.modhub.SortType.Name then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:5791`: `elseif sortType == api.type.modhub.SortType.Name then`
 - `Source : SortType`: Sort by mod source (`ModInfo.modSource`).
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:427`: `if sortType == api.type.modhub.SortType.Source then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:547`: `if sortType == api.type.modhub.SortType.Source then`
 - `Custom : SortType`: Custom order supplied by the caller; the mod selector uses it for the activation order of the active mods (shown as "Activation Order").
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:437`: `if sortType == api.type.modhub.SortType.Custom then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:557`: `if sortType == api.type.modhub.SortType.Custom then`
 
 ### Modhub.SortOrder (record)
 
@@ -147,6 +149,7 @@ The user logged in to a backend; `api.modhub.getUserInfo(backendId)` returns `ni
 - `userName : string`: User name of the account.
 - `profileUrl : string`: URL of the user's profile page.
 - `displayName : string`: Display name of the user, shown in the account menu.
+- `authenticationType : AuthenticationType`: Sign-in method for this user on the backend.
 
 ### Modhub.ModId (record)
 
@@ -158,11 +161,11 @@ Access: `api.type.modhub.ModId`
 Identifier of a mod in a modhub backend (e.g. a mod.io mod or a staging-area mod). Not the same as `Mod.ModId`; convert with `api.modhub.getModHubModIdForModId`.
 
 - `new : function() : ModId`  (call as `api.type.modhub.ModId.new(…)`): Creates a new, empty `ModId`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:131`: `local modId = api.type.modhub.ModId.new()`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:135`: `local modId = api.type.modhub.ModId.new()`
 - `clone : function(ModId) : ModId`  (call as `api.type.modhub.ModId.clone(…)`): Returns a copy of the id.
     - param `#1`: The id to copy.
 - `isValid : function(ModId) : boolean`  (call as `modId:isValid(…) (method)`): Returns whether the id refers to a mod (e.g. a staging mod that was already published has a valid `StagingModData.modhubId`).
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3996`: `if modhubId:isValid() then`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:4680`: `if modhubId:isValid() then`
 - `value : string`: The id as a string.
 
 ### Modhub.UserId (record)
@@ -176,7 +179,7 @@ Identifier of a user in a modhub backend, e.g. the author of a mod (`ModDetailsD
 
 - `new : function(value? : integer) : UserId`  (call as `api.type.modhub.UserId.new(…)`): Creates a user id. Without a value the id is invalid, which the mod manager uses to clear an author search (`provider:setSearchUserId(api.type.modhub.UserId.new())`).
     - param `value`: Numeric user id.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:42`: `dataProvider:get():setSearchUserId(api.type.modhub.UserId.new())`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:47`: `dataProvider:get():setSearchUserId(api.type.modhub.UserId.new())`
 - `equals : function(UserId, UserId) : boolean`  (call as `api.type.modhub.UserId.equals(…)`): Returns `true` when both `UserId` values are equal.
 - `isValid : function(UserId) : boolean`  (call as `api.type.modhub.UserId.isValid(…)`): Returns whether the id refers to a user.
 - `value : integer`: Numeric user id.
@@ -192,14 +195,27 @@ How much mod management (downloads, installs) a backend may do; set with `api.mo
 
 Notes:
 
-The main menu sets `Full` on the main, mod manager, settings and similar pages, `Restricted` on the new game, load game and campaign pages (or `Disabled` if the backend's `Capabilities.allowRestrictedMode` is false), and `Disabled` when the menu closes. Leaving `Full` while downloads are running warns that unfinished downloads will be cancelled.
+The main menu sets `Full` on the main, mod manager, settings and similar pages, `Restricted` on the new game, load game and campaign pages (or `Disabled` if the backend's `getModManagementState(backendId).restrictedModeAllowance` is anything other than `Allowed`), and `Disabled` when the menu closes. Leaving `Full` while downloads are running warns that unfinished downloads will be cancelled.
 
 - `Disabled : ModManagementMode`: No mod management; unfinished downloads are cancelled.
-    - used 8x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:296`: `setModManagementMode(isRestrictedModeAllowed() and api.type.modhub.ModManagementMode.Restricted or api.type.modhub.ModManagementMode.Disabled)`
+    - used 9x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:317`: `setModManagementMode(isRestrictedModeAllowed() and api.type.modhub.ModManagementMode.Restricted or api.type.modhub.ModManagementMode.Disabled)`
 - `Restricted : ModManagementMode`: Limited mod management while setting up or loading a game; mods that are still downloading will not be available.
-    - used 8x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:296`: `setModManagementMode(isRestrictedModeAllowed() and api.type.modhub.ModManagementMode.Restricted or api.type.modhub.ModManagementMode.Disabled)`
+    - used 9x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:317`: `setModManagementMode(isRestrictedModeAllowed() and api.type.modhub.ModManagementMode.Restricted or api.type.modhub.ModManagementMode.Disabled)`
 - `Full : ModManagementMode`: Full mod management, used outside a game.
-    - used 8x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:547`: `return api.type.modhub.ModManagementMode.Full`
+    - used 8x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:581`: `return api.type.modhub.ModManagementMode.Full`
+
+### Modhub.RestrictedModeAllowance (record)
+
+```teal
+record RestrictedModeAllowance
+```
+Access: `api.type.modhub.RestrictedModeAllowance`
+
+- `Unknown : RestrictedModeAllowance`: pending updates and uninstalls are not known yet
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:693`: `and getRestrictedModeAllowance() == api.type.modhub.RestrictedModeAllowance.Unknown`
+- `Disallowed : RestrictedModeAllowance`: updates or uninstalls of installed could be pending (or backend doesn't support restricted mode)
+- `Allowed : RestrictedModeAllowance`: no new updates or deletions are pending
+    - used 3x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:312`: `== api.type.modhub.RestrictedModeAllowance.Allowed`
 
 ### Modhub.InstallState (record)
 
@@ -211,25 +227,25 @@ Access: `api.type.modhub.InstallState`
 Install state of a subscribed mod, from `api.modhub.getModInstallState(backendId, modId)`.
 
 - `None : InstallState`: No install state.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:5382`: `and api.modhub.getModInstallState(params.context.backendId, state:old().modDetails.modInfo.modId) ~= api.type.modhub.InstallState.None`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:6210`: `and api.modhub.getModInstallState(params.context.backendId, state:old().modDetails.modInfo.modId) ~= api.type.modhub.InstallState.None`
 - `Downloading : InstallState`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:48`: `elseif installState == api.type.modhub.InstallState.Downloading then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:58`: `elseif installState == api.type.modhub.InstallState.Downloading then`
 - `UpdatePending : InstallState`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:50`: `elseif installState == api.type.modhub.InstallState.UpdatePending then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:60`: `elseif installState == api.type.modhub.InstallState.UpdatePending then`
 - `Installed : InstallState`
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:52`: `elseif installState == api.type.modhub.InstallState.Installed then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:62`: `elseif installState == api.type.modhub.InstallState.Installed then`
 - `DownloadPending : InstallState`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:54`: `elseif installState == api.type.modhub.InstallState.DownloadPending then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:64`: `elseif installState == api.type.modhub.InstallState.DownloadPending then`
 - `InstallationPending : InstallState`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:56`: `elseif installState == api.type.modhub.InstallState.InstallationPending then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:66`: `elseif installState == api.type.modhub.InstallState.InstallationPending then`
 - `UninstallPending : InstallState`
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:58`: `elseif installState == api.type.modhub.InstallState.UninstallPending then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:68`: `elseif installState == api.type.modhub.InstallState.UninstallPending then`
 - `Extracting : InstallState`
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:60`: `elseif installState == api.type.modhub.InstallState.Extracting then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:70`: `elseif installState == api.type.modhub.InstallState.Extracting then`
 - `InsufficientSpace : InstallState`: Installation failed because there is not enough storage space.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:44`: `if installState == api.type.modhub.InstallState.InsufficientSpace then`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:54`: `if installState == api.type.modhub.InstallState.InsufficientSpace then`
 - `MiscError : InstallState`: Installation failed with a file system error.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:46`: `elseif installState == api.type.modhub.InstallState.MiscError then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:56`: `elseif installState == api.type.modhub.InstallState.MiscError then`
 
 ### Modhub.ModInstallInfo (record)
 
@@ -273,6 +289,7 @@ Summary of a mod as listed by a backend: title, texts, statistics, tags. Used fo
 - `numDownloads : integer`: Number of downloads.
 - `numSubscribers : integer`: Number of subscribers.
 - `title : string`: Title of the mod.
+- `author : string`
 - `url : string`: URL of the mod's web page.
 - `summary : string`: Short summary text of the mod.
 - `description : string`: Long description as plain text; the GUI prefers `descriptionHtml` when set.
@@ -298,14 +315,14 @@ Access: `api.type.modhub.ModMediaType`
 Kind of image requested with `Modhub.GetModMediaRequest`.
 
 - `Logo : ModMediaType`
-    - used 6x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:306`: `request = api.type.modhub.GetModMediaRequest.new(modInfo.modId, api.type.modhub.ModMediaType.Logo, -1)`
+    - used 7x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:384`: `request = api.type.modhub.GetModMediaRequest.new(modInfo.modId, api.type.modhub.ModMediaType.Logo, -1),`
 - `GalleryThumb180p : ModMediaType`: Gallery image as a small (180p) thumbnail.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2496`: `local smallParams = adjustImageParams(index, api.type.modhub.ModMediaType.GalleryThumb180p)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3145`: `imageParams = adjustImageParams(index, api.type.modhub.ModMediaType.GalleryThumb180p),`
 - `GalleryThumb720p : ModMediaType`: Gallery image as a 720p thumbnail.
 - `GalleryOriginal : ModMediaType`: Gallery image in original size.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2474`: `local bigParams = adjustImageParams(state:old().currentIndex, api.type.modhub.ModMediaType.GalleryOriginal)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3099`: `local bigParams = adjustImageParams(state:old().currentIndex, api.type.modhub.ModMediaType.GalleryOriginal)`
 - `AuthorAvatar : ModMediaType`: Avatar image of the mod's author.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2170`: `request = api.type.modhub.GetModMediaRequest.new(params.modId, api.type.modhub.ModMediaType.AuthorAvatar, -1)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2648`: `request = api.type.modhub.GetModMediaRequest.new(params.modId, api.type.modhub.ModMediaType.AuthorAvatar, -1)`
 
 ### Modhub.AuthenticationType (record)
 
@@ -317,21 +334,21 @@ Access: `api.type.modhub.AuthenticationType`
 Login methods of a modhub backend, listed in `Capabilities.authenticationTypes`.
 
 - `Email : AuthenticationType`: Login with an email address and an auth code sent by mail; the GUI labels it "Mod.io". It does not use the terms-of-use step.
-    - used 5x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2761`: `elseif authType == api.type.modhub.AuthenticationType.Email then`
+    - used 5x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1587`: `elseif authType == api.type.modhub.AuthenticationType.Email then`
 - `Steam : AuthenticationType`
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2763`: `elseif authType == api.type.modhub.AuthenticationType.Steam then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1589`: `elseif authType == api.type.modhub.AuthenticationType.Steam then`
 - `SteamOffline : AuthenticationType`: Steam offline login; the base login dialog shows it disabled.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2765`: `elseif authType == api.type.modhub.AuthenticationType.SteamOffline then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1591`: `elseif authType == api.type.modhub.AuthenticationType.SteamOffline then`
 - `Gog : AuthenticationType`
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2767`: `elseif authType == api.type.modhub.AuthenticationType.Gog then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1593`: `elseif authType == api.type.modhub.AuthenticationType.Gog then`
 - `Epic : AuthenticationType`
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2769`: `elseif authType == api.type.modhub.AuthenticationType.Epic then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1595`: `elseif authType == api.type.modhub.AuthenticationType.Epic then`
 - `XboxLive : AuthenticationType`
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2771`: `elseif authType == api.type.modhub.AuthenticationType.XboxLive then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1597`: `elseif authType == api.type.modhub.AuthenticationType.XboxLive then`
 - `PSN : AuthenticationType`
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2773`: `elseif authType == api.type.modhub.AuthenticationType.PSN then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1599`: `elseif authType == api.type.modhub.AuthenticationType.PSN then`
 - `Paradox : AuthenticationType`: Paradox account login, shown as a separate login panel.
-    - used 5x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2759`: `if authType == api.type.modhub.AuthenticationType.Paradox then`
+    - used 7x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1585`: `if authType == api.type.modhub.AuthenticationType.Paradox then`
 
 ### Modhub.RatingType (record)
 
@@ -343,11 +360,11 @@ Access: `api.type.modhub.RatingType`
 A user's rating of a mod.
 
 - `Neutral : RatingType`: No rating (a like or dislike was withdrawn).
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1075`: `local newRating = value == 1 and ratingType or api.type.modhub.RatingType.Neutral`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1470`: `local newRating = value == 1 and ratingType or api.type.modhub.RatingType.Neutral`
 - `Positive : RatingType`: Like.
-    - used 5x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1011`: `local voteCount = buttonRating == api.type.modhub.RatingType.Positive`
+    - used 5x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1406`: `local voteCount = buttonRating == api.type.modhub.RatingType.Positive`
 - `Negative : RatingType`: Dislike.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1028`: `updateToggleButtonState(api.type.modhub.RatingType.Negative, newState)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1423`: `updateToggleButtonState(api.type.modhub.RatingType.Negative, newState)`
 
 ### Modhub.ReportType (record)
 
@@ -359,21 +376,20 @@ Access: `api.type.modhub.ReportType`
 Reason for reporting a mod with `api.modhub.submitModReportAsync`.
 
 - `Generic : ReportType`
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3315`: `reportType = api.type.modhub.ReportType.Generic,`
 - `DMCA : ReportType`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3372`: `{ value = api.type.modhub.ReportType.DMCA, text = _("DMCA") },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3901`: `value = api.type.modhub.ReportType.DMCA,`
 - `NotWorking : ReportType`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3373`: `{ value = api.type.modhub.ReportType.NotWorking, text = _("Not Working") },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3871`: `value = api.type.modhub.ReportType.NotWorking,`
 - `RudeContent : ReportType`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3374`: `{ value = api.type.modhub.ReportType.RudeContent, text = _("Rude Content") },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3883`: `value = api.type.modhub.ReportType.RudeContent,`
 - `IllegalContent : ReportType`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3375`: `{ value = api.type.modhub.ReportType.IllegalContent, text = _("Illegal Content") },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3889`: `value = api.type.modhub.ReportType.IllegalContent,`
 - `StolenContent : ReportType`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3376`: `{ value = api.type.modhub.ReportType.StolenContent, text = _("Stolen Content") },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3895`: `value = api.type.modhub.ReportType.StolenContent,`
 - `FalseInformation : ReportType`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3377`: `{ value = api.type.modhub.ReportType.FalseInformation, text = _("False Information") },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3877`: `value = api.type.modhub.ReportType.FalseInformation,`
 - `Other : ReportType`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3378`: `{ value = api.type.modhub.ReportType.Other, text = _("Other") }`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3907`: `value = api.type.modhub.ReportType.Other,`
 
 ### Modhub.StorageInfo (record)
 
@@ -382,10 +398,26 @@ record StorageInfo
 ```
 Access: `api.type.modhub.StorageInfo`
 
-Storage used by installed mods, from `api.modhub.getStorageInfo(backendId)`.
+Storage figures in bytes for the selected mod backend.
 
-- `usedSpace : integer`: Used storage in bytes.
-- `totalSpace : integer`: Available storage in bytes; may be `nil` when there is no limit (the GUI then shows no fill level).
+- `installedMods : integer`: space taken by installed mods
+
+Space in bytes that installed mods occupy.
+- `pendingMods : integer`: space taken by mods subscribed to but not installed yet
+
+Space in bytes for subscribed mods that still need to be installed.
+- `capacity : integer`: storage total capacity
+
+Total capacity of the storage device in bytes.
+- `availableSpace : integer`: available space on the storage
+
+Free space in bytes on the storage device.
+- `totalSpace : integer`: capacity or usedSpace + availableSpace depending on the context
+
+Depending on the backend, this is the device capacity or the sum of `usedSpace` and `availableSpace`.
+- `usedSpace : integer`: installedMods + pendingMods
+
+Sum of `installedMods` and `pendingMods`, in bytes.
 
 ### Modhub.ModManagementState (record)
 
@@ -403,6 +435,7 @@ Progress of a backend's downloads or uploads, from `api.modhub.getModManagementS
 - `finished : {ModId}`: Mods already processed in the current batch.
 - `progress : number`: Progress of the current operation, shown in a progress bar.
 - `currentModId : ModId`: Mod being processed right now, or `nil`.
+- `restrictedModeAllowance : RestrictedModeAllowance`
 
 ### Modhub.Capabilities (record)
 
@@ -420,7 +453,6 @@ What a backend supports, from `api.modhub.getCapabilities(backendId)`. The GUI s
 - `allowReport : boolean`: Whether mods can be reported.
 - `isInfoOnly : boolean`: True for a local, information-only backend (such as the staging area) that cannot subscribe or install mods.
 - `allowUnsubscribeInstalledMods : boolean`: Whether installed mods may be unsubscribed.
-- `allowRestrictedMode : boolean`: Whether `ModManagementMode.Restricted` is allowed; otherwise the main menu uses `Disabled` instead.
 - `allowModUpload : boolean`: Whether mods (and shared savegames) can be uploaded.
 - `visibleInModHub : boolean`: Whether the backend gets a tab in the mod manager.
 
@@ -449,7 +481,7 @@ Request for `api.modhub.requestEmailAuthCodeAsync`: step 1 of the email login, w
 
 - `new : function(string) : EmailAuthCodeRequest`  (call as `api.type.modhub.EmailAuthCodeRequest.new(…)`): Creates the request.
     - param `#1`: Email address of the user.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2854`: `local request = api.type.modhub.EmailAuthCodeRequest.new(localEmail)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3413`: `local request = api.type.modhub.EmailAuthCodeRequest.new(localEmail)`
 - `email : string`: Email address of the user.
 
 ### Modhub.EmailAuthCodeData (record)
@@ -473,9 +505,9 @@ Access: `api.type.modhub.EmailAuthCodeData.Response`
 Outcome of an auth code request.
 
 - `ValidationError : Response`: The email address was rejected.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2860`: `elseif result:getData().response == api.type.modhub.EmailAuthCodeData.Response.ValidationError then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3419`: `elseif result:getData().response == api.type.modhub.EmailAuthCodeData.Response.ValidationError then`
 - `NeedAuthCode : Response`: A code was sent; continue with `api.modhub.authenticateUserEmailAsync`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2864`: `elseif result:getData().response == api.type.modhub.EmailAuthCodeData.Response.NeedAuthCode then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3423`: `elseif result:getData().response == api.type.modhub.EmailAuthCodeData.Response.NeedAuthCode then`
 - `Authenticated : Response`: The user is logged in.
 
 ### Modhub.AuthenticateUserEmailRequest (record)
@@ -489,7 +521,7 @@ Request for `api.modhub.authenticateUserEmailAsync`: step 2 of the email login, 
 
 - `new : function(string) : AuthenticateUserEmailRequest`  (call as `api.type.modhub.AuthenticateUserEmailRequest.new(…)`): Creates the request.
     - param `#1`: The auth code.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2881`: `local request = api.type.modhub.AuthenticateUserEmailRequest.new(localAuthCode)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3440`: `local request = api.type.modhub.AuthenticateUserEmailRequest.new(localAuthCode)`
 - `authCode : string`: The auth code from the mail.
 
 ### Modhub.AuthenticateUserEmailData (record)
@@ -513,9 +545,9 @@ Access: `api.type.modhub.AuthenticateUserEmailData.Response`
 Outcome of an email authentication.
 
 - `ValidationError : Response`: The auth code was rejected.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2886`: `elseif result:getData().response == api.type.modhub.AuthenticateUserEmailData.Response.ValidationError then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3445`: `elseif result:getData().response == api.type.modhub.AuthenticateUserEmailData.Response.ValidationError then`
 - `ExpiredAuthCode : Response`: The auth code has expired; a new one must be requested.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2891`: `elseif result:getData().response == api.type.modhub.AuthenticateUserEmailData.Response.ExpiredAuthCode then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3450`: `elseif result:getData().response == api.type.modhub.AuthenticateUserEmailData.Response.ExpiredAuthCode then`
 - `Authenticated : Response`: The user is logged in.
 
 ### Modhub.TermsOfUseRequest (record)
@@ -529,7 +561,7 @@ Request for `api.modhub.getTermsOfUseAsync`, sent before an external (non-email)
 
 - `new : function(AuthenticationType) : TermsOfUseRequest`  (call as `api.type.modhub.TermsOfUseRequest.new(…)`): Creates the request.
     - param `#1`: Login method the terms are needed for.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3096`: `local request = api.type.modhub.TermsOfUseRequest.new(authType)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3654`: `local request = api.type.modhub.TermsOfUseRequest.new(authType)`
 - `type : AuthenticationType`: Login method the terms are needed for.
 
 ### Modhub.TermsOfUseData (record)
@@ -556,7 +588,7 @@ Request for `api.modhub.authenticateUserExternalAsync`: login through a platform
 
 - `new : function(AuthenticationType) : AuthenticateUserExternalRequest`  (call as `api.type.modhub.AuthenticateUserExternalRequest.new(…)`): Creates the request.
     - param `#1`: Login method.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3064`: `local request = api.type.modhub.AuthenticateUserExternalRequest.new(authType)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3622`: `local request = api.type.modhub.AuthenticateUserExternalRequest.new(authType)`
 - `type : AuthenticationType`: Login method.
 - `email : string`: optional
 
@@ -582,9 +614,9 @@ Outcome of an external login.
 
 - `UnkownError : Response`
 - `PortalSignInError : Response`: Login through the platform failed; the GUI asks the user to check that they are logged in to the platform.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3069`: `elseif result:getData().response == api.type.modhub.AuthenticateUserExternalData.Response.PortalSignInError then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3627`: `elseif result:getData().response == api.type.modhub.AuthenticateUserExternalData.Response.PortalSignInError then`
 - `ValidationError : Response`: The login was rejected.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3085`: `elseif result:getData().response == api.type.modhub.AuthenticateUserExternalData.Response.ValidationError then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3643`: `elseif result:getData().response == api.type.modhub.AuthenticateUserExternalData.Response.ValidationError then`
 - `Authenticated : Response`: The user is logged in.
 
 ### Modhub.LogoutData (record)
@@ -638,8 +670,9 @@ Request for `api.modhub.getModDetailsAsync`.
 
 - `new : function(ModId) : GetModDetailsRequest`  (call as `api.type.modhub.GetModDetailsRequest.new(…)`): Creates the request.
     - param `#1`: Id of the mod.
-    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:715`: `local request = api.type.modhub.GetModDetailsRequest.new(params.modId)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:4572`: `local request = api.type.modhub.GetModDetailsRequest.new(modId)`
 - `modId : ModId`: Id of the mod.
+- `withDependencies : boolean`: Set to `false` to request details for the mod alone.
 
 ### Modhub.UserPortal (record)
 
@@ -652,9 +685,19 @@ Platform account type of a mod author (`ModDetailsData.userPortal`).
 
 - `XboxLive : UserPortal`
 - `PlaystationNetwork : UserPortal`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2168`: `imagePath = params.userPortal == api.type.modhub.UserPortal.PlaystationNetwork and "::/gui/menu/images/user_psn.tga" or "::/gui/menu/images/user_xboxlive.tga"`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2646`: `imagePath = params.userPortal == api.type.modhub.UserPortal.PlaystationNetwork and "::/gui/menu/images/user_psn.tga" or "::/gui/menu/images/user_xboxlive.tga"`
 - `Misc : UserPortal`: Any other account; the GUI then loads the author avatar from the backend instead of a platform image.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2167`: `if params.userPortal ~= nil and params.userPortal ~= api.type.modhub.UserPortal.Misc then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:2645`: `if params.userPortal ~= nil and params.userPortal ~= api.type.modhub.UserPortal.Misc then`
+
+### Modhub.ModMediaFile (record)
+
+```teal
+record ModMediaFile
+```
+Access: `api.type.modhub.ModMediaFile`
+
+- `path : string`
+- `contentKey : string`: identifies the file content across different paths (e.g. a moved gallery image)
 
 ### Modhub.ModDetailsData (record)
 
@@ -671,8 +714,8 @@ Full details of a mod, the result data of `api.modhub.getModDetailsAsync`.
 - `userId : UserId`: User id of the author; the mod manager uses it to list the author's other mods.
 - `userPortal : UserPortal`: Platform account type of the author.
 - `numGalleryImages : integer`: Number of gallery images; fetch them with `GetModMediaRequest` and indices `0` to `numGalleryImages - 1`.
-- `logoImage : string`
-- `galleryImages : {string}`
+- `logoImage : ModMediaFile`: logo image for local backend
+- `galleryImages : {ModMediaFile}`: gallery images for local backend
 - `dependencies : {{ModId, string}}`: Dependencies of the mod as `{modId, name}` pairs.
 - `found : boolean`: Whether the mod exists in the backend.
 
@@ -700,7 +743,7 @@ Request for `api.modhub.getModMediaAsync`: loads one image of a mod.
     end)
     ```
 
-    - used 7x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:306`: `request = api.type.modhub.GetModMediaRequest.new(modInfo.modId, api.type.modhub.ModMediaType.Logo, -1)`
+    - used 8x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:384`: `request = api.type.modhub.GetModMediaRequest.new(modInfo.modId, api.type.modhub.ModMediaType.Logo, -1),`
 - `modId : ModId`: Id of the mod.
 - `type : ModMediaType`: Kind of image.
 - `galleryIndex : integer`: Gallery index (0-based) for gallery images.
@@ -736,7 +779,7 @@ Request for `api.modhub.getModRatingAsync`: the current user's rating of a mod.
 
 - `new : function(ModId) : GetModRatingRequest`  (call as `api.type.modhub.GetModRatingRequest.new(…)`): Creates the request.
     - param `#1`: Id of the mod.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1036`: `local request = api.type.modhub.GetModRatingRequest.new(params.modInfo.modId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1431`: `local request = api.type.modhub.GetModRatingRequest.new(params.modInfo.modId)`
 - `modId : ModId`: Id of the mod.
 
 ### Modhub.ModRatingData (record)
@@ -762,7 +805,7 @@ Request for `api.modhub.subscribeModAsync`.
 
 - `new : function(ModId) : SubscribeModRequest`  (call as `api.type.modhub.SubscribeModRequest.new(…)`): Creates the request.
     - param `#1`: Id of the mod.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:898`: `async = api.modhub.subscribeModAsync(params.context.backendId, api.type.modhub.SubscribeModRequest.new(params.modId), function(result : Modhub.AsyncResult<Modhu`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1236`: `async = api.modhub.subscribeModAsync(params.context.backendId, api.type.modhub.SubscribeModRequest.new(params.modId), function(result : Modhub.AsyncResult<Modhu`
 - `modId : ModId`: Id of the mod to subscribe to.
 
 ### Modhub.UnsubscribeModRequest (record)
@@ -776,7 +819,7 @@ Request for `api.modhub.unsubscribeModAsync`.
 
 - `new : function(ModId) : UnsubscribeModRequest`  (call as `api.type.modhub.UnsubscribeModRequest.new(…)`): Creates the request.
     - param `#1`: Id of the mod.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:837`: `async = api.modhub.unsubscribeModAsync(params.context.backendId, api.type.modhub.UnsubscribeModRequest.new(params.modId), function(result : Modhub.AsyncResult<M`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1176`: `async = api.modhub.unsubscribeModAsync(params.context.backendId, api.type.modhub.UnsubscribeModRequest.new(params.modId), function(result : Modhub.AsyncResult<M`
 - `modId : ModId`: Id of the mod to unsubscribe from.
 
 ### Modhub.SubscriptionData (record)
@@ -795,7 +838,7 @@ record RefreshData
 ```
 Access: `api.type.modhub.RefreshData`
 
-Result data of `api.modhub.refreshAsync` and `Modhub.ModPublishHelper.refresh`.
+Result of `api.modhub.refreshAsync`.
 
 - `numRefreshed : integer`: Number of mods that were refreshed.
 
@@ -810,7 +853,7 @@ Request for `api.modhub.forceUninstallModAsync`.
 
 - `new : function(ModId) : ForceUninstallModRequest`  (call as `api.type.modhub.ForceUninstallModRequest.new(…)`): Creates the request.
     - param `#1`: Id of the mod.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3604`: `local request = api.type.modhub.ForceUninstallModRequest.new(params.modId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:4276`: `local request = api.type.modhub.ForceUninstallModRequest.new(params.modId)`
 - `modId : ModId`: Id of the mod to uninstall.
 
 ### Modhub.ForceUninstallModData (record)
@@ -834,7 +877,7 @@ Request for `api.modhub.specialRefreshModAsync`, which the mod manager uses to r
 - `new : function(ModId, boolean) : SpecialRefreshModRequest`  (call as `api.type.modhub.SpecialRefreshModRequest.new(…)`): Creates the request.
     - param `#1`: Id of the mod.
     - param `#2`: Whether to unsubscribe from the mod.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:827`: `async = api.modhub.specialRefreshModAsync(params.context.backendId, api.type.modhub.SpecialRefreshModRequest.new(params.modId, unsubscribe), function(result : M`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1166`: `async = api.modhub.specialRefreshModAsync(params.context.backendId, api.type.modhub.SpecialRefreshModRequest.new(params.modId, unsubscribe), function(result : M`
 - `modId : ModId`: Id of the mod.
 - `unsubscribe : boolean`: Whether to unsubscribe from the mod instead of retrying.
 
@@ -868,7 +911,7 @@ Request for `api.modhub.submitModRatingAsync`.
 - `new : function(ModId, RatingType) : SubmitModRatingRequest`  (call as `api.type.modhub.SubmitModRatingRequest.new(…)`): Creates the request.
     - param `#1`: Id of the mod.
     - param `#2`: The new rating; `Neutral` withdraws a like or dislike.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1082`: `local request = api.type.modhub.SubmitModRatingRequest.new(params.modInfo.modId, newRating)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1477`: `local request = api.type.modhub.SubmitModRatingRequest.new(params.modInfo.modId, newRating)`
 - `modId : ModId`: Id of the mod.
 - `rating : RatingType`: The new rating.
 
@@ -898,7 +941,7 @@ Request for `api.modhub.submitModReportAsync`: reports a mod to the backend.
     - param `#3`: Report text (required by the base dialog).
     - param `#4`: Optional name of the reporter.
     - param `#5`: Optional contact (email) of the reporter.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3338`: `local request = api.type.modhub.SubmitModReportRequest.new(params.modId, state.reportType, state.comment,  state.name, state.email)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3954`: `local request = api.type.modhub.SubmitModReportRequest.new(params.modId, reportTypeOptions[state.reportType].value, state.comment, state.name, state.email)`
 - `modId : ModId`: Id of the reported mod.
 - `type : ReportType`: Reason of the report.
 - `reportDescription : string`: Report text.
@@ -926,7 +969,7 @@ Access: `api.type.modhub.SubmitModReportData.Response`
 Outcome of a report.
 
 - `ValidationError : Response`: The report was rejected; the input should be checked.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3352`: `elseif (result:getData().response == api.type.modhub.SubmitModReportData.Response.ValidationError) then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3967`: `elseif (result:getData().response == api.type.modhub.SubmitModReportData.Response.ValidationError) then`
 - `Submitted : Response`: The report was submitted.
 
 ### Modhub.PartialUploadError (record)
@@ -986,10 +1029,10 @@ end)
 ```
 
 - `isSuccess : function(AsyncResult<T>) : boolean`  (call as `asyncResult:isSuccess(…) (method)`): Returns whether the request succeeded.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:315`: `if not result:isSuccess() then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:1011`: `if not result:isSuccess() then`
 - `getData : function(AsyncResult<T>) : T`  (call as `api.type.modhub.AsyncResult.getData(…)`): Returns the result data; use it only when `isSuccess()` is true.
 - `getError : function(AsyncResult<T>) : ModHubErrorCode`  (call as `asyncResult:getError(…) (method)`): Returns the error of a failed request.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:316`: `params.selectorApi.showError(_("Failed To Subscribe"), result:getError())`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:1012`: `mod_manager_react_util.showErrorBox(windowContainer:get():getApi(), _("Failed to Log out"), result:getError())`
 
 ### Modhub.ModBrowserDisplayData (record)
 
@@ -1012,6 +1055,7 @@ Current page of a mod browser, from `Modhub.ModBrowserDataProvider.getDisplayDat
 - `hasNoSortTag : boolean`
 - `filterTags : {string}`: Tags currently toggled as filters.
 - `excludeTags : {string}`: Tags whose mods are excluded; the mod selector hides installed mods carrying any of them.
+- `listView : boolean`: Whether the browser is showing the list view. The selector reads this flag when it resumes.
 
 #### Modhub.ModBrowserDisplayData.Entry (record)
 
@@ -1025,6 +1069,7 @@ One mod in the browser list.
 - `backendId : BackendId`: Backend the mod comes from.
 - `modInfo : ModInfo`: Summary information of the mod.
 - `modId : Mod.ModId`: Id of the mod in the local mod repository.
+- `foundOnModHub : boolean`: Only the mod selector sets this field for missing mods. A value of `false` disables new subscriptions for that entry.
 
 ### Modhub.ModBrowserDataProvider (record)
 
@@ -1047,20 +1092,22 @@ if displayData.entries ~= nil then print(#displayData.entries) end
 - `new : function(BackendId, integer) : ModBrowserDataProvider`  (call as `api.type.modhub.ModBrowserDataProvider.new(…)`): Creates a provider that lists the mods of a modhub backend.
     - param `#1`: Backend to list.
     - param `#2`: Number of mods per page.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:220`: `dataProviders[tabKey]:set(api.type.modhub.ModBrowserDataProvider.new(backendId, mod_manager_react_util.DisplayPerPage))`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:219`: `dataProviders[tabKey]:set(api.type.modhub.ModBrowserDataProvider.new(backendId, mod_manager_react_util.DisplayPerPage))`
 - `newForSelector : function(integer, function(mod1 : Mod.ModId, mod2 : Mod.ModId), gameModDescs : {Mod.GameModDesc}) : ModBrowserDataProvider`  (call as `api.type.modhub.ModBrowserDataProvider.newForSelector(…)`): Creates a provider for the mod selector, listing local mods.
     - param `#1`: Number of mods per page.
     - param `#2`: Custom sort function for `SortType.Custom`; the base mod selector returns `true` if `mod1` comes before `mod2` and `nil` when it has no preference.
     - param `gameModDescs`: Mods of the savegame, so that missing ones can be listed.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:754`: `modSelectorProvider:set(api.type.modhub.ModBrowserDataProvider.newForSelector(mod_manager_react_util.DisplayPerPage, customSortFn,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1984`: `modSelectorProvider:set(api.type.modhub.ModBrowserDataProvider.newForSelector(mod_manager_react_util.DisplayPerPage, customSortFn,`
 - `suspend : function(ModBrowserDataProvider)`  (call as `api.type.modhub.ModBrowserDataProvider.suspend(…)`): Pauses the provider, e.g. when its tab is hidden or the page unmounts.
 - `resume : function(ModBrowserDataProvider)`  (call as `api.type.modhub.ModBrowserDataProvider.resume(…)`): Resumes a suspended provider.
 - `getDisplayData : function(ModBrowserDataProvider) : ModBrowserDisplayData`  (call as `api.type.modhub.ModBrowserDataProvider.getDisplayData(…)`): Returns the current page and state of the list.
+- `displayDataEquals : function(ModBrowserDataProvider, displayData : ModBrowserDisplayData) : boolean`  (call as `api.type.modhub.ModBrowserDataProvider.displayDataEquals(…)`)
 - `setLoadPage : function(ModBrowserDataProvider, integer)`  (call as `api.type.modhub.ModBrowserDataProvider.setLoadPage(…)`): Requests that the given page be loaded; the mod browser passes the next page when the list is scrolled to the end, else 0.
     - param `#2`: Page to load (0-based).
 - `setNextContinuousPage : function(ModBrowserDataProvider)`  (call as `api.type.modhub.ModBrowserDataProvider.setNextContinuousPage(…)`): Appends the next page to the list (Show More button).
 - `setCurrentPage : function(ModBrowserDataProvider, integer)`  (call as `api.type.modhub.ModBrowserDataProvider.setCurrentPage(…)`): Jumps to a page.
     - param `#2`: Page number (0-based).
+- `setDisplayPerPage : function(ModBrowserDataProvider, integer)`  (call as `api.type.modhub.ModBrowserDataProvider.setDisplayPerPage(…)`): Sets the number of mods per page.
 - `setSearchString : function(ModBrowserDataProvider, string)`  (call as `api.type.modhub.ModBrowserDataProvider.setSearchString(…)`): Sets the search text.
     - param `#2`: Search text.
 - `setSearchUserId : function(ModBrowserDataProvider, UserId)`  (call as `api.type.modhub.ModBrowserDataProvider.setSearchUserId(…)`): Lists only the mods of one author; an invalid id (`api.type.modhub.UserId.new()`) clears the author filter.
@@ -1077,6 +1124,7 @@ if displayData.entries ~= nil then print(#displayData.entries) end
 - `toggleTag : function(ModBrowserDataProvider, string)`  (call as `api.type.modhub.ModBrowserDataProvider.toggleTag(…)`): Toggles a filter tag on or off.
     - param `#2`: The tag.
 - `resetFilters : function(ModBrowserDataProvider)`  (call as `api.type.modhub.ModBrowserDataProvider.resetFilters(…)`): Clears all filter tags.
+- `setListView : function(ModBrowserDataProvider, boolean)`  (call as `api.type.modhub.ModBrowserDataProvider.setListView(…)`): Pass `true` to display mods in a list or `false` to show tiles.
 - `getSortAndFilterOptions : function(ModBrowserDataProvider) : Modhub.SortAndFilterOptions`  (call as `api.type.modhub.ModBrowserDataProvider.getSortAndFilterOptions(…)`): Returns the sort options and filter tag groups available for this list.
 
 ### Modhub.StagingModData (record)
@@ -1105,13 +1153,13 @@ Access: `api.type.modhub.StagingModData.State`
 Publishing state of a staging mod.
 
 - `Sync : State`: Still synchronising with the backend; publishing is not possible yet.
-    - used 8x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1416`: `state = api.type.modhub.StagingModData.State.Sync,`
+    - used 7x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1841`: `state = api.type.modhub.StagingModData.State.Sync,`
 - `Ready : State`: Ready to be published or edited.
-    - used 20x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:273`: `if data.state == api.type.modhub.StagingModData.State.Ready and files and #files > 0 then`
+    - used 15x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:329`: `if data.state == api.type.modhub.StagingModData.State.Ready then`
 - `Publishing : State`: An upload is running.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1569`: `elseif state:old().state == api.type.modhub.StagingModData.State.Publishing then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1994`: `elseif state:old().state == api.type.modhub.StagingModData.State.Publishing then`
 - `HasResult : State`: The upload finished; see `publishResult`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1426`: `if old ~= nil and old.state ~= data.state and data.state == api.type.modhub.StagingModData.State.HasResult then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1850`: `if old ~= nil and old.state ~= data.state and data.state == api.type.modhub.StagingModData.State.HasResult then`
 
 ### Modhub.ValidationData (record)
 
@@ -1138,9 +1186,9 @@ Access: `api.type.modhub.PublishSettings`
 Options for `Modhub.ModPublishHelper.publish`. Create one with `new()` or copy one with `new(settings)`.
 
 - `new : function() : PublishSettings`  (call as `api.type.modhub.PublishSettings.new(…)`): Creates a new, empty `PublishSettings`.
-    - used 7x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1405`: `local publishSettings : ReactStateT<Modhub.PublishSettings> = react.useState(api.type.modhub.PublishSettings.new())`
+    - used 7x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1830`: `local publishSettings : ReactStateT<Modhub.PublishSettings> = react.useState(api.type.modhub.PublishSettings.new())`
 - `new : function(PublishSettings) : PublishSettings`  (call as `api.type.modhub.PublishSettings.new(…)`): Creates a new, empty `PublishSettings`.
-    - used 7x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1405`: `local publishSettings : ReactStateT<Modhub.PublishSettings> = react.useState(api.type.modhub.PublishSettings.new())`
+    - used 7x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1830`: `local publishSettings : ReactStateT<Modhub.PublishSettings> = react.useState(api.type.modhub.PublishSettings.new())`
 - `changeLog : string`: Change log text of this upload.
 - `updateMetadata : boolean`: Whether to update the mod's metadata (title, description, images, tags) in the backend.
 - `setPublic : boolean`: Whether to make the mod public.
@@ -1158,16 +1206,24 @@ Access: `api.type.modhub.ModPublishHelper`
 
 Manages mods in the local staging area and publishes them to a backend (validation, metadata, images, upload).
 
-- `new : function(BackendId) : ModPublishHelper`  (call as `api.type.modhub.ModPublishHelper.new(…)`): Creates a publish helper for a backend.
+- `new : function(BackendId) : ModPublishHelper`  (call as `api.type.modhub.ModPublishHelper.new(…)`): privileged api, not available to mods
+
+Creates a publish helper for a backend.
     - param `#1`: Backend to publish to.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:182`: `modPublishHelperRef:set(api.type.modhub.ModPublishHelper.new(publishBackendId))`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_page.tl:183`: `modPublishHelperRef:set(api.type.modhub.ModPublishHelper.new(publishBackendId))`
 - `hasAnyStagingMods : function(publishHelper : ModPublishHelper) : boolean`  (call as `api.type.modhub.ModPublishHelper.hasAnyStagingMods(…)`): Checks if there are any mods in the staging area
     - param `publishHelper`: the publish helper
-- `canRefresh : function(publishHelper : ModPublishHelper) : boolean`  (call as `api.type.modhub.ModPublishHelper.canRefresh(…)`): Checks if the publish helper can be refreshed
+- `canRefreshMod : function(publishHelper : ModPublishHelper, modId : Modhub.ModId) : boolean`  (call as `api.type.modhub.ModPublishHelper.canRefreshMod(…)`): Checks if a single staging mod can be refreshed
+
+Checks whether you can refresh the staging mod identified by `modId`.
     - param `publishHelper`: the publish helper
-- `refresh : function(publishHelper : ModPublishHelper) : AsyncResult<RefreshData>`  (call as `api.type.modhub.ModPublishHelper.refresh(…)`): Refreshes the mod helper, this is an async operation
+    - param `modId`: the mod id
+- `refreshMod : function(publishHelper : ModPublishHelper, modId : Modhub.ModId)`  (call as `api.type.modhub.ModPublishHelper.refreshMod(…)`): Refreshes the local and remote details of a single staging mod,
+this is an async operation, StagingModData.state is Sync until it is done
+
+Refreshes local and remote details for one staging mod. Its state stays at `Sync` until the operation finishes.
     - param `publishHelper`: the publish helper
-    - returns: the result of the async operation, including the number of mods that were refreshed
+    - param `modId`: the mod id
 - `update : function(publishHelper : ModPublishHelper)`  (call as `api.type.modhub.ModPublishHelper.update(…)`): Polls the pending validations, has to be called regularly while a validation is running
     - param `publishHelper`: the publish helper
 - `validate : function(publishHelper : ModPublishHelper, modId : Modhub.ModId)`  (call as `api.type.modhub.ModPublishHelper.validate(…)`): Validates a staging mod, this is an async operation. Aborts a validation that is already
@@ -1184,11 +1240,11 @@ ValidationData.validating turned false again. Does not cook, only publish does.
 - `hasStagingMod : function(publishHelper : ModPublishHelper, modId : Modhub.ModId) : boolean`  (call as `modPublishHelper:hasStagingMod(…) (method)`): Checks if a specific mod is in the staging area
     - param `publishHelper`: the publish helper
     - param `modId`: the mod id
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:5573`: `if (modPublishHelper:hasStagingMod(params.modId) == false) then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:6401`: `if (modPublishHelper:hasStagingMod(params.modId) == false) then`
 - `getStagingModData : function(publishHelper : ModPublishHelper, modId : Modhub.ModId) : StagingModData`  (call as `modPublishHelper:getStagingModData(…) (method)`): Returns the staging mod data for a specific mod
     - param `publishHelper`: the publish helper
     - param `modId`: the mod id
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:5579`: `local data = modPublishHelper:getStagingModData(params.modId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:6407`: `local data = modPublishHelper:getStagingModData(params.modId)`
 - `setModDetails : function(publishHelper : ModPublishHelper, modId : Modhub.ModId, modDetailsData : Modhub.ModDetailsData)`  (call as `api.type.modhub.ModPublishHelper.setModDetails(…)`): Sets the mod details data
     - param `publishHelper`: the publish helper
     - param `modId`: the local mod id of the mod to update
@@ -1215,24 +1271,27 @@ mark it as a savegame; see PublishSettings.isSavegame and PublishSettings.issues
     - param `publishHelper`: the publish helper
     - param `modId`: the mod id
     - param `index`: the index of the image in the gallery to remove
-- `addGalleryImages : function(publishHelper : ModPublishHelper, modId : Modhub.ModId, images : {string})`  (call as `api.type.modhub.ModPublishHelper.addGalleryImages(…)`): Adds a list of image to the mod gallery
+- `addGalleryImages : function(publishHelper : ModPublishHelper, modId : Modhub.ModId, images : {string})`  (call as `modPublishHelper:addGalleryImages(…) (method)`): Adds a list of image to the mod gallery
     - param `publishHelper`: the publish helper
     - param `modId`: the mod id
     - param `images`: the list of image file to add to the gallery
-- `removeGalleryImage : function(publishHelper : ModPublishHelper, modId : Modhub.ModId, index : integer)`  (call as `api.type.modhub.ModPublishHelper.removeGalleryImage(…)`): Removes an image from the mod gallery
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3188`: `modPublishHelper:addGalleryImages(params.modId, files)`
+- `removeGalleryImage : function(publishHelper : ModPublishHelper, modId : Modhub.ModId, index : integer)`  (call as `modPublishHelper:removeGalleryImage(…) (method)`): Removes an image from the mod gallery
     - param `publishHelper`: the publish helper
     - param `modId`: the mod id
     - param `index`: the index of the image in the gallery to remove
-- `moveGalleryImage : function(publishHelper : ModPublishHelper, modId : Modhub.ModId, fromIndex : integer, toIndex : integer)`  (call as `api.type.modhub.ModPublishHelper.moveGalleryImage(…)`): Moves an image position in the mod gallery
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3175`: `modPublishHelper:removeGalleryImage(params.modId, index - 1)`
+- `moveGalleryImage : function(publishHelper : ModPublishHelper, modId : Modhub.ModId, fromIndex : integer, toIndex : integer)`  (call as `modPublishHelper:moveGalleryImage(…) (method)`): Moves an image position in the mod gallery
     - param `publishHelper`: the publish helper
     - param `modId`: the mod id
     - param `fromIndex`: the index in the mod gallery of the image to move
     - param `toIndex`: the new position of the image in the mod gallery
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3163`: `modPublishHelper:moveGalleryImage(params.modId, fromIndex - 1, index - 1)`
 - `setPostPublishFn : function(publishHelper : ModPublishHelper, modId : Modhub.ModId, publishFn : function(Modhub.ModId))`  (call as `modPublishHelper:setPostPublishFn(…) (method)`): Set a function called after a mod has been successfuly published
     - param `publishHelper`: the publish helper
     - param `modId`: the mod id
     - param `publishFn`: a function called after the mod has been published, the function gives the remote mod id as parameter
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:4011`: `modPublishHelper:setPostPublishFn(localModId, function(actualModhubId : Modhub.ModId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:4695`: `modPublishHelper:setPostPublishFn(localModId, function(actualModhubId : Modhub.ModId)`
 - `openFolder : function(publishHelper : ModPublishHelper, modId : Modhub.ModId)`  (call as `api.type.modhub.ModPublishHelper.openFolder(…)`): Opens the mod folder
     - param `publishHelper`: the publish helper
     - param `modId`: the modId

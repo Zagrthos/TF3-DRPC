@@ -14,7 +14,7 @@ Load: `local mission_react_util = ug_require "::/mission/mission_react_util.tl" 
 GUI of the mission dialogue and instruction overlay.
 
 - `DialogueOverlay : RecipeWithApi0<DialogueOverlayApi>`: Recipe of the dialogue / voice-over overlay; its API reports what is playing.
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:731`: `local dialogueOverlayRef = react.useNodeRef(mission_react_util.DialogueOverlay)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:775`: `local dialogueOverlayRef = react.useNodeRef(mission_react_util.DialogueOverlay)`
 
 ### MissionReactUtil.DialogueEventParam (record)
 

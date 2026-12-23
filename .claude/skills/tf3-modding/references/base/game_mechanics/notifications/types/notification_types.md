@@ -210,43 +210,68 @@ Sim params of `line_station_warning`.
 - `lineName : string`: Name of the line.
 - `stationName : string`: Name of the station group.
 
-## LineProblemNotificationParams (record)
+## LineProblemNotificationParam (record)
 
 ```teal
-global record LineProblemNotificationParams
+global record LineProblemNotificationParam
 ```
 
-Params of the persistent `line_warning` notification ("Line Problem", category `Problem`), created from `api.engine.util.line.getLineProblems()` and `getLinesIssues()`.
+In game: "Line Contains Too Few Stations", "Could Not Connect Stations" (German: „Linie enthält zu wenig Stationen“, „Stationen konnten nicht verbunden werden“)
 
-In game: "Line Problem", "Line Contains Too Few Stations", "Could Not Connect Stations" (German: „Linienproblem“, „Linie enthält zu wenig Stationen“, „Stationen konnten nicht verbunden werden“)
+exactly one: the line entity
+- `entities : {EntityUtil.EntityAndRevision}`
+- `param : Param`
 
-- `entities : {EntityUtil.EntityAndRevision}`: should be exactly one line entity
-- `param : LineProblemParams`: What is wrong with the line.
-
-### LineProblemNotificationParams.LineProblemParams (record)
+### LineProblemNotificationParam.Param (record)
 
 ```teal
-record LineProblemParams
+record Param
 ```
 
-What is wrong with the line.
+- `lineProblem : integer`
+- `okModes : {TransportMode : boolean}`
+- `relaxedModes : {TransportMode : boolean}`
+- `allowedModes : {TransportMode : boolean}`
+- `locationOverride : {number, number, number}`
 
-- `lineProblem : integer`: Value of `api.type.enum.LineProblem` (e.g. `NO_PATH`), or -1 for a cargo misconfiguration described by `lineIssues`.
-- `okModes : {TransportMode : boolean}`: Transport modes from the problem data; with `relaxedModes` and `allowedModes` they give the reason text for `NO_PATH` and `BAD_ALTERNATIVE_TERMINAL`.
-- `relaxedModes : {TransportMode : boolean}`: Relaxed transport modes from the problem data, see `okModes`.
-- `allowedModes : {TransportMode : boolean}`: Allowed transport modes from the problem data, see `okModes`.
-- `locationOverride : {integer, integer, integer}`: Position `{x, y, z}` of the problem node. Clicking the notification focuses the camera there instead of on the line.
-- `lineIssues : {{LineIssue.Type, integer, CargoTypeId}}`: can't pass an array of `LineIssue` from sim to UI (it causes a crash when copying the type), so passing a tuple of its content instead
-
-## LineProblemNotificationSimParams (record)
+## LineProblemNotificationSimParam (record)
 
 ```teal
-global record LineProblemNotificationSimParams
+global record LineProblemNotificationSimParam
 ```
 
-Sim params of `line_warning`.
+- `lineName : string`
 
-- `lineName : string`: Name of the line.
+## LineIssueNotificationParam (record)
+
+```teal
+global record LineIssueNotificationParam
+```
+
+at least one: first is always the line entity, the others are affected ones
+depending on issue type, see LineIssue --> affectedEntities
+- `entities : {EntityUtil.EntityAndRevision}`
+- `param : Param`
+
+### LineIssueNotificationParam.Param (record)
+
+```teal
+record Param
+```
+
+- `issueType : LineIssue.Type`
+- `cargoTypeId : CargoTypeId`
+- `stopIndices : {integer}`
+
+## LineIssueNotificationSimParam (record)
+
+```teal
+global record LineIssueNotificationSimParam
+```
+
+- `lineName : string`
+- `stopNames : {{string, integer}}`
+- `affectedNameMapping : {Engine.Entity : string}`
 
 ## NewCargoDemandNotificationParams (record)
 
@@ -293,6 +318,12 @@ Sim params of `noroadconnection`.
 
 - `name : string`: Name of the entity, set when `entities` has exactly one entry.
 
+## INotificationParam (interface)
+
+```teal
+global interface INotificationParam
+```
+
 ## SubventionMissedNotificationParams (record)
 
 ```teal
@@ -306,7 +337,7 @@ In game: "Subsidy Missed" (German: „Subvention verpasst“)
 - `entitiesAndRevisions0 : {{Engine.Entity, integer}}`: Relevant entities of the subsidy as `{entity, first revision number}` pairs.
 - `subventionId : string`: Resource name of the subsidy.
 - `reason : ISubvention.FailReason`: Why the subsidy was missed.
-- `params : any`: Data from the subsidy script's `getNotificationParams`, passed back to its `getNotificationMissedData`.
+- `params : INotificationParam`: Data from the subsidy script's `getNotificationParams`, passed back to its `getNotificationMissedData`.
 
 ## SubventionMissedNotificationSimParams (record)
 
@@ -332,7 +363,7 @@ In game: "Subsidy Available", "Subsidy in Progress", "Subsidy Effect Active" (Ge
 - `uid : number`: Unique id of the subsidy instance.
 - `id : string`: Resource name of the subsidy.
 - `status : integer`: 1 = proposed, 2 = in progress, 3 = effect active.
-- `params : any`: Data from the subsidy script's `getNotificationParams`.
+- `params : INotificationParam`: Data from the subsidy script's `getNotificationParams`.
 
 ## SubventionNotificationSimParams (record)
 
@@ -359,7 +390,7 @@ In game: "Subsidy Failed" (German: „Subvention gescheitert“)
 - `taskState : ISubvention.FailReason`: Why the subsidy failed.
 - `uid : number`: Unique id of the subsidy instance.
 - `id : string`: Resource name of the subsidy.
-- `params : any`: Data from the subsidy script's `getNotificationParams`.
+- `params : INotificationParam`: Data from the subsidy script's `getNotificationParams`.
 
 ## SubventionFailedNotificationSimParams (record)
 
@@ -392,7 +423,7 @@ record TownRatingParams
 
 Which rating is low.
 
-- `key : string`: Key of the rating, as in `town_util.GetRatings()`.
+- `key : string`: Key of the rating, as in `town_util.getAllRatings()`.
 
 ## TownProblemNotificationParams (record)
 
@@ -485,3 +516,62 @@ global record StationBusyNotificationSimParams
 Sim params of `overcrowding`.
 
 - `mapping : {Engine.Entity : string}`: Name of the station group.
+
+## BalloonSpottedParam (record)
+
+```teal
+global record BalloonSpottedParam
+```
+
+- `entity : EntityUtil.EntityAndRevision`
+- `townEntity : EntityUtil.EntityAndRevision`
+
+## BalloonSpottedSimParam (record)
+
+```teal
+global record BalloonSpottedSimParam
+```
+
+- `mapping : {Engine.Entity : string}`
+
+## StuckVehicleNotificationParam (record)
+
+```teal
+global record StuckVehicleNotificationParam
+```
+
+- `entity : EntityUtil.EntityAndRevision`
+
+## StuckVehicleNotificationSimParam (record)
+
+```teal
+global record StuckVehicleNotificationSimParam
+```
+
+- `mapping : {Engine.Entity : Data}`
+
+### StuckVehicleNotificationSimParam.Data (record)
+
+```teal
+record Data
+```
+
+- `name : string`
+- `isInDepot : boolean`
+- `stoppedByUser : boolean`
+
+## StationUselessNotificationParam (record)
+
+```teal
+global record StationUselessNotificationParam
+```
+
+- `entity : EntityUtil.EntityAndRevision`
+
+## StationUselessNotificationSimParam (record)
+
+```teal
+global record StationUselessNotificationSimParam
+```
+
+- `mapping : {Engine.Entity : string}`

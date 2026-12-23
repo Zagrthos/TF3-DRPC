@@ -18,8 +18,8 @@ Renames entities of a mission savegame.
     - param `name`: New name.
     - param `tagged`: Set of renamed entities, updated in place.
     - param `missionInitRedundancyChecks`: Logs errors for names set on the wrong level (edge objects, subconstructions, station groups of named constructions).
-    - used 12x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:582`: `name_util.setName(entityAndName[1], entityAndName[2], tagged, true)`
+    - used 12x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:581`: `name_util.setName(entityAndName[1], entityAndName[2], tagged, true)`
 - `checkTagged : function(tagged : {Engine.Entity : boolean}, printParams? : boolean)`  (call as `name_util.checkTagged(…)`): Logs (or prints) constructions, station groups, depots, towns, vehicles and player lines that were not renamed.
     - param `tagged`: Set of renamed entities.
     - param `printParams`: Prints `{ entity, _("name") },` lines instead of warnings.
-    - used 9x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:584`: `name_util.checkTagged(tagged, true)`
+    - used 9x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:583`: `name_util.checkTagged(tagged, true)`

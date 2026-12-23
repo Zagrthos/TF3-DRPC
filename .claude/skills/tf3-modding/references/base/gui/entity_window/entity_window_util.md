@@ -37,19 +37,19 @@ Many of them poll engine state every step with `engine_react_util.useStepState`.
 maintenance, vehicle running cost, or the scaled maintenance of a construction (or the parent
 construction of a subconstruction). Renders nothing when the cost is 0.
   In game: "Running Costs", "Upkeep" (German: „Betriebskosten“, „Unterhalt“)
-    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:193`: `local maintenanceBar = entity_window_util.MaintenanceBar{`
+    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:198`: `local maintenanceBar = entity_window_util.MaintenanceBar{`
 - `MaintenanceStationPoolProgressBar : Recipe<MaintenanceStationPoolProgressBarParams>`: Progress bar of the vehicles assigned to a maintenance station against its maintenance pool size; shows "No Maintenance Pool" when the pool is 0.
   In game: "Pool Usage: {amount}", "No Maintenance Pool" (German: „Pool-Nutzung: {amount}“, „Kein Wartungspool“)
     - used 3x in the base game, e.g. `base/content/gui/gui/construction/constructionHudIconMaster.tl:126`: `hudIcons[#hudIcons + 1] = entity_window_util.MaintenanceStationPoolProgressBar({`
 - `EntityStockCountsWidget : Recipe<StockCountsWidgetParams>`: List of an entity's stocks grouped by cargo class specialization, each with cargo icons, stored/capacity text and a fill bar.
   In game: "Specialization:", "All Cargo Types", "Discard All Cargo" (German: „Spezialisierung:“, „Alle Güterarten“, „Alle Güter entsorgen“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/warehouse/warehouse_eow.script.tl:129`: `entity_window_util.EntityStockCountsWidget,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/warehouse/warehouse_eow.script.tl:140`: `entity_window_util.EntityStockCountsWidget,`
 - `CombinedStockGroupedCounts : Recipe<CombinedStockGroupedCountsParam>`: "Input Stocks" and "Output Stocks" content cards of an entity's stock list, with compact cargo counts and an optional collapsible part.
   In game: "Input Stocks", "Output Stocks" (German: „Eingangsbestände“, „Ausgangsbestände“)
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:770`: `child = entity_window_util.CombinedStockGroupedCounts{`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:773`: `child = entity_window_util.CombinedStockGroupedCounts{`
 - `EntityDiagramWidget : Recipe<DiagramParams>`: Chart of an entity's logbook or account history with optional legend and time scale slider; refreshed every step.
   In game: "Time Scale", "{years} Years" (German: „Zeitrahmen“, „{years} Jahre“)
-    - used 17x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:699`: `entity_window_util.EntityDiagramWidget(react.ref(chartRef), {`
+    - used 17x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:702`: `entity_window_util.EntityDiagramWidget(react.ref(chartRef), {`
 - `EntityWindowButton : Recipe<EntityWindowButtonParams>`: Icon button with tooltip.
 - `ActionButtonBar : Recipe<ActionButtonBarParams>`: Horizontal bar of primary buttons (icon and text) followed by secondary icon buttons.
     - used 8x in the base game, e.g. `base/content/gui/gui/entity_window/empty_construction/empty_construction.tl:44`: `entity_window_util.ActionButtonBar {`
@@ -77,14 +77,14 @@ construction of a subconstruction). Renders nothing when the cost is 0.
     - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/perk/perk_eow.script.tl:221`: `entity_window_util.InhabitantsTable,`
 - `WorkersTable : Recipe<WorkersTableParam>`: Table of the workers (visitors) of an entity with the time each has left; shows a public transport hint when empty.
   In game: "Time Left", "Connect this location with public transport to allow residents to work here." (German: „Zeit übrig“, „Erschliesse diesen Standort mit dem öffentlichen Verkehr, um den Einwohnern zu ermöglichen, dort zu arbeiten.“)
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:645`: `entity_window_util.WorkersTable,`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:648`: `entity_window_util.WorkersTable,`
 - `EnterCockpitButton : Recipe2<GameContext, Engine.Entity>`: Primary "Enter Cockpit" button that pushes the free camera tool in cockpit mode for the given entity.
   In game: "Enter Cockpit" (German: „Im Cockpit Platz nehmen“)
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane_entity_window.script.tl:36`: `item = entity_window_util.EnterCockpitButton(params.gameCtx, entityId)`
+    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane_entity_window.script.tl:36`: `item = entity_window_util.EnterCockpitButton(params.gameCtx, entityId)`
 - `WorkplacesProgressBarWidget : Recipe<WorkplacesProgressBarWidgetParams>`: Occupied/capacity text and progress bar of a `PERSON_CAPACITY` entity (number of sim persons with it as destination).
 - `PassengersWidget : Recipe<PassengerWidgetParams>`: Table of the sim persons in a vehicle with satisfaction and their other destinations; shows "Currently no passengers in this vehicle." when empty.
   In game: "Currently no passengers in this vehicle." (German: „Aktuell keine Passagiere im Fahrzeug.“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:1004`: `entity_window_util.PassengersWidget,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:1012`: `entity_window_util.PassengersWidget,`
 - `RatingBar : Recipe<RatingBarParam>`: Segmented rating bar with optional icon, trend arrow and rating text.
     - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/sim_person/sim_person_eow.script.tl:279`: `entity_window_util.RatingBar{`
 - `SubconstructionBalance : Recipe<SubconstructionBalanceParams>`: Money text (styled negative or positive) of the balance of a subconstruction's parent construction over the last game year.
@@ -96,7 +96,7 @@ construction of a subconstruction). Renders nothing when the cost is 0.
 - `SendCommandButton : Recipe<SendCommandButtonParams>`: Icon button that sends the command built by `makeCommand` when clicked and is enabled according to `isActive`.
 - `NoiseAndPollution : Recipe<NoiseAndPollutionParams>`: Text line with the current noise and pollution values.
   In game: "Current Noise: {formattedNoise}", "Current Pollution: {formattedPollution}" (German: „Aktueller Lärm: {formattedNoise}“, „Aktuelle Verschmutzung: {formattedPollution}“)
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/line/line_eow.script.tl:584`: `entity_window_util.NoiseAndPollution,`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/line/line_eow.script.tl:587`: `entity_window_util.NoiseAndPollution,`
 - `ProgressDisplay : Recipe<ProgressDisplayParam>`: Progress bar with optional icon, centred text, a second (extra) fill value, trend arrow and extra child.
     - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry_react_util.tl:194`: `entity_window_util.ProgressDisplay{`
 - `makeConfigureOnClickFunction : function(constructionEntity : Engine.Entity) : function()`  (call as `entity_window_util.makeConfigureOnClickFunction(…)`): Returns a click handler that opens the module builder of a construction in the construction menu.
@@ -106,7 +106,7 @@ construction of a subconstruction). Renders nothing when the cost is 0.
     - used 6x in the base game, e.g. `base/content/gui/gui/entity_window/empty_construction/empty_construction.tl:49`: `onClick = entity_window_util.makeConfigureOnClickFunction(entityId),`
 - `makeRecipeAndParam : function<T>(recipe : Recipe<T>, param : T) : RecipeAndParamErased`  (call as `entity_window_util.makeRecipeAndParam(…)`): Bundles a recipe and its parameter into a `RecipeAndParamErased`.
     - returns: The bundle, e.g. for `CombinedStockGroupedCountsParam.recipeAndParamInputCollapsible`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:773`: `recipeAndParamInputCollapsible = entity_window_util.makeRecipeAndParam(`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:776`: `recipeAndParamInputCollapsible = entity_window_util.makeRecipeAndParam(`
 - `makeStockState : function(entity : Engine.Entity) : {CargoUtil.StockConfig}`  (call as `entity_window_util.makeStockState(…)`): Calculates the stock configurations of an entity, sorted by stock type.
     - param `entity`: Entity to read the `STOCK_LIST` component from.
     - returns: Stock configurations, or nil if the entity has no stock list.
@@ -127,15 +127,10 @@ construction of a subconstruction). Renders nothing when the cost is 0.
     - returns: The change history.
     - notes: Logged values are divided by 100 and rounded. Consecutive states of the same place and log are merged and their durations added. Used by the sim person window (happiness history) and the vehicle window (maintenance history).
     - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/sim_person/sim_person_eow.script.tl:374`: `return entity_window_util.getEntityLog(params.personEntity, {happinessWalkLogName, happinessCarLogName, happinessResidentialLogName, happinessCommercialLogName,`
-- `isConstructionModifiableEngine : function(entity : Engine.Entity) : boolean`  (call as `entity_window_util.isConstructionModifiableEngine(…)`): Returns whether a construction can be modified after building.
-    - param `entity`: Construction entity.
-    - returns: True if the construction has module slots or one of its construction parameters is `postConstructionModifiable`.
-    - notes: Returns false if the entity has no construction component.
-    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:186`: `if constructionEntity >= 0 and entity_window_util.isConstructionModifiableEngine(constructionEntity) then`
-- `NotificationWidget : Recipe<Engine.Entity>`: List of cards for the persisting notifications attached to an entity; renders nothing if there are none.
-    - used 8x in the base game, e.g. `base/content/gui/gui/entity_window/empty_construction/empty_construction_eow.script.tl:12`: `entity_window_util.NotificationWidget(params.entityId)`
+- `NotificationWidget : Recipe<NotificationWidgetParams>`: Pass a record with `entity` and `persistingEntity2NotificationRef`. The window shows one card per persistent notification and stays empty if there are none.
+    - used 9x in the base game, e.g. `base/content/gui/gui/entity_window/empty_construction/empty_construction_eow.script.tl:12`: `entity_window_util.NotificationWidget{`
 - `ContentWidgetScrollContainer : Recipe2<{TreeNodeId}, boolean>`: Vertical scroll area for the content widgets of an entity window; the boolean parameter adds the `first` style class.
-    - used 19x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane_entity_window.script.tl:45`: `entity_window_util.ContentWidgetScrollContainer({builtin.BoxLayout{`
+    - used 20x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane_entity_window.script.tl:45`: `entity_window_util.ContentWidgetScrollContainer({builtin.BoxLayout{`
 
 ### EntityWindowUtil.StockCountsWidgetParams (record)
 
@@ -536,3 +531,14 @@ Parameters of `EntityWindowUtil.ProgressDisplay`.
 - `extraValue : number`: optional
 - `trend : number`: optional
 - `extraChild : TreeNodeId`: optional
+
+### EntityWindowUtil.NotificationWidgetParams (record)
+
+```teal
+record NotificationWidgetParams
+```
+
+Identifies the entity and supplies the notification index for its window.
+
+- `entity : Engine.Entity`: Entity whose notifications appear in the window.
+- `persistingEntity2NotificationRef : ReactRefT<{Engine.Entity : {integer}}>`: Pass `gameCtx.notificationCache.persistingEntity2NotificationRef` to look up persistent notification IDs by entity.

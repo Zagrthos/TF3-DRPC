@@ -53,4 +53,4 @@ String helpers returned by `ug_require "/scripts/string_util.tl"`.
 - `starts : function(string, string) : boolean`  (call as `string_util.starts(…)`): True if the first string begins with the second.
     - used 21x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:17`: `return string_util.starts(res, "::/vehicle")`
 - `ends : function(string, string) : boolean`  (call as `string_util.ends(…)`): True if the first string ends with the second (always true for an empty suffix).
-    - used 1x in the base game, e.g. `base/content/scripts/scripts/table_util.tl:24`: `local allowDirectComparison = allowFunctions == true or (type(key) == 'string' and string_util.ends(key as string, 'ecipe'))`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:1520`: `if string_util.ends(v[1], modPresetExt) then`

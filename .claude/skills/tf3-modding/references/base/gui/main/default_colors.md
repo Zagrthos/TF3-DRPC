@@ -52,9 +52,9 @@ theme
 - `Info : GResColor`: Information colour (blue).
 - `Highlight : GResColor`: Highlight colour (daffodil yellow).
 - `Positive : GResColor`: Colour for positive values (light blue).
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:1206`: `color_util.toVec4(DefaultColors.Positive),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:1201`: `color_util.toVec4(DefaultColors.Positive),`
 - `Negative : GResColor`: Colour for negative values (light coral).
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:1207`: `color_util.toVec4(DefaultColors.Negative),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:1202`: `color_util.toVec4(DefaultColors.Negative),`
 - `Indifferent : GResColor`: Colour for neutral values (celadon green).
 - `Debug : DebugColors`: Debug colours.
 

@@ -102,7 +102,7 @@ Upgrades a mission state saved by an older game version.
     - used 1x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:75`: `version = mission_legacy_util.currentVersion,`
 - `updateLegacyState : function(missionState : MissionState)`  (call as `mission_legacy_util.updateLegacyState(…)`): Fills fields missing in older states, removes tasks whose static data no longer exists (`needTaskDeletion`), calls each task script's `handleLegacy` and sets `version` to `currentVersion`.
     - param `missionState`: Mission state to upgrade in place.
-    - used 1x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:867`: `mission_legacy_util.updateLegacyState(missionState)`
+    - used 1x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:878`: `mission_legacy_util.updateLegacyState(missionState)`
 
 ### MissionInterface.TaskVTable (record)
 

@@ -41,7 +41,7 @@ local text = api.util.lang.formatInt(12345)
     - used 47x in the base game, e.g. `base/content/gui/gui/main/builtin.lua:9`: `builtin.type.Orientation = api.gui.react.params.builtin.Orientation`
 - `engine : Engine`: Read-only access to the engine state (the entity component system), e.g. `api.engine.getComponent`; see `Engine`.
 - `type : Type`: Constructors, component type ids and enums used by the other APIs (e.g. `api.type.ComponentType`, `api.type.SimpleProposal.new()`).
-    - used 912x in the base game, e.g. `base/content/base/base/mod.lua:187`: `if api.util.isPlatform(api.type["enum"].Platform.PS) then`
+    - used 925x in the base game, e.g. `base/content/base/base/mod.lua:187`: `if api.util.isPlatform(api.type["enum"].Platform.PS) then`
 - `util : ApiUtil`: Generic helper functions that do not depend on a game instance (formatting, platform checks, settings); see `ApiUtil`.
     - used 2x in the base game, e.g. `base/content/scripts/scripts/app_util.tl:4`: `return api.util ~= nil and api.util.getInputMode ~= nil and api.util.getInputMode() == api.type["enum"].InputMode.Gamepad`
 - `cmd : Cmd`: Commands that change the game state, created with the `make...Cmd` functions and sent with `api.cmd.sendCommand`; see `Cmd`.

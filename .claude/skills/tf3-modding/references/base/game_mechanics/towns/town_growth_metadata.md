@@ -29,7 +29,7 @@ metadata = {
     - used 3x in the base game, e.g. `base/content/landmarks/hq/hq/headquarter.script.tl:512`: `town_growth_metadata.constructionInstance.set(metadata, {`
 - `getKey : function() : string`  (call as `town_growth_metadata.getKey(…)`): Metadata key of town bonuses.
     - returns: `"town_growth"`
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/towns.script.tl:197`: `town_growth_metadata.getKey(), false, true, function(constructionEntity : Engine.Entity, construction : Engine.Component.Construction, __ : ConstructionId)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/towns.script.tl:271`: `town_growth_metadata.getKey(), false, true, function(constructionEntity : Engine.Entity, construction : Engine.Component.Construction, __ : ConstructionId)`
 
 ### TownGrowthMetadata.ConstructionDesc (record)
 

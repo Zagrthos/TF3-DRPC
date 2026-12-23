@@ -15,7 +15,7 @@ Util table of `dialog_react_util.tl`; holds the `DialogWindow` recipe.
 
 - `DialogWindow : Recipe<DialogWindowParam>`: Window recipe of a modal, non-movable dialog with optional text and a list of choice buttons.
     - notes: Pass it to a window container's `addSingletonWindow` together with a `DialogWindowParam`. Clicking any choice first calls `onClose` and then the choice's `onClick`. Clicking outside the dialog (left button) also calls `onClose`. On the menu-back input (`IA_MENU_BACK`) the choice at `onBackChoiceIndex` is triggered (if set) and then `onClose` is called. Focus starts on the first primary (non-secondary) choice.
-    - used 60x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:17`: `wc.addSingletonWindow(dialog_react_util.DialogWindow, {`
+    - used 63x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:26`: `wc.addSingletonWindow(dialog_react_util.DialogWindow, {`
 
 ### DialogReactUtil.DialogWindowParam (record)
 
@@ -27,9 +27,10 @@ Parameters of `DialogReactUtil.DialogWindow`.
 
 - `onClose : function()`: Called when the dialog should close: after any choice, on a click outside the dialog, on menu-back, or from the window's close button. It must remove the window, usually with `removeAllWindows(dialog_react_util.DialogWindow)`.
 - `closable : boolean`: Shows the window's close button when true. Default false (no close button).
-- `setBlockedForModal : function(blocked : boolean)`: Optional callback that the dialog calls with `true` when it mounts and with `false` when it unmounts or is clicked away, so the caller can block the UI behind it. Menus pass `CommonMenuParams.setBlockedForModal`.
 - `windowTitle : string`: Window title.
 - `displayText : string`: Body text, shown in a scroll area above the buttons. Optional.
+- `displayTextUseUnicodeCompatibilityFont : boolean`: e.g. for user generated text (Asian and European characters in all languages), false by default
+- `makeContent : function() : TreeNodeId`
 - `x : number`: Initial horizontal position of the window (passed as `initialX`; the base game uses `0.5` to centre it, or a screen position for pop-ups next to a control).
 - `y : number`: Initial vertical position of the window (passed as `initialY`; `0.5` centres it).
 - `choices : {Choice}`: Buttons of the dialog, in display order.
@@ -37,6 +38,10 @@ Parameters of `DialogReactUtil.DialogWindow`.
 - `mode : Mode`: Layout of the buttons; `"Flow"` or `"Box"` (default).
 - `windowClass : string`: Extra style class added to the window after `popover, dialog`.
 - `windowId : string`: Id of the window.
+- `closeOnPressOutside : boolean`: nil/true by default
+
+Set to `false` to keep the dialog open when the player clicks outside it.
+- `inputActionBubbleUpFilter : Builtin.Type.InputActionBubbleUpFilter`: nil allows all by default
 
 #### DialogReactUtil.DialogWindowParam.Mode (enum)
 

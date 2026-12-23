@@ -24,4 +24,4 @@ Load: `local guide_system_react = ug_require "::/mission/guide_system/guide_syst
 GUI of the guide system.
 
 - `GuideSystem : Recipe<GuideSystemParams>`: Recipe that shows the newest triggered, not yet completed guide and sends `guide-complete` when it is dismissed.
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:514`: `item = guide_system_react.GuideSystem{refRC = refRC, gameCtx = gameCtx },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:560`: `item = guide_system_react.GuideSystem{refRC = refRC, gameCtx = gameCtx },`

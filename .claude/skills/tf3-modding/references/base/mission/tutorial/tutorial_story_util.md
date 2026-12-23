@@ -26,7 +26,7 @@ Helpers of the base-game tutorial story.
     - used 13x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:322`: `addEntity(tutorial_story_util.getSecondTown())`
 - `getSecondTownName : function() : string`  (call as `tutorial_story_util.getSecondTownName(…)`): Returns the name of the second town.
     - returns: Name, or `"ERROR"`.
-    - used 8x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:1222`: `TOWN_NAME_2 = tutorial_story_util.getSecondTownName(),`
+    - used 8x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:1235`: `TOWN_NAME_2 = tutorial_story_util.getSecondTownName(),`
 - `getPositionSafe : function(entity : Engine.Entity) : Vec3f`  (call as `tutorial_story_util.getPositionSafe(…)`): Returns the position of an entity, or `nil` if the entity is `nil` or no longer exists.
     - param `entity`: Entity to locate.
     - returns: Position, or `nil`.
@@ -60,10 +60,10 @@ Helpers of the base-game tutorial story.
     - used 1x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:697`: `proposalHandler = tutorial_story_util.makeStopConfig(tutorial_story_util.getBaseEdgesInDistrictType(api.type["enum"].LandUseType.RESIDENTIAL)),`
 - `getDepotPosition : function() : {number, number, number}`  (call as `tutorial_story_util.getDepotPosition(…)`): Returns the depot position stored by the `store_depot_position` task.
     - returns: Position `{x, y, z}`, or `nil`.
-    - used 8x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:937`: `links = { entity_depot = { getLocation = function() : MissionInterface.PosRadius return { pos = tutorial_story_util.getDepotPosition(), radius = DepotRadius } e`
+    - used 8x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:947`: `links = { entity_depot = { getLocation = function() : MissionInterface.PosRadius return { pos = tutorial_story_util.getDepotPosition(), radius = DepotRadius } e`
 - `getAllBusTypes : function() : {string : integer}`  (call as `tutorial_story_util.getAllBusTypes(…)`): Returns every land vehicle model that carries passengers, each with limit 10.
     - returns: Model name -> 10.
-    - used 1x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:940`: `allowBuyVehicles = tutorial_story_util.getAllBusTypes() as {string : integer},`
+    - used 1x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:950`: `allowBuyVehicles = tutorial_story_util.getAllBusTypes() as {string : integer},`
 - `getAllTrucksWithClasses : function(allowedClasses : {string}) : {string : integer}`  (call as `tutorial_story_util.getAllTrucksWithClasses(…)`): Returns every land vehicle model that carries one of the given cargo classes, each with limit 10.
     - param `allowedClasses`: Cargo classes.
     - returns: Model name -> 10.

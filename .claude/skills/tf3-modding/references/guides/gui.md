@@ -179,6 +179,9 @@ The comment on the first line is the base game's: the raw colours in `color_inte
 local sfx = {}
 
 sfx.Initialize = { resolve("initialize.wav") }
+
+sfx.Warning = { resolve("warning.wav") }
+sfx.Error = { resolve("error.wav") }
 sfx.Resolve = { resolve("resolve.wav") }
 
 function data()
@@ -197,10 +200,10 @@ local colorNotification = api.gui.genericRep.get(api.gui.genericRep.find("::/gam
 local transparency = api.gui.genericRep.get(api.gui.genericRep.find("::/gui/main/transparency.gres")).data
 ```
 
-The notification popups read the sound table the same way and play one entry with `api.gui.sound.playRandomSoundEffect(notificationSFX.Initialize)` (`notification_popups.tl`). 25 of the 29 files have a Teal type in a `.d.tl` file of the same name, for example `NotificationSFX` in `notification_sfx.d.tl`, which the script uses as a cast.
+The notification popups play the sound supplied in `soundOnMount`. When a notification is resolved, they play `NotificationSFX.Resolve`. Both calls to `api.gui.sound.playRandomSoundEffect` pass `api.gui.sound.VolumeType.Notification`, so they use the notification volume setting (`notification_popups.tl`).
 
 !!! note "Open question: changing a GUI resource from a mod"
-    The files don't show how a mod is meant to change colours or GUI sounds. The type name `gui_res_overwrite` and the record [`OverwriteGuiRes`](../base/gui/main/gui_res_modding.md) (symbol: `OverwriteGuiRes`, see [symbol index](../index.tsv)) (`base/content/gui/gui/main/gui_res_modding.d.tl`, a single function `overwrite(params : table)`) suggest a resource type for exactly that, but no base file, mod or DLC uses it. `mod.lua` also has a `loadGameRes` modifier key; whether it receives `.gres.lua` files is not visible in the files either.
+    The files don't show how a mod is meant to change colours or GUI sounds. The type name `gui_res_overwrite` and the record [`OverwriteGuiRes`](../base/gui/main/gui_res_modding.md) (symbol: `OverwriteGuiRes`, see [symbol index](../index.tsv)) (`base/tealdef/gui/main/gui_res_modding.d.tl`, a single function `overwrite(params : table)`) suggest a resource type for exactly that, but no base file, mod or DLC uses it. `mod.lua` also has a `loadGameRes` modifier key; whether it receives `.gres.lua` files is not visible in the files either.
 
 ## Extending the base GUI: plugins
 
@@ -252,6 +255,17 @@ The game bar plugin above takes no parameters, because its extension point is re
 | `showCalloutOnRightSide` | which side callouts open on |
 | `setCollapsibleExpanded`, `getCollapsibleExpanded` | store whether a collapsible card is open, by a key |
 | `firstWidgetRef`, `lastWidgetRef` | refs to the first and last widget of the window |
+
+To read the persistent notifications for the current entity, use [`gameCtx.notificationCache`](../base/gui/main/game_context.md) (symbol: `GameContext.notificationCache`, see [symbol index](../index.tsv)). For example, inside a widget recipe you can iterate over the messages and read their IDs.
+
+```lua
+local cache = params.gameCtx.notificationCache
+for _, message in ipairs(cache.accessNotificationCacheFn(params.entityId)) do
+    print(message.notificationId)
+end
+```
+
+If you only need the IDs, read `cache.persistingEntity2NotificationRef:get()[params.entityId] or {}`. When you build a notification widget, pass the reference itself alongside `entity`. The game updates the reference on each simulation step.
 
 Each window adds its own fields; the warehouse window's [`WarehouseWidgetPluginParams`](../base/gui/entity_window/warehouse/warehouse_eow.md) (symbol: `WarehouseEow.WarehouseWidgetPluginParams`, see [symbol index](../index.tsv)) has `state` with `isModifiable`. The warehouse window's Stocks card is such a plugin. Its resource is `warehouse_eow_stocks.res.lua` (`type = "react-plugin ::WarehouseEowExtensionPoint"`, `order = 20`), and the recipe, shortened, from `base/content/gui/gui/entity_window/warehouse/warehouse_eow.script.tl`:
 

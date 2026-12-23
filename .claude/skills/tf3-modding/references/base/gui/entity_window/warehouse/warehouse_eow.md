@@ -13,6 +13,7 @@ Load: `local warehouse_eow = ug_require "::/gui/entity_window/warehouse/warehous
 
 Plugin types of the warehouse window.
 
+- `NotificationPlugin : Recipe<WarehouseEow.WarehouseWidgetPluginParams>`
 - `WarehouseStocksPlugin : Recipe<WarehouseEow.WarehouseWidgetPluginParams>`: "Stocks" card with the stored cargo; when modifiable, a collapsible part with the stocks, discard buttons and cargo type pin buttons; registered with order 20.
   In game: "Stocks", "No Cargo Currently Stored" (German: „Bestände“, „Derzeit keine Güter gelagert“)
 - `WarehouseDiagramPlugin : Recipe<WarehouseEow.WarehouseWidgetPluginParams>`: "Statistics" chart of incoming and outgoing cargo (`itemsUnloaded`, `itemsLoaded`); registered with order 30 and condition `isModifiable`.

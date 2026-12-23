@@ -16,7 +16,7 @@ Miscellaneous script helpers returned by `ug_require "/scripts/util.tl"`.
 
 teal only extension of util --> call with util.funYouWannaCall(...) and util = ug_require "path/to/this"
 - `useFn : function(string) : function`  (call as `util.useFn(…)`)
-    - used 70x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_log.tl:31`: `local dataStateFn = util.useFn(param.entry.notification.type .. "@useDataState") as (function(any, any) : NotificationGuiData)`
+    - used 70x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_log.tl:23`: `local dataStateFn = util.useFn(param.entry.notification.type .. "@useDataState") as (function(any, any) : NotificationGuiData)`
 - `formatTimePoint : function(number) : string`  (call as `util.formatTimePoint(…)`)
 - `formatDurationWithCurrentCalenderSpeed : function(durationInDefaultSpeedMs : integer, integer, ?DurationRounding) : string`  (call as `util.formatDurationWithCurrentCalenderSpeed(…)`): Formats a duration as years, months and days at the current calendar speed.
     - param `durationInDefaultSpeedMs`: Duration in milliseconds of game time.

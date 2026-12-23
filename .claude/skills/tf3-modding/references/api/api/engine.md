@@ -22,8 +22,10 @@ Main Engine interface
 
 - `Entity : integer`: Entity id, a plain integer. Every object in the game world (vehicle, station, town, edge, the world itself, ...) is an entity with a set of components.
     - notes: Existing entities have non-negative ids. Negative ids (`-1`, `-2`, ...) are used inside build proposals as temporary ids for entities that do not exist yet; the base game's track builder gives new nodes the ids `-3` and `-4` and refers to them from the new edge's `node0` / `node1`. Check with `api.engine.entityExists(entity)` before reading components of an id you stored earlier.
-    - used 1823x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:42`: `stationGroupEntity : api.engine.Entity`
+    - used 1895x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:46`: `stationGroupEntity : api.engine.Entity`
 - `getComponent : function<T>(Entity, ComponentType) : T`  (call as `api.engine.getComponent(…)`): Obtains a component from an entity, if available.
+Note that (for performance reason) this returns a pointer to C++ memory, it should not be saved as it might become invalid
+memory.
     - param `entity`: the entity (must be a valid, existing entity)
     - param `type`: the component type to obtain
     - returns: the component if the entity has one, or nil otherwise
@@ -37,7 +39,7 @@ Main Engine interface
     end
     ```
 
-    - used 984x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:227`: `local cargoComponent = api.engine.getComponent(cargoEntity, api.type.ComponentType.SIM_CARGO) as api.engine.Component.SimCargo`
+    - used 1008x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:125`: `local player : Engine.Component.Player = api.engine.getComponent(playerEntity, api.type.ComponentType.PLAYER)`
 - `forEachEntityWithComponent : function(function(Entity), ComponentType)`  (call as `api.engine.forEachEntityWithComponent(…)`): Loop over each entity with a given component.
     - param `fn`: the callback called for each entity with the given component
     - param `componentType`: the component used to filter the entities
@@ -51,14 +53,14 @@ Main Engine interface
     end, api.type.ComponentType.INDUSTRY)
     ```
 
-    - used 51x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:39`: `api.engine.forEachEntityWithComponent(function(entity : Engine.Entity)`
+    - used 56x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:56`: `api.engine.forEachEntityWithComponent(function(entity : Engine.Entity)`
 - `forEachEntity : function(function(Entity))`  (call as `api.engine.forEachEntity(…)`): Loop over each entity in the engine.
     - param `callback`: the callback called for each entity
     - used 4x in the base game, e.g. `base/content/mission/mission/mission_savegame_util.tl:29`: `api.engine.forEachEntity(loopFn)`
 - `getEntitiesWithComponent : function(ComponentType, filters? : EntityFilters) : {Engine.Entity}`  (call as `api.engine.getEntitiesWithComponent(…)`): Get each entity with a given component.
     - param `componentType`: the component used to filter the entities
     - param `filters`: optional table with filter configuration (`requireOwnedByPlayer` and `filterFn`)
-    - used 9x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:1358`: `local allPlayerDepotEntities : {Engine.Entity} = api.engine.getEntitiesWithComponent(api.type.ComponentType.VEHICLE_DEPOT, {`
+    - used 9x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:1412`: `local allPlayerDepotEntities : {Engine.Entity} = api.engine.getEntitiesWithComponent(api.type.ComponentType.VEHICLE_DEPOT, {`
 - `getRevision : function(Entity) : Revision`  (call as `api.engine.getRevision(…)`): Returns the revision of the entity.
     - param `entity`: the entity
     - returns: the entity revision
@@ -71,11 +73,11 @@ Main Engine interface
       and stored[2] >= api.engine.getRevision(stored[1]).num[1]
     ```
 
-    - used 27x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:49`: `api.engine.getRevision(customState.townEntity).num[1] ~= customState.townRevision0 then`
+    - used 29x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:49`: `api.engine.getRevision(customState.townEntity).num[1] ~= customState.townRevision0 then`
 - `entityExists : function(Entity) : boolean`  (call as `api.engine.entityExists(…)`): Checks whether an entity exists.
     - param `entity`: the entity
     - returns: true if the entity exists
-    - used 159x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:48`: `if not api.engine.entityExists(customState.townEntity) or`
+    - used 163x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:48`: `if not api.engine.entityExists(customState.townEntity) or`
 - `system : System`: Access to the engine systems (`api.engine.system.<name>System`), which offer queries that are not available from single components, e.g. `api.engine.system.gameScriptSystem.getEntityForGameScript(...)`.
 - `terrain : UtilTerrain`: Terrain queries (`api.engine.terrain`), e.g. `getHeightAt` and `isValidCoordinate`.
 - `mapgen : MapGen`: Map generation helpers (`api.engine.mapgen`), used by the map editor to create towns and industries and their default connections.
@@ -115,7 +117,7 @@ print(date.year)
 ```
 
 - `Station : Station`: Defines a station, i.e. a group of terminals (places where a vehicle stops and loads cargo)
-    - used 19x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:605`: `local station : Engine.Component.Station = api.engine.getComponent(stationEntity, api.type.ComponentType.STATION)`
+    - used 22x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:612`: `local station : Engine.Component.Station = api.engine.getComponent(stationEntity, api.type.ComponentType.STATION)`
 
 #### Engine.Component.Account (record)
 
@@ -510,7 +512,9 @@ The parameters of a construction as passed to its `updateFn` (`params`), includi
 - `new : function() : ConstructionParams`: Creates a new, empty `ConstructionParams`.
 - `seed : integer`: Random seed of the construction instance; the base game seeds `math.randomseed` with it to derive stable per-instance values.
 - `year : integer`: Game year passed to the `updateFn`; base-game scripts use it to pick era-dependent models.
+- `yearAppearance : integer`
 - `modules : {integer : any}`: Modules of a modular construction, keyed by slot id; each entry has e.g. `name`, `variant` and `metadata`.
+- `upgrade : boolean`
 
 #### Engine.Component.CustomState (record)
 
@@ -618,7 +622,7 @@ Information about the current ingame time.
 
 - `new : function() : GameTime`: Creates a new, empty `GameTime`.
 - `gameTime : integer`: the current ingame time
-- `gameTime0 : integer`: the ingame time when the last update occured
+- `gameTime0 : integer`: the ingame time when the last update occurred
 - `dates : {{integer, Date}}`
 - `timeOfDaySec : integer`: Current time of day in seconds since midnight (0 to 86399). Set it with `api.cmd.makeGameSetTimeOfDayCmd`.
 - `tickCount : integer`: number of simulation ticks, ticks also when the game is paused (once per frame)
@@ -731,7 +735,7 @@ Configuration details for a line stop
 - `new : function(?StopConfig) : StopConfig`  (call as `api.type.Line.StopConfig.new(…)`): Creates a new stop configuration, optionally as a copy of an existing one. Available as `api.type.Line.StopConfig.new`.
     - param `#1`: Optional stop configuration to copy.
     - returns: The new `StopConfig`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:403`: `local compStopCfg : Engine.Component.Line.StopConfig = api.type.Line.StopConfig.new()`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:495`: `local compStopCfg : Engine.Component.Line.StopConfig = api.type.Line.StopConfig.new()`
 - `load : {boolean}`: for each cargo type, if it should be loaded
 - `maxLoad : {number}`: for each cargo type, its max allowed fraction of total capacity (from 0 to 1)
 - `forceUnload : boolean`: whether to unload cargo at compatible input-stocks, even if there is no space in that stock (cargo will be destroyed)
@@ -750,7 +754,7 @@ Access: `api.type.Line.Stop`
 Configuration for a line stop
 
 - `new : function() : Stop`  (call as `api.type.Line.Stop.new(…)`): Creates a new, empty `Stop`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:171`: `local newStop : Engine.Component.Line.Stop = api.type.Line.Stop.new()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:174`: `local newStop : Engine.Component.Line.Stop = api.type.Line.Stop.new()`
 - `stationGroup : Engine.Entity`: the station group entity to which the line stop belongs
 - `station : integer`: the station (within the station group)
 - `terminal : integer`: the terminal (within the station) for the stop
@@ -1514,6 +1518,7 @@ Stock data for a single stock in a StockList.
 - `loadSpeedModifier : number`
 - `loadIndicatorModelInstanceIndices : {integer}`
 - `tag : integer`
+- `position : Vec3f`
 
 ##### Engine.Component.StockList.StockData (record)
 
@@ -1853,6 +1858,7 @@ Contains modifiers for the entire transport vehicle
     - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:31`: `return api.type.TransportVehicle.Modifiers.new(tv.modifiers)`
 - `new : function(Modifiers) : Modifiers`  (call as `api.type.TransportVehicle.Modifiers.new(…)`): Creates a new, empty `Modifiers`.
     - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:31`: `return api.type.TransportVehicle.Modifiers.new(tv.modifiers)`
+- `clone : function(Modifiers) : Modifiers`  (call as `api.type.TransportVehicle.Modifiers.clone(…)`)
 - `topSpeedScale : number`: allows scaling the transport vehicle top speed
 - `noiseScale : number`: allows scaling the transport vehicle noise
 - `pollutionScale : number`: allows scaling the transport vehicle pollution
@@ -1872,7 +1878,7 @@ Contains current effective modifiers for the transport vehicle load speed.
 - `vehicleCompatibility : number`: the compatibility with the terminal
 - `vehicleIncompatibility : number`: the incompatibility with the terminal
 - `getTotalPenalty : function(LoadSpeedModifiers) : number`  (call as `loadSpeedModifiers:getTotalPenalty(…) (method)`): computed total penalty from all modifiers
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2222`: `local totalPenalty = loadSpeedModifiers ~= nil and loadSpeedModifiers:getTotalPenalty() or 0.0`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2191`: `local totalPenalty = loadSpeedModifiers ~= nil and loadSpeedModifiers:getTotalPenalty() or 0.0`
 
 ##### Engine.Component.TransportVehicle.Config (record)
 
@@ -1903,11 +1909,11 @@ Contains additional data for the transport vehicle
 - `None : LoadState`: Not in a loading cycle at a terminal.
 - `Arrived : LoadState`: Arrived at the terminal.
 - `Unloading : LoadState`: Unloading cargo.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2251`: `elseif info and info.loadState == api.type.TransportVehicle.LoadState.Unloading then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2220`: `elseif info and info.loadState == api.type.TransportVehicle.LoadState.Unloading then`
 - `Loading : LoadState`: Loading cargo.
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2249`: `if info and info.loadState == api.type.TransportVehicle.LoadState.Loading then`
+    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2218`: `if info and info.loadState == api.type.TransportVehicle.LoadState.Loading then`
 - `WaitForScheduledDeparture : LoadState`: Waiting for the scheduled departure; the base game shows "Ensuring safe distance".
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2283`: `elseif transportVehicle.loadState == api.type.TransportVehicle.LoadState.WaitForScheduledDeparture then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2252`: `elseif transportVehicle.loadState == api.type.TransportVehicle.LoadState.WaitForScheduledDeparture then`
 - `Departing : LoadState`: Departing from the terminal.
 
 ##### Engine.Component.TransportVehicle.PendingIncomeParams (record)
@@ -2037,108 +2043,108 @@ Represents a single component that can be attached to an entity.
 
 - `AIRCRAFT : ComponentType`: Component type of `Engine.Component.Aircraft`.
 - `ANIMAL : ComponentType`: Component type of `Engine.Component.Animal`.
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:810`: `local animalComponent = api.engine.getComponent(selectedEntity, api.type.ComponentType.ANIMAL) as api.engine.Component.Animal`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:900`: `local animalComponent = api.engine.getComponent(selectedEntity, api.type.ComponentType.ANIMAL) as api.engine.Component.Animal`
 - `ASSET_GROUP : ComponentType`: Component type of `Engine.Component.AssetGroup`.
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1132`: `local assetGroup : Engine.Component.AssetGroup = api.engine.getComponent(entity, api.type.ComponentType.ASSET_GROUP)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1050`: `local assetGroup : Engine.Component.AssetGroup = api.engine.getComponent(entity, api.type.ComponentType.ASSET_GROUP)`
 - `BASE_EDGE : ComponentType`: Component type of `Engine.Component.BaseEdge` (street and track segments).
-    - used 16x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1285`: `return api.engine.getComponent(edge, api.type.ComponentType.BASE_EDGE)`
+    - used 16x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1203`: `return api.engine.getComponent(edge, api.type.ComponentType.BASE_EDGE)`
 - `BASE_EDGE_STREET : ComponentType`: Component type of `Engine.Component.BaseEdgeStreet`.
 - `BASE_NODE : ComponentType`: Component type of `Engine.Component.BaseNode` (street and track nodes).
     - used 14x in the base game, e.g. `base/content/gui/gui/construction/construction_desc_react_util.tl:978`: `api.type.ComponentType.BASE_NODE,`
 - `BASE_PARALLEL_STRIP : ComponentType`: Component type of `Engine.Component.BaseParallelStrip`.
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1406`: `local baseParallelStrip : Engine.Component.BaseParallelStrip = api.engine.getComponent(proposalData.parallelProposal.toRemove_native:at(i), api.type.ComponentTy`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1324`: `local baseParallelStrip : Engine.Component.BaseParallelStrip = api.engine.getComponent(proposalData.parallelProposal.toRemove_native:at(i), api.type.ComponentTy`
 - `CUSTOM_STATE : ComponentType`: Component type of `Engine.Component.CustomState`.
     - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:34`: `local customState : Engine.Component.CustomState = api.engine.getComponent(plane.entity, api.type.ComponentType.CUSTOM_STATE)`
 - `EMISSION_EMITTER : ComponentType`: Component type of `Engine.Component.EmissionEmitter`.
-    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:50`: `local previousEmitter = api.engine.getComponent(subEntity, api.type.ComponentType.EMISSION_EMITTER) as Engine.Component.EmissionEmitter`
+    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:68`: `local previousEmitter = api.engine.getComponent(subEntity, api.type.ComponentType.EMISSION_EMITTER) as Engine.Component.EmissionEmitter`
 - `FIELD : ComponentType`: Component type of `Engine.Component.Field`.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1785`: `if api.engine.getComponent(emitter, api.type.ComponentType.INDUSTRY) ~= nil or api.engine.getComponent(emitter, api.type.ComponentType.FIELD) ~= nil then`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1703`: `if api.engine.getComponent(emitter, api.type.ComponentType.INDUSTRY) ~= nil or api.engine.getComponent(emitter, api.type.ComponentType.FIELD) ~= nil then`
 - `GAME_TIME : ComponentType`: Component type of `Engine.Component.GameTime`; read it from the world entity (`api.engine.util.getWorld()`).
-    - used 124x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.script.tl:22`: `local gameTimeComponent : Engine.Component.GameTime = api.engine.getComponent(api.engine.util.getWorld(), api.type.ComponentType.GAME_TIME)`
+    - used 125x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.script.tl:23`: `local gameTimeComponent : Engine.Component.GameTime = api.engine.getComponent(api.engine.util.getWorld(), api.type.ComponentType.GAME_TIME)`
 - `GAME_SPEED : ComponentType`: Component type of `Engine.Component.GameSpeed`; read it from the world entity (`api.engine.util.getWorld()`).
     - used 34x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:459`: `local currentGameSpeed : Engine.Component.GameSpeed = api.engine.getComponent(api.engine.util.getWorld(), api.type.ComponentType.GAME_SPEED)`
 - `MODEL_INSTANCE_LIST : ComponentType`: Component type of `Engine.Component.ModelInstanceList`.
-    - used 16x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:470`: `local modelInstanceListComponent = api.engine.getComponent(carriageEntity, api.type.ComponentType.MODEL_INSTANCE_LIST) as api.engine.Component.ModelInstanceList`
+    - used 17x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:552`: `local modelInstanceListComponent = api.engine.getComponent(carriageEntity, api.type.ComponentType.MODEL_INSTANCE_LIST) as api.engine.Component.ModelInstanceList`
 - `NAME : ComponentType`: Component type of `Engine.Component.Name`.
     - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/view_manager.tl:218`: `local nameComp = api.engine.getComponent(actualEntity, api.type.ComponentType.NAME) as Engine.Component.Name`
 - `LINE : ComponentType`: Component type of `Engine.Component.Line`.
-    - used 62x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:426`: `local lineComponent = api.engine.getComponent(lineEntity, api.type.ComponentType.LINE) as api.engine.Component.Line`
+    - used 65x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:508`: `local lineComponent = api.engine.getComponent(lineEntity, api.type.ComponentType.LINE) as api.engine.Component.Line`
 - `LOG_BOOK : ComponentType`: Component type of `Engine.Component.LogBook`.
-    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:105`: `local logBook : Engine.Component.LogBook = api.engine.getComponent(industry.stockList, api.type.ComponentType.LOG_BOOK)`
+    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industry_spawn_util.tl:9`: `local logBook : Engine.Component.LogBook = api.engine.getComponent(industry.stockList, api.type.ComponentType.LOG_BOOK)`
 - `MODEL_PERSON : ComponentType`: Component type of `Engine.Component.ModelPerson`.
     - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/sim_person/sim_person_eow.script.tl:352`: `local modelPerson = api.engine.getComponent(params.personEntity, api.type.ComponentType.MODEL_PERSON) as Engine.Component.ModelPerson`
 - `MOVE_PATH : ComponentType`: Component type of `Engine.Component.MovePath`.
     - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/sim_person/sim_person_eow.script.tl:362`: `local movePath = api.engine.getComponent(params.personEntity, api.type.ComponentType.MOVE_PATH) as Engine.Component.MovePath`
 - `MOVE_PATH_AIRCRAFT : ComponentType`: Component type of `Engine.Component.MovePathAircraft`.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:196`: `local mpa : Engine.Component.MovePathAircraft = api.engine.getComponent(plane.entity, api.type.ComponentType.MOVE_PATH_AIRCRAFT)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:198`: `local mpa : Engine.Component.MovePathAircraft = api.engine.getComponent(plane.entity, api.type.ComponentType.MOVE_PATH_AIRCRAFT)`
 - `STATION : ComponentType`: Component type of `Engine.Component.Station`.
-    - used 30x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:211`: `updateEmissions(UpdateIntervalOffsetStations, api.type.ComponentType.STATION, false, function(entity : Engine.Entity) : EntityEmissionConfig`
+    - used 33x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:233`: `updateEmissions(UpdateIntervalOffsetStations, api.type.ComponentType.STATION, false, function(entity : Engine.Entity) : EntityEmissionConfig`
 - `STATION_GROUP : ComponentType`: Component type of `Engine.Component.StationGroup`.
-    - used 84x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:430`: `local stationGroupComponent = api.engine.getComponent(stopStationGroupEntity, api.type.ComponentType.STATION_GROUP) as api.engine.Component.StationGroup`
+    - used 85x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:512`: `local stationGroupComponent = api.engine.getComponent(stopStationGroupEntity, api.type.ComponentType.STATION_GROUP) as api.engine.Component.StationGroup`
 - `SIM_PERSON : ComponentType`: Component type of `Engine.Component.SimPerson`.
     - used 18x in the base game, e.g. `base/content/game_mechanics/game_mechanics/arrival_tracker/arrivaltracker.script.tl:38`: `local simPerson : Engine.Component.SimPerson = api.engine.getComponent(simPersonEntity, api.type.ComponentType.SIM_PERSON)`
 - `SIM_PERSON_AT_TERMINAL : ComponentType`: Component type of `Engine.Component.SimPersonAtTerminal`.
 - `SIM_PERSON_AT_VEHICLE : ComponentType`: Component type of `Engine.Component.SimPersonAtVehicle`.
     - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/sim_person/sim_person.tl:21`: `local spav = api.engine.getComponent(params.keyEntity, api.type.ComponentType.SIM_PERSON_AT_VEHICLE) as Engine.Component.SimPersonAtVehicle`
 - `SIM_CARGO : ComponentType`: Component type of `Engine.Component.SimCargo`.
-    - used 8x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:227`: `local cargoComponent = api.engine.getComponent(cargoEntity, api.type.ComponentType.SIM_CARGO) as api.engine.Component.SimCargo`
+    - used 8x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:261`: `local cargoComponent = api.engine.getComponent(cargoEntity, api.type.ComponentType.SIM_CARGO) as api.engine.Component.SimCargo`
 - `SIM_ENTITY_AT_BUILDING : ComponentType`: Component type of `Engine.Component.SimEntityAtBuilding`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1379`: `local simEntityAtBuilding = api.engine.getComponent(personEntityId, api.type.ComponentType.SIM_ENTITY_AT_BUILDING) as Engine.Component.SimEntityAtBuilding`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1380`: `local simEntityAtBuilding = api.engine.getComponent(personEntityId, api.type.ComponentType.SIM_ENTITY_AT_BUILDING) as Engine.Component.SimEntityAtBuilding`
 - `SIM_ENTITY_AT_VEHICLE : ComponentType`: Component type of `Engine.Component.SimEntityAtVehicle`.
-    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_passengers/deliver_passengers.script.tl:61`: `local simEntityAtVehicle = api.engine.getComponent(simEntity, api.type.ComponentType.SIM_ENTITY_AT_VEHICLE) as Engine.Component.SimEntityAtVehicle`
+    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_passengers/deliver_passengers.script.tl:66`: `local simEntityAtVehicle = api.engine.getComponent(simEntity, api.type.ComponentType.SIM_ENTITY_AT_VEHICLE) as Engine.Component.SimEntityAtVehicle`
 - `SIM_ENTITY_AT_TERMINAL : ComponentType`: Component type of `Engine.Component.SimEntityAtTerminal`.
     - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebrations.script.tl:234`: `local simEntityAtTerminalComponent = api.engine.getComponent(simPersonEntity, api.type.ComponentType.SIM_ENTITY_AT_TERMINAL) as Engine.Component.SimEntityAtTerm`
 - `SIM_ENTITY_IDLE : ComponentType`: Component type of `Engine.Component.SimEntityIdle`.
 - `SIM_ENTITY_MOVING : ComponentType`: Component type of `Engine.Component.SimEntityMoving`.
     - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/sim_person/sim_person.tl:42`: `local simEntityMoving = api.engine.getComponent(params.keyEntity, api.type.ComponentType.SIM_ENTITY_MOVING) as Engine.Component.SimEntityMoving`
 - `SIGNAL_LIST : ComponentType`: Component type of `Engine.Component.SignalList`.
-    - used 13x in the base game, e.g. `base/content/gui/gui/construction/construction_desc_react_util.tl:996`: `api.type.ComponentType.SIGNAL_LIST,`
+    - used 14x in the base game, e.g. `base/content/gui/gui/construction/construction_desc_react_util.tl:996`: `api.type.ComponentType.SIGNAL_LIST,`
 - `TOWN : ComponentType`: Component type of `Engine.Component.Town`.
-    - used 129x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notification_legacy_util.tl:184`: `if api.engine.entityExists(legacyTownEntity) and api.engine.getComponent(legacyTownEntity, api.type.ComponentType.TOWN) then`
+    - used 138x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:163`: `local town : Engine.Component.Town = api.engine.getComponent(townEntity, api.type.ComponentType.TOWN)`
 - `INDUSTRY : ComponentType`: Component type of `Engine.Component.Industry`.
-    - used 76x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebrations.script.tl:202`: `local industryComponent = api.engine.getComponent(stockEntity, api.type.ComponentType.INDUSTRY) as Engine.Component.Industry`
+    - used 77x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebrations.script.tl:202`: `local industryComponent = api.engine.getComponent(stockEntity, api.type.ComponentType.INDUSTRY) as Engine.Component.Industry`
 - `STOCK_LIST : ComponentType`: Component type of `Engine.Component.StockList`.
-    - used 66x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:168`: `local stockList = api.engine.getComponent(entity, api.type.ComponentType.STOCK_LIST) as Engine.Component.StockList`
+    - used 72x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:186`: `local stockList = api.engine.getComponent(entity, api.type.ComponentType.STOCK_LIST) as Engine.Component.StockList`
 - `TOWN_BUILDING : ComponentType`: Component type of `Engine.Component.TownBuilding`.
-    - used 30x in the base game, e.g. `base/content/game_mechanics/game_mechanics/arrival_tracker/arrivaltracker.script.tl:12`: `local townBuilding : Engine.Component.TownBuilding = api.engine.getComponent(townBuildingEntity, api.type.ComponentType.TOWN_BUILDING)`
+    - used 29x in the base game, e.g. `base/content/game_mechanics/game_mechanics/arrival_tracker/arrivaltracker.script.tl:12`: `local townBuilding : Engine.Component.TownBuilding = api.engine.getComponent(townBuildingEntity, api.type.ComponentType.TOWN_BUILDING)`
 - `TRANSPORT_VEHICLE : ComponentType`: Component type of `Engine.Component.TransportVehicle`.
-    - used 151x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:457`: `local transportVehicleComponent = api.engine.getComponent(vehicleEntity, api.type.ComponentType.TRANSPORT_VEHICLE) as Engine.Component.TransportVehicle`
+    - used 151x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:539`: `local transportVehicleComponent = api.engine.getComponent(vehicleEntity, api.type.ComponentType.TRANSPORT_VEHICLE) as Engine.Component.TransportVehicle`
 - `TRAIN : ComponentType`: Component type of `Engine.Component.Train`.
 - `CARRIAGE : ComponentType`: Component type of `Engine.Component.Carriage`.
-    - used 10x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1769`: `if api.engine.getComponent(emitter, api.type.ComponentType.CARRIAGE) ~= nil then`
+    - used 10x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1687`: `if api.engine.getComponent(emitter, api.type.ComponentType.CARRIAGE) ~= nil then`
 - `CARRIAGE_LIST : ComponentType`: Component type of `Engine.Component.CarriageList`.
-    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:405`: `local carriageList = api.engine.getComponent(vehicleEntity, api.type.ComponentType.CARRIAGE_LIST) as api.engine.Component.CarriageList`
+    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:487`: `local carriageList = api.engine.getComponent(vehicleEntity, api.type.ComponentType.CARRIAGE_LIST) as api.engine.Component.CarriageList`
 - `VEHICLE_DEPOT : ComponentType`: Component type of `Engine.Component.VehicleDepot`.
-    - used 61x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:223`: `updateEmissions(UpdateIntervalOffsetDepots, api.type.ComponentType.VEHICLE_DEPOT, false, function(entity : Engine.Entity) : EntityEmissionConfig`
+    - used 61x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:245`: `updateEmissions(UpdateIntervalOffsetDepots, api.type.ComponentType.VEHICLE_DEPOT, false, function(entity : Engine.Entity) : EntityEmissionConfig`
 - `COLOR : ComponentType`: Component type of `Engine.Component.Color`.
-    - used 16x in the base game, e.g. `base/content/gui/gui/entity_window/line/line.tl:80`: `local color = api.engine.getComponent(entityId, api.type.ComponentType.COLOR) as Engine.Component.Color`
+    - used 15x in the base game, e.g. `base/content/gui/gui/entity_window/line/line.tl:80`: `local color = api.engine.getComponent(entityId, api.type.ComponentType.COLOR) as Engine.Component.Color`
 - `BOUNDING_VOLUME : ComponentType`: Component type of `Engine.Component.BoundingVolume`.
-    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/ufo_util.tl:114`: `local bb = api.engine.getComponent(selectedField, api.type.ComponentType.BOUNDING_VOLUME)`
+    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/balloon_util.tl:103`: `local bv : Engine.Component.BoundingVolume = api.engine.getComponent(townEntity, api.type.ComponentType.BOUNDING_VOLUME)`
 - `CONSTRUCTION : ComponentType`: Component type of `Engine.Component.Construction`.
-    - used 123x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:308`: `local constructionComponent = api.engine.getComponent(proposal.toRemove[1], api.type.ComponentType.CONSTRUCTION) as api.engine.Component.Construction`
+    - used 127x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:342`: `local constructionComponent = api.engine.getComponent(proposal.toRemove[1], api.type.ComponentType.CONSTRUCTION) as api.engine.Component.Construction`
 - `SUBCONSTRUCTION : ComponentType`: Component type of `Engine.Component.Subconstruction`.
-    - used 19x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:56`: `= api.engine.getComponent(subEntity, api.type.ComponentType.SUBCONSTRUCTION) as Engine.Component.Subconstruction`
+    - used 19x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:74`: `= api.engine.getComponent(subEntity, api.type.ComponentType.SUBCONSTRUCTION) as Engine.Component.Subconstruction`
 - `PERSON_CAPACITY : ComponentType`: Component type of `Engine.Component.PersonCapacity`.
-    - used 23x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_workers/deliver_workers.script.tl:124`: `if api.engine.getComponent(entity, api.type.ComponentType.PERSON_CAPACITY) then`
+    - used 24x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_workers/deliver_workers.script.tl:124`: `if api.engine.getComponent(entity, api.type.ComponentType.PERSON_CAPACITY) then`
 - `PLAYER_OWNED : ComponentType`: Component type of `Engine.Component.PlayerOwned`.
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:97`: `if api.engine.getComponent(entityId, api.type.ComponentType.PLAYER_OWNED) then`
+    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:255`: `if api.engine.getComponent(entityId, api.type.ComponentType.PLAYER_OWNED) then`
 - `ACCOUNT : ComponentType`: Component type of `Engine.Component.Account`.
 - `GAME_SCRIPT : ComponentType`: Component type of `Engine.Component.GameScript`; find the entity of a script with `api.engine.system.gameScriptSystem.getEntityForGameScript(path)`.
-    - used 38x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.script.tl:486`: `local emissionsGameScript : Engine.Component.GameScript<table> = emissionsScriptEntity and api.engine.getComponent(emissionsScriptEntity, api.type.ComponentType`
+    - used 34x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_progression_util.tl:79`: `local companyState = (api.engine.getComponent(gameScriptEntity, api.type.ComponentType.GAME_SCRIPT) as Engine.Component.GameScript<CompaniesGrowthState>).state`
 - `WAREHOUSE : ComponentType`: Component type of `Engine.Component.Warehouse`.
-    - used 31x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:237`: `updateEmissions(UpdateIntervalOffsetWarehouses, api.type.ComponentType.WAREHOUSE, false, function(entity : Engine.Entity) : EntityEmissionConfig`
+    - used 31x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:259`: `updateEmissions(UpdateIntervalOffsetWarehouses, api.type.ComponentType.WAREHOUSE, false, function(entity : Engine.Entity) : EntityEmissionConfig`
 - `TRANSPORT_NETWORK : ComponentType`: Component type of `Engine.Component.TransportNetwork`.
-    - used 10x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:1115`: `local transportNetwork : Engine.Component.TransportNetwork = api.engine.getComponent(via.waypoint.edgePos.edgeId.entity, api.type.ComponentType.TRANSPORT_NETWOR`
+    - used 10x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:1148`: `local transportNetwork : Engine.Component.TransportNetwork = api.engine.getComponent(via.waypoint.edgePos.edgeId.entity, api.type.ComponentType.TRANSPORT_NETWOR`
 - `MAINTENANCE_COST : ComponentType`: Component type of `Engine.Component.MaintenanceCost`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:182`: `local maintenance = api.engine.getComponent(constructionId, api.type.ComponentType.MAINTENANCE_COST) as Engine.Component.MaintenanceCost`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:183`: `local maintenance = api.engine.getComponent(constructionId, api.type.ComponentType.MAINTENANCE_COST) as Engine.Component.MaintenanceCost`
 - `RAILROAD_CROSSING : ComponentType`: Component type of `Engine.Component.RailroadCrossing`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:38`: `[api.type.ComponentType.RAILROAD_CROSSING]		= 14000,`
+    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:40`: `[api.type.ComponentType.RAILROAD_CROSSING]		= 14000,`
 - `PLAYER : ComponentType`: Component type of `Engine.Component.Player`.
-    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_util.tl:259`: `local player : Engine.Component.Player = api.engine.getComponent(companyEntity, api.type.ComponentType.PLAYER)`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:125`: `local player : Engine.Component.Player = api.engine.getComponent(playerEntity, api.type.ComponentType.PLAYER)`
 - `WORLD : ComponentType`: Component type of `Engine.Component.World`; read it from `api.engine.util.getWorld()`.
     - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/game_time/game_time.script.tl:249`: `= api.engine.getComponent(api.engine.util.getWorld(), api.type.ComponentType.WORLD)`
 - `BRIDGE : ComponentType`: Component type of `Engine.Component.Bridge`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:41`: `[api.type.ComponentType.BRIDGE]					= 17000,`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:43`: `[api.type.ComponentType.BRIDGE]					= 17000,`
 - `BASE_NODE_CONFIG : ComponentType`: Component type of `Engine.Component.BaseNodeConfig`.
     - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/double_slip_switch.tl:27`: `local baseNodeConfig : Engine.Component.BaseNodeConfig = api.engine.getComponent(param.keyEntity, api.type.ComponentType.BASE_NODE_CONFIG)`
 - `LAND_VEHICLE : ComponentType`: Component type of `Engine.Component.LandVehicle`.
@@ -2146,9 +2152,9 @@ Represents a single component that can be attached to an entity.
 - `BASE_NODE_TRAFFIC_LIGHT : ComponentType`: Component type of `Engine.Component.BaseNodeTrafficLight`.
     - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/double_slip_switch.tl:22`: `local baseNodeTrafficLight : Engine.Component.BaseNodeTrafficLight = api.engine.getComponent(param.keyEntity, api.type.ComponentType.BASE_NODE_TRAFFIC_LIGHT)`
 - `EDGE_OBJECT : ComponentType`: Component type of `Engine.Component.EdgeObject`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:176`: `local edgeObject = api.engine.getComponent(constructionId, api.type.ComponentType.EDGE_OBJECT) as Engine.Component.EdgeObject`
+    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:177`: `local edgeObject = api.engine.getComponent(constructionId, api.type.ComponentType.EDGE_OBJECT) as Engine.Component.EdgeObject`
 - `EMISSION_GRID : ComponentType`: Component type of `Engine.Component.EmissionGrid`.
-    - used 1x in the base game, e.g. `dlcs/urbangames_deluxe_upgrade_pack/content/fun_elements/fun_elements/balloon.script.tl:69`: `local emissionGrid = api.engine.getComponent(windEntity, api.type.ComponentType.EMISSION_GRID) as Engine.Component.EmissionGrid`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/balloon_util.tl:70`: `local emissionGrid = api.engine.getComponent(windEntity, api.type.ComponentType.EMISSION_GRID) as Engine.Component.EmissionGrid`
 - `TERRAIN : ComponentType`: Component type of `Engine.Component.Terrain`.
     - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:60`: `local waterLevel = (api.engine.getComponent(api.engine.util.getWorld(), api.type.ComponentType.TERRAIN) as Engine.Component.Terrain).waterLevel`
 - `SHIP : ComponentType`: Component type of `Engine.Component.Ship`.
@@ -2186,7 +2192,7 @@ end
 - `isValidCoordinate : function(Vec2f) : boolean`  (call as `api.engine.terrain.isValidCoordinate(…)`): Check if coordinate is within bounds of world.
     - param `position`: world position with x and y coordinate from center of the map
     - returns: true if valid coordinate, false if non valid coordinate
-    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:189`: `if plane.exiting and not api.engine.terrain.isValidCoordinate(make2D(pathPosData.position)) then`
+    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:191`: `if plane.exiting and not api.engine.terrain.isValidCoordinate(make2D(pathPosData.position)) then`
 - `getHeightAt : function(Vec2f) : number`  (call as `api.engine.terrain.getHeightAt(…)`): Fetches height at the world position. When the coordinates are outside the map, the value of the nearest position on the map is returned.
     - param `position`: world position with x and y coordinate from center of the map
     - returns: the height at the position
@@ -2205,7 +2211,7 @@ and has a lower resolution of 4 meters. When the coordinates are outside the map
     - returns: the heightmap entity at the position
 - `getBoundingBox : function() : Box2f`  (call as `api.engine.terrain.getBoundingBox(…)`): Returns the bounding box of the terrain.
     - returns: bounding box of the terrain
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/custom_entity_util.tl:79`: `local box = api.engine.terrain.getBoundingBox()`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/balloon_util.tl:20`: `local box = api.engine.terrain.getBoundingBox()`
 - `makeMapFromGame : function(withHeightmap : boolean, withTowns : boolean, withIndustries : boolean, withAssets : boolean) : GameMap`  (call as `api.engine.terrain.makeMapFromGame(…)`): Creates a map data structure from the current game state.
     - param `withHeightmap`: include heightmap data
     - param `withTowns`: include town data
@@ -2235,17 +2241,17 @@ Access: `api.engine.mapgen`
 Map generation helpers, available as `api.engine.mapgen`. The base game uses them in the map editor.
 
 - `createTowns : function(name : string, {GameMap.Town}) : TownResult`  (call as `api.engine.mapgen.createTowns(…)`): Create a town proposal from a town list.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1622`: `local townResult = api.engine.mapgen.createTowns(seed or "", towns)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1628`: `local townResult = api.engine.mapgen.createTowns(seed or "", towns)`
 - `createIndustries : function(name : string, {GameMap.Industry}) : IndustryResult`  (call as `api.engine.mapgen.createIndustries(…)`): Create an industry proposal from an industry list.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1565`: `local industryResult = api.engine.mapgen.createIndustries(seed or "", industries)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1571`: `local industryResult = api.engine.mapgen.createIndustries(seed or "", industries)`
 - `getDefaultTownConnections : function({GameMap.Town}) : {{integer, integer}}`  (call as `api.engine.mapgen.getDefaultTownConnections(…)`): Create default town connections.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2544`: `for __, conn in ipairs(api.engine.mapgen.getDefaultTownConnections(map.towns)) do`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2548`: `for __, conn in ipairs(api.engine.mapgen.getDefaultTownConnections(map.towns)) do`
 - `getMinMaxValidTerrainHeight : function() : {number, number}`  (call as `api.engine.mapgen.getMinMaxValidTerrainHeight(…)`): Returns the absolute limits of terrain height ranges.
     - used 2x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:870`: `local minMaxHeight = api.engine.mapgen.getMinMaxValidTerrainHeight()`
 - `getMinMaxValidNumTowns : function() : {integer, integer}`  (call as `api.engine.mapgen.getMinMaxValidNumTowns(…)`): Returns the absolute limits of number of towns.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2074`: `local minMaxNumTowns = api.engine.mapgen.getMinMaxValidNumTowns()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2078`: `local minMaxNumTowns = api.engine.mapgen.getMinMaxValidNumTowns()`
 - `getMinMaxValidNumIndustries : function() : {integer, integer}`  (call as `api.engine.mapgen.getMinMaxValidNumIndustries(…)`): Returns the absolute limits of number of industries.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2075`: `local minMaxNumIndustries = api.engine.mapgen.getMinMaxValidNumIndustries()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2079`: `local minMaxNumIndustries = api.engine.mapgen.getMinMaxValidNumIndustries()`
 
 ### Engine.Config (record)
 
@@ -2264,4 +2270,15 @@ local isMapEditor = api.engine.config.getModParams()[""]["isMapEditor"] == true
 
 - `getConfigDict : function() : {string : string}`  (call as `api.engine.config.getConfigDict(…)`): Returns the config dict for the game.
 - `getModParams : function() : {string : table}`  (call as `api.engine.config.getModParams(…)`): Returns the mod params for the game.
-    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.script.tl:232`: `if api.engine.config.getModParams()[""]["isMapEditor"] then`
+    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.script.tl:233`: `if api.engine.config.getModParams()[""]["isMapEditor"] then`
+
+## EngineEvent (record)
+
+```teal
+global record EngineEvent
+```
+
+- `CargoLoaded2Param : {Engine.Entity : {Engine.Entity, Engine.Entity, StockId}}`: Param for event "OnCargoLoaded2", map from Cargo entity, to Loaded Vehicle Entity, StockList Entity and StockId tuple
+    - used 1x in the base game, e.g. `base/content/gui/gui/hud/cargo_flow.script.tl:129`: `local loadParams = param as EngineEvent.CargoLoaded2Param`
+- `CargoUnloadedParam : {Engine.Entity : {{Engine.Entity, StockId}, boolean}}`: Param for event "OnCargoUnloaded", map from Cargo entity, to tuple with StockListEntity and StockId, and cargo destroyed flag
+    - used 1x in the base game, e.g. `base/content/gui/gui/hud/cargo_flow.script.tl:92`: `local unloadParam = param as EngineEvent.CargoUnloadedParam`

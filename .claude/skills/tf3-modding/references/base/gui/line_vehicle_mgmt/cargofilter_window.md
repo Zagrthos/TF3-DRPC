@@ -46,5 +46,6 @@ applies them with `api.cmd.makeLineUpdateCmd` (setting `customFilters = true` on
 - `pos : Vec2f`: Initial window position (`initialX`/`initialY` of the window).
 - `stopIndex : integer`: zero-based
 - `onClose : function()`: Called when the popover is closed.
+- `showPassengersToggle : boolean`: show passenger toggle when opened from the 3D view
 - `gameCtx : GameContext`: Game context; its renderer component is used to bind `action`.
 - `action : function() : TreeNodeId`: Optional renderer action bound to the popover content while it is mounted.

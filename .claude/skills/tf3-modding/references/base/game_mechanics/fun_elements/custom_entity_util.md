@@ -99,7 +99,7 @@ Helpers for custom entities (models placed and moved by script) and movement mat
 - `getModelInstanceList : function(entity : Engine.Entity) : Engine.Component.ModelInstanceList`  (call as `custom_entity_util.getModelInstanceList(…)`): Model instance list of an entity, or of the first carriage of a vehicle that has none of its own.
     - param `entity`: Entity.
     - returns: The model instance list.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:708`: `local mil = custom_entity_util.getModelInstanceList(entity)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:770`: `local mil = custom_entity_util.getModelInstanceList(entity)`
 
 ### CustomEntityUtil.MovementData (record)
 

@@ -18,7 +18,7 @@ Texture description helpers returned by `ug_require "/scripts/tex_util.tl"`.
     - param `wrapS`: horizontal wrap mode
     - param `wrapT`: vertical wrap mode
     - returns: texture description
-    - used 792x in the base game, e.g. `base/content/assets/rocks/shared/shared/gtex/rock_ground_large.gtex.lua:5`: `texture = tu.makeMaterialIndexTexture("tex/rock_ground.tga", "CLAMP_TO_EDGE", "CLAMP_TO_EDGE"),`
+    - used 830x in the base game, e.g. `base/content/assets/rocks/shared/shared/gtex/rock_ground_large.gtex.lua:5`: `texture = tu.makeMaterialIndexTexture("tex/rock_ground.tga", "CLAMP_TO_EDGE", "CLAMP_TO_EDGE"),`
 - `makeTextureLinearClamp : function(fileName : string, compressionAllowed : boolean, scaleDownAllowed? : boolean, redGreen? : boolean, texType? : TexType) : TextureDesc`  (call as `tu.makeTextureLinearClamp(…)`): Create a linear-filtered, clamped texture description.
     - param `fileName`: path to the texture file
     - param `compressionAllowed`: whether compression is allowed

@@ -43,7 +43,7 @@ Company experience and rank.
     - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_react_util.tl:88`: `rank.requiredExp = company_progression_util.getXpNeededForRank(basePopulation, i)`
 - `getMaxRank : function() : integer`  (call as `company_progression_util.getMaxRank(…)`): Returns the highest rank.
     - returns: 15.
-    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:285`: `local maxRank : integer = company_progression_util.getMaxRank()`
+    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:319`: `local maxRank : integer = company_progression_util.getMaxRank()`
 - `getTicketPriceMultiplierForLevel : function(level : integer) : number`  (call as `company_progression_util.getTicketPriceMultiplierForLevel(…)`): Returns the ticket price multiplier of a rank, linear from 1 at rank 1 to `ticketPriceMultiplierAtMaxLevel` at the highest rank.
     - param `level`: Rank.
     - returns: Multiplier, or `nil` at rank 1 or when the config multiplier is 1.

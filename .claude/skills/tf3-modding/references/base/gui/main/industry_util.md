@@ -18,7 +18,7 @@ Helpers that read industry stock lists and rules for the UI.
 
 - `getPersonCapacityBoostProgress : function(entity : Engine.Entity) : number`  (call as `industry_util.getPersonCapacityBoostProgress(…)`): Returns how close an industry is to the worker boost, from `0` to `1`.
     - returns: Occupied workplaces divided by capacity, mapped from `0..RequiredWorkersFractionForBoost` to `0..1`; `0` without a `PERSON_CAPACITY` component.
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_workers/deliver_workers.script.tl:245`: `value = not entity_util.entityChanged0(data.to) and industry_util.getPersonCapacityBoostProgress(data.to.entity) or 0.0,`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_workers/deliver_workers.script.tl:258`: `value = not entity_util.entityChanged0(data.to) and industry_util.getPersonCapacityBoostProgress(data.to.entity) or 0.0,`
 - `isPersonCapacityBoosted : function(entity : Engine.Entity) : boolean`  (call as `industry_util.isPersonCapacityBoosted(…)`): Tells whether an industry has enough workers for the worker boost (`industry_productivity_util.isIndustryWorkersBoosted`).
     - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_workers/deliver_workers.script.tl:125`: `if not industry_util.isPersonCapacityBoosted(entity) and industry_util.isIndustryConnected(entity) then`
 - `getPersonCapacityBoost : function(entity : Engine.Entity) : number`  (call as `industry_util.getPersonCapacityBoost(…)`): Returns the productivity factor of an industry from its workers (`industry_productivity_util.getIndustryProductivity`).
@@ -26,7 +26,7 @@ Helpers that read industry stock lists and rules for the UI.
     - param `boosterIndex`: 1-based index among the booster rules of the stock list.
     - param `entity`: Entity with a `STOCK_LIST` component.
     - param `excludePersons`: If `true`, returns `false` when there is no such booster rule; otherwise falls back to `isPersonCapacityBoosted`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:558`: `local isBoosted = industry_util.isEntityBoosted(i, param.entity)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:561`: `local isBoosted = industry_util.isEntityBoosted(i, param.entity)`
 - `getIndustryBoost : function(Engine.Entity, boolean, ?integer) : IndustryBoost`  (call as `industry_util.getIndustryBoost(…)`): Computes the production boost of an industry from its booster rules and optionally its workers.
     - param `#1`: Entity with a `STOCK_LIST` component.
     - param `#2`: If `true`, starts from the worker productivity factor instead of `1`.
@@ -45,11 +45,11 @@ Helpers that read industry stock lists and rules for the UI.
     - param `index`: 1-based index of the cargo type in the result of `getStockListInputOutputData`.
     - param `isIndustry`: If `true`, applies `api.res.getBaseConfig().locations.industry.industryProductivity`.
     - returns: The production data, or `nil` if there is no cargo type at `index`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:65`: `productionData = industry_util.getIndustryProductionData(params.entity, params.isInput, true, inputOutputData.adjustedIndex, params.isIndustry)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:68`: `productionData = industry_util.getIndustryProductionData(params.entity, params.isInput, true, inputOutputData.adjustedIndex, params.isIndustry)`
 - `getSatellitesNumAndMax : function(Engine.Entity) : SatellitesNumAndMax`  (call as `industry_util.getSatellitesNumAndMax(…)`): Returns the filled and total auto-fill slots of the construction that contains the entity.
 - `createInputOutputData : function(RuleInputOutputCargoParams) : RuleInputOutputData`  (call as `industry_util.createInputOutputData(…)`): Returns the content of one input or output slot of an industry rule for display.
     - notes: For normal rules of constructions with satellite slots, input slot `1` is the satellite count. For booster rules, output slot `1` is the boost percentage. The other slots are shifted by one in these cases. Only the first input set of a rule is used.
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:62`: `local inputOutputData = industry_util.createInputOutputData(params)`
+    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:65`: `local inputOutputData = industry_util.createInputOutputData(params)`
 - `getNumCargosOfRule : function(Engine.Entity, integer, boolean) : integer`  (call as `industry_util.getNumCargosOfRule(…)`): Returns the number of input or output slots of a rule, including the satellite input or boost output slot.
     - param `#1`: Entity with a `STOCK_LIST` component.
     - param `#2`: 1-based rule index.
@@ -58,11 +58,11 @@ Helpers that read industry stock lists and rules for the UI.
     - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/industry_react_util.tl:216`: `return industry_util.getNumCargosOfRule(params.entity, params.ruleNumber, params.isInput)`
 - `getSortedOutputCargoTypes : function(entity : Engine.Entity) : {CargoTypeId}`  (call as `industry_util.getSortedOutputCargoTypes(…)`): Returns the output cargo types of all rules of an industry, sorted by id.
     - param `entity`: Industry entity (with an `INDUSTRY` component).
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:392`: `return industry_util.getSortedOutputCargoTypes(otherEntity)[1] -- always one cargo type per entry`
+    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:393`: `return industry_util.getSortedOutputCargoTypes(otherEntity)[1] -- always one cargo type per entry`
 - `calcAnnualShipment : function(entity : Engine.Entity) : integer`  (call as `industry_util.calcAnnualShipment(…)`): Returns the cargo shipped per year from an industry's stock list.
     - param `entity`: Industry entity.
     - returns: Items per year, or `nil` if the industry has no rules.
-    - used 6x in the base game, e.g. `base/content/gui/gui/statistics/statistic_industries.tl:330`: `return industry_util.calcAnnualShipment(entity)`
+    - used 6x in the base game, e.g. `base/content/gui/gui/statistics/statistic_industries.tl:329`: `return industry_util.calcAnnualShipment(entity)`
 - `isIndustryConnected : function(entity : Engine.Entity) : boolean`  (call as `industry_util.isIndustryConnected(…)`): Tells whether an industry ships cargo, based on `api.engine.util.stock.getCargoShippedPerYear` of its stock list.
     - param `entity`: Industry entity.
     - notes: Delivered cargo (`getCargoDeliveredPerYear`) is only checked for rules whose `output` is `nil`.
@@ -71,7 +71,7 @@ Helpers that read industry stock lists and rules for the UI.
     - param `industriesToRemove`: Industry entities.
     - param `followupFn`: Called with the success of the last command, or with `true` at once if there is nothing to remove.
     - param `doDust`: Passed to `api.cmd.makeWorldBuildProposalCmd` (show demolition dust).
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:222`: `industry_util.removeIndustries(industriesToRemove, followupFn, true)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:382`: `industry_util.removeIndustries(industriesToRemove, followupFn, true)`
 - `forEachMatchingStocklist : function(stockList : Engine.Component.StockList, stockListType : StockListType, callback : function(Engine.Entity, CargoTypeId)) : {CargoTypeId : boolean}`  (call as `industry_util.forEachMatchingStocklist(…)`): return input/output cargo types (depending on argument stockListType)
 
 Calls `callback` for every industry that has a stock of the counterpart type for one of the given stock list's cargo types.
@@ -79,16 +79,16 @@ Calls `callback` for every industry that has a stock of the counterpart type for
     - param `stockListType`: `InputStock` finds suppliers (industries with a matching output stock); `OutputStock` finds consumers (industries with a matching input stock).
     - param `callback`: Called with the found industry entity and the cargo type.
     - returns: Set of the input or output cargo types of `stockList`.
-    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:418`: `industry_util.forEachMatchingStocklist(stockList,`
+    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:425`: `industry_util.forEachMatchingStocklist(stockList,`
 - `getFailedExpansionTriangles : function(proposal : Proposal, collidingSubconstructions : {integer}) : {{Vec2f, Vec2f, Vec2f}}`  (call as `industry_util.getFailedExpansionTriangles(…)`): Returns ground triangles (x/y) of the colliding subconstructions of a construction proposal, for drawing where an expansion failed.
     - param `proposal`: Proposal whose first added construction is checked.
     - param `collidingSubconstructions`: 0-based indices of the colliding subconstructions.
     - notes: Uses quad point-cloud and box colliders of the subconstruction; if none are found, the lot triangles of the subconstruction.
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:22`: `local triangles = industry_util.getFailedExpansionTriangles(proposal, collidingSubconstructions)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:78`: `local triangles = industry_util.getFailedExpansionTriangles(proposal, collidingSubconstructions)`
 - `forEachTownSupplier : function(townEntity : Engine.Entity, callback : function(Engine.Entity, CargoTypeId))`  (call as `industry_util.forEachTownSupplier(…)`): Calls `callback` for every industry output stock whose cargo type the town has a supply limit for.
     - param `townEntity`: Town entity.
     - param `callback`: Called with the industry entity and the cargo type.
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:511`: `industry_util.forEachTownSupplier(data.townEntity.entity, function(industryEntity : Engine.Entity, cargoType : CargoTypeId)`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:512`: `industry_util.forEachTownSupplier(data.townEntity.entity, function(industryEntity : Engine.Entity, cargoType : CargoTypeId)`
 
 ### IndustryUtil.IndustryBoost (record)
 

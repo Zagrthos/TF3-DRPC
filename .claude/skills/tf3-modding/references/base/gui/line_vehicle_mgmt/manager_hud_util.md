@@ -15,4 +15,4 @@ HUD icons of the Line & Vehicle Manager.
 
 - `LineVehicleManagerHudIconMaster : Recipe2<Builtin.HudIconParam, CommonActionParams>`: HUD icon master recipe the manager tool sets with `ContextBuilder.setHudMaster`; its user parameter is the manager's `CommonActionParams`.
   In game: "Configure Stop", "Move Stop", "Remove Stop" (German: „Haltestelle konfigurieren“, „Haltestelle verschieben“, „Haltestelle entfernen“)
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:270`: `ctx.setHudMaster(manager_hud_util.LineVehicleManagerHudIconMaster)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:303`: `ctx.setHudMaster(manager_hud_util.LineVehicleManagerHudIconMaster)`

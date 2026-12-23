@@ -24,14 +24,14 @@ Layout helpers and recipes for main menu pages.
     - param `ref`: Optional node reference for the button.
     - param `textColorClass`: Additional style class of the text.
     - param `buttonClass`: Additional style class of the button, for example `primary` or `secondary`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:4709`: `menu_icon_react_util.makeButton(_("Reset Filters"), function()`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:5426`: `menu_icon_react_util.makeButton(_("Reset Filters"), function()`
 - `makeSecondaryButton : function(text : string, onClick : function(), classes? : string, enabled? : boolean, tooltip? : string, ref? : ReactRefWrap) : TreeNodeId`  (call as `menu_icon_react_util.makeSecondaryButton(…)`): Creates a text button with the `secondary` style class (see `makeButton`).
     - used 7x in the base game, e.g. `base/content/gui/gui/menu/advanced_settings.tl:578`: `menu_icon_react_util.makeSecondaryButton(`
 - `makePrimaryButton : function(text : string, onClick : function(), classes? : string, enabled? : boolean, tooltip? : string, ref? : ReactRefWrap) : TreeNodeId`  (call as `menu_icon_react_util.makePrimaryButton(…)`): Creates a text button with the `primary` style class (see `makeButton`).
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:295`: `not missingFilterState:old() and menu_icon_react_util.makePrimaryButton(_("Show All"),`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/mod_selector_page.tl:697`: `not missingFilterState:old() and menu_icon_react_util.makePrimaryButton(_("Show All"),`
 - `makeCardButton : function(text : string, onClick : function(), onAttention : function(x : number, y : number), tooltip : string, images : {string | Builtin.ImageViewParam}, initialImageIndex : integer, imageSwapOffsetSeconds? : number, displayDurationSeconds? : number, class? : string, extraChildren? : {TreeNodeId}, enabled? : boolean) : TreeNodeId`  (call as `menu_icon_react_util.makeCardButton(…)`): Creates a `CardButton` whose bottom label shows `text` as main card title.
-    - used 7x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:556`: `local campaignCard = menu_icon_react_util.makeCardButton(`
-- `makeTabWidget : function(elements : {TreeNodeId}, maxNumPerPage : integer, makeEmptyElem : (function(last : boolean) : TreeNodeId), numRows : integer, selectedTabState : ReactStateT<integer>, ref? : ReactRefWrap) : TreeNodeId`  (call as `menu_icon_react_util.makeTabWidget(…)`): Arranges elements in a grid of `numRows` rows with `maxNumPerPage` elements each. If they do not fit on one page, the pages become tabs with dot indicators, chevron buttons and mouse-wheel paging.
+    - used 7x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:562`: `local campaignCard = menu_icon_react_util.makeCardButton(`
+- `makeTabWidget : function(elements : {TreeNodeId}, maxNumPerPage : integer, makeEmptyElem : (function(last : boolean) : TreeNodeId), numRows : integer, selectedTabState : ReactStateT<integer>, ref? : ReactRefWrap, tabsCycling : boolean) : TreeNodeId`  (call as `menu_icon_react_util.makeTabWidget(…)`): Arranges elements in a grid of `numRows` rows with `maxNumPerPage` elements each. If they do not fit on one page, the pages become tabs with dot indicators, chevron buttons and mouse-wheel paging.
     - param `elements`: Elements to arrange.
     - param `maxNumPerPage`: Number of elements per row.
     - param `makeEmptyElem`: Creates the filler for empty cells; `last` is true for the last cell of a row.
@@ -39,7 +39,7 @@ Layout helpers and recipes for main menu pages.
     - param `selectedTabState`: State holding the index of the shown page.
     - param `ref`: Optional node reference.
     - used 3x in the base game, e.g. `base/content/gui/gui/menu/campaign_page.tl:250`: `table.insert(tabs, menu_icon_react_util.makeTabWidget(cards, campaign and maxMissionsPerPage or maxCampaignsPerPage, function( lastElem : boolean ) : TreeNodeId`
-- `makePage : function(commonParams : CommonMenuParams, text : string, back : function(), centerItem : TreeNodeId, extra : {TreeNodeId}, campaignBriefingScreen? : boolean) : TreeNodeId`  (call as `menu_icon_react_util.makePage(…)`): Creates the frame of a menu page with a background canvas, an optional centred item and a top bar with title and back button.
+- `makePage : function(commonParams : CommonMenuParams, text : string, back : function(), centerItem : TreeNodeId, extra : {TreeNodeId}, campaignBriefingScreen? : boolean, titleUseUnicodeCompatibilityFont? : boolean) : TreeNodeId`  (call as `menu_icon_react_util.makePage(…)`): Creates the frame of a menu page with a background canvas, an optional centred item and a top bar with title and back button.
     - param `commonParams`: Common parameters of the menu page.
     - param `text`: Page title; no top bar is created if `nil`.
     - param `back`: Called by the back button and the `IA_MENU_BACK` input action.
@@ -93,6 +93,7 @@ record HintWidgetParam
 
 Parameters of `HintWidget` and `HintImage`.
 
+- `tabId2Image : {any : string}`: integer|number|string
 - `tabId2Hints : {any : {Data}}`: integer|number|string
 - `selectedTab : any`: integer|number|string
 - `placeHolderHint : Data`: Hint shown when no item is hovered or the tab has no hints.

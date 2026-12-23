@@ -15,11 +15,11 @@ Plugin types and charts of the town window.
 
 - `TownCharts : Recipe<TownChartsParam>`: Chart of a town's logbook for one information tab, e.g. residential, commercial and industrial counts on "Overview"; can be selected and inspected with the gamepad.
   In game: "District Sizes", "Reputation", "Traffic Rating" (German: „Gebietsgrössen“, „Ruf“, „Verkehrsbewertung“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:970`: `(activeTabState:old() ~= "Bonuses") and town_eow.TownCharts{`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:971`: `(activeTabState:old() ~= "Bonuses") and town_eow.TownCharts{`
 - `TownEowExtensionPoint : ExtensionPoint<TownWidgetPluginParams>`: Extension point of the town window's main tab; register plugins with a resource of type `"react-plugin ::TownEowExtensionPoint"`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:1272`: `local pluginWidgets = gui_react_util.usePlugins(town_eow.TownEowExtensionPoint, {`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:1275`: `local pluginWidgets = gui_react_util.usePlugins(town_eow.TownEowExtensionPoint, {`
 - `TownEowEditorExtensionPoint : ExtensionPoint<TownWidgetPluginParams>`: Extension point of the town window's editor tab; the tab is only shown if at least one plugin is active. Register plugins with a resource of type `"react-plugin ::TownEowEditorExtensionPoint"`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:1289`: `local editorTabChildren : {TreeNodeId} = gui_react_util.usePlugins(town_eow.TownEowEditorExtensionPoint, {}, extensionParams)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:1292`: `local editorTabChildren : {TreeNodeId} = gui_react_util.usePlugins(town_eow.TownEowEditorExtensionPoint, {}, extensionParams)`
 - `NotificationPlugin : Recipe<TownWidgetPluginParams>`: Notification cards of the town; registered with order 0.
 - `TownLevelPlugin : Recipe<TownWidgetPluginParams>`: Card with town level, population, progress towards the next level and growth state, with the population widget as collapsible part; registered with order 10.
   In game: "Town Development Inactive", "Current Population", "{percentage} Towards {nextTownLevelName}" (German: „Stadtentwicklung inaktiv“, „Aktuelle Bevölkerung“, „{percentage} zu {nextTownLevelName}“)

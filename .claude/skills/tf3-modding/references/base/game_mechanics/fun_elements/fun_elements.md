@@ -52,9 +52,9 @@ Access to the fun elements state.
 - `getFunElementType : function(entity : Engine.Entity) : FunElementType`  (call as `fun_elements_util.getFunElementType(…)`): Kind of fun element an entity is. The tooltip and the entity window use it.
     - param `entity`: Entity to check.
     - returns: The kind, or `nil` if the entity is no fun element.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:688`: `local funElementType = fun_elements_util.getFunElementType(entity)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:750`: `local funElementType = fun_elements_util.getFunElementType(entity)`
 - `funElementTypeToString : function(elementType : FunElementType) : string`  (call as `fun_elements_util.funElementTypeToString(…)`): Translated name of a fun element kind ("Airship", "UFO", "Cow").
   In game: "Airship", "Cow" (German: „Luftschiff“, „Kuh“)
     - param `elementType`: Kind.
     - returns: The name, or `nil` for unknown kinds.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:704`: `fallbackTitle = fun_elements_util.funElementTypeToString(funElementType),`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:766`: `fallbackTitle = fun_elements_util.funElementTypeToString(funElementType),`

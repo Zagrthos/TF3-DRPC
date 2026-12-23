@@ -17,4 +17,4 @@ Upgrade of `SubventionState` from older savegames, run by the subsidy game scrip
     - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/subvention_util.tl:49`: `version = subvention_legacy_util.CurrentVersion,`
 - `updateLegacyState : function(subventionState : SubventionState)`  (call as `subvention_legacy_util.updateLegacyState(…)`): Upgrades a subsidy state in place to `CurrentVersion`. Version 2 moved the subsidy res files from `::/subventions/...` to `::/game_mechanics/subventions/...`.
     - param `subventionState`: State to upgrade.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/subventions.script.tl:385`: `subvention_legacy_util.updateLegacyState(subventionState)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/subventions.script.tl:384`: `subvention_legacy_util.updateLegacyState(subventionState)`

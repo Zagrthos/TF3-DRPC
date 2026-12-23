@@ -193,7 +193,7 @@ Colors and contour lines of the Terrain layer.
 - `Station : GResColor`: Color of stations.
 - `Water : GResColor`: Color of water.
 - `NavigableWater : GResColor`: Color of navigable water.
-- `HeightMap : GResColorArray`: Colors of the height map, from low to high (thresholds 0, 150, 300 and 450 in the base game).
+- `HeightMap : HeightMapConfig`: Colors of the height map, from low to high (thresholds 0, 150, 300 and 450 in the base game).
 
 #### LayerColors.TerrainConfig.Contour (record)
 
@@ -207,6 +207,15 @@ One set of contour lines on the terrain.
 - `level : integer`: <length unit> over sea
 - `thickness : number`: Line thickness (0.6 to 1.2 in the base game).
 - `fadeDistance : number`: Camera distance at which the lines fade out; -1 means they never fade.
+
+#### LayerColors.TerrainConfig.HeightMapConfig (record)
+
+```teal
+record HeightMapConfig
+```
+
+- `Colors : GResColorArray`
+- `Thresholds : {number}`
 
 ### LayerColors.TrafficColors (record)
 

@@ -15,9 +15,9 @@ Load: `local popover_react_util = ug_require "::/gui/main/popover_react_util.tl"
 Popover window recipes.
 
 - `PopoverWindowContent : Recipe<PopoverWindowParam>`: Content of a popover window; takes focus on mount and calls `onClose` on a click outside or on `IA_MENU_BACK`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:902`: `content = popover_react_util.PopoverWindowContent {`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:876`: `content = popover_react_util.PopoverWindowContent {`
 - `PopoverWindow : Recipe<PopoverWindowParam>`: Non-movable window without close button (style class `popover`) that shows `PopoverWindowContent`.
-    - used 16x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:68`: `wc.removeAllWindows(popover_react_util.PopoverWindow)`
+    - used 17x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:92`: `wc.removeAllWindows(popover_react_util.PopoverWindow)`
 - `TogglePopoverButton : Recipe<TogglePopoverButtonParams>`: Icon toggle button that opens and closes a `PopoverWindow` in the game's window container; only one popover is open at a time.
 
 ### PopoverReactUtil.PopoverWindowParam (record)

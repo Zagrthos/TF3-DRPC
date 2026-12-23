@@ -74,6 +74,7 @@ global record LineStationVehicleSelectorParams
 - `terminalFilter : function(stationGroupOrSignal : Engine.Entity, stationTerminal : StationTerminal, flatTerminalIndex : integer)`
 - `lineViewerVisible : boolean`
 - `lineViewerSupport : boolean`
+- `stationViewerSupport : boolean`
 - `showTerminals : boolean`
 - `lineDataLayer : boolean`
 - `lineSelectable : boolean`

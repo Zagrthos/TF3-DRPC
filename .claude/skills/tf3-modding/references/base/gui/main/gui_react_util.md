@@ -25,12 +25,12 @@ General React helpers (indicators, layout shortcuts, focus scopes, plugin render
     mouseCursorOverride = gui_react_util.getMouseCursorInteger("Default"),
     ```
 
-    - used 42x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:1484`: `mouseCursor = gui_react_util.getMouseCursorInteger("Prospection"),`
+    - used 44x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:1491`: `mouseCursor = gui_react_util.getMouseCursorInteger("Prospection"),`
 - `isHudLabelMode : function(labelMode : LabelMode) : boolean`  (call as `gui_react_util.isHudLabelMode(…)`): Tells whether a label mode is one of the HUD modes.
     - returns: `true` for `HudIconMain` and `HudIconLayer`, otherwise `false`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:307`: `getTendency = params.showTendency and not gui_react_util.isHudLabelMode(params.mode),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:308`: `getTendency = params.showTendency and not gui_react_util.isHudLabelMode(params.mode),`
 - `IconLabelIndicator : Recipe<IconLabelIndicatorParams>`: Recipe version of `makeContentLabelIndictator`. Shows an icon with a label, an optional indicator icon and an optional overlay.
-    - used 40x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_assets.tl:30`: `gui_react_util.IconLabelIndicator{`
+    - used 38x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_assets.tl:30`: `gui_react_util.IconLabelIndicator{`
 - `makeContentLabelIndictator : function(params : IconLabelIndicatorParams) : TreeNodeId`  (call as `gui_react_util.makeContentLabelIndictator(…)`): Builds an icon/label indicator node, the icon with a number used in HUD icons, cargo lists and entity windows.
     - returns: The indicator node.
     - notes: The icon is an `EmoteIcon` if `useEmoteWithSatisfaction` is set, otherwise one or more image views from `iconPath`. The name is spelled `Indictator` in the game files.
@@ -46,36 +46,36 @@ General React helpers (indicators, layout shortcuts, focus scopes, plugin render
     }
     ```
 
-    - used 5x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:243`: `children[#children + 1] = gui_react_util.makeContentLabelIndictator({`
+    - used 5x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:244`: `children[#children + 1] = gui_react_util.makeContentLabelIndictator({`
 - `integer2TextLayout : function(value : integer, tag? : string) : TreeNodeId`  (call as `gui_react_util.integer2TextLayout(…)`): Builds a horizontal box with one text view showing `value` formatted with `lang_util.formatInt`.
     - param `value`: Number to show.
     - param `tag`: Value for the text view's `meta.tag`.
     - returns: The layout node. The text view is focusable (`forceFocusable = true`) and uses `font-scale-body`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:3998`: `gui_react_util.integer2TextLayout(rateState:old(), "menu.statistics.line.rateCell"),`
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:4172`: `gui_react_util.integer2TextLayout(rateState:old(), "menu.statistics.line.rateCell"),`
 - `FocusNumberInputField : Recipe<FocusInputFieldParam<number>>`: deprecated, use DoubleSpinBox instead
     - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_loan_gui.tl:71`: `} or gui_react_util.FocusNumberInputField{`
 - `FocusTextInputField : Recipe<FocusInputFieldParam<string>>`: deprecated, use TextInputField with "displayOnly" instead
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_react_util.tl:341`: `editModeState:old() and gui_react_util.FocusTextInputField{`
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_react_util.tl:339`: `editModeState:old() and gui_react_util.FocusTextInputField{`
 - `group : function(TreeNodeId) : TreeNodeId`  (call as `gui_react_util.group(…)`): Wraps one node in a horizontal `builtin.BoxLayout`.
     - returns: The box layout node.
 - `textColorForColor : function(color : Vec4f) : Vec4f`  (call as `gui_react_util.textColorForColor(…)`): Returns a text colour with enough contrast on the given background colour.
     - returns: The darkest neutral colour of `default_colors.gres` for bright colours (average of RGB above `0.5`), otherwise the lightest neutral colour.
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:350`: `color = gui_react_util.textColorForColor(api.type.Vec4f.new(bubbleColor, 1.0)),`
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:325`: `color = gui_react_util.textColorForColor(api.type.Vec4f.new(bubbleColor, 1.0)),`
 - `foregroundColorClassForColor : function(color : Vec4f) : GuiReactUtil.ForegroundContrast`  (call as `gui_react_util.foregroundColorClassForColor(…)`): Tells whether dark or light foreground fits on the given colour.
     - returns: `Dark` if the average of RGB is above `0.5`, otherwise `Light`.
     - notes: The line manager maps the result to its own style classes for text on line colours.
-    - used 8x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_hud_util.tl:91`: `.. contrast2FGClass[gui_react_util.foregroundColorClassForColor(lineColor)]`
+    - used 8x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_hud_util.tl:96`: `.. contrast2FGClass[gui_react_util.foregroundColorClassForColor(lineColor)]`
 - `stylingHoverClassForColor : function(color : Vec4f) : GuiReactUtil.ForegroundContrast`  (call as `gui_react_util.stylingHoverClassForColor(…)`): Same check as `foregroundColorClassForColor`, meant for choosing hover style classes.
     - returns: `Dark` if the average of RGB is above `0.5`, otherwise `Light`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_hud_util.tl:92`: `.. ", " .. contrast2HoverClass[gui_react_util.stylingHoverClassForColor(lineColor)],`
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_hud_util.tl:97`: `.. ", " .. contrast2HoverClass[gui_react_util.stylingHoverClassForColor(lineColor)],`
 - `makeHorizontalSpacer : function() : TreeNodeId`  (call as `gui_react_util.makeHorizontalSpacer(…)`): Builds an empty component with style class `horizontal-spacer`.
-    - used 121x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_charts.tl:162`: `gui_react_util.makeHorizontalSpacer(),`
+    - used 126x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_charts.tl:162`: `gui_react_util.makeHorizontalSpacer(),`
 - `makeVerticalSpacer : function() : TreeNodeId`  (call as `gui_react_util.makeVerticalSpacer(…)`): Builds an empty component with style class `vertical-spacer`.
-    - used 38x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:243`: `gui_react_util.makeVerticalSpacer(),`
+    - used 37x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:243`: `gui_react_util.makeVerticalSpacer(),`
 - `makeHorizontalBox : function({TreeNodeId}) : TreeNodeId`  (call as `gui_react_util.makeHorizontalBox(…)`): Builds a horizontal `builtin.BoxLayout` with the given children.
-    - used 72x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:878`: `#children == 0 and refSearchText:get() ~= nil and #refSearchText:get() > 0 and gui_react_util.makeHorizontalBox {`
+    - used 76x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:874`: `#children == 0 and refSearchText:get() ~= nil and #refSearchText:get() > 0 and gui_react_util.makeHorizontalBox {`
 - `makeVerticalBox : function({TreeNodeId}) : TreeNodeId`  (call as `gui_react_util.makeVerticalBox(…)`): Builds a vertical `builtin.BoxLayout` with the given children.
-    - used 37x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3274`: `layout = gui_react_util.makeVerticalBox(children)`
+    - used 42x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3287`: `layout = gui_react_util.makeVerticalBox(children)`
 - `transformSetUnlessEqual : function<T>(state : ReactStateT<T>, newValue : T, equals? : (function(T, T) : boolean))`  (call as `gui_react_util.transformSetUnlessEqual(…)`): shortcut to state:transform() with an equals call for early-out
     - param `state`: The react state
     - param `newValue`: The desired value
@@ -87,9 +87,10 @@ General React helpers (indicators, layout shortcuts, focus scopes, plugin render
     - notes: Only actions listed in `iaOrder` are registered. Actions without a handler or forward are skipped.
     - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistics_react_util.tl:108`: `item = gui_react_util.InputActionComponent(react.ref(iaCompRef), {`
 - `EmoteIcon : Recipe<EmoteIconParam>`: Shows a happy or unhappy face icon, e.g. for passenger happiness or cargo quality.
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1516`: `gui_react_util.EmoteIcon{`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1517`: `gui_react_util.EmoteIcon{`
 - `Clipper : Recipe<ClipperParam>`: Returns `layout` with content clipping switched on (`react.setClipContent(true)`).
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_popups.tl:381`: `notification and gui_react_util.Clipper{`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_popups.tl:379`: `notification and gui_react_util.Clipper{`
+- `Flush : Recipe<FlushParam>`
 - `usePlugins : function<ParamType>(ExtensionPoint<ParamType>, detail? : PluginScopeConfig, recipeParam : ParamType) : {TreeNodeId}`  (call as `gui_react_util.usePlugins(…)`): Builds the nodes of all plugins registered for an extension point, in their order.
     - param `#1`: The extension point (registered with `react.RegisterExtensionPoint...`).
     - param `detail`: Optional refs to the first and last plugin, and fixed nodes to insert.
@@ -231,6 +232,8 @@ in declaration order.
 - `"StreetStraight"`: Game cursor id `1025`.
 - `"Prospection"`: Game cursor id `1026`.
 - `"CompanyMechanics"`: Game cursor id `1027`.
+- `"HandOpen"`
+- `"Move"`
 
 ### GuiReactUtil.ForegroundContrast (enum)
 
@@ -396,6 +399,14 @@ record ClipperParam
 Parameters of the `Clipper` recipe.
 
 - `layout : TreeNodeId`: Node whose content is clipped to the component bounds.
+
+### GuiReactUtil.FlushParam (record)
+
+```teal
+record FlushParam
+```
+
+- `layout : TreeNodeId`
 
 ### GuiReactUtil.PluginScopeConfig (record)
 

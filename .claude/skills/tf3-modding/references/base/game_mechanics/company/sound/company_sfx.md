@@ -14,6 +14,10 @@ Sound effects of the company window.
 
 - `Unlock : {FilePath}`: Sounds played on an unlock.
 - `LevelUp : {FilePath}`: Sounds played on a rank-up.
+- `AnimalDied : {FilePath}`
+- `VehicleAvailable : {FilePath}`
+- `ConstructionAvailable : {FilePath}`
+- `LandmarkConstruction : {FilePath}`
 - `Animation : AnimationSFX`: Sounds of the rank animation.
 
 ### CompanySFX.AnimationSFX (record)

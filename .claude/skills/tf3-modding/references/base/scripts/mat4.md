@@ -30,7 +30,7 @@ type. Matrices are flat 16-number tables in column-major order; the translation 
     lane.transf = mat4.identity()
     ```
 
-    - used 29x in the base game, e.g. `base/content/depots/rail/rail/rail_depot.script.lua:359`: `local transform = transf.identity`
+    - used 29x in the base game, e.g. `base/content/depots/rail/rail/rail_depot.script.lua:563`: `local transform = transf.identity`
 - `add : function(m1 : Mat4, m2 : Mat4) : Mat4`  (call as `transf.add(…)`): Returns the element-wise sum `m1 + m2`.
 - `sub : function(m1 : Mat4, m2 : Mat4) : Mat4`  (call as `transf.sub(…)`): Returns the element-wise difference `m1 - m2`.
 - `mul : function(m1 : Mat4, m2 : Mat4) : Mat4`  (call as `transf.mul(…)`): Returns the matrix product `m1 * m2`, i.e. the transform that applies `m2` first and then `m1`.
@@ -53,11 +53,11 @@ type. Matrices are flat 16-number tables in column-major order; the translation 
 - `transl : function(t : Vec3Serialized.Vec3) : Mat4`  (call as `transf.transl(…)`): Create translation matrix from a translation vector.
     - param `t`: translation vector
     - returns: translation matrix
-    - used 222x in the base game, e.g. `base/content/buildings/townbuildingutil.lua:154`: `model.transf = transf.mul(transf.transl({ x = 0, y = 0, z = math.lerp(p1[3], p2[3], (alignmentPos[1] - p1[1]) / dx) }), model.transf)`
+    - used 224x in the base game, e.g. `base/content/buildings/townbuildingutil.lua:154`: `model.transf = transf.mul(transf.transl({ x = 0, y = 0, z = math.lerp(p1[3], p2[3], (alignmentPos[1] - p1[1]) / dx) }), model.transf)`
 - `scale : function(t : Vec3Serialized.Vec3) : Mat4`  (call as `transf.scale(…)`): Create scale matrix.
     - param `t`: scale vector
     - returns: scale matrix
-    - used 48x in the base game, e.g. `base/content/base/base/metadataanimationutil.lua:79`: `return { times = { 0 }, transfs = { transf.scale(vec3.new(1,1,1)) }, interpolation = "NEAREST" }`
+    - used 62x in the base game, e.g. `base/content/base/base/metadataanimationutil.lua:79`: `return { times = { 0 }, transfs = { transf.scale(vec3.new(1,1,1)) }, interpolation = "NEAREST" }`
 - `rotZ : function(rotZ : number) : Mat4`  (call as `transf.rotZ(…)`): Create rotation matrix for the rotation around Z axis.
     - param `rotZ`: rotation angle in radians
     - returns: rotation matrix
@@ -74,7 +74,7 @@ type. Matrices are flat 16-number tables in column-major order; the translation 
     - param `rotZ`: rotation angle
     - param `transl`: translation vector
     - returns: combined matrix
-    - used 315x in the base game, e.g. `base/content/depots/rail/rail/rail_depot.script.lua:360`: `transform = transf.rotZTransl(4.71238898,vec3.new(-21, 0, 0.00000))`
+    - used 315x in the base game, e.g. `base/content/depots/rail/rail/rail_depot.script.lua:564`: `transform = transf.rotZTransl(4.71238898,vec3.new(-21, 0, 0.00000))`
 - `rotZYXTransl : function(rot : Vec3Serialized.Vec3, transl : Vec3Serialized.Vec3) : Mat4`  (call as `transf.rotZYXTransl(…)`): Create matrix for ZYX rotations and translation.
     - param `rot`: rotation vector (x is rotZ, y is rotY, z is rotX) and performed in this order
     - param `transl`: translation vector
@@ -97,7 +97,7 @@ type. Matrices are flat 16-number tables in column-major order; the translation 
     - param `rotZ`: rotation angle
     - param `transl`: translation vector
     - returns: combined matrix
-    - used 93x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/gui/celebration.css.lua:16`: `transform = transf.scaleRotZTransl(1.0, 0, vec3.new(0.0, -200.0, 0.0)),`
+    - used 99x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/gui/celebration.css.lua:16`: `transform = transf.scaleRotZTransl(1.0, 0, vec3.new(0.0, -200.0, 0.0)),`
 - `scaleXYZRotZTransl : function(scale : Vec3Serialized.Vec3, rotZ : number, transl : Vec3Serialized.Vec3) : Mat4`  (call as `transf.scaleXYZRotZTransl(…)`): Create matrix for (inhomogenous) scaling, rotation around Z, and translation.
     - param `scale`: scale vector
     - param `rotZ`: rotation angle
@@ -112,6 +112,7 @@ type. Matrices are flat 16-number tables in column-major order; the translation 
 - `getTransl : function(m : Mat4) : Vec3Serialized.Vec3`  (call as `transf.getTransl(…)`): Extract translation vector from matrix.
     - param `m`: matrix
     - returns: translation vector
+    - used 6x in the base game, e.g. `base/content/industries/industryutil.lua:29`: `t = vec3.add(t, transf.getTransl(result.models[m].transf))`
 - `print : function(v : Mat4) : string`  (call as `transf.print(…)`): Convert matrix to a string representation.
     - param `v`: matrix
     - returns: string representation

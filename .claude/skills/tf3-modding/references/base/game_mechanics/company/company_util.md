@@ -36,14 +36,14 @@ Permit counting, disable reasons and state access of the company.
 - `getConstructionDisableCacheData : function(allDefs : {{ResName, ConstructionDescMetadata, string}}) : ConstructionDisableCacheData`  (call as `company_util.getConstructionDisableCacheData(…)`): Computes rank, permits, consumed permits, cooldowns and build counts of the player for a list of constructions.
     - param `allDefs`: List of `{construction file, metadata, name}`.
     - returns: Cache data.
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:1171`: `cache.company = company_util.getConstructionDisableCacheData(allDefs)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:1178`: `cache.company = company_util.getConstructionDisableCacheData(allDefs)`
 - `getConstructionDisableReason : function(constructionRes : ResName, metadata : ConstructionDescMetadata, cache : ConstructionDisableCacheData) : ItemDisableReason`  (call as `company_util.getConstructionDisableReason(…)`): Tells why a construction cannot be built (rank, cooldown, no permits left).
   In game: "Unlocked at Rank: {rank}", "Cooldown: {remainingTime}", "Already Built" (German: „Freigeschaltet ab Karrierestufe: {rank}“, „Abklingzeit: {remainingTime}“, „Bereits gebaut“)
     - param `constructionRes`: Construction file.
     - param `metadata`: Metadata of the construction resource.
     - param `cache`: Result of `getConstructionDisableCacheData`.
     - returns: Reason with remaining permits, or `nil` if the construction has no company limits.
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:1176`: `local companyReason = company_util.getConstructionDisableReason(def.resName, def.metadata, cache.company)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:1183`: `local companyReason = company_util.getConstructionDisableReason(def.resName, def.metadata, cache.company)`
 - `findStateIndex : function(CompaniesState, EntityUtil.EntityAndRevision) : integer`  (call as `company_util.findStateIndex(…)`): Finds the index of a company in the state.
     - param `#1`: Companies state.
     - param `#2`: Company entity and revision.
@@ -52,7 +52,7 @@ Permit counting, disable reasons and state access of the company.
     - param `#1`: Companies state.
     - param `#2`: Player entity.
     - returns: Company state, or `nil` if the entity is not a player.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:326`: `local companyState : CompanyState = company_util.getCompanyState(company_util.externalGetCompaniesState(), companyEntity)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:325`: `local companyState : CompanyState = company_util.getCompanyState(company_util.externalGetCompaniesState(), companyEntity)`
 - `setCompanyState : function(CompaniesState, Engine.Entity, CompanyState) : CompanyState`  (call as `company_util.setCompanyState(…)`): Stores the state of a company, adding it if missing.
     - param `#1`: Companies state.
     - param `#2`: Player entity.
@@ -63,7 +63,7 @@ Permit counting, disable reasons and state access of the company.
     - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_react_util.tl:211`: `local companyState = company_util.externalGetCompanyState(companyEntity)`
 - `externalGetCompaniesState : function() : CompaniesState`  (call as `company_util.externalGetCompaniesState(…)`): Reads the state of the company game script.
     - returns: Companies state.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:326`: `local companyState : CompanyState = company_util.getCompanyState(company_util.externalGetCompaniesState(), companyEntity)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:325`: `local companyState : CompanyState = company_util.getCompanyState(company_util.externalGetCompaniesState(), companyEntity)`
 - `getNeededPermitsForProposal : function(Proposal, ProposalData) : {ResName : integer}, {ResName : ConstructionDescMetadata}`  (call as `company_util.getNeededPermitsForProposal(…)`): Counts the permits that the new constructions of a proposal need (replaced constructions excluded).
     - param `#1`: Proposal.
     - param `#2`: Proposal data (unused).

@@ -25,6 +25,7 @@ local notificationOpportunitySolid = colorNotification.Opportunity.Active
 - `Achievement : GResColor`: Color of `Achievement` notifications (Kelly green).
 - `Unkown : GResColor`: Misspelled in the definition. The `.gres` file sets `Unknown` (gray), so this field is `nil`.
 - `Opportunity : OpportunityColor`: Colors of `Opportunity` notifications.
+- `HolidayChristmas : HolidayChristmasColor`
 
 ### NotificationColors.OpportunityColor (record)
 
@@ -39,3 +40,12 @@ Colors of `Opportunity` (subsidy) notifications by subsidy state.
 - `Missed : GResColor`: Subsidy missed (grape).
 - `Proposed : GResColor`: Subsidy proposed, RGB 170, 80, 170.
 - `Failed : GResColor`: Subsidy failed, RGB 70, 20, 70.
+
+### NotificationColors.HolidayChristmasColor (record)
+
+```teal
+record HolidayChristmasColor
+```
+
+- `Foreground : GResColor`
+- `Background : GResColor`

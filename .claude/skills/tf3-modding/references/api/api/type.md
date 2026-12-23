@@ -24,7 +24,7 @@ set `amount`, `time` and `category`, and book it with `api.cmd.makeJournalBookAs
 - `ConstructionId : integer`: Integer id of a construction resource in `api.res.constructionRep`.
 - `StockId : integer`: Integer id of one stock within a stock holding entity (for example an industry); used together with that entity, e.g. in `api.engine.system.simEntityAtStockSystem.getStockCount`.
 - `App` (type): Type of the global `app` object, which controls the application (save games, load progress, user profile, mods).
-- `NativeLuaValue : string | number | boolean | nil | NativeLuaTable`: Value stored in a `NativeLuaTable`: a string, number, boolean, `nil` or a nested `NativeLuaTable`.
+- `NativeLuaValue : string | number | integer | boolean | nil | NativeLuaTable`: Value stored in a `NativeLuaTable`: a string, number, boolean, `nil` or a nested `NativeLuaTable`.
 - `pairs_native : function<K, V>(Map<K, V>) : (function() : K, V)`: Global iterator like `pairs` for a native `Map`: walks the keys with `Map.next` and returns each value with `Map.find`.
     - param `#1`: Native map to iterate.
     - returns: Iterator yielding each key and value.
@@ -79,10 +79,10 @@ Native (C++) vector exposed to Lua, used for the `*_native` fields of game objec
 
 - `new : function() : Vector<T>`: Creates an empty vector.
 - `at : function(v : Vector<T>, i : integer) : T`  (call as `vector:at(…) (method)`): 1-base index into a standard C++ vector
-    - used 15x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1298`: `local baseEdge = getBaseEdgeFromProposal(rangeGroup:at(1).edge)`
+    - used 15x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1216`: `local baseEdge = getBaseEdgeFromProposal(rangeGroup:at(1).edge)`
 - `pushBack : function(v : Vector<T>, t : T)`: Appends `t` to the end of the vector.
 - `size : function(v : Vector<T>) : integer`  (call as `vector:size(…) (method)`): Returns the number of elements.
-    - used 11x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1308`: `if rangeGroup:size() == 1 then`
+    - used 11x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1226`: `if rangeGroup:size() == 1 then`
 - `asTable : function(v : Vector<T>) : {T}`: Returns a copy of the elements as a Lua array.
 - `clone : function(v : Vector<T>) : Vector<T>`: Returns a copy of the vector.
     - notes: The base game uses it to keep native image data, e.g. `savegameData.info.metadata.screenshot.image_native:clone()`.
@@ -126,10 +126,10 @@ global record Map<K, V>
 Native (C++) map exposed to Lua. Look values up with `find`, or iterate it with `pairs_native`; `asTable` converts it to a Lua table.
 
 - `find : function(m : Map<K, V>, k : K) : V`  (call as `map:find(…) (method)`): Returns the value stored for key `k`.
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notification_util.tl:306`: `local notificationId = history:find(i)`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notification_util.tl:317`: `local notificationId = history:find(i)`
 - `insert : function(m : Map<K, V>, k : K, v : V)`: Stores value `v` under key `k`.
 - `size : function(m : Map<K, V>) : integer`  (call as `map:size(…) (method)`): Returns the number of entries.
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notification_util.tl:305`: `for i = 1, history:size() do`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notification_util.tl:316`: `for i = 1, history:size() do`
 - `asTable : function(m : Map<K, V>) : {K : V}`: Returns the entries as a Lua table.
 - `next : function(k : K) : K`: Returns the key that follows `k`, or `nil` after the last key; `nil` as `k` returns the first key.
     - notes: `pairs_native` calls it as a method (`map:next(k)`), although the declared signature lists only the key.
@@ -151,7 +151,7 @@ end
 ```
 
 - `find : function(m : NativeLuaTable, k : NativeLuaValue) : NativeLuaValue`  (call as `nativeLuaTable:find(…) (method)`): Returns the value stored under key `k`.
-    - used 21x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_log.tl:334`: `local notifications = (notificationsState:find("notifications") as Map<integer, NotificationsState.Entry>):asTable()`
+    - used 24x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_log.tl:329`: `local notifications = (notificationsState:find("notifications") as Map<integer, NotificationsState.Entry>):asTable()`
 - `findPath : function(m : NativeLuaTable, k : {NativeLuaValue}) : NativeLuaValue`  (call as `nativeLuaTable:findPath(…) (method)`): Follows a list of keys through nested tables and returns the value at the end of the path.
     - notes: Example from the base game: `townStateNative:findPath({"townState", entity})` returns the entry `state.townState[entity]` without converting the whole state.
     - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_cargo_util.tl:69`: `local townDataNative = townStateNative:findPath({"townState", entity}) as NativeLuaTable`
@@ -159,12 +159,12 @@ end
 - `insert_native : function(m : NativeLuaTable, k : NativeLuaValue, v : NativeLuaValue)`: Stores the native value `v` under key `k`.
 - `remove : function(m : NativeLuaTable, k : NativeLuaValue)`: Removes the entry with key `k`.
 - `size : function(m : NativeLuaTable) : integer`  (call as `nativeLuaTable:size(…) (method)`): Returns the number of entries.
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notification_util.tl:310`: `if persisting ~= nil and persisting:size() > 0 then`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notification_util.tl:321`: `if persisting ~= nil and persisting:size() > 0 then`
 - `asTable : function(m : NativeLuaTable) : table`  (call as `nativeLuaTable:asTable(…) (method)`): Converts the native table to a plain Lua table.
-    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:478`: `local activeSubvention = subventionTable:asTable() as Subvention<any>`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:475`: `local activeSubvention = subventionTable:asTable() as Subvention<any>`
 - `clone : function(m : NativeLuaTable) : NativeLuaTable`: Returns a copy of the native table.
 - `next : function(m : NativeLuaTable, k? : NativeLuaValue) : NativeLuaValue`  (call as `nativeLuaTable:next(…) (method)`): Returns the key that follows `k` (the first key when `k` is omitted), for iterating the table.
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:4160`: `local key = modulesTable:next()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:4223`: `local key = modulesTable:next()`
 
 ## SaveGameId (record)
 
@@ -176,7 +176,7 @@ Access: `api.type.SavegameId`
 Savegame identifier with path and namespace
 
 - `new : function() : SaveGameId`  (call as `api.type.SavegameId.new(…)`): Creates a new, empty `SaveGameId`.
-    - used 9x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:649`: `local saveId = api.type.SavegameId.new()`
+    - used 9x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:655`: `local saveId = api.type.SavegameId.new()`
 - `path : string`: Folder of the savegame when it is not one of the player's own saves (e.g. a savegame shipped with a mod); empty otherwise. The load menu treats a non-empty `path` as a mod savegame.
 - `saveGameName : string`: Name of the savegame (`SaveGameInfo.saveName`).
 - `saveGameNamespace : string`: Namespace the savegame belongs to, e.g. `app.SaveGameNamespace.getSavegame()` or `app.SaveGameNamespace.getSavemap()`.
@@ -213,7 +213,8 @@ Hardware data returned by `api.util.getGraphicsPresetParam()`, from which `Graph
 
 - `vram : integer`: Video memory of the graphics card. The preset choice compares it with 7000 (medium), 11000 (high) and 15000 (very high). The game files don't name the unit; megabytes would match cards with 8, 12 and 16 GB.
 - `hasDiscreteGPU : boolean`: Whether a dedicated graphics card is present. Without one the initial preset is low, whatever `vram` says.
-- `screenExtent : {integer, integer}`: Screen width and height in pixels. The height sets the initial `resolutionScale` (0.75 from 2160, down to 1.0 below 1440).
+- `isHandheldDevice : boolean`: On handhelds the game starts with the low preset and overrides the resolution scale, MSAA sample count and geometry quality.
+- `screenExtent : {integer, integer}`: Screen width and height in pixels. On a desktop, the height determines the initial `resolutionScale`. A handheld always starts at `0.8`.
 
 ## GameScreenshot (record)
 
@@ -303,6 +304,7 @@ Year the game was started
 - `transportationStats : TransportationStats`: Transported passengers and cargo at the time of saving.
 - `scriptMetadata : SavegameScriptMetadata`: Metadata written by game scripts into the savegame. Read it through a metadata accessor, e.g. `company_metadata.savegameScript.get(metadata.scriptMetadata)`.
 - `gameModDescs : {Mod.GameModDesc}`: Descriptions of the mods used in the savegame.
+- `initialUserId : string`: The id of the user who initially started the game
 - `achievementsEarnable : boolean`: Whether achievements can be earned
 - `screenshot : GameScreenshot`: Screenshot of the game
 
@@ -348,6 +350,23 @@ Detailed information about a savegame
 - `modParams : {string : {string : integer}}`: Parameter values per mod: mod name to parameter key to value. The base game's own settings are under the key `""`.
 - `campaign : string`: Resource name of the campaign the savegame belongs to.
 - `mission : string`: Resource name of the mission the savegame belongs to; empty for free games.
+
+## SaveGameListData (record)
+
+```teal
+global record SaveGameListData
+```
+Access: `api.type.SaveGameListData`
+
+Savegame list data with info and error message
+
+- `new : function() : SaveGameListData`  (call as `api.type.SaveGameListData.new(…)`): Creates a new, empty `SaveGameListData`.
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:35`: `local data = api.type.SaveGameListData.new()`
+- `new : function(SaveGameListData) : SaveGameListData`  (call as `api.type.SaveGameListData.new(…)`): Creates a new, empty `SaveGameListData`.
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:35`: `local data = api.type.SaveGameListData.new()`
+- `clone : function(SaveGameListData) : SaveGameListData`  (call as `api.type.SaveGameListData.clone(…)`)
+- `errorMsg : string`: Error message if loading failed (empty string otherwise)
+- `saves : {SaveGameInfo}`: List of found savegames
 
 ## SaveGameType (record)
 
@@ -419,7 +438,7 @@ Access: `api.type.Map.Town`
 Information about towns on a map
 
 - `new : function() : Town`  (call as `api.type.Map.Town.new(…)`): Creates a new, empty `Town`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1745`: `local mapTown = api.type.Map.Town.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1751`: `local mapTown = api.type.Map.Town.new()`
 - `pos : Vec2f`: Town placement position
 - `name : string`: Town name
 - `sizeFactors : {number}`: The size factor for each district
@@ -436,7 +455,7 @@ Access: `api.type.Map.Industry`
 Information about industries on a map
 
 - `new : function() : Industry`  (call as `api.type.Map.Industry.new(…)`): Creates a new, empty `Industry`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1773`: `local mapIndustry = api.type.Map.Industry.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1779`: `local mapIndustry = api.type.Map.Industry.new()`
 - `pos : Vec2f`: Placement position of the industry.
 - `angle : number`: Rotation of the industry (`0` if not specified).
 - `onWater : boolean`: Whether the industry is placed on water.
@@ -522,7 +541,7 @@ Information about a savegame
 - `size : integer`: File size in bytes
 - `timestamp : integer`: Time the savegame was written, as a POSIX timestamp; the menus sort by it and format it with `api.util.formatPosixTimestamp`.
 - `path : string`: Folder of the savegame when it is not one of the player's own saves; empty otherwise (copied to `SaveGameId.path`).
-- `modId : ModId`: ModId of the mod providing this save
+- `modId : Mod.ModId`: ModId of the mod providing this save
 - `saveName : string`: Name of the savegame; `app.parseSavegameName` derives type and group from it.
 
 ## StartGameParams (record)
@@ -577,9 +596,9 @@ DateFormat used for formatting calendar entries
     - used 1x in the base game, e.g. `base/content/scripts/scripts/util.tl:37`: `return api.util.formatDate(api.engine.util.getCalendarDate(timestamp), api.type.enum.DateFormat.LONG)`
 - `SHORT : DateFormat`
 - `MEDIUM : DateFormat`
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:17`: `return unixTime and api.util.formatPosixTimestamp(unixTime, api.type.enum.DateFormat.MEDIUM) or _("N/A")`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:20`: `return unixTime and api.util.formatPosixTimestamp(unixTime, api.type.enum.DateFormat.MEDIUM) or _("N/A")`
 - `FULL : DateFormat`
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:240`: `local time = api.util.formatDate(api.type.Date.now(), api.type.enum.DateFormat.FULL) .. " " .. api.util.formatTime(api.util.getLocalTime())`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:260`: `local time = api.util.formatDate(api.type.Date.now(), api.type.enum.DateFormat.FULL) .. " " .. api.util.formatTime(api.util.getLocalTime())`
 - `FILENAME : DateFormat`
 - `YEAR : DateFormat`: Only output year
 
@@ -634,9 +653,9 @@ Current state of TransportVehicle
 
 - `IN_DEPOT : TransportVehicleState`: Vehicle is in a depot
 - `EN_ROUTE : TransportVehicleState`: Vehicle is traveling between terminals
-    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_list_react_util.tl:541`: `if (tv.state == api.type.enum.TransportVehicleState.EN_ROUTE) or (tv.state == api.type.enum.TransportVehicleState.AT_TERMINAL) then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_list_react_util.tl:544`: `if (tv.state == api.type.enum.TransportVehicleState.EN_ROUTE) or (tv.state == api.type.enum.TransportVehicleState.AT_TERMINAL) then`
 - `AT_TERMINAL : TransportVehicleState`: Vehicle is at a terminal (station/stop)
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_list_react_util.tl:541`: `if (tv.state == api.type.enum.TransportVehicleState.EN_ROUTE) or (tv.state == api.type.enum.TransportVehicleState.AT_TERMINAL) then`
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_list_react_util.tl:544`: `if (tv.state == api.type.enum.TransportVehicleState.EN_ROUTE) or (tv.state == api.type.enum.TransportVehicleState.AT_TERMINAL) then`
 - `GOING_TO_DEPOT : TransportVehicleState`: Vehicle is traveling to a depot
 
 ## TrafficLightPreference (record)
@@ -677,16 +696,16 @@ Supports array subscript with `vec[i]` access. Supports addition `+`, subtractio
 
 - `new : function() : Vec2i`  (call as `api.type.Vec2i.new(…)`): Creates a new vector.
     - returns: Vec2i(0,0),
-    - used 81x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/notification_react_util.tl:200`: `coord = api.type.Vec2i.new(6, 6),`
+    - used 82x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/notification_react_util.tl:253`: `coord = api.type.Vec2i.new(6, 6),`
 - `new : function(v : integer) : Vec2i`  (call as `api.type.Vec2i.new(…)`): Creates a new vector.
     - param `v`: Single value to set both x and y (optional)
     - returns: Vec2i(v,v)
-    - used 81x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/notification_react_util.tl:200`: `coord = api.type.Vec2i.new(6, 6),`
+    - used 82x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/notification_react_util.tl:253`: `coord = api.type.Vec2i.new(6, 6),`
 - `new : function(x : integer, y : integer) : Vec2i`  (call as `api.type.Vec2i.new(…)`): Creates a new vector.
     - param `x`: X coordinate
     - param `y`: Y coordinate
     - returns: Vec2i(x,y)
-    - used 81x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/notification_react_util.tl:200`: `coord = api.type.Vec2i.new(6, 6),`
+    - used 82x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/notification_react_util.tl:253`: `coord = api.type.Vec2i.new(6, 6),`
 - `equals : function(a : Vec2i, b : Vec2i) : boolean`  (call as `api.type.Vec2i.equals(…)`): check for value-based equality
 - `x : integer`: x coordinate
 - `y : integer`: y coordinate
@@ -707,19 +726,19 @@ Supports array subscript with `vec[i]` access. Supports addition `+`, subtractio
 
 - `new : function() : Vec2f`  (call as `api.type.Vec2f.new(…)`): Creates a new vector.
     - returns: Vec2f(0,0)
-    - used 243x in the base game, e.g. `base/content/base/base/mod.script.tl:148`: `fromTable(api.type.BaseConfig.Settings.GeometryQualityOption.new(), { viewNearFar = api.type.Vec2f.new(4.0, 7200.0), fogStartEndFarPerc = api.type.Vec2f.new(0.4`
+    - used 245x in the base game, e.g. `base/content/base/base/mod.script.tl:160`: `fromTable(api.type.BaseConfig.Settings.GeometryQualityOption.new(), { viewNearFar = api.type.Vec2f.new(4.0, 7200.0), fogStartEndFarPerc = api.type.Vec2f.new(0.4`
 - `new : function(v : number) : Vec2f`  (call as `api.type.Vec2f.new(…)`): Creates a new vector.
     - param `v`: Single value to set both x and y (optional)
     - returns: Vec2f(v,v)
-    - used 243x in the base game, e.g. `base/content/base/base/mod.script.tl:148`: `fromTable(api.type.BaseConfig.Settings.GeometryQualityOption.new(), { viewNearFar = api.type.Vec2f.new(4.0, 7200.0), fogStartEndFarPerc = api.type.Vec2f.new(0.4`
+    - used 245x in the base game, e.g. `base/content/base/base/mod.script.tl:160`: `fromTable(api.type.BaseConfig.Settings.GeometryQualityOption.new(), { viewNearFar = api.type.Vec2f.new(4.0, 7200.0), fogStartEndFarPerc = api.type.Vec2f.new(0.4`
 - `new : function(x : number, y : number) : Vec2f`  (call as `api.type.Vec2f.new(…)`): Creates a new vector.
     - param `x`: X coordinate (optional)
     - param `y`: Y coordinate (optional)
     - returns: Vec2f(x,y)
-    - used 243x in the base game, e.g. `base/content/base/base/mod.script.tl:148`: `fromTable(api.type.BaseConfig.Settings.GeometryQualityOption.new(), { viewNearFar = api.type.Vec2f.new(4.0, 7200.0), fogStartEndFarPerc = api.type.Vec2f.new(0.4`
+    - used 245x in the base game, e.g. `base/content/base/base/mod.script.tl:160`: `fromTable(api.type.BaseConfig.Settings.GeometryQualityOption.new(), { viewNearFar = api.type.Vec2f.new(4.0, 7200.0), fogStartEndFarPerc = api.type.Vec2f.new(0.4`
 - `equals : function(a : Vec2f, b : Vec2f) : boolean`  (call as `api.type.Vec2f.equals(…)`): check for value-based equality
 - `clone : function(Vec2f) : Vec2f`  (call as `vec2f:clone(…) (method)`): creates a copy of a vec2f
-    - used 1x in the base game, e.g. `dlcs/urbangames_deluxe_upgrade_pack/content/fun_elements/fun_elements/balloon.script.tl:74`: `wind = wind:clone() / l`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/balloon_util.tl:75`: `wind = wind:clone() / l`
 - `x : number`: x coordinate
 - `y : number`: y coordinate
 - `__add : function(Vec2f, Vec2f) : Vec2f`: Operator `a + b`: component-wise sum of two vectors.
@@ -733,14 +752,29 @@ Supports array subscript with `vec[i]` access. Supports addition `+`, subtractio
 - `normalize : function(v : Vec2f) : Vec2f`  (call as `api.type.Vec2f.normalize(…)`): Normalize vector to unit length
     - returns: Normalized vector
     - used 4x in the base game, e.g. `base/content/gui/gui/node_editor/layer_nodes.script.tl:114`: `point = api.type.Vec2f.normalize(point)`
+- `safeNormalize : function(v : Vec2f) : Vec2f`  (call as `api.type.Vec2f.safeNormalize(…)`): Normalize vector to unit length, fallback to Vec2f(1,0) if vector is shorter than 1e-6
+
+Returns a unit vector. For lengths below `1e-6` the default result is `(1, 0)`. Pass `tol` and an optional `fallback` to change this behaviour.
+    - returns: Normalized vector or fallback
+- `safeNormalize : function(v : Vec2f, tol : number) : Vec2f`  (call as `api.type.Vec2f.safeNormalize(…)`): Normalize vector to unit length, fallback to Vec2f(1,0) if vector is shorter than tol
+
+Returns a unit vector. For lengths below `1e-6` the default result is `(1, 0)`. Pass `tol` and an optional `fallback` to change this behaviour.
+    - param `tol`: Minimum length to normalize
+    - returns: Normalized vector or fallback
+- `safeNormalize : function(v : Vec2f, tol : number, fallback : Vec2f) : Vec2f`  (call as `api.type.Vec2f.safeNormalize(…)`): Normalize vector to unit length, fallback if the vector is shorter than tol
+
+Returns a unit vector. For lengths below `1e-6` the default result is `(1, 0)`. Pass `tol` and an optional `fallback` to change this behaviour.
+    - param `tol`: Minimum length to normalize
+    - param `fallback`: Returned for vectors shorter than tol
+    - returns: Normalized vector or fallback
 - `length : function(v : Vec2f) : number`  (call as `api.type.Vec2f.length(…)`): Calculate length of a vector
     - returns: Length
-    - used 5x in the base game, e.g. `base/content/mission/mission/builder_util.tl:10`: `local dist = api.type.Vec2f.length(pos - goal)`
+    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/balloon_util.tl:73`: `local l = api.type.Vec2f.length(wind)`
 - `distance : function(a : Vec2f, b : Vec2f) : number`  (call as `api.type.Vec2f.distance(…)`): Calculate distance between two vectors
     - param `a`: First vector
     - param `b`: Second vector
     - returns: Distance
-    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/custom_entity_util.tl:147`: `if api.type.Vec2f.distance(target, current) < 0.01 then`
+    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/balloon_util.tl:107`: `or api.type.Vec2f.distance(api.type.Vec2f.new(center.x, center.y), api.type.Vec2f.new(balloon.position.x, balloon.position.y)) < sightingDistanceInMeters then`
 - `distance2 : function(a : Vec2f, b : Vec2f) : number`  (call as `api.type.Vec2f.distance2(…)`): Calculate squared distance between two vectors
     - param `a`: First vector
     - param `b`: Second vector
@@ -772,17 +806,17 @@ Supports array subscript with `vec[i]` access. Supports addition `+`, subtractio
 
 - `new : function() : Vec3f`  (call as `api.type.Vec3f.new(…)`): Creates a new vector.
     - returns: Vec3f(0,0,0)
-    - used 138x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:359`: `specularColor = api.type.Vec3f.new(0.56, 0.65, 0.77),`
+    - used 137x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:359`: `specularColor = api.type.Vec3f.new(0.56, 0.65, 0.77),`
 - `new : function(v : number) : Vec3f`  (call as `api.type.Vec3f.new(…)`): Creates a new vector.
     - param `v`: Single value to set all components
     - returns: Vec3f(v,v,v)
-    - used 138x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:359`: `specularColor = api.type.Vec3f.new(0.56, 0.65, 0.77),`
+    - used 137x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:359`: `specularColor = api.type.Vec3f.new(0.56, 0.65, 0.77),`
 - `new : function(x : number, y : number, z : number) : Vec3f`  (call as `api.type.Vec3f.new(…)`): Creates a new vector.
     - param `x`: X coordinate
     - param `y`: Y coordinate
     - param `z`: Z coordinate
     - returns: Vec3f(x,y,z)
-    - used 138x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:359`: `specularColor = api.type.Vec3f.new(0.56, 0.65, 0.77),`
+    - used 137x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:359`: `specularColor = api.type.Vec3f.new(0.56, 0.65, 0.77),`
 - `equals : function(a : Vec3f, b : Vec3f) : boolean`  (call as `api.type.Vec3f.equals(…)`): check for value-based equality
 - `clone : function(self : Vec3f) : Vec3f`  (call as `api.type.Vec3f.clone(…)`): Create a copy of the vector
     - returns: Cloned vector
@@ -796,28 +830,46 @@ Supports array subscript with `vec[i]` access. Supports addition `+`, subtractio
 - `scale : function(v : Vec3f, s : number) : Vec3f`  (call as `api.type.Vec3f.scale(…)`): Scale vector by a factor
     - param `s`: Scale factor
     - returns: Scaled vector
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1037`: `local offset = api.type.Vec3f.scale((api.type.Vec3f.normalize(townPos - pos)), radius)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:955`: `local offset = api.type.Vec3f.scale((api.type.Vec3f.normalize(townPos - pos)), radius)`
 - `normalize : function(v : Vec3f) : Vec3f`  (call as `api.type.Vec3f.normalize(…)`): Normalize vector to unit length
     - returns: Normalized vector
-    - used 13x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:124`: `local currentDir = api.type.Vec3f.normalize(pathPosData.pPrime)`
+    - used 11x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:124`: `local currentDir = api.type.Vec3f.normalize(pathPosData.pPrime)`
+- `safeNormalize : function(v : Vec3f) : Vec3f`  (call as `api.type.Vec3f.safeNormalize(…)`): Normalize vector to unit length, fallback to Vec3f(1,0,0) if vector is shorter than 1e-6
+
+Returns a unit vector. For lengths below `1e-6` the default result is `(1, 0, 0)`. You can supply a threshold and a fallback vector.
+    - returns: Normalized vector or fallback
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/custom_entity_util.tl:194`: `local velocityNormalized = api.type.Vec3f.safeNormalize(velocity, 1e-6, api.type.Vec3f.safeNormalize(vectorToTarget))`
+- `safeNormalize : function(v : Vec3f, tol : number) : Vec3f`  (call as `api.type.Vec3f.safeNormalize(…)`): Normalize vector to unit length, fallback to Vec3f(1,0,0) if vector is shorter than tol
+
+Returns a unit vector. For lengths below `1e-6` the default result is `(1, 0, 0)`. You can supply a threshold and a fallback vector.
+    - param `tol`: Minimum length to normalize
+    - returns: Normalized vector or fallback
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/custom_entity_util.tl:194`: `local velocityNormalized = api.type.Vec3f.safeNormalize(velocity, 1e-6, api.type.Vec3f.safeNormalize(vectorToTarget))`
+- `safeNormalize : function(v : Vec3f, tol : number, fallback : Vec3f) : Vec3f`  (call as `api.type.Vec3f.safeNormalize(…)`): Normalize vector to unit length, fallback if vector is shorter than tol
+
+Returns a unit vector. For lengths below `1e-6` the default result is `(1, 0, 0)`. You can supply a threshold and a fallback vector.
+    - param `tol`: Minimum length to normalize
+    - param `fallback`: Returned for vectors shorter than tol
+    - returns: Normalized vector or fallback
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/custom_entity_util.tl:194`: `local velocityNormalized = api.type.Vec3f.safeNormalize(velocity, 1e-6, api.type.Vec3f.safeNormalize(vectorToTarget))`
 - `length : function(v : Vec3f) : number`  (call as `api.type.Vec3f.length(…)`): Calculate length of the vector
     - returns: Length
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/blimp_util.tl:86`: `data.velocityNormalized = api.type.Vec3f.length(velocityNew)`
+    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/blimp_util.tl:86`: `data.velocityNormalized = api.type.Vec3f.length(velocityNew)`
 - `distance : function(a : Vec3f, b : Vec3f) : number`  (call as `api.type.Vec3f.distance(…)`): Calculate distance between two vectors
     - param `a`: First vector
     - param `b`: Second vector
     - returns: Distance
-    - used 25x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/custom_entity_util.tl:194`: `local distanceToTarget = api.type.Vec3f.distance(targetPos, position)`
+    - used 23x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/custom_entity_util.tl:213`: `result.distanceToTarget = api.type.Vec3f.distance(targetPos, nextPos)`
 - `distance2 : function(a : Vec3f, b : Vec3f) : number`  (call as `api.type.Vec3f.distance2(…)`): Calculate squared distance between two vectors
     - param `a`: First vector
     - param `b`: Second vector
     - returns: Squared distance
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_workers/deliver_workers.script.tl:305`: `return api.type.Vec3f.distance2(a, targetPos) < api.type.Vec3f.distance2(b, targetPos)`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_workers/deliver_workers.script.tl:318`: `return api.type.Vec3f.distance2(a, targetPos) < api.type.Vec3f.distance2(b, targetPos)`
 - `distance2_2 : function(Vec3f, Vec3f) : number`  (call as `api.type.Vec3f.distance2_2(…)`): Calculate squared distance between the xy components of two vectors
     - param `a`: First vector
     - param `b`: Second vector
     - returns: Squared distance
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1340`: `if api.type.Vec3f.distance2_2(waypoint.pos, position) < tooCloseSq then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1598`: `if api.type.Vec3f.distance2_2(waypoint.pos, position) < tooCloseSq then`
 - `distance_2 : function(a : Vec3f, b : Vec3f) : number`  (call as `api.type.Vec3f.distance_2(…)`): Calculate distance between xy components of two vectors
     - param `a`: First vector
     - param `b`: Second vector
@@ -882,7 +934,7 @@ Supports array subscript with `vec[i]` access. Supports addition `+`, subtractio
     - param `b`: Second vector
     - param `t`: Interpolation parameter (0 to 1)
     - returns: Interpolated vector
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_react_util.tl:20`: `local interColor = api.type.Vec4f.lerp(params.colorA, params.colorB, s)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_react_util.tl:25`: `local interColor = api.type.Vec4f.lerp(colors[j - 1], colors[j], s)`
 
 ## Vec5f (record)
 
@@ -1011,7 +1063,7 @@ Supports addition `+`, subtraction `-` and multiplication `*`. Supports array su
 - `transl : function(transl : Vec3f) : Mat4f`  (call as `api.type.Mat4f.transl(…)`): Creates a new translation matrix
     - param `transl`: Translation vector
     - returns: Translation matrix
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/fireworks.script.tl:127`: `api.type.Mat4f.transl(townPos + random)`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/balloon_util.tl:59`: `local transf = api.type.Mat4f.transl(api.type.Vec3f.new(balloon.position.x, balloon.position.y, math.max(balloon.position.z, h)))`
 
 ## Box3f (record)
 
@@ -1143,7 +1195,7 @@ Date representation with year, month, and day
     - used 10x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar_widgets.tl:270`: `local apiDate = api.type.Date.new(date.year, date.month, date.day)`
 - `now : function() : Date`  (call as `api.type.Date.now(…)`): Get date of current day
     - returns: Current date
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:240`: `local time = api.util.formatDate(api.type.Date.now(), api.type.enum.DateFormat.FULL) .. " " .. api.util.formatTime(api.util.getLocalTime())`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/holiday_balloon/holiday_balloon.script.tl:22`: `local dateNow = api.type.Date.now()`
 - `fromYear : function(year : integer) : Date`  (call as `api.type.Date.fromYear(…)`): Create date at the first day of the given year
     - param `integer`: year integer
     - returns: A new Date
@@ -1175,13 +1227,13 @@ Access: `api.type.StationTerminal`
 Identifies a Terminal inside a StationGroup
 
 - `new : function() : StationTerminal`  (call as `api.type.StationTerminal.new(…)`): Constructor: creates empty terminal reference
-    - used 7x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:939`: `newContext.highlightTerminal = { station.stationGroup, api.type.StationTerminal.new(station.stationIndex1-1, station.terminalIndex1-1)}`
+    - used 7x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1196`: `newContext.highlightTerminal = { station.stationGroup, api.type.StationTerminal.new(station.stationIndex1-1, station.terminalIndex1-1)}`
 - `new : function(StationTerminal) : StationTerminal`  (call as `api.type.StationTerminal.new(…)`): Copy constructor
-    - used 7x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:939`: `newContext.highlightTerminal = { station.stationGroup, api.type.StationTerminal.new(station.stationIndex1-1, station.terminalIndex1-1)}`
+    - used 7x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1196`: `newContext.highlightTerminal = { station.stationGroup, api.type.StationTerminal.new(station.stationIndex1-1, station.terminalIndex1-1)}`
 - `new : function(station : integer, terminal : integer) : StationTerminal`  (call as `api.type.StationTerminal.new(…)`): Constructor with station and terminal indices
     - param `station`: The zero-based station index in the StationGroup
     - param `terminal`: The zero-based terminal index in the Station
-    - used 7x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:939`: `newContext.highlightTerminal = { station.stationGroup, api.type.StationTerminal.new(station.stationIndex1-1, station.terminalIndex1-1)}`
+    - used 7x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1196`: `newContext.highlightTerminal = { station.stationGroup, api.type.StationTerminal.new(station.stationIndex1-1, station.terminalIndex1-1)}`
 - `station : integer`: The zero-based station index in the StationGroup
 - `terminal : integer`: The zero-based terminal index in the Station
 
@@ -1361,11 +1413,11 @@ Access: `api.type.EdgePos`
 References a position inside an EdgeId
 
 - `new : function() : EdgePos`  (call as `api.type.EdgePos.new(…)`): Creates a new, empty `EdgePos`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:378`: `snap = api.type.EdgePos.new(apiDetails.snap)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:391`: `snap = api.type.EdgePos.new(apiDetails.snap)`
 - `new : function(EdgePos) : EdgePos`  (call as `api.type.EdgePos.new(…)`): Copy constructor
 
 Creates a new, empty `EdgePos`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:378`: `snap = api.type.EdgePos.new(apiDetails.snap)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:391`: `snap = api.type.EdgePos.new(apiDetails.snap)`
 - `equals : function(a : EdgePos, b : EdgePos) : boolean`  (call as `api.type.EdgePos.equals(…)`): Returns `true` when both `EdgePos` values are equal.
 - `edgeId : EdgeId`: The edge (entity and index within TransportNetwork)
 - `param : number`: The position on the edge
@@ -1444,9 +1496,9 @@ Access: `api.type.Waypoint`
 References the position of a waypoint, which is either an EdgePos or a Vec3f
 
 - `new : function() : Waypoint`  (call as `api.type.Waypoint.new(…)`): Creates a new, empty `Waypoint`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:695`: `local apiWaypoint = api.type.Waypoint.new()`
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:739`: `local apiWaypoint = api.type.Waypoint.new()`
 - `new : function(Waypoint) : Waypoint`  (call as `api.type.Waypoint.new(…)`): Creates a new, empty `Waypoint`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:695`: `local apiWaypoint = api.type.Waypoint.new()`
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:739`: `local apiWaypoint = api.type.Waypoint.new()`
 - `clone : function(Waypoint) : Waypoint`  (call as `api.type.Waypoint.clone(…)`): Returns a copy of the waypoint.
 - `equals : function(a : Waypoint, b : Waypoint)`  (call as `api.type.Waypoint.equals(…)`): Compares two waypoints by value.
 - `edgePos : EdgePos`: Edge position when using lanes
@@ -1583,7 +1635,7 @@ Access: `api.type.ScriptRef`
 References a function in a lua script file with ".script" extension.
 
 - `new : function() : ScriptRef`  (call as `api.type.ScriptRef.new(…)`): Creates a new, empty `ScriptRef`.
-    - used 2x in the base game, e.g. `base/content/base/base/mod.script.tl:633`: `local newScriptRef = api.type.ScriptRef.new()`
+    - used 2x in the base game, e.g. `base/content/base/base/mod.script.tl:652`: `local newScriptRef = api.type.ScriptRef.new()`
 - `fileName : string`: The script path, toghether with the lua path inside the function.
 
 
@@ -1609,7 +1661,7 @@ Access: `api.type.ModuleDesc`
 Used to configure new modules
 
 - `new : function() : ModuleDesc`  (call as `api.type.ModuleDesc.new(…)`): Creates a new, empty `ModuleDesc`.
-    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:404`: `local mod = api.type.ModuleDesc.new()`
+    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:423`: `local mod = api.type.ModuleDesc.new()`
 - `fileName : ResName`: Resource name of the module file
 - `type : string`: Type of the module, a module of a specific type can be built only on slots with the same type
 - `autoRemovable : boolean`: Whether it is automatically removed when building something on it (e.g. farm fields)
@@ -1677,6 +1729,7 @@ still has to pass the usual collision checks
 ```teal
 global record Signal
 ```
+Access: `api.type.Signal`
 
 Contains information about a street/track signal
 
@@ -1690,11 +1743,13 @@ Contains information about a street/track signal
 ```teal
 record Type
 ```
+Access: `api.type.Signal.Type`
 
 Enum containing the type of the signal
 
 - `SIGNAL : Type`: Normal signal
 - `ONE_WAY_SIGNAL : Type`: One-way signal
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:309`: `return signalList.signals[1].type == api.type.Signal.Type.ONE_WAY_SIGNAL`
 - `WAYPOINT : Type`: Waypoint
 
 ## VehiclePart (record)
@@ -1739,9 +1794,9 @@ Access: `api.type.TransportVehicleConfig`
 Complete configuration for a TransportVehicle (train consist, bus, etc.)
 
 - `new : function() : TransportVehicleConfig`  (call as `api.type.TransportVehicleConfig.new(…)`): Creates a new, empty `TransportVehicleConfig`.
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:8500`: `local newConfig = api.type.TransportVehicleConfig.new(tv.transportVehicleConfig)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:8774`: `local newConfig = api.type.TransportVehicleConfig.new(tv.transportVehicleConfig)`
 - `new : function(TransportVehicleConfig) : TransportVehicleConfig`  (call as `api.type.TransportVehicleConfig.new(…)`): Creates a new, empty `TransportVehicleConfig`.
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:8500`: `local newConfig = api.type.TransportVehicleConfig.new(tv.transportVehicleConfig)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:8774`: `local newConfig = api.type.TransportVehicleConfig.new(tv.transportVehicleConfig)`
 - `vehicles : {TransportVehiclePart}`: List of all vehicle parts in order
 - `vehicleGroups : {integer}`: Vehicles can be composed into groups, each entry is the size of the group.
 The sum of all entries must be the total of vehicles.
@@ -1901,6 +1956,7 @@ global record ConstructionDescMetadata
 Type of the `metadata` table of a construction description. The API declares its `emissionConfig` entry (`noise`, `pollution`); other entries are read and written through the `MetadataUtil` accessors.
 
 - `emissionConfig : EmissionConfig`: Noise and pollution emitted by the construction.
+- `appearanceYears : {integer}`: Industry appearance upgrade years, in ascending order.
 
 ### ConstructionDescMetadata.EmissionConfig (record)
 
@@ -2143,9 +2199,9 @@ global record SignalType
 
 Enum containing the type of the signal
 
-- `PATH_SIGNAL : SignalType`
-- `WAYPOINT : SignalType`
-- `ONE_WAY_PATH_SIGNAL : SignalType`
+- `PATH_SIGNAL : SignalType`: Normal signal
+- `WAYPOINT : SignalType`: Waypoint
+- `ONE_WAY_PATH_SIGNAL : SignalType`: One-way signal
 
 ## VehicleEngineType (record)
 
@@ -2171,9 +2227,9 @@ Defines the stock list type
 - `InputStock : StockListType`
     - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/town_building/town_building.tl:87`: `if stockList.stocks[inputStocks[i]].type == api.type.enum.StockListType.InputStock then`
 - `OutputStock : StockListType`
-    - used 3x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:186`: `elseif config.stockType == api.type.enum.StockListType.OutputStock then`
+    - used 4x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:186`: `elseif config.stockType == api.type.enum.StockListType.OutputStock then`
 - `StorageStock : StockListType`
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:188`: `elseif config.stockType == api.type.enum.StockListType.StorageStock then`
+    - used 3x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:801`: `if stock.type == api.type.enum.StockListType.StorageStock then`
 
 ## TramTrackType (record)
 
@@ -2480,7 +2536,7 @@ end
 ```
 
 - `LogLevel : LogLevel`: The `LogLevel` enumeration, reached as `api.type.enum.LogLevel` (in Teal `api.type["enum"].LogLevel`).
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:4333`: `local makeLevelTextView = function(level : api.type.enum.LogLevel, consoleOnly? : boolean) : TreeNodeId`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:5067`: `local makeLevelTextView = function(level : api.type.enum.LogLevel, consoleOnly? : boolean, pcOnly? : boolean) : TreeNodeId`
 - `SaveGameType : SaveGameType`: The `SaveGameType` enumeration, reached as `api.type.enum.SaveGameType` (in Teal `api.type["enum"].SaveGameType`).
 - `DateFormat : DateFormat`: The `DateFormat` enumeration, reached as `api.type.enum.DateFormat` (in Teal `api.type["enum"].DateFormat`).
 - `EdgeObjectType : EdgeObjectType`: The `EdgeObjectType` enumeration, reached as `api.type.enum.EdgeObjectType` (in Teal `api.type["enum"].EdgeObjectType`).
@@ -3011,7 +3067,7 @@ Access: `api.type.Context`
 Proposal context to configure how the proposal is to be applied
 
 - `new : function() : Context`  (call as `api.type.Context.new(…)`): Creates a new, empty `Context`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/bridge_and_tunnel.tl:187`: `local context = api.type.Context.new()`
+    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/bridge_and_tunnel.tl:187`: `local context = api.type.Context.new()`
 - `checkTerrainAlignment : boolean`
 - `cleanupStreetGraph : boolean`: If true, attempts to simplifyy the base edge and base node graph
 - `gatherBuildings : boolean`
@@ -3260,6 +3316,26 @@ Contains the processed result of a construction
 - `streetTerminal : Proposal.StreetTerminal`: Street terminal of the construction, if it has one (`nil` otherwise).
 - `params : table`: Construction parameters.
 
+## ProposalStringsInput (record)
+
+```teal
+global record ProposalStringsInput
+```
+
+Builder input that produced a proposal, passed to proposal strings functions.
+
+- `terrainPos : Vec3f`: Terrain position under the cursor, nil if the cursor is not on terrain
+
+## ProposalStringsParams (record)
+
+```teal
+global record ProposalStringsParams
+```
+
+Set by getProposalStringsFn.
+
+- `override : boolean`: Set to true to replace the script strings instead of appending to them
+
 ## ProposalData (record)
 
 ```teal
@@ -3449,7 +3525,7 @@ anew. The same rule applies to streets and edgeobjects.
 The proposal will take care of updating lines, stop, people and cargo.
 
 - `new : function() : SimpleProposal`  (call as `api.type.SimpleProposal.new(…)`): Creates a new, empty `SimpleProposal`.
-    - used 10x in the base game, e.g. `base/content/landmarks/landmarks.script.tl:64`: `local proposal = api.type.SimpleProposal.new()`
+    - used 11x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:53`: `local proposal = api.type.SimpleProposal.new()`
 - `constructionsToAdd : {ConstructionEntity}`: List of constructions to add (the entity id for constructions in this vector are an decreasing starting from -1)
 - `constructionsToRemove : {Engine.Entity}`: List of construction entities to remove
 - `old2new : {Engine.Entity : integer}`: Mapping from old construction entities to new construction entities (must be an index in constructionsToAdd)
@@ -3466,7 +3542,7 @@ A structure holding information to add construction entities together with a `Si
 It uses the data contained in a ".con" file (or added via `api.res.constructionRep`) to specify a construction.
 
 - `new : function() : ConstructionEntity`  (call as `api.type.SimpleProposal.ConstructionEntity.new(…)`): Creates a new, empty `ConstructionEntity`.
-    - used 7x in the base game, e.g. `base/content/landmarks/landmarks.script.tl:66`: `local ce = api.type.SimpleProposal.ConstructionEntity.new()`
+    - used 8x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:45`: `local replacement = api.type.SimpleProposal.ConstructionEntity.new()`
 - `fileName : string`: A fileName (or identifier in the case of dynamic constructions)
 - `params : table`: The parameters, as received by the updateFn
 - `transf : Mat4f`: The local transformation in the world, used also as local transformation for models and modules
@@ -3516,9 +3592,9 @@ Game settings
     api.util.setAppConfig(newConfig, false)
     ```
 
-    - used 16x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:64`: `local appConfig = api.type.AppConfig.new(api.util.getAppConfig())`
+    - used 16x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:102`: `local appConfig = api.type.AppConfig.new(api.util.getAppConfig())`
 - `equals : function(AppConfig, AppConfig) : boolean`  (call as `appConfig:equals(…) (method)`): Returns `true` when both `AppConfig` values are equal.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:1438`: `if not appConfig:equals(appConfigState:old()) then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:1473`: `if not appConfig:equals(appConfigState:old()) then`
 - `distanceSpeedUnit : DistanceSpeedUnit`: Unit of measurement for distance
 - `mainMenuState : table`: Main menu state data (filled by the UI scripts to persist things like the list of active mods)
 - `enableKeyboardMouse : boolean`: Whether keyboard and mouse input is enabled
@@ -3542,9 +3618,16 @@ Game settings
 - `soundVolume : number`: Sound effects volume level
 - `musicVolume : number`: Music volume level
 - `voiceOverVolume : number`: Voice-over volume level
+- `notificationVolume : number`: Notification system volume level
 - `audioEffectSettings : AudioEffectSettings`: Audio effect settings
 - `experimentalTunnelAndBridgeMinHeight : boolean`: Enable experimental tunnel/bridge height settings
 - `resolutionScale : number`: Render extent scale for in-game viewport
+- `numMSAASamples : integer`: Render anti-aliasing quality
+
+Number of samples per pixel for multisample anti-aliasing (MSAA).
+- `geometryQuality : integer`: Render geometry quality
+
+Geometry quality setting. The initial handheld preset sets this to `6`.
 - `cssEffectsVelocity : number`: How fast animations and transitions are played for GUI objects - default is 1, 0 means no effect at all
 - `backgroundContrastMode : BackgroundContrastMode`: Selects the contrast mode in LVM and module builder
 
@@ -3606,6 +3689,9 @@ Contains all active and installed mods and their description
     - returns: The game mod description.
 - `getModSource : function(ModRep, Mod.ModId) : string`: Returns the origin of a mod (for example user mod, staging area, DLC, mod.io).
     - returns: The mod source; pass it to `api.modhub.getBackendIdForSource` to find the mod hub backend.
+- `getModHubId : function(ModRep, Mod.ModId) : string`
+- `getDuplicateMods : function(ModRep, Mod.ModId) : {Mod.DuplicateMod}`
+- `openDuplicateModDirs : function(ModRep, Mod.ModId) : boolean`: privileged api, not available to mods
 - `exists : function(ModRep, Mod.ModId) : boolean`: Checks whether a mod with the given id exists.
     - returns: `true` if the mod exists.
     - notes: The definition file declares this field twice with the same signature.
@@ -3615,6 +3701,7 @@ Contains all active and installed mods and their description
 - `couldAchievementsBeEarned : function(ModRep, modIds : {Mod.ModId}) : boolean`: Checks whether achievements can be earned with the given mods active.
     - param `modIds`: Mod ids to check.
     - returns: `true` if achievements can be earned; the base game shows a "no achievements" warning otherwise.
+- `openModDir : function(ModRep, Mod.ModId) : boolean`: privileged api, not available to mods
 
 ## LangKey (record)
 
@@ -3690,13 +3777,13 @@ global record VramBudgetStatus
 How well the VRAM budgets fit into the available VRAM with the current graphics settings.
 
 - `Unknown : VramBudgetStatus`: No status is available.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:1858`: `if status ~= api.type.enum.VramBudgetStatus.Unknown then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:1896`: `if status ~= api.type.enum.VramBudgetStatus.Unknown then`
 - `Sufficient : VramBudgetStatus`: The video memory is enough for the selected quality settings.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:1860`: `status == api.type.enum.VramBudgetStatus.Sufficient and ", vram-status-sufficient" or`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:1898`: `status == api.type.enum.VramBudgetStatus.Sufficient and ", vram-status-sufficient" or`
 - `Limited : VramBudgetStatus`: The video memory is below the recommended amount for the selected quality settings. Some objects may show less detail and performance may suffer.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:104`: `elseif status == api.type.enum.VramBudgetStatus.Limited then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:105`: `elseif status == api.type.enum.VramBudgetStatus.Limited then`
 - `Insufficient : VramBudgetStatus`: The video memory is not enough for the selected quality settings. Performance and visual quality suffer.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:97`: `if status == api.type.enum.VramBudgetStatus.Insufficient then`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:98`: `if status == api.type.enum.VramBudgetStatus.Insufficient then`
 
 ## KeyCombo (record)
 
@@ -3710,7 +3797,7 @@ Key combination for input binding
 - `new : function(KeyComboDef) : KeyCombo`  (call as `api.type.KeyCombo.new(…)`): Creates a key combination from its definition.
     - param `#1`: The key combination definition.
     - returns: The key combination.
-    - used 5x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:158`: `local newCombo = api.type.KeyCombo.new(v)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:159`: `local newCombo = api.type.KeyCombo.new(v)`
 - `toString : function(KeyCombo) : string`  (call as `api.type.KeyCombo.toString(…)`): Returns a display text for the key combination.
     - returns: Display text, as shown in the key binding settings.
 - `isModifierOnly : function(KeyCombo) : boolean`  (call as `api.type.KeyCombo.isModifierOnly(…)`): Checks whether the key combination consists of modifier keys only.
@@ -3718,7 +3805,7 @@ Key combination for input binding
 - `relevantFor : function(KeyCombo, InputMode) : boolean`  (call as `keyCombo:relevantFor(…) (method)`): Checks whether the key combination applies to the given input mode.
     - param `#2`: The input mode, for example `api.type.enum.InputMode.KeyboardMouse`.
     - returns: `true` if the combination is used in that input mode.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:159`: `if newCombo:relevantFor(api.type["enum"].InputMode.KeyboardMouse) then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:160`: `if newCombo:relevantFor(api.type["enum"].InputMode.KeyboardMouse) then`
 
 ## KeyComboDef (record)
 
@@ -3730,9 +3817,9 @@ Access: `api.type.KeyComboDef`
 Key combination definition for input binding
 
 - `new : function() : KeyComboDef`  (call as `api.type.KeyComboDef.new(…)`): Creates a new, empty `KeyComboDef`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:284`: `comboOfInterest = api.type.KeyComboDef.new()`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:285`: `comboOfInterest = api.type.KeyComboDef.new()`
 - `new : function(KeyComboDef) : KeyComboDef`  (call as `api.type.KeyComboDef.new(…)`): Creates a new, empty `KeyComboDef`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:284`: `comboOfInterest = api.type.KeyComboDef.new()`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/settings_page.tl:285`: `comboOfInterest = api.type.KeyComboDef.new()`
 - `setKeyScancode : function(combo : KeyComboDef, scancode : integer)`  (call as `api.type.KeyComboDef.setKeyScancode(…)`): Set the trigger key to this scancode (ignored if scancode is a modifier key)
 - `addModifierKey : function(combo : KeyComboDef, scancode : integer)`  (call as `api.type.KeyComboDef.addModifierKey(…)`): Add a modifier scancode to this combination (ignored if scancode is not a modifier key)
 - `condition : integer`: Trigger condition for the key combination
@@ -3813,7 +3900,7 @@ Access: `api.type.StreetGenerationMode`
 Map generation mode for street generation
 
 - `new : function() : StreetGenerationMode`  (call as `api.type.StreetGenerationMode.new(…)`): Creates a new, empty `StreetGenerationMode`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2408`: `return api.type.StreetGenerationMode.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2412`: `return api.type.StreetGenerationMode.new()`
 
 ## TownIndustryGenerationMode (record)
 
@@ -3825,7 +3912,7 @@ Access: `api.type.TownIndustryGenerationMode`
 Map generation mode for adding towns and industries
 
 - `new : function() : TownIndustryGenerationMode`  (call as `api.type.TownIndustryGenerationMode.new(…)`): Creates a new, empty `TownIndustryGenerationMode`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1665`: `local mode = api.type.TownIndustryGenerationMode.new()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1671`: `local mode = api.type.TownIndustryGenerationMode.new()`
 - `numTownsToAdd : integer`: Number of towns to add
 - `addIndustries : boolean`: if industries should be added
 - `showExistingTowns : boolean`: Whether to show existing towns
@@ -3860,7 +3947,7 @@ Access: `api.type.ImportBiomesMode`
 Map generation mode for importing biomes
 
 - `new : function() : ImportBiomesMode`  (call as `api.type.ImportBiomesMode.new(…)`): Creates a new, empty `ImportBiomesMode`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1180`: `local mode = api.type.ImportBiomesMode.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1186`: `local mode = api.type.ImportBiomesMode.new()`
 - `terrainGenerator : string`: Terrain generator script resource name
 - `biomeMap : string`: Biome map filename for import
 - `layerMaps : {string : string}`: Additional layer map filenames for import
@@ -4216,14 +4303,15 @@ UserProfile
 
 - `getLanguageRep : function(UserProfile) : LanguageRep`: Returns the repository of available languages.
     - returns: The language repository.
+- `getUserId : function(UserProfile) : string`
 - `getUserName : function(UserProfile) : string`: Returns the name of the user profile.
     - returns: The user name.
-- `changeLanguage : function(UserProfile, LangKey)`: Changes the display language of the game.
+- `changeLanguage : function(UserProfile, LangKey)`: privileged api, not available to mods
+
+Changes the display language of the game.
     - param `#2`: The new language, as listed by `LanguageRep.getAllLanguages`.
 - `getLanguage : function(UserProfile) : LangKey`: Returns the current display language.
     - returns: The current language; its `code` field holds the language code.
-- `subscribeMod : function(UserProfile, string)`
-- `unsubscribeMod : function(UserProfile, string)`
 - `getUnlockedAchievementIds : function(UserProfile) : {string : boolean}`: Returns the achievements the user has unlocked.
     - returns: Map from achievement id to `true`.
 - `getAchievementRep : function(UserProfile) : AchievementRep`: Returns the repository of all achievements.
@@ -4376,12 +4464,14 @@ Advanced gameplay option
 - `vehicleMaintenanceEmissionsEffect : number`: Strength of the effect of vehicle maintenance on emissions; the base game sets it from the "vehicle maintenance effect" game setting (`0` to `2`).
 - `vehicleMaintenancePerformanceEffect : number`: Strength of the effect of vehicle maintenance on performance; the base game sets it from the "vehicle maintenance effect" game setting (`0` to `2`).
 - `vehicleMaintenanceRunningCostsEffect : number`: Strength of the effect of vehicle maintenance on running costs; the base game sets it from the "vehicle maintenance effect" game setting (`0` to `2`).
+- `vehicleMaintenanceStationExtraCharge : number`
 - `missionVehicleMaintenanceDisableRepair : boolean`: Disables vehicle repair; set by campaign missions.
 - `missionDisableTunnelBuilding : boolean`: Disables tunnel building; set by campaign missions.
 - `missionEmissionsScriptFactor : number`: Factor applied to the noise and pollution power that the emissions script sets on entities.
     - notes: When it is `0`, the emissions game script does nothing.
 - `simPersonHappinessDecayAtVehicle : number`: Rate at which the happiness of sim persons decreases while in a vehicle; campaign missions scale it.
 - `simPersonHappinessDecayAtTerminal : number`: Rate at which the happiness of sim persons decreases while waiting at a terminal; campaign missions scale it.
+- `simPersonTerminalComfortBonusMultiplier : number`
 - `subventionMode : integer`: How often subsidy (subvention) offers appear; `0` disables them.
     - notes: The base game sets it to the "subvention mode" game setting minus one. The spawn interval is the default month duration (longer for higher company ranks) multiplied by `12` (mode `1`), `6` (mode `2`), `3` (mode `3`) or `1` (mode `4`).
 - `subventionRisk : integer`: Risk level of subsidy (subvention) offers, from `0` to `3`.
@@ -4400,7 +4490,7 @@ Access: `api.type.BaseConfig.Animal`
 Configuration for animal spawning
 
 - `new : function() : Animal`  (call as `api.type.BaseConfig.Animal.new(…)`): Creates a new object of type Animal
-    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:138`: `baseConfig.animal = fromTable(api.type.BaseConfig.Animal.new(), {`
+    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:150`: `baseConfig.animal = fromTable(api.type.BaseConfig.Animal.new(), {`
 - `populationDensityMultiplier : number`: Multiply the density (in square exemplars per square km) by this factor for all animals
 - `useLocalSpawning : boolean`: Spawning only looks at the existing population within localTileSize squared boxes instead of the entire map (results in density
 more similarly distributed to the actual scoring functions)
@@ -4417,7 +4507,7 @@ Access: `api.type.BaseConfig.Locations`
 Configuration for the placement of industry and towns on max generation
 
 - `new : function() : Locations`  (call as `api.type.BaseConfig.Locations.new(…)`): Creates a new object of type Locations
-    - used 3x in the base game, e.g. `base/content/base/base/mod.script.tl:122`: `baseConfig.locations = fromTable(api.type.BaseConfig.Locations.new(), {`
+    - used 3x in the base game, e.g. `base/content/base/base/mod.script.tl:134`: `baseConfig.locations = fromTable(api.type.BaseConfig.Locations.new(), {`
 - `town : TownParamList`: Configuration for town spawning at map generation
 - `industry : IndustryParamList`: Configuration for industry spawning at map generation
 - `makeInitialStreets : boolean`: Add small streets at the edge of industries
@@ -4432,7 +4522,7 @@ Access: `api.type.BaseConfig.Locations.IndustryParamList`
 Configuration parameters for industries
 
 - `new : function() : IndustryParamList`  (call as `api.type.BaseConfig.Locations.IndustryParamList.new(…)`): Creates a new object of type IndustryParamList
-    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:128`: `industry = fromTable(api.type.BaseConfig.Locations.IndustryParamList.new(),{`
+    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:140`: `industry = fromTable(api.type.BaseConfig.Locations.IndustryParamList.new(),{`
 - `absoluteMinimum : integer`: Spawning will ensure at least this number of industries is present on the map
 - `maxNumberPerArea : number`: Spawning will ensure that the density per square km will not exceed this number
 - `industryDensity : number`: Spawning will try to spawn this number of industries
@@ -4449,7 +4539,7 @@ Access: `api.type.BaseConfig.Locations.TownParamList`
 Configuration parameters for towns
 
 - `new : function() : TownParamList`  (call as `api.type.BaseConfig.Locations.TownParamList.new(…)`): Creates a new object of type TownParamList
-    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:123`: `town =  fromTable(api.type.BaseConfig.Locations.TownParamList.new(), {`
+    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:135`: `town =  fromTable(api.type.BaseConfig.Locations.TownParamList.new(), {`
 - `maxNumberPerArea : number`: Spawning will ensure at most this density per square km
 - `allowInRoughTerrain : boolean`: Town will be able to spawn in uneven and slightly unsuitable terrain, the resulting town might
 be smaller than it's target size
@@ -4521,7 +4611,7 @@ Access: `api.type.BaseConfig.Settings`
 Graphic settings for main quality modes, camera tool and cockpit
 
 - `new : function() : Settings`  (call as `api.type.BaseConfig.Settings.new(…)`): Creates a new graphic settings parameters
-    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:146`: `baseConfig.settings =  fromTable(api.type.BaseConfig.Settings.new(), {`
+    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:158`: `baseConfig.settings =  fromTable(api.type.BaseConfig.Settings.new(), {`
 - `geometryQualityOptions : {GeometryQualityOption}`: Quality settings for: {low, medium, high, cockpit, camera tool}
 
 #### BaseConfig.Settings.GeometryQualityOption (record)
@@ -4534,10 +4624,13 @@ Access: `api.type.BaseConfig.Settings.GeometryQualityOption`
 Contains information about graphi quality of a single game
 
 - `new : function() : GeometryQualityOption`  (call as `api.type.BaseConfig.Settings.GeometryQualityOption.new(…)`): Creates a new GeometryQualityOption
-    - used 6x in the base game, e.g. `base/content/base/base/mod.script.tl:148`: `fromTable(api.type.BaseConfig.Settings.GeometryQualityOption.new(), { viewNearFar = api.type.Vec2f.new(4.0, 7200.0), fogStartEndFarPerc = api.type.Vec2f.new(0.4`
+    - used 7x in the base game, e.g. `base/content/base/base/mod.script.tl:160`: `fromTable(api.type.BaseConfig.Settings.GeometryQualityOption.new(), { viewNearFar = api.type.Vec2f.new(4.0, 7200.0), fogStartEndFarPerc = api.type.Vec2f.new(0.4`
 - `viewNearFar : Vec2f`: Distance im meters of near and far plane
 - `fogStartEndFarPerc : Vec2f`: Unused
 - `lodDistanceScaling : number`: A factor multiplying all lod distances
+- `hudIconDistanceScaling : number`: A factor multiplying HUD icons visibility distance
+
+Scales the distance at which HUD icons remain visible for this graphics setting.
 
 ### BaseConfig.Water (record)
 
@@ -4632,9 +4725,9 @@ Types namespace (used in `api.type.`...)
 - `Vec5f : Vec5f`: `Vec5f` type, reached as `api.type.Vec5f`; `api.type.Vec5f.new(...)` creates a new value.
 - `Vec4f : Vec4f`: `Vec4f` type, reached as `api.type.Vec4f`; `api.type.Vec4f.new(...)` creates a new value.
 - `Vec3f : Vec3f`: `Vec3f` type, reached as `api.type.Vec3f`; `api.type.Vec3f.new(...)` creates a new value.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1777`: `position : api.type.Vec3f`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:2035`: `position : api.type.Vec3f`
 - `Vec2f : Vec2f`: `Vec2f` type, reached as `api.type.Vec2f`; `api.type.Vec2f.new(...)` creates a new value.
-    - used 15x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:36`: `updateListConstructionDefinition : function(categoryIndex : integer, definition : ConstructionDefinition, forInfoPanel : boolean, position? : api.type.Vec2f, fo`
+    - used 15x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:37`: `updateListConstructionDefinition : function(categoryIndex : integer, definition : ConstructionDefinition, forInfoPanel : boolean, position? : api.type.Vec2f, fo`
 - `Mat4f : Mat4f`: `Mat4f` type, reached as `api.type.Mat4f`; `api.type.Mat4f.new(...)` creates a new value.
 - `Vec2i : Vec2i`: `Vec2i` type, reached as `api.type.Vec2i`; `api.type.Vec2i.new(...)` creates a new value.
 - `Box3 : Box3f`: `Box3f` type, reached as `api.type.Box3`.
@@ -4644,7 +4737,7 @@ Types namespace (used in `api.type.`...)
 - `LoaderHelper : LoaderHelper`: `LoaderHelper` type, reached as `api.type.LoaderHelper`.
 - `Connection : Connection`: `Connection` type, reached as `api.type.Connection`.
 - `ComponentType : Engine.ComponentType`: Component type enum `Engine.ComponentType`, reached as `api.type.ComponentType`; pass its values (e.g. `api.type.ComponentType.TRANSPORT_VEHICLE`) to `api.engine.getComponent`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:729`: `for componentName, v in orderedPairs(api.type.ComponentType.__index) do`
+    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:730`: `for componentName, v in orderedPairs(api.type.ComponentType.__index) do`
 - `Date : Date`: `Date` type, reached as `api.type.Date`; `api.type.Date.new(...)` creates a new value.
 - `JournalEntry : JournalEntry`: `JournalEntry` type, reached as `api.type.JournalEntry`; `api.type.JournalEntry.new(...)` creates a new value.
 - `EdgeId : EdgeId`: `EdgeId` type, reached as `api.type.EdgeId`.
@@ -4669,14 +4762,15 @@ Types namespace (used in `api.type.`...)
 - `TransportVehicleConfig : TransportVehicleConfig`: `TransportVehicleConfig` type, reached as `api.type.TransportVehicleConfig`; `api.type.TransportVehicleConfig.new(...)` creates a new value.
 - `Context : Context`: `Context` type, reached as `api.type.Context`; `api.type.Context.new(...)` creates a new value.
 - `Proposal : Proposal`: `Proposal` type, reached as `api.type.Proposal`.
-    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:295`: `local p = param as {api.type.Proposal, api.type.ProposalData, {api.engine.Entity}, boolean}`
+    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:329`: `local p = param as {api.type.Proposal, api.type.ProposalData, {api.engine.Entity}, boolean}`
 - `SimpleProposal : SimpleProposal`: `SimpleProposal` type, reached as `api.type.SimpleProposal`; `api.type.SimpleProposal.new(...)` creates a new value.
 - `ProposalData : ProposalData`: `ProposalData` type, reached as `api.type.ProposalData`.
-    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:295`: `local p = param as {api.type.Proposal, api.type.ProposalData, {api.engine.Entity}, boolean}`
+    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:329`: `local p = param as {api.type.Proposal, api.type.ProposalData, {api.engine.Entity}, boolean}`
 - `StreetProposal : Proposal.StreetProposal`: `Proposal.StreetProposal` type, reached as `api.type.StreetProposal`.
 - `SimpleStreetProposal : SimpleStreetProposal`: `SimpleStreetProposal` type, reached as `api.type.SimpleStreetProposal`.
 - `CatchmentArea : CatchmentArea`: `CatchmentArea` type, reached as `api.type.CatchmentArea`.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1522`: `local function appendResult(catchments : {Type.CatchmentArea}, action : TownProposalActions.Action)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1440`: `local function appendResult(catchments : {Type.CatchmentArea}, action : TownProposalActions.Action)`
+- `Signal : Signal`: Access signal types through `api.type.Signal.Type`, for example `ONE_WAY_SIGNAL`.
 - `LayerConfig : LayerConfig`: `LayerConfig` type, reached as `api.type.LayerConfig`; `api.type.LayerConfig.new(...)` creates a new value.
 - `NodeViewerData : NodeViewerData`: `NodeViewerData` type, reached as `api.type.NodeViewerData`; `api.type.NodeViewerData.new(...)` creates a new value.
 - `ParticleParamFloat : ParticleParamFloat`: `ParticleParamFloat` type, reached as `api.type.ParticleParamFloat`; `api.type.ParticleParamFloat.new(...)` creates a new value.
@@ -4696,9 +4790,10 @@ Types namespace (used in `api.type.`...)
 - `StartGameParams : StartGameParams`: `StartGameParams` type, reached as `api.type.StartGameParams`.
 - `SaveGameInfo : SaveGameInfo`: `SaveGameInfo` type, reached as `api.type.SaveGameInfo`.
 - `SavegameId : SaveGameId`: `SaveGameId` type, reached as `api.type.SavegameId`; `api.type.SavegameId.new(...)` creates a new value.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mission_page_content.tl:382`: `local existingSavegameState : ReactStateT<Type.SavegameId> = react.useState()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mission_page_content.tl:383`: `local existingSavegameState : ReactStateT<Type.SavegameId> = react.useState()`
 - `SaveGameDetails : SaveGameData.SaveGameDetails`: `SaveGameData.SaveGameDetails` type, reached as `api.type.SaveGameDetails`; `api.type.SaveGameDetails.new(...)` creates a new value.
 - `SaveGameData : SaveGameData`: `SaveGameData` type, reached as `api.type.SaveGameData`; `api.type.SaveGameData.new(...)` creates a new value.
+- `SaveGameListData : SaveGameListData`
 - `ChartConfig : ChartConfig`: `ChartConfig` type, reached as `api.type.ChartConfig`; `api.type.ChartConfig.new(...)` creates a new value.
 - `FinanceData : FinanceData`: `FinanceData` type, reached as `api.type.FinanceData`.
 - `Failure : Failure`: `Failure` type, reached as `api.type.Failure`.
@@ -4729,7 +4824,7 @@ Access: `api.type.CargoTypeSet`
 Specification for cargo type set
 
 - `new : function() : CargoTypeSet`  (call as `api.type.CargoTypeSet.new(…)`): Creates a new, empty `CargoTypeSet`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3794`: `local set = api.type.CargoTypeSet.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3817`: `local set = api.type.CargoTypeSet.new()`
 - `cargoClassesIncluded : {string}`: cargo classes included
 - `cargoClassesExcluded : {string}`: cargo classes excluded
 - `cargoTypesIncluded : {ResName}`: cargo types included
@@ -4867,7 +4962,7 @@ Access: `api.type.MetadataMap.MenuCategory.CategoryWithOrder`
 One menu entry, with the menu category, the sort order and optional filter categories.
 
 - `new : function() : CategoryWithOrder`  (call as `api.type.MetadataMap.MenuCategory.CategoryWithOrder.new(…)`): Creates a new, empty `CategoryWithOrder`.
-    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:431`: `local categoryWithOrder = api.type.MetadataMap.MenuCategory.CategoryWithOrder.new()`
+    - used 1x in the base game, e.g. `base/content/base/base/mod.script.tl:450`: `local categoryWithOrder = api.type.MetadataMap.MenuCategory.CategoryWithOrder.new()`
 - `category : string`: Menu category id, e.g. `landscaping_vegetation`.
 - `order : integer`: Sort order within the menu category; lower values come first.
 - `filterCategories : {string}`: Filter categories within the menu, e.g. `{ "plant" }`.
@@ -5363,7 +5458,7 @@ global record GridCollisionSystem
 A single instance of a grid collision system
 
 - `getCollisionDataAt : function(GridCollisionSystem, Vec2f) : integer`  (call as `gridCollisionSystem:getCollisionDataAt(…) (method)`): Gets the collision data at the specified position
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:277`: `local baseWeight = (gics:getCollisionDataAt(api.type.Vec2f.new(position.x, position.y)) + 1) / #missingSupply`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:288`: `local baseWeight = (gics:getCollisionDataAt(api.type.Vec2f.new(position.x, position.y)) + 1) / #missingSupply`
 
 ## TargetDataEntry (record)
 
@@ -5586,9 +5681,9 @@ Configures the coloring for entities: each entity type can be configured with it
 among a selection of available modes
 
 - `new : function() : ColorPassFn`  (call as `api.type.LayerConfig.ColorPassFn.new(…)`): Creates a new isntance of a color pass configuration
-    - used 14x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:608`: `local colorPassFn = api.type.LayerConfig.ColorPassFn.new()`
+    - used 14x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:610`: `local colorPassFn = api.type.LayerConfig.ColorPassFn.new()`
 - `new : function(ColorPassFn) : ColorPassFn`  (call as `api.type.LayerConfig.ColorPassFn.new(…)`): Copy the color pass function
-    - used 14x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:608`: `local colorPassFn = api.type.LayerConfig.ColorPassFn.new()`
+    - used 14x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:610`: `local colorPassFn = api.type.LayerConfig.ColorPassFn.new()`
 - `terrainPainter : any`: Optional terrain painter configuration: nil or BaseColor
 variant nil|BaseColor
 - `waterPainter : any`: Optional water painter configuration: nil or BaseColor
@@ -5624,7 +5719,7 @@ Generic static constant color for this type of entity, can be applied to any ent
 
 - `new : function(?BaseColor) : BaseColor`  (call as `api.type.LayerConfig.ColorPassFn.BaseColor.new(…)`): Creates a new instance of a basic color with default values or as a copy of an existing color
 - `fromColor : function(color : Vec4f, overrideColorMap? : boolean) : BaseColor`  (call as `api.type.LayerConfig.ColorPassFn.BaseColor.fromColor(…)`): Create an instance of base color from a color
-    - used 21x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:137`: `maintainedColor.color = api.type.LayerConfig.ColorPassFn.BaseColor.fromColor(color_util.toVec4(gameplayColorsRef:get().Maintenance))`
+    - used 21x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:138`: `maintainedColor.color = api.type.LayerConfig.ColorPassFn.BaseColor.fromColor(color_util.toVec4(gameplayColorsRef:get().Maintenance))`
 - `value : Vec4f`: Color RGBA value
 - `overrideColorMap : boolean`: If this value is set, the value of a configured color map (such as emission) will be overridden
 
@@ -5655,11 +5750,11 @@ Access: `api.type.LayerConfig.ColorPassFn.BaseRangeColor`
 Specify two colors that will be mixed based on the input value
 
 - `new : function() : BaseRangeColor`  (call as `api.type.LayerConfig.ColorPassFn.BaseRangeColor.new(…)`): Constructs a new empty BaseRangeColor
-    - used 23x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:593`: `cargoColor.residential = api.type.LayerConfig.ColorPassFn.BaseRangeColor.new({`
+    - used 23x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:595`: `cargoColor.residential = api.type.LayerConfig.ColorPassFn.BaseRangeColor.new({`
 - `new : function(BaseRangeColor) : BaseRangeColor`  (call as `api.type.LayerConfig.ColorPassFn.BaseRangeColor.new(…)`): Constructs a copy of the input color range
-    - used 23x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:593`: `cargoColor.residential = api.type.LayerConfig.ColorPassFn.BaseRangeColor.new({`
+    - used 23x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:595`: `cargoColor.residential = api.type.LayerConfig.ColorPassFn.BaseRangeColor.new({`
 - `new : function(minMax : {Vec4f}, overrideColorMap? : boolean) : BaseRangeColor`  (call as `api.type.LayerConfig.ColorPassFn.BaseRangeColor.new(…)`): Constructs a BaseRangeColor given a pair of colorsx
-    - used 23x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:593`: `cargoColor.residential = api.type.LayerConfig.ColorPassFn.BaseRangeColor.new({`
+    - used 23x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:595`: `cargoColor.residential = api.type.LayerConfig.ColorPassFn.BaseRangeColor.new({`
 - `minMax : {Vec4f}`: A pair of colors among which the final color will be mixed
 - `overrideColorMap : boolean`: If this value is set, the value of a configured color map (such as emission) will be overridden
 
@@ -5673,7 +5768,7 @@ Access: `api.type.LayerConfig.ColorPassFn.CargoColor`
 Specifies colors for town buildings for each land use type based on production rating
 
 - `new : function() : CargoColor`  (call as `api.type.LayerConfig.ColorPassFn.CargoColor.new(…)`): Constructs a new empty CargoColor
-    - used 4x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:592`: `local cargoColor = api.type.LayerConfig.ColorPassFn.CargoColor.new()`
+    - used 4x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:594`: `local cargoColor = api.type.LayerConfig.ColorPassFn.CargoColor.new()`
 - `clone : function(CargoColor) : CargoColor`  (call as `cargoColor:clone(…) (method)`): Constructs a copy of the input cargo color
     - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo_flow.tl:183`: `local cargoColor2 = cargoColor:clone()`
 - `residential : BaseRangeColor`: Color that applies to commercial land use type
@@ -5758,9 +5853,9 @@ Access: `api.type.LayerConfig.ColorPassFn.FallbackColor`
 Color chosen if no other selected type matches the entity
 
 - `new : function() : FallbackColor`  (call as `api.type.LayerConfig.ColorPassFn.FallbackColor.new(…)`): Creates a new empty isntance FallbackColor
-    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_react_util.tl:247`: `local fallbackColor = api.type.LayerConfig.ColorPassFn.FallbackColor.new();`
+    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_react_util.tl:230`: `local fallbackColor = api.type.LayerConfig.ColorPassFn.FallbackColor.new();`
 - `new : function(FallbackColor) : FallbackColor`  (call as `api.type.LayerConfig.ColorPassFn.FallbackColor.new(…)`): Creates a copy of FallbackColor
-    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_react_util.tl:247`: `local fallbackColor = api.type.LayerConfig.ColorPassFn.FallbackColor.new();`
+    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_react_util.tl:230`: `local fallbackColor = api.type.LayerConfig.ColorPassFn.FallbackColor.new();`
 - `terrain : BaseColor`: Color applied to the terrain and terrain-like entities
 - `water : BaseColor`: Color applied to water meshes
 - `edge : BaseColor`: Color applied to entities with BaseEdge components
@@ -5778,9 +5873,9 @@ Access: `api.type.LayerConfig.ColorPassFn.IndustryColor`
 Apply a color to Industry entities
 
 - `new : function() : IndustryColor`  (call as `api.type.LayerConfig.ColorPassFn.IndustryColor.new(…)`): Creates a new empty IndustryColor
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_civilization.tl:40`: `local industryColor = api.type.LayerConfig.ColorPassFn.IndustryColor.new()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_civilization.tl:41`: `local industryColor = api.type.LayerConfig.ColorPassFn.IndustryColor.new()`
 - `new : function(IndustryColor) : IndustryColor`  (call as `api.type.LayerConfig.ColorPassFn.IndustryColor.new(…)`): Creates a copy of an existing IndustryColor
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_civilization.tl:40`: `local industryColor = api.type.LayerConfig.ColorPassFn.IndustryColor.new()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_civilization.tl:41`: `local industryColor = api.type.LayerConfig.ColorPassFn.IndustryColor.new()`
 - `industry : BaseColor`: The color to apply
 - `onlyWithPersonCapacity : boolean`: Only apply the color if the entity also has an industrial PersonCapacity color
 
@@ -5794,9 +5889,9 @@ Access: `api.type.LayerConfig.ColorPassFn.LandUseColor`
 Apply colors to an entity based on the level of the TownBuilding, based on the LandUseType
 
 - `new : function() : LandUseColor`  (call as `api.type.LayerConfig.ColorPassFn.LandUseColor.new(…)`): Creates a new empty LandUseColor
-    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_civilization.tl:14`: `local landUseColor = api.type.LayerConfig.ColorPassFn.LandUseColor.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_civilization.tl:15`: `local landUseColor = api.type.LayerConfig.ColorPassFn.LandUseColor.new()`
 - `new : function(LandUseColor) : LandUseColor`  (call as `api.type.LayerConfig.ColorPassFn.LandUseColor.new(…)`): Creates a copy of an existing LandUseColor
-    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_civilization.tl:14`: `local landUseColor = api.type.LayerConfig.ColorPassFn.LandUseColor.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layer_civilization.tl:15`: `local landUseColor = api.type.LayerConfig.ColorPassFn.LandUseColor.new()`
 - `residential : BaseRangeColor`: Color to be applied to residential LandUseType
 - `industrial : BaseRangeColor`: Color to be applied to industrial LandUseType
 - `commercial : BaseRangeColor`: Color to be applied to commercial LandUseType
@@ -5811,9 +5906,9 @@ Access: `api.type.LayerConfig.ColorPassFn.LineVehicleColor`
 Apply colors to vehicles based on the line color
 
 - `new : function() : LineVehicleColor`  (call as `api.type.LayerConfig.ColorPassFn.LineVehicleColor.new(…)`): Creates a new empty LineVehicleColor
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:559`: `local transportVehiclePainter = api.type.LayerConfig.ColorPassFn.LineVehicleColor.new()`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:562`: `local transportVehiclePainter = api.type.LayerConfig.ColorPassFn.LineVehicleColor.new()`
 - `new : function(LineVehicleColor) : LandUseColor`  (call as `api.type.LayerConfig.ColorPassFn.LineVehicleColor.new(…)`): Creates a copy of an existing LineVehicleColor
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:559`: `local transportVehiclePainter = api.type.LayerConfig.ColorPassFn.LineVehicleColor.new()`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:562`: `local transportVehiclePainter = api.type.LayerConfig.ColorPassFn.LineVehicleColor.new()`
 - `highlightedEntities : {Engine.Entity}`: Specify specific entites to apply an highlight effect to
 - `carriers : {Carrier}`: Only apply the color to the selected entities
 
@@ -5827,9 +5922,9 @@ Access: `api.type.LayerConfig.ColorPassFn.MaintainedTransportVehicleColor`
 Apply colors based on the maintenance state of a specific vehicle
 
 - `new : function() : MaintainedTransportVehicleColor`  (call as `api.type.LayerConfig.ColorPassFn.MaintainedTransportVehicleColor.new(…)`): Creates a new empty MaintainedTransportVehicleColor
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:136`: `local maintainedColor = api.type.LayerConfig.ColorPassFn.MaintainedTransportVehicleColor.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:137`: `local maintainedColor = api.type.LayerConfig.ColorPassFn.MaintainedTransportVehicleColor.new()`
 - `new : function(MaintainedTransportVehicleColor) : MaintainedTransportVehicleColor`  (call as `api.type.LayerConfig.ColorPassFn.MaintainedTransportVehicleColor.new(…)`): Creates a copy of an existing MaintainedTransportVehicleColor
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:136`: `local maintainedColor = api.type.LayerConfig.ColorPassFn.MaintainedTransportVehicleColor.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/maintenance_station/maintenance_station.tl:137`: `local maintainedColor = api.type.LayerConfig.ColorPassFn.MaintainedTransportVehicleColor.new()`
 - `color : BaseColor`: The color to apply if the entity is being maintaned
 - `maintenanceStationEntity : Engine.Entity`: Filter the vehicle based on the specific maintenance station it is maintained with
 
@@ -5891,9 +5986,9 @@ Access: `api.type.LayerConfig.ColorPassFn.HappinessColor`
 Apply color to entities (station, terminal and warehouse) based on the average happines of their users
 
 - `new : function() : HappinessColor`  (call as `api.type.LayerConfig.ColorPassFn.HappinessColor.new(…)`): Creates a new empty HappinessColor
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:169`: `local happinessColorFn = api.type.LayerConfig.ColorPassFn.HappinessColor.new()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:161`: `local happinessColorFn = api.type.LayerConfig.ColorPassFn.HappinessColor.new()`
 - `new : function(HappinessColor) : HappinessColor`  (call as `api.type.LayerConfig.ColorPassFn.HappinessColor.new(…)`): Creates a copy of an existing HappinessColor
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:169`: `local happinessColorFn = api.type.LayerConfig.ColorPassFn.HappinessColor.new()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:161`: `local happinessColorFn = api.type.LayerConfig.ColorPassFn.HappinessColor.new()`
 - `normalToPoor : {BaseColor}`: Interpolates colors in this list (must have three elements) based on the average happines of the entity
 
 ### LayerConfig.BuildingRenderableConfig (record)
@@ -5906,9 +6001,9 @@ Access: `api.type.LayerConfig.BuildingRenderableConfig`
 Configures a preview showing town buildings and parcels
 
 - `new : function() : BuildingRenderableConfig`  (call as `api.type.LayerConfig.BuildingRenderableConfig.new(…)`): Creates a new empty BuildingRenerableConfig
-    - used 10x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:618`: `local buildingRenderableConfig = api.type.LayerConfig.BuildingRenderableConfig.new()`
+    - used 10x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:620`: `local buildingRenderableConfig = api.type.LayerConfig.BuildingRenderableConfig.new()`
 - `new : function(BuildingRenderableConfig) : BuildingRenderableConfig`  (call as `api.type.LayerConfig.BuildingRenderableConfig.new(…)`): Creates a copy of BuildingRenderableConfig object
-    - used 10x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:618`: `local buildingRenderableConfig = api.type.LayerConfig.BuildingRenderableConfig.new()`
+    - used 10x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:620`: `local buildingRenderableConfig = api.type.LayerConfig.BuildingRenderableConfig.new()`
 - `isVisible : boolean`: Actually render this preview
 - `includeTownBuildings : boolean`: Apply the rendering to town building parcel faces
 - `includeTownBuildingModels : boolean`: Apply the rendering to the actual model instances of the town building
@@ -5981,9 +6076,9 @@ Access: `api.type.LayerConfig.PlotsRenderableConfig`
 Configure industry plots renderable
 
 - `new : function() : PlotsRenderableConfig`  (call as `api.type.LayerConfig.PlotsRenderableConfig.new(…)`): Creates a new, empty `PlotsRenderableConfig`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:324`: `local plotsRenderableConfig = api.type.LayerConfig.PlotsRenderableConfig.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:327`: `local plotsRenderableConfig = api.type.LayerConfig.PlotsRenderableConfig.new()`
 - `new : function(PlotsRenderableConfig) : PlotsRenderableConfig`  (call as `api.type.LayerConfig.PlotsRenderableConfig.new(…)`): Creates a new, empty `PlotsRenderableConfig`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:324`: `local plotsRenderableConfig = api.type.LayerConfig.PlotsRenderableConfig.new()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:327`: `local plotsRenderableConfig = api.type.LayerConfig.PlotsRenderableConfig.new()`
 - `triangles : {Vec2f}`: Triangles to draw, as a flat list of corners (three `Vec2f` per triangle). The industry window uses it to show expansion plots.
 
 ### LayerConfig.SignConfig (record)
@@ -5996,9 +6091,9 @@ Access: `api.type.LayerConfig.SignConfig`
 Configures the texttual display on edges
 
 - `new : function() : SignConfig`  (call as `api.type.LayerConfig.SignConfig.new(…)`): Creates an empty SignConfig object
-    - used 5x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:189`: `local signConfig = api.type.LayerConfig.SignConfig.new()`
+    - used 5x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:181`: `local signConfig = api.type.LayerConfig.SignConfig.new()`
 - `new : function(SignConfig) : SignConfig`  (call as `api.type.LayerConfig.SignConfig.new(…)`): Copies a given SignConfig object
-    - used 5x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:189`: `local signConfig = api.type.LayerConfig.SignConfig.new()`
+    - used 5x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:181`: `local signConfig = api.type.LayerConfig.SignConfig.new()`
 - `signRenderDistance : number`: Maximal render distance for spped limits
 
 ### LayerConfig.CargoEdgesRenderables (record)
@@ -6033,9 +6128,9 @@ Access: `api.type.LayerConfig.SatisfactionEdgesRenderables`
 Configures the rendering of cargo satisfaction on the edge
 
 - `new : function() : SatisfactionEdgesRenderables`  (call as `api.type.LayerConfig.SatisfactionEdgesRenderables.new(…)`): Creates a new empty object of type SatisfactionEdgesRenderables
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:184`: `local edgeRenderableConfig = api.type.LayerConfig.SatisfactionEdgesRenderables.new()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:176`: `local edgeRenderableConfig = api.type.LayerConfig.SatisfactionEdgesRenderables.new()`
 - `new : function(SatisfactionEdgesRenderables) : SatisfactionEdgesRenderables`  (call as `api.type.LayerConfig.SatisfactionEdgesRenderables.new(…)`): Creates a copy of an object of type SatisfactionEdgesRenderables
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:184`: `local edgeRenderableConfig = api.type.LayerConfig.SatisfactionEdgesRenderables.new()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:176`: `local edgeRenderableConfig = api.type.LayerConfig.SatisfactionEdgesRenderables.new()`
 - `town : Engine.Entity`: Town entity whose cargo satisfaction is shown.
 - `cargoTypes : {CargoTypeId}`: Only consider this cargo types
 - `colors : {Vec4f}`: Interpotate based on satisfaction percentage of cargo transited through the edge
@@ -6132,9 +6227,9 @@ Access: `api.type.LayerConfig.CargoFlowRenderableConfig`
 Configure 3d cargo flow arrows
 
 - `new : function() : CargoFlowRenderableConfig`  (call as `api.type.LayerConfig.CargoFlowRenderableConfig.new(…)`): Creates a new empty object of type CargoFlowRenderableConfig
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:441`: `local cargoFlowRenderableConfig = api.type.LayerConfig.CargoFlowRenderableConfig.new()`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:448`: `local cargoFlowRenderableConfig = api.type.LayerConfig.CargoFlowRenderableConfig.new()`
 - `new : function(CargoFlowRenderableConfig) : CargoFlowRenderableConfig`  (call as `api.type.LayerConfig.CargoFlowRenderableConfig.new(…)`): Creates a copy of an object of type CargoFlowRenderableConfig
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:441`: `local cargoFlowRenderableConfig = api.type.LayerConfig.CargoFlowRenderableConfig.new()`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:448`: `local cargoFlowRenderableConfig = api.type.LayerConfig.CargoFlowRenderableConfig.new()`
 - `flowData : {FlowData}`: Arrows to draw.
 
 #### LayerConfig.CargoFlowRenderableConfig.FlowData (record)
@@ -6158,9 +6253,9 @@ fd.cargoTypes = { api.res.cargoTypeRep.getPassengerCargoTypeId() }
 ```
 
 - `new : function() : FlowData`  (call as `api.type.LayerConfig.CargoFlowRenderableConfig.FlowData.new(…)`): Creates a new, empty `FlowData`.
-    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:431`: `local newData = api.type.LayerConfig.CargoFlowRenderableConfig.FlowData.new()`
+    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:438`: `local newData = api.type.LayerConfig.CargoFlowRenderableConfig.FlowData.new()`
 - `new : function(FlowData) : FlowData`  (call as `api.type.LayerConfig.CargoFlowRenderableConfig.FlowData.new(…)`): Creates a new, empty `FlowData`.
-    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:431`: `local newData = api.type.LayerConfig.CargoFlowRenderableConfig.FlowData.new()`
+    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:438`: `local newData = api.type.LayerConfig.CargoFlowRenderableConfig.FlowData.new()`
 - `from : Vec3f`: Start position of the arrow.
 - `to : Vec3f`: End position of the arrow.
 - `speed : number`: Animation speed of the arrow. The base game uses `40.0` for active flows and `0.0` for potential ones.
@@ -6433,11 +6528,12 @@ Contains all data relevant for the economy.
 - `cargoCategories : {string : CargoCategory}`: Cargo categories of the economy, keyed by category name (e.g. `beverages`).
 - `townLevels2CargoInfos : {integer : {TownCargoLevelInfo}}`: Cargo demands a town gets as it grows, keyed by town level.
     - notes: For every level up to its current one, the town growth script makes sure the town has a cargo demand for each `TownCargoLevelInfo` entry, picking a cargo with a tier between `minTier` and `maxTier`.
-- `cargoRequiredIndustries : table`: Per cargo type name, a table of industry names with a factor each: the industries in the production chain of that cargo.
+- `cargoRequiredIndustries : {string : {string : number}}`: Per cargo type name, a table of industry names with a factor each: the industries in the production chain of that cargo.
 - `companyRankRequiredIndustries : table`: Per company rank, a table of industry names with a factor each.
 - `defaultIndustryDensity : number`
 - `defaultPopulationDensity : number`
 - `defaultIndustryProductivity : number`: Default industry productivity of the economy (`0.58` in the base-game temperate economy).
+- `industryPlacementFallbacks : {string : string}`: Placement tag to spawn instead, when an industry of the given placement tag is missing
 
 ### EconomyDesc.TownCargoLevelInfo (record)
 
@@ -6900,7 +6996,7 @@ global record TpNetData
 Contains additional data about the transport network
 
 - `getNodeData : function(TpNetData, NodeId) : NodeData`  (call as `tpNetData:getNodeData(…) (method)`): Get node data for a specific node
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1474`: `local nd = tpNetData:getNodeData(terminal.vehicleNodeId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1732`: `local nd = tpNetData:getNodeData(terminal.vehicleNodeId)`
 - `getEdgeData : function(TpNetData, EdgeId) : EdgeData`: Get edge data for a specific edge
 
 ### TpNetData.NodeData (record)
@@ -6959,19 +7055,19 @@ Reason codes of `Failure`.
 - `Unkown : Reason`: Unknown reason (the API spells it `Unkown`).
 - `NoPath : Reason`: No path found.
 - `NoElectric : Reason`: Electric tracks are missing.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5410`: `if failureParam.reason == api.type.Failure.Reason.NoElectric then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5595`: `if failureParam.reason == api.type.Failure.Reason.NoElectric then`
 - `NoTram : Reason`: Tram tracks are missing.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5412`: `elseif failureParam.reason == api.type.Failure.Reason.NoTram then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5597`: `elseif failureParam.reason == api.type.Failure.Reason.NoTram then`
 - `NoTramButTramTrack : Reason`: Tracks are incompatible with the vehicle.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5414`: `elseif failureParam.reason == api.type.Failure.Reason.NoTramButTramTrack then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5599`: `elseif failureParam.reason == api.type.Failure.Reason.NoTramButTramTrack then`
 - `NoTramTrackButRail : Reason`: The tracks lack tram support (only possible with mods).
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5416`: `elseif failureParam.reason == api.type.Failure.Reason.NoTramTrackButRail then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5601`: `elseif failureParam.reason == api.type.Failure.Reason.NoTramTrackButRail then`
 - `NoRail : Reason`: Rail tracks are missing.
 - `NoRoad : Reason`: Roads are missing.
 - `NoSmallAircraft : Reason`: There is a path only for small aircraft, not for big airplanes.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5418`: `elseif failureParam.reason == api.type.Failure.Reason.NoSmallAircraft then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5603`: `elseif failureParam.reason == api.type.Failure.Reason.NoSmallAircraft then`
 - `NoSmallShip : Reason`: There is a path only for small ships, not for big ships.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5420`: `elseif failureParam.reason == api.type.Failure.Reason.NoSmallShip then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5605`: `elseif failureParam.reason == api.type.Failure.Reason.NoSmallShip then`
 
 ## FinanceData (record)
 
@@ -7020,8 +7116,12 @@ Access: `api.type.LineIssue`
 Problem with the cargo configuration of a line, as returned by `api.engine.util.line.getLineIssues`.
 
 - `type : Type`: Kind of issue.
-- `stopIndex : integer`: Zero-based index of the stop with the issue.
 - `cargoType : CargoTypeId`: Cargo type with the issue; negative when the issue has no cargo type.
+- `stopIndices : {integer}`
+- `affectedEntities : {Engine.Entity}`: depending on the issue type, this parameter can contain the affected entities
+- VehicleUseless: faulty vehicles
+- FixedCargoTypeBlockingUnload: faulty warehouses
+- others: empty
 
 ### LineIssue.Type (record)
 
@@ -7032,16 +7132,18 @@ Access: `api.type.LineIssue.Type`
 
 Kinds of line issues.
 
-- `NowhereToLoad : Type`: A cargo type is configured on the line but cannot be loaded anywhere.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_warning.script.tl:15`: `if issue[1] == api.type.LineIssue.Type.NowhereToLoad then`
-- `NowhereToUnload : Type`: A cargo type is loaded at a stop but cannot be unloaded anywhere.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_warning.script.tl:19`: `elseif issue[1] == api.type.LineIssue.Type.NowhereToUnload then`
-- `NoVehicleToLoadCargo : Type`: No vehicle on the line can carry some of the cargo configured to be loaded.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_warning.script.tl:24`: `elseif issue[1] == api.type.LineIssue.Type.NoVehicleToLoadCargo then`
-- `VehicleUseless : Type`: Some vehicles on the line cannot carry any of the configured cargo, or carry only cargo on a passenger line.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_warning.script.tl:29`: `elseif issue[1] == api.type.LineIssue.Type.VehicleUseless then`
 - `LineCargoConfig : Type`: The line is not configured to load any cargo.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_warning.script.tl:35`: `elseif issue[1] == api.type.LineIssue.Type.LineCargoConfig then`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_issue.script.tl:128`: `if issueType == api.type.LineIssue.Type.LineCargoConfig then`
+- `NowhereToLoad : Type`: A cargo type is configured on the line but cannot be loaded anywhere.
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_issue.script.tl:23`: `if issueType == api.type.LineIssue.Type.NowhereToLoad then`
+- `NowhereToUnload : Type`: A cargo type is loaded at a stop but cannot be unloaded anywhere.
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_issue.script.tl:34`: `if issueType == api.type.LineIssue.Type.NowhereToUnload then`
+- `NoVehicleToLoadCargo : Type`: No vehicle on the line can carry some of the cargo configured to be loaded.
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_issue.script.tl:60`: `if issueType == api.type.LineIssue.Type.NoVehicleToLoadCargo then`
+- `VehicleUseless : Type`: Some vehicles on the line cannot carry any of the configured cargo, or carry only cargo on a passenger line.
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_issue.script.tl:71`: `if issueType == api.type.LineIssue.Type.VehicleUseless then`
+- `FixedCargoTypeBlockingUnload : Type`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_issue.script.tl:108`: `if issueType == api.type.LineIssue.Type.FixedCargoTypeBlockingUnload then`
 - `None : Type`: No issue.
 
 ## VehicleCargoInfo (record)
@@ -7054,6 +7156,7 @@ Information about cargo of a single compartment of a transport vehicle
 
 - `capacity : number`: Capacity of this vehicle
 - `offset : number`: Sum of the cargo capacities up to this vehicle
+- `loadConfig : LoadConfig`
 
 ## TransportVehicleInfo (record)
 
@@ -7063,7 +7166,7 @@ global record TransportVehicleInfo
 
 Information about all cargo of a transport vehicle
 
-- `cargoInfos : {{{VehicleCargoInfo}}}`: List of VehicleCargoInfo for vehicles, compartments and cargo types
+- `cargoInfos : {{VehicleCargoInfo}}`: List of VehicleCargoInfo for vehicles, compartments and cargo types
 
 ## CarriageInfo (record)
 

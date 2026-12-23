@@ -4,6 +4,39 @@ Definition file: `base/tealdef/gui/line_vehicle_mgmt/vehicle_store_window.d.tl` 
 
 The vehicle store window and its entry point, which listens for the `buyVehicles`, `replaceVehicles` and `modifyVehicles` GUI events.
 
+## VehicleStoreSizes (record)
+
+```teal
+global record VehicleStoreSizes
+```
+
+- `cartIconAreaWidth : CartIconAreaWidth`
+- `cartCheckBoxWidth : number`
+- `cartDeleteButtonWidth : number`
+- `cartIconHeight : CartIconHeight`
+- `cartMoveGuideWidth : number`
+
+### VehicleStoreSizes.CartIconHeight (record)
+
+```teal
+record CartIconHeight
+```
+
+- `large : number`
+- `medium : number`
+- `small : number`
+- `verySmall : number`
+
+### VehicleStoreSizes.CartIconAreaWidth (record)
+
+```teal
+record CartIconAreaWidth
+```
+
+- `small : number`
+- `medium : number`
+- `large : number`
+
 ## VehicleStoreWindow (record)
 
 ```teal
@@ -16,9 +49,9 @@ Vehicle store window and its entry point.
 - `VehicleStoreEntryPoint : Recipe<VehicleStoreEntryPointParam>`: Invisible recipe that precomputes the store's vehicle data and opens the store window on the `buyVehicles`, `replaceVehicles` and `modifyVehicles` events.
   In game: "Replace Vehicles", "Modify Vehicles" (German: „Fahrzeuge ersetzen“, „Fahrzeuge modifizieren“)
     - notes: Each event removes any open store window and adds a new one. The event payload is a `VehicleStoreEventParam`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:284`: `local vehicleStoreEntryPointRef = react.useNodeRef(vehicle_store_window.VehicleStoreEntryPoint)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:330`: `local vehicleStoreEntryPointRef = react.useNodeRef(vehicle_store_window.VehicleStoreEntryPoint)`
 - `VehicleStoreWindow : Recipe<VehicleStoreWindowParam>`: The vehicle store window recipe (window id `vehiclestore.window`).
-    - used 17x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:467`: `wc.removeAllWindows(vehicle_store_window.VehicleStoreWindow)`
+    - used 17x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:470`: `wc.removeAllWindows(vehicle_store_window.VehicleStoreWindow)`
 
 ### VehicleStoreWindow.LayoutStyle (enum)
 

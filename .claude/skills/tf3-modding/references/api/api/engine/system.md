@@ -33,11 +33,11 @@ Contains cached information about lines.
 
 - `getLines : function() : {Engine.Entity}`  (call as `api.engine.system.lineSystem.getLines(…)`): Gets all lines on the map.
     - returns: line entities
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:750`: `local lines = api.engine.system.lineSystem.getLines()`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:840`: `local lines = api.engine.system.lineSystem.getLines()`
 - `getLinesForPlayer : function(playerEntity : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.lineSystem.getLinesForPlayer(…)`): Gets all lines belonging to the player.
     - param `playerEntity`: the player for which the lines should be fetched
     - returns: line entities
-    - used 16x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:842`: `local lines = api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())`
+    - used 16x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:843`: `local lines = api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())`
 - `getLinesForWaypoint : function(waypointEntity : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.lineSystem.getLinesForWaypoint(…)`): Gets all lines going through a waypoint.
     - param `waypointEntity`: the waypoint for which the lines should be fetched
     - returns: line entities
@@ -52,19 +52,20 @@ Contains cached information about lines.
 - `getLineStopsForTerminal : function(stationEntity : Engine.Entity, terminal : integer) : {{Engine.Entity, integer}}`  (call as `api.engine.system.lineSystem.getLineStopsForTerminal(…)`): Gets all lines stopping at a terminal.
     - param `stationEntity`: the station for which the lines should be fetched
     - param `terminal`: the terminal of the station for which the lines should be fetched
-    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:634`: `local lines = api.engine.system.lineSystem.getLineStopsForTerminal(stationEntity, terminalIndex - 1)`
+    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:641`: `local lines = api.engine.system.lineSystem.getLineStopsForTerminal(stationEntity, terminalIndex - 1)`
 - `getLinesForStationGroup : function(stationGroup : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.lineSystem.getLinesForStationGroup(…)`): Gets all lines for the given station group.
     - param `stationGroup`: the stationGroup for which the lines should be fetched
     - returns: line entities
-    - used 10x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_hud.tl:475`: `local lines = api.engine.system.lineSystem.getLinesForStationGroup(entity)`
+    - used 12x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_hud.tl:475`: `local lines = api.engine.system.lineSystem.getLinesForStationGroup(entity)`
 - `getProblemLines : function(playerEntity : Engine.Entity) : {{Engine.Entity, LineProblem}}`  (call as `api.engine.system.lineSystem.getProblemLines(…)`): Gets all lines having an issue, and the issue in question.
     - param `playerEntity`: the player for which the lines should be fetched
 - `getStationGroup2LineStopsMap : function() : {Engine.Entity : {{Engine.Entity, integer}}}`  (call as `api.engine.system.lineSystem.getStationGroup2LineStopsMap(…)`): Gets all stops in a station group.
 - `getTerminal2lineStops : function() : {{Engine.Entity, integer} : {{Engine.Entity, integer}}}`  (call as `api.engine.system.lineSystem.getTerminal2lineStops(…)`): Gets all stops in a terminal.
-- `getBestLineAssignment : function(lineEntity : Engine.Entity, lineData : Engine.Component.Line, allowTerminalChanges : boolean) : {StationTerminal}`  (call as `api.engine.system.lineSystem.getBestLineAssignment(…)`): Gets best terminal assignments for line.
+- `getBestLineAssignment : function(lineEntity : Engine.Entity, lineData : Engine.Component.Line, allowTerminalChanges : boolean, substituteShipPathfinding? : boolean) : {StationTerminal}`  (call as `api.engine.system.lineSystem.getBestLineAssignment(…)`): Gets best terminal assignments for line.
     - param `lineEntity`: the line for which the computation should happen
     - param `lineData`: the line component data, stops may have station = -1 and terminal = -1
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:224`: `local bestAssignments = api.engine.system.lineSystem.getBestLineAssignment(entity == nil and -1 or entity, newComp, true)`
+    - param `substituteShipPathfinding`: substitute pathfinding for ship lines with simplified logic when finding best terminal assignments for better performance, true by default
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:225`: `local bestAssignments = api.engine.system.lineSystem.getBestLineAssignment(entity == nil and -1 or entity, newComp, true)`
 
 ## StationSystem (record)
 
@@ -111,7 +112,7 @@ Contains cached information about station groups.
     - param `time`: the time for which th progress is requested
 - `getStationGroup : function(stationEntity : Engine.Entity) : Engine.Entity`  (call as `api.engine.system.stationGroupSystem.getStationGroup(…)`): Obtains the station group to which the station belongs.
     - param `stationEntity`: the entity of the station for which the parent station group is queried
-    - used 21x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:312`: `local stationGroupEntity = api.engine.system.stationGroupSystem.getStationGroup(stationEntity)`
+    - used 23x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:346`: `local stationGroupEntity = api.engine.system.stationGroupSystem.getStationGroup(stationEntity)`
 - `getCarriers : function(stationGroup : Engine.Entity, station : integer, terminal : integer) : {{Carrier}, {TransportMode}}`  (call as `api.engine.system.stationGroupSystem.getCarriers(…)`): Gets the carriers of the station / terminal.
     - param `stationGroup`: entity
     - param `station`: The station index (or -1 to get superset over all terminals)
@@ -132,15 +133,15 @@ Manages town buildings and parcels.
     - param `parcelEntity`: the entity of the parcel
 - `getCargoSupplyAndLimit : function(townEntity : Engine.Entity, landUse? : LandUseType) : {CargoTypeId : {number, number, integer}}`  (call as `api.engine.system.townBuildingSystem.getCargoSupplyAndLimit(…)`): Obtains information about towns and cargo.
     - param `townEntity`: the entity of the town
-    - used 12x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:64`: `local limit = api.engine.system.townBuildingSystem.getCargoSupplyAndLimit(townEntity)`
+    - used 12x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:70`: `local limit = api.engine.system.townBuildingSystem.getCargoSupplyAndLimit(townEntity)`
 - `getLandUsePersonCapacities : function(townEntity : Engine.Entity) : {integer}`  (call as `api.engine.system.townBuildingSystem.getLandUsePersonCapacities(…)`): Obtains information about land use and person capacities.
     - param `townEntity`: the entity of the town
     - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:117`: `local sumPersonCapacity = api.engine.system.townBuildingSystem.getLandUsePersonCapacities(townEntity)[LAND_USE_TYPE_RESIDENTIAL]`
 - `getParcel2BuildingMap : function() : {Engine.Entity : Engine.Entity}`  (call as `api.engine.system.townBuildingSystem.getParcel2BuildingMap(…)`): Obtains map from parcel to building occupying the parcel.
 - `getPersonCapacity2townBuildingMap : function() : {Engine.Entity : Engine.Entity}`  (call as `api.engine.system.townBuildingSystem.getPersonCapacity2townBuildingMap(…)`): Obtains map from person capacities to town buildings.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:439`: `local personCapacityToTownBuildingMap : {Engine.Entity : Engine.Entity} = api.engine.system.townBuildingSystem.getPersonCapacity2townBuildingMap()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:440`: `local personCapacityToTownBuildingMap : {Engine.Entity : Engine.Entity} = api.engine.system.townBuildingSystem.getPersonCapacity2townBuildingMap()`
 - `getTown2BuildingMap : function() : {Engine.Entity : {Engine.Entity}}`  (call as `api.engine.system.townBuildingSystem.getTown2BuildingMap(…)`): Obtains map from town to town buildings of the town.
-    - used 4x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:510`: `local map = api.engine.system.townBuildingSystem.getTown2BuildingMap()`
+    - used 4x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:511`: `local map = api.engine.system.townBuildingSystem.getTown2BuildingMap()`
 - `getTown2personCapacitiesMap : function() : {Engine.Entity : {integer}}`  (call as `api.engine.system.townBuildingSystem.getTown2personCapacitiesMap(…)`): Obtains map from town to person capacities of the town.
     - returns: a map of town to an array of integer. {integer} is an array of 3 ints capa per landuse: { RESIDENTIAL, COMMERCIAL, INDUSTRIAL }
     - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_util.tl:367`: `for __, personCapacities in pairs(api.engine.system.townBuildingSystem.getTown2personCapacitiesMap()) do`
@@ -165,7 +166,7 @@ System managing persons.
 - `getSimPersonsForDestination : function(destination : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.simPersonSystem.getSimPersonsForDestination(…)`): Gets all persons that have an entity as one of their destination.
 Destinations are a home, a work and a shopping destination.
     - param `destination`: the destination entity
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1238`: `local numOccupied = #api.engine.system.simPersonSystem.getSimPersonsForDestination(params.entityId)`
+    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1239`: `local numOccupied = #api.engine.system.simPersonSystem.getSimPersonsForDestination(params.entityId)`
 - `getSimPersonsForLine : function(lineEntity : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.simPersonSystem.getSimPersonsForLine(…)`): Gets all persons travelling with the given line.
     - param `lineEntity`: the entity of the line
 - `getSimPersonsForTarget : function(targetEntity : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.simPersonSystem.getSimPersonsForTarget(…)`): Gets all persons currently trying to reach given target.
@@ -189,7 +190,7 @@ System managing cargo produced by industries or transported to a warehouse.
 - `getStockCount : function(stockEntity : Engine.Entity, stockId : StockId) : integer`  (call as `api.engine.system.simEntityAtStockSystem.getStockCount(…)`): Obtains the amount of specific item id waiting at a given stock.
     - param `stockEntity`: the entity of the stock holding entity, e.g. industry
     - param `stockId`: the id of the stock
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:175`: `usage = usage + api.engine.system.simEntityAtStockSystem.getStockCount(entity, i-1)`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:193`: `usage = usage + api.engine.system.simEntityAtStockSystem.getStockCount(entity, i-1)`
 - `getStockCountForCargoType : function(stockEntity : Engine.Entity, stockId : StockId, cargoTypeId : CargoTypeId) : integer`  (call as `api.engine.system.simEntityAtStockSystem.getStockCountForCargoType(…)`): Obtains the amount of specific item id waiting at a given stock and cargo type.
     - param `stockEntity`: the entity of the stock holding entity, e.g. industry
     - param `stockId`: the id of the stock
@@ -222,7 +223,7 @@ System managing entities waiting at terminals.
     - param `stopIndex`: the index of the stop in the line
     - param `cargoType`: the id of the cargo type
     - returns: the sim entities of the given cargo type at that line stop
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:664`: `local passengers = api.engine.system.simEntityAtTerminalSystem.getLineStopSimEntities(line, stopIndex, passengerCargoTypeId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:1347`: `local passengers = api.engine.system.simEntityAtTerminalSystem.getLineStopSimEntities(line, stopIndex, passengerCargoTypeId)`
 
 ## SimEntityAtVehicleSystem (record)
 
@@ -235,22 +236,22 @@ Sim Entity At Vehicle System.
 System managing entities travelling in a vehicle.
 
 - `getVehicle2Cargo2SimEntitesMap : function() : {Engine.Entity : {CargoTypeId : {Engine.Entity}}}`  (call as `api.engine.system.simEntityAtVehicleSystem.getVehicle2Cargo2SimEntitesMap(…)`): Gets a map from vehicle Entity to a map from cargo to all "Sim" entities in the vehicle of the given cargo type.
-    - used 2x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:562`: `local cargo2SimEntitesMap = api.engine.system.simEntityAtVehicleSystem.getVehicle2Cargo2SimEntitesMap()[e]`
+    - used 2x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:563`: `local cargo2SimEntitesMap = api.engine.system.simEntityAtVehicleSystem.getVehicle2Cargo2SimEntitesMap()[e]`
 - `getVehicleSimEntitiesCount : function(vehicleEntity : Engine.Entity) : integer`  (call as `api.engine.system.simEntityAtVehicleSystem.getVehicleSimEntitiesCount(…)`): Gets the count of entities in the vehicle.
     - param `vehicleEntity`: the entity of the vehicle that should be inspected
     - returns: the count of entities
-    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:604`: `local cargo2count = api.engine.system.simEntityAtVehicleSystem.getVehicleSimEntitiesCount(e)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:605`: `local cargo2count = api.engine.system.simEntityAtVehicleSystem.getVehicleSimEntitiesCount(e)`
 - `getVehicleSimEntitiesCountForCargoType : function(vehicleEntity : Engine.Entity, cargoType : CargoTypeId) : integer`  (call as `api.engine.system.simEntityAtVehicleSystem.getVehicleSimEntitiesCountForCargoType(…)`): Gets the count of entities in the vehicle for the given cargo type.
     - param `vehicleEntity`: the entity of the vehicle that should be inspected
     - param `cargoType`: the id of the cargo type
     - returns: the count of entities
-    - used 7x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:297`: `fill = calculateFill and api.engine.system.simEntityAtVehicleSystem.getVehicleSimEntitiesCountForCargoType(vehicleEntity, cargoType - 1) or nil,`
+    - used 8x in the base game, e.g. `base/content/gui/gui/hud/cargo_flow.script.tl:59`: `local amount = api.engine.system.simEntityAtVehicleSystem.getVehicleSimEntitiesCountForCargoType(transportVehicle, cargoType)`
 - `getVehiclesWithRoundTripCount : function() : {Engine.Entity : integer}`  (call as `api.engine.system.simEntityAtVehicleSystem.getVehiclesWithRoundTripCount(…)`): Gets the vehicles with their round trip cargo counts.
     - returns: the vehicles with their round trip cargo counts
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:278`: `local vehiclesWithRoundTrips = api.engine.system.simEntityAtVehicleSystem.getVehiclesWithRoundTripCount()`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:277`: `local vehiclesWithRoundTrips = api.engine.system.simEntityAtVehicleSystem.getVehiclesWithRoundTripCount()`
 - `hasAnythingLoaded : function(Engine.Entity) : boolean`  (call as `api.engine.system.simEntityAtVehicleSystem.hasAnythingLoaded(…)`): Check if the vehicle is not empty
     - returns: if the vehicle has loaded at least 1 passenger or cargo item
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:856`: `return api.engine.system.simEntityAtVehicleSystem.hasAnythingLoaded(param.vehicleEntity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:864`: `return api.engine.system.simEntityAtVehicleSystem.hasAnythingLoaded(param.vehicleEntity)`
 
 ## SimPersonAtVehicleSystem (record)
 
@@ -283,17 +284,18 @@ Manages street connections.
     - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/view_manager_util.tl:249`: `local edgeConEntity = api.engine.system.streetConnectorSystem.getConstructionEntityForEdge(edge.edge)`
 - `getConstructionEntityForIndustry : function(industryEntity : Engine.Entity) : Engine.Entity`  (call as `api.engine.system.streetConnectorSystem.getConstructionEntityForIndustry(…)`): Gets the construction for the industry.
     - param `industryEntity`: the entity for which the containing construction should be fetched
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industry_spawn_util.tl:55`: `local constructionEntity = api.engine.system.streetConnectorSystem.getConstructionEntityForIndustry(industryEntity)`
 - `getConstructionEntityForNode : function(nodeEntity : Engine.Entity) : Engine.Entity`  (call as `api.engine.system.streetConnectorSystem.getConstructionEntityForNode(…)`): Gets the construction to which the node (a frozen node in the construction) belongs.
     - param `nodeEntity`: the entity for which the containing construction should be fetched
 - `getConstructionEntityForSubconstruction : function(subconstruction : Engine.Entity) : Engine.Entity`  (call as `api.engine.system.streetConnectorSystem.getConstructionEntityForSubconstruction(…)`): Gets the construction for the subconstruction.
     - param `subconstruction`: the entity for which the containing construction should be fetched
-    - used 53x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:436`: `local constructionEntity = api.engine.system.streetConnectorSystem.getConstructionEntityForSubconstruction(stationEntity)`
+    - used 53x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:518`: `local constructionEntity = api.engine.system.streetConnectorSystem.getConstructionEntityForSubconstruction(stationEntity)`
 - `getConstructionEntityForStation : function(stationEntity : Engine.Entity) : Engine.Entity`  (call as `api.engine.system.streetConnectorSystem.getConstructionEntityForStation(…)`): Gets the construction for the station.
     - param `stationEntity`: the entity for which the containing construction should be fetched
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:631`: `local construction = api.engine.system.streetConnectorSystem.getConstructionEntityForStation(station)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/construction/construction_util.tl:34`: `local construction = api.engine.system.streetConnectorSystem.getConstructionEntityForStation(station)`
 - `getConstructionEntityForTownBuilding : function(townBuilding : Engine.Entity) : Engine.Entity`  (call as `api.engine.system.streetConnectorSystem.getConstructionEntityForTownBuilding(…)`): Gets the construction for the town building.
     - param `townBuilding`: the entity for which the containing construction should be fetched
-    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:513`: `local subConEntity = api.engine.system.streetConnectorSystem.getConstructionEntityForTownBuilding(e)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:514`: `local subConEntity = api.engine.system.streetConnectorSystem.getConstructionEntityForTownBuilding(e)`
 - `getNode2StreetConnectorMap : function() : {Engine.Entity : Engine.Entity}`  (call as `api.engine.system.streetConnectorSystem.getNode2StreetConnectorMap(…)`): Gets a mapping from frozen nodes to the construction they belong.
 - `getStation2ConstructionMap : function() : {Engine.Entity : Engine.Entity}`  (call as `api.engine.system.streetConnectorSystem.getStation2ConstructionMap(…)`): Gets a mapping from stations to constructions.
 - `forEachConstructionWithMetadata : function(metadataKey : string, constructionDescMeta : boolean, constructionInstanceMeta : boolean, fn : function(entity : Engine.Entity, construction : Engine.Component.Construction, constructionIdIfDescMatch : ConstructionId), playerOwnedOnly? : boolean)`  (call as `api.engine.system.streetConnectorSystem.forEachConstructionWithMetadata(…)`): Loop over all constructions that have the specified metadata key in their static description.
@@ -309,7 +311,7 @@ Manages street connections.
     - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_util.tl:324`: `local apiResult = constructionEntity and api.engine.system.streetConnectorSystem.getConstructionIdIfStaticMetadata(constructionEntity, company_metadata.getKey()`
 - `getConstructionClosestTown : function(constructionEntity : Engine.Entity) : Engine.Entity`  (call as `api.engine.system.streetConnectorSystem.getConstructionClosestTown(…)`): Gets the closest town to the construction.
     - param `constructionEntity`: the entity for which the closest town should be fetched
-    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:386`: `local townEntity = api.engine.system.streetConnectorSystem.getConstructionClosestTown(landmarkEntity)`
+    - used 11x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:138`: `local townEntity = api.engine.system.streetConnectorSystem.getConstructionClosestTown(player.headquarters)`
 - `getTownClosestConstructions : function(townEntity : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.streetConnectorSystem.getTownClosestConstructions(…)`): Gets constructions for which the town is the closest.
     - param `townEntity`: the entity for which the closest constructions should be fetched
 - `forEach : function(Engine.Entity)`  (call as `api.engine.system.streetConnectorSystem.forEach(…)`): Loops over all constructions.
@@ -371,7 +373,7 @@ Manages entities and components for gamescript.
     local gameScript = api.engine.getComponent(entity, api.type.ComponentType.GAME_SCRIPT)
     ```
 
-    - used 43x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.script.tl:485`: `local emissionsScriptEntity = api.engine.system.gameScriptSystem.getEntityForGameScript("::/game_mechanics/emission/emissions.gs")`
+    - used 39x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_progression_util.tl:78`: `local gameScriptEntity = api.engine.system.gameScriptSystem.getEntityForGameScript("::game_mechanics/company/company_progression.gs")`
 
 ## CarriageListSystem (record)
 
@@ -385,7 +387,7 @@ Manages vehicles that are groups of multiple carriages.
 
 - `getVehicleInfo : function(vehicleEntity : Engine.Entity) : CarriageInfo`  (call as `api.engine.system.carriageListSystem.getVehicleInfo(…)`): Gets more information about a train carriage/engine.
     - param `vehicleEntity`: the entity of the vehicle.
-    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1770`: `local owningVehicleInfo = api.engine.system.carriageListSystem.getVehicleInfo(emitter)`
+    - used 6x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1688`: `local owningVehicleInfo = api.engine.system.carriageListSystem.getVehicleInfo(emitter)`
 - `getVehicleData : function(vehicleEntity : Engine.Entity) : VehicleData`  (call as `api.engine.system.carriageListSystem.getVehicleData(…)`): Gets more information about a train carriage/engine.
     - param `vehicleEntity`: the entity of the vehicle.
 - `forEach : function(Engine.Entity)`  (call as `api.engine.system.carriageListSystem.forEach(…)`): Loops over all carriage lists.
@@ -432,12 +434,13 @@ Manages the movement and behaviour of transport vehicles. This covers all vehicl
 
 - `getDepotVehicles : function(depotEntity : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.transportVehicleSystem.getDepotVehicles(…)`): Gets all vehicles that are in a depot.
     - param `depotEntity`: the entity of the depot
-    - used 13x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_hud_util.tl:1271`: `local allDepotVehicles = api.engine.system.transportVehicleSystem.getDepotVehicles(hudIconParam.entity)`
+    - used 13x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_hud_util.tl:1244`: `local allDepotVehicles = api.engine.system.transportVehicleSystem.getDepotVehicles(hudIconParam.entity)`
 - `getGoingToDepotVehicles : function(depotEntity : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.transportVehicleSystem.getGoingToDepotVehicles(…)`): Gets all vehicles heading for the depot.
     - param `depotEntity`: the entity of the depot
-- `getInfo : function(transportVehicleEntity : Engine.Entity) : any`  (call as `api.engine.system.transportVehicleSystem.getInfo(…)`): Gets additional information about the vehicle.
+- `getInfo : function(transportVehicleEntity : Engine.Entity) : TransportVehicleInfo`  (call as `api.engine.system.transportVehicleSystem.getInfo(…)`): Gets additional information about the vehicle.
     - param `transportVehicleEntity`: the entity of the transport vehicle
     - returns: info about the transport vehicle
+    - used 1x in the base game, e.g. `base/content/gui/gui/hud/cargo_flow.script.tl:57`: `local tvInfo = api.engine.system.transportVehicleSystem.getInfo(transportVehicle)`
 - `getLine2VehicleMap : function() : {Engine.Entity : {Engine.Entity}}`  (call as `api.engine.system.transportVehicleSystem.getLine2VehicleMap(…)`): Gets a map of lines to the vehicles using the line.
 - `getLineStopVehicles : function(lineEntity : Engine.Entity, stopIndex : number) : {Engine.Entity}`  (call as `api.engine.system.transportVehicleSystem.getLineStopVehicles(…)`): Gets the vehicle stopped at the stop of a line.
     - param `lineEntity`: the entity of the line
@@ -445,10 +448,10 @@ Manages the movement and behaviour of transport vehicles. This covers all vehicl
 - `checkLineStopForVehicleOverlength : function(lineEntity : Engine.Entity, stopIndex : number) : {StationTerminal : boolean}`  (call as `api.engine.system.transportVehicleSystem.checkLineStopForVehicleOverlength(…)`): Checks whether the specified stop has terminals that are too short for optimal loading.
     - param `lineEntity`: the entity of the line
     - param `stopIndex`: the index of the stop on the line
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:712`: `local stationTerminal2overlength = api.engine.system.transportVehicleSystem.checkLineStopForVehicleOverlength(`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:1399`: `local stationTerminal2overlength = api.engine.system.transportVehicleSystem.checkLineStopForVehicleOverlength(`
 - `getLineVehicles : function(lineEntity : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.transportVehicleSystem.getLineVehicles(…)`): Gets all vehicles using a given line.
     - param `lineEntity`: the entity of the line
-    - used 31x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:757`: `local lineVehicles = api.engine.system.transportVehicleSystem.getLineVehicles(lineEntity);`
+    - used 31x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:847`: `local lineVehicles = api.engine.system.transportVehicleSystem.getLineVehicles(lineEntity);`
 - `getNoPathVehicles : function() : {Engine.Entity}`  (call as `api.engine.system.transportVehicleSystem.getNoPathVehicles(…)`): Gets all vehicles that cannot find a path to their destination.
 - `getVehicleNames : function(carrier : Carrier) : {string}`  (call as `api.engine.system.transportVehicleSystem.getVehicleNames(…)`): Gets the vehicle names of all vehicles for the given carrier.
     - param `carrier`: the carrier for which the names should be fetched
@@ -460,7 +463,7 @@ currently waiting at a terminal.
     - param `state`: A state to filter the vehicles
 - `getVehiclesForMaintenanceStation : function(maintenanceStation : Engine.Entity) : {Engine.Entity}`  (call as `api.engine.system.transportVehicleSystem.getVehiclesForMaintenanceStation(…)`): Gets all vehicles that are maintained by the given maintenance station.
     - param `maintenanceStation`: the entity of the maintenance station
-    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:227`: `local poolUsage = #api.engine.system.transportVehicleSystem.getVehiclesForMaintenanceStation(entity)`
+    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:249`: `local poolUsage = #api.engine.system.transportVehicleSystem.getVehiclesForMaintenanceStation(entity)`
 - `isVehicleMaintainedByStation : function(vehicle : Engine.Entity, maintenanceStation : Engine.Entity) : boolean`  (call as `api.engine.system.transportVehicleSystem.isVehicleMaintainedByStation(…)`): Checks if the vehicle is maintained by the given maintenance station.
     - param `vehicle`: the entity of the vehicle
     - param `maintenanceStation`: the entity of the maintenance station
@@ -483,7 +486,7 @@ Manages the movement of land vehicles.
     - param `vehicleEntity`: the entity of the vehicle.
 - `isTrainWaitingForFreePath : function(trainEntity : Engine.Entity) : boolean`  (call as `api.engine.system.landVehicleMoveSystem.isTrainWaitingForFreePath(…)`): Checks if a train is waiting for a free path.
     - param `trainEntity`: the entity of the train.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2339`: `elseif api.engine.system.landVehicleMoveSystem.isTrainWaitingForFreePath(entityId) then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2308`: `elseif api.engine.system.landVehicleMoveSystem.isTrainWaitingForFreePath(entityId) then`
 - `forEach : function(Engine.Entity)`  (call as `api.engine.system.landVehicleMoveSystem.forEach(…)`): Loops over all trains.
 
 ## AircraftMoveSystem (record)
@@ -513,7 +516,7 @@ Grid Collision System.
 Single instance of the grid collision system.
 
 - `getCollisionDataAt : function(GridCollisionSystem, Vec2f) : number`  (call as `gridCollisionSystem:getCollisionDataAt(…) (method)`): Gets collision data at a given position (0 = no collision)
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:277`: `local baseWeight = (gics:getCollisionDataAt(api.type.Vec2f.new(position.x, position.y)) + 1) / #missingSupply`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:288`: `local baseWeight = (gics:getCollisionDataAt(api.type.Vec2f.new(position.x, position.y)) + 1) / #missingSupply`
 
 ## CatchmentAreaSystem (record)
 
@@ -529,11 +532,11 @@ Contains cached information about reachability of stations and destinations.
 - `getStation2edgesMap : function() : {Engine.Entity : {{EdgeId, integer}}}`  (call as `api.engine.system.catchmentAreaSystem.getStation2edgesMap(…)`): Obtains a map mapping stations to all reachable edges from that station (the actual catchment area of the station).
 - `getStation2stationsAndDistancesMap : function() : {Engine.Entity : {Engine.Entity : integer}}`  (call as `api.engine.system.catchmentAreaSystem.getStation2stationsAndDistancesMap(…)`): Obtains a map, mapping station to all reachable stations in the catchment area, and, additionally, the distance of the
 shortest path.
-    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:574`: `local reachableStations = api.engine.system.catchmentAreaSystem.getStation2stationsAndDistancesMap()[station]`
+    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:599`: `local reachableStations = api.engine.system.catchmentAreaSystem.getStation2stationsAndDistancesMap()[station]`
 - `getStationCatchables : function(stationEntity : Engine.Entity, cargo : boolean) : {Engine.Entity}`  (call as `api.engine.system.catchmentAreaSystem.getStationCatchables(…)`): Obtains a list of all catchables (entities holding a StockList or PersonCapacity component) for the station.
     - param `stationEntity`: the entity of the station
     - param `cargo`: wether to return cargo or passenger catchables
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:611`: `local catchables = api.engine.system.catchmentAreaSystem.getStationCatchables(stationEntity, true)`
+    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:618`: `local catchables = api.engine.system.catchmentAreaSystem.getStationCatchables(stationEntity, true)`
 
 ## TransportNetworkSystem (record)
 
@@ -548,7 +551,7 @@ Manages transport networks (and transport network edges and nodes).
 - `getIntersections : function(tnEntity : Engine.Entity) : {any}`  (call as `api.engine.system.transportNetworkSystem.getIntersections(…)`): Gets all intersections within a transport network (e.g. all intersections in a base node).
     - param `tnEntity`: the entity of the transport network
 - `getTpNetData : function() : TpNetData`  (call as `api.engine.system.transportNetworkSystem.getTpNetData(…)`): Gets a structure representing the graph of the transport network.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1453`: `local tpNetData = api.engine.system.transportNetworkSystem.getTpNetData()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1711`: `local tpNetData = api.engine.system.transportNetworkSystem.getTpNetData()`
 
 ## EmissionGridSystem (record)
 
@@ -569,7 +572,7 @@ Manages emission grid data.
 - `getEmissionGridEntity : function(noise : boolean) : Engine.Entity`  (call as `api.engine.system.emissionGridSystem.getEmissionGridEntity(…)`): Returns the EmissionGrid entity for the noise or pollution
     - param `noise`: Which type of emission: noise or pollution
     - returns: an entity with the EmissionGrid component
-    - used 1x in the base game, e.g. `dlcs/urbangames_deluxe_upgrade_pack/content/fun_elements/fun_elements/balloon.script.tl:68`: `local windEntity = api.engine.system.emissionGridSystem.getEmissionGridEntity(false)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/balloon_util.tl:69`: `local windEntity = api.engine.system.emissionGridSystem.getEmissionGridEntity(false)`
 
 ## RailRoadCrossingSystem (record)
 
@@ -758,7 +761,7 @@ Contains multiple grids holding diverse data
 - `getGridCollisionSystem : function(index : integer) : GridCollisionSystem`  (call as `api.engine.system.gridCollision.getGridCollisionSystem(…)`): Gets the grid collision system with the given index.
     - param `index`: the index of the system to get
 - `getPlayerInfrastructureCollisionSystem : function() : GridCollisionSystem`  (call as `api.engine.system.gridCollision.getPlayerInfrastructureCollisionSystem(…)`): Gets the grid collision system tracking player owned structures.
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:264`: `local gics = api.engine.system.gridCollision.getPlayerInfrastructureCollisionSystem()`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo_town/deliver_cargo_town.script.tl:275`: `local gics = api.engine.system.gridCollision.getPlayerInfrastructureCollisionSystem()`
 
 ## OctreeSystem (record)
 

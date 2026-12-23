@@ -30,7 +30,7 @@ Labels and ordering of journal entries.
 - `scaleWithInflation : function(number) : integer`  (call as `finances_util.scaleWithInflation(…)`): Scales an amount by a factor that grows linearly from 1 in 1900 to 4 in 2000 (the current game year) and rounds it up to 10 000.
     - param `#1`: Amount in game currency.
     - returns: Scaled amount.
-    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:120`: `local upfrontPayment = finances_util.scaleWithInflation(0.75 * math.random(20, 50) * 100000 * riskFactor * api.res.getBaseConfig().advancedOptions.subventionFin`
+    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/subventions/deliver_cargo/deliver_cargo.script.tl:126`: `local upfrontPayment = finances_util.scaleWithInflation(0.75 * math.random(20, 50) * 100000 * riskFactor * api.res.getBaseConfig().advancedOptions.subventionFin`
 - `getKeyGroupOrder : function({JournalEntry.Type, JournalEntry.Maintenance, JournalEntry.Construction}) : integer`  (call as `finances_util.getKeyGroupOrder(…)`): Returns the sort group of a journal key (1 vehicle running costs, 2 vehicle maintenance, 3 infrastructure, 4 income, 5 other).
     - param `#1`: `{type, maintenance, construction}`.
     - returns: Sort group.

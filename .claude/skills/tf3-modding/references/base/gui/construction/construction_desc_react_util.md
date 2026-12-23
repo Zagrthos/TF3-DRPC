@@ -42,16 +42,16 @@ cache may be nil. Is only required for getting the number available permits.
 - `getDefaultHudIconsConfig : function() : ConstructionActionHudIcons`  (call as `construction_desc_react_util.getDefaultHudIconsConfig(…)`): Default HUD icons (towns, with town borders).
     - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction_desc_hud_icons.script.tl:41`: `return construction_desc_react_util.getDefaultHudIconsConfig()`
 - `formatEffectPercentage : function(value : number) : string`  (call as `construction_desc_react_util.formatEffectPercentage(…)`): Formats an effect factor as a percentage change (factor minus 1, for example `1.2` as +20 %).
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1324`: `local percentageStr = construction_desc_react_util.formatEffectPercentage(effectModifier.value)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1325`: `local percentageStr = construction_desc_react_util.formatEffectPercentage(effectModifier.value)`
 - `vehicleEffectMoreIsBetter : function(effectType : string) : boolean`  (call as `construction_desc_react_util.vehicleEffectMoreIsBetter(…)`): Tells whether a higher value of a vehicle effect is an improvement.
     - returns: `true` for `topSpeed` and `comfort`, `false` for `noise` and `pollution`; logs an error and returns `true` for other types.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1325`: `local isPositive = effectModifier.value > 1 == construction_desc_react_util.vehicleEffectMoreIsBetter(effect)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1326`: `local isPositive = effectModifier.value > 1 == construction_desc_react_util.vehicleEffectMoreIsBetter(effect)`
 - `getVehicleEffectName : function(effect : string, carrier : string) : string`  (call as `construction_desc_react_util.getVehicleEffectName(…)`): Returns the translated label of a vehicle effect for a carrier, for example "Train Top Speed".
   In game: "Road Vehicle Top Speed", "Train Noise", "Ship Comfort" (German: „Strassenfahrzeug-Höchstgeschwindigkeit“, „Zug-Lärm“, „Schiff-Komfort“)
     - param `effect`: Effect type: `topSpeed`, `noise`, `pollution` or `comfort`.
     - param `carrier`: Carrier (`ROAD`, `RAIL`, `AIR`, `WATER`, `TRAM`); other values give the generic "Vehicle ..." label.
     - returns: The label, or `nil` for an unknown effect.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1381`: `text = construction_desc_react_util.getVehicleEffectName(row.effect, row.carrier),`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1382`: `text = construction_desc_react_util.getVehicleEffectName(row.effect, row.carrier),`
 
 ### ConstructionDescReactUtil.CargoAndAmount (record)
 

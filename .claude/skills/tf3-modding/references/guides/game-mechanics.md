@@ -20,7 +20,7 @@ The base game has 28 game scripts (`.gs.lua`), the deluxe DLC adds one. Folders 
 | `game_mechanics/fun_elements/` | `fireworks.gs.lua` | fireworks over towns (`startFireworkForTown`) |
 | `game_mechanics/fun_elements/` | `fun_elements.gs.lua` | blimps for marketing campaigns and UFOs every two to four years |
 | `game_mechanics/game_time/` | `game_time.gs.lua` | time of day and cloud cover (`SetMode`, `SkipPhase`) |
-| `game_mechanics/industries/` | `industries.gs.lua` | industry extensions and closures |
+| `game_mechanics/industries/` | `industries.gs.lua` | industry spawning, extensions and closures |
 | `game_mechanics/notifications/` | `notifications.gs.lua` | the list of [notifications](#notifications) |
 | `game_mechanics/notifications/` | `availability_notifications.gs.lua` | once a year, notifications about newly available vehicles and constructions |
 | `game_mechanics/subventions/` | `subventions.gs.lua` | [subsidies](#subsidies): spawning, progress, completion and failure |
@@ -148,7 +148,7 @@ end
 
 `scriptFile` names a table in the script file; the script ends with `return { deliver_visitors = ret }`. `icons` ([`SubventionIcons`](../base/game_mechanics/subventions/subvention.md) (symbol: `SubventionIcons`, see [symbol index](../index.tsv))) can also have `proposed`, `active`, `complete` and `failed`; the shipped files only set `fallback`.
 
-The table is a [`SubventionScript`](../base/game_mechanics/subventions/subvention.md) (symbol: `SubventionScript`, see [symbol index](../index.tsv)). The subsidies game script calls its functions by name:
+The table implements [`SubventionScript<T, P>`](../base/game_mechanics/subventions/subvention.md) (symbol: `SubventionScript`, see [symbol index](../index.tsv)). `T` is the subsidy state. `P` satisfies `INotificationParam` and describes the data for its notifications. The subsidies game script calls these functions:
 
 | Function | Called |
 |---|---|
@@ -158,7 +158,7 @@ The table is a [`SubventionScript`](../base/game_mechanics/subventions/subventio
 | `isComplete`, `onComplete`, `onFailure`, `onAccept`, `onUpdate`, `shouldDespawn`, `onDespawn` | while the subsidy is proposed or active |
 | `eventsToHandle`, `handleEvent` | for game events the type needs, for example arrivals |
 | `getNotificationParams`, `getNotificationData`, `getNotificationMissedData` | for the notifications about the subsidy |
-| `getCardData`, `getRelevantEntities`, `getRelevantEntityNames` | for the subsidy window |
+| `getCardData`, `getRelevantEntities` | for the subsidy window |
 
 The data a type returns follows `ISubvention.ISubventionData` ([`ISubvention`](../base/game_mechanics/subventions/subvention.md) (symbol: `ISubvention`, see [symbol index](../index.tsv))): `upfront`, `complete` and `failure` rewards or penalties (money, reputation, town experience), `toDeliver`, `delivered` and the durations.
 
@@ -171,6 +171,23 @@ api.cmd.sendCommand(api.cmd.makeScriptingSendEventCmd("", "Subvention", "subvent
 ```
 
 `name` is the resource (`"urbangames_campaign_mission_06::/subventions/deliver_visitors/deliver_visitors.res"`), `specific` the parameters for `spawnSpecific`; `expireDurationProposed = -1` means the offer does not expire. The parameter records of the base types are in [`specific_subvention`](../base/game_mechanics/subventions/specific_subvention.md). The event `Subvention`/`setPause` with `true` or `false` stops and resumes random spawning.
+
+### Which lines connect two towns?
+
+The passenger subsidy checks every direct line before it offers a new connection. [`getLinesConnectingTowns`](../base/game_mechanics/subventions/subvention_util.md) (symbol: `SubventionUtil.getLinesConnectingTowns`, see [symbol index](../index.tsv)) replaces `areTownsConnected` in the Teal definitions. It returns a list. Test its length because an empty Lua table is still truthy.
+
+```lua
+local lines = subvention_util.getLinesConnectingTowns(fromTown, toTown, true)
+if #lines == 0 then return end
+local passengerId = cargo_util.getPassengerCargoTypeId()
+for _, line in ipairs(lines) do
+    if cargo_util.hasLineVehicleWithCapacity(line, passengerId) then
+        return line
+    end
+end
+```
+
+The third argument checks whether passengers can board at stops in both towns. A line can pass that test before you assign a vehicle. The separate capacity check is why `deliver_passengers.script.tl` can still offer a subsidy when the line exists but has no vehicle that carries passengers.
 
 ## Company perks
 
@@ -245,6 +262,15 @@ The base game collects explorations and permit keys with `getAllOfType`, so a mo
 ## Economies
 
 An economy (`.eco.lua`) decides which industries and cargo types a game uses and how the map generator places industries. The base game has five in `base/content/economy/economy/`: `all`, `temperate`, `dry`, `tropic` and `subarctic`. Missions 02, 04, 06, 07 and 08 ship their own. A climate names its default economy in its `economy` field ([Climates](environment.md#climates)); the economy chosen for the game ends up in `baseConfig.economyId` (`base/content/base/base/mod.script.tl`). Scripts read it with `api.res.economyRep.get(api.res.economyRep.find(api.res.getBaseConfig().economyId))`.
+
+The `industries.gs.lua` game script also places industries after world generation. It reads
+[`IndustriesConfig`](../base/game_mechanics/industries/industries.md) (symbol: `IndustriesConfig`, see [symbol index](../index.tsv))
+from the `game_script_config` resource `industries_config.res.lua`. The shipped config tries periodic
+spawns every half year when `BaseConfig.economy.industryDevelopment.spawnIndustries` is enabled.
+It has a separate three-day interval for new cargo demand. The script calls
+[`IndustrySpawnUtil.getSpawnCandidates`](../base/game_mechanics/industries/industries.md) (symbol: `IndustrySpawnUtil.getSpawnCandidates`, see [symbol index](../index.tsv))
+to choose placement tags based on industry counts and demand. Its candidate list can include
+an `industryPlacementFallbacks` entry for a missing industry type when the fallback type is also absent.
 
 The end of `base/content/economy/economy/temperate.eco.lua`:
 

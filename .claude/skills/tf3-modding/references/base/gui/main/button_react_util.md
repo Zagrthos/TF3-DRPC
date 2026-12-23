@@ -42,7 +42,7 @@ Unless noted otherwise, the button is enabled, its content keeps focus traversal
     - param `value`: Current state of the toggle button (`nil` counts as `false`).
     - returns: The toggle button node.
     - notes: The underlying toggle button works with integers (`0`/`1`). This helper converts them: `value` is passed as `1` when `true`, otherwise `0`, and `onClick` receives `true` when the button's new value is `1`.
-    - used 3x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:3520`: `table.insert(actionListChildrenButtons, button_react_util.makeIconToggleButton(`
+    - used 3x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:3693`: `table.insert(actionListChildrenButtons, button_react_util.makeIconToggleButton(`
 - `makeIconButton : function(className : string, path : string, onClick : function(), tooltip : string, enabled? : boolean, tag? : string, disableFocusableRecursive? : boolean) : TreeNodeId`  (call as `button_react_util.makeIconButton(…)`): Builds a `builtin.Button` whose content is a `builtin.ImageView` scaled with `AutoFit`.
     - param `className`: Style class of the button.
     - param `path`: Image path of the icon, e.g. `"::/gui/main/icons/..."`.
@@ -52,7 +52,7 @@ Unless noted otherwise, the button is enabled, its content keeps focus traversal
     - param `tag`: Value for the button's `meta.tag`.
     - param `disableFocusableRecursive`: Passed to the button's `meta.disableFocusableRecursive` (default `false`).
     - returns: The button node.
-    - used 13x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1729`: `button_react_util.makeIconButton(`
+    - used 14x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1730`: `button_react_util.makeIconButton(`
 - `makeIconTextButton : function(className : string, path : string, text : string, onClick : function(), tooltip : string, enabled? : boolean, tag? : string, textClass? : string, disableFocusableRecursive? : boolean) : TreeNodeId`  (call as `button_react_util.makeIconTextButton(…)`): Builds a `builtin.Button` with an icon followed by a text in a horizontal box.
     - param `className`: Style class of the button.
     - param `path`: Image path of the icon.

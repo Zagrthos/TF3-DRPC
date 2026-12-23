@@ -49,6 +49,6 @@ Difficulty helpers returned by `ug_require "/base/difficulty_util.tl"`.
     - param `modParam`: Setting name, e.g. `"advancedOptions.landmarkResources"` or `"locations.towns.frequency"`.
     - param `level`: 1-based index into the setting's value table.
     - returns: The factor; `1.0` (with a warning in the log) if the setting is unknown or the level is out of range.
-    - used 21x in the base game, e.g. `base/content/base/base/mod.script.tl:195`: `baseConfig.locations.industry.industryDensity * difficulty_util.getScale("locations.industry.targetIndustryDensity", modParams["locations.industry.targetIndustr`
+    - used 21x in the base game, e.g. `base/content/base/base/mod.script.tl:210`: `baseConfig.locations.industry.industryDensity * difficulty_util.getScale("locations.industry.targetIndustryDensity", modParams["locations.industry.targetIndustr`
 - `getAllValues : function(modParam : string) : {number}`  (call as `difficulty_util.getAllValues(…)`): All factors of a setting, indexed by level; `{1.0}` if the setting is unknown.
-    - used 6x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:934`: `values = difficulty_util.getAllValues("townConfig.sensitivityUrbanCare"),`
+    - used 6x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:937`: `values = difficulty_util.getAllValues("townConfig.sensitivityUrbanCare"),`

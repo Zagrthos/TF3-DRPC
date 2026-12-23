@@ -120,9 +120,7 @@ gameCtx.toolStack:get():getApi().push(FinanceTool, nil, toolParam)
 - `rendererComponent : ReactRefWrapApiT<Builtin.RendererComponentParam, Builtin.RenderComponentAPI>`: Reference to the main 3D view (`builtin.RendererComponent`). Used, for example, as the target of `react.fireEvent(gameCtx.rendererComponent, "selectEntity", ...)`.
 - `windowContainer : ReactRefWrapApiT<Builtin.WindowContainerDelegateParam, Builtin.WindowAPI>`: Reference to the in-game window container. `gameCtx.windowContainer:get():getApi()` returns the `Builtin.WindowAPI` used to add and remove windows.
 - `toolStack : ReactRefWrapApiT<Builtin.ToolStackParam, Builtin.ToolStackAPI>`: Reference to the in-game tool stack. `gameCtx.toolStack:get():getApi()` returns the `Builtin.ToolStackAPI` used to push and pop tools.
-- `accessNotificationCacheFn : function(Engine.Entity) : {Notification}`: Returns the persisting notifications attached to an entity, from a cache that is refreshed every frame.
-    - param `#1`: Entity id.
-    - returns: List of notifications of the entity (each with `notificationId` set); empty if there are none.
+- `notificationCache : GameContext.NotificationCache`: Use the lookup function for complete notifications or the reference for their IDs.
 - `metroMode : ReactStateT<boolean>`: Shared "metro mode" state, initially `false`. The line view shows only vehicle HUD icons while it is `true` and the camera is more than 500 m above the terrain.
 - `preferredLayerConfig : ReactRefT<LayerConfig>`: Layer configuration last requested through the `preferredLayerConfig` React event (`nil` when cleared).
 - `dialogueOverlayRef : ReactRefWrapApi0<DialogueOverlayApi>`: Reference to the mission dialogue overlay; `getApi()` returns a `DialogueOverlayApi`.
@@ -136,6 +134,7 @@ gameCtx.toolStack:get():getApi().push(FinanceTool, nil, toolParam)
     end
     ```
 
+- `refCompanyRank : ReactRefT<integer>`: Read the current company rank with `gameCtx.refCompanyRank:get()`.
 - `focusGameBar : function()`: Moves keyboard/gamepad focus to the game bar.
 
 ### GameContext.Filters (record)
@@ -204,6 +203,17 @@ record Line
 Protection settings for a line.
 
 - `stationGroups : {Engine.Entity : boolean}`: Station groups whose stops on the line are protected (set to `true`).
+
+### GameContext.NotificationCache (record)
+
+```teal
+record NotificationCache
+```
+
+Groups the notification lookup function with the index of persistent notification IDs.
+
+- `accessNotificationCacheFn : function(Engine.Entity) : {Notification}`: Call `gameCtx.notificationCache.accessNotificationCacheFn(entity)` to get the persistent notifications for an entity. The result is an empty list if there are none.
+- `persistingEntity2NotificationRef : ReactRefT<{Engine.Entity : {integer}}>`: Maps each entity to its persistent notification IDs. The game updates the reference on each simulation step.
 
 ## GameSpeedApi (record)
 

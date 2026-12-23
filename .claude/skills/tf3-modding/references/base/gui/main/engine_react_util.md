@@ -30,7 +30,7 @@ before the command has been applied. The default comparison is `table_util.deepE
 - `useStepStateMulti : function<StateTypeT, CommandDataT is ICommandData>(getFromEngine : (function(old? : StateTypeT) : StateTypeT), makeCommands? : (function(StateTypeT) : {{Command<CommandDataT>, function(cmdData : CommandDataT, success : boolean, affectedEntities : {{Engine.Entity, Engine.Revision}})}}), stateEqualsFn? : (function(StateTypeT, StateTypeT) : boolean), onChange? : function(now : StateTypeT, old : StateTypeT, commit : boolean), once? : boolean) : (ReactStateT<StateTypeT>, function(type : StateTypeT, cmd? : Command<CommandDataT>, callback? : function(cmdData : CommandDataT, success : boolean, affectedEntites : {{Engine.Entity, Engine.Revision}})))`  (call as `engine_react_util.useStepStateMulti(…)`): react state, commit fn
 
 Like `useStepState`, but `makeCommands` returns a list of `{command, callback}` pairs that are all sent on commit.
-    - used 3x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:621`: `local state, commit = engine_react_util.useStepStateMulti(makeState, makeCommands)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:622`: `local state, commit = engine_react_util.useStepStateMulti(makeState, makeCommands)`
 - `useStepState : function<StateTypeT, CommandDataT is ICommandData>(getFromEngine : (function(old? : StateTypeT) : StateTypeT), makeCommand? : (function(StateTypeT) : Command<CommandDataT>, (function(CommandDataT, boolean, {{Engine.Entity, Engine.Revision}}))), stateEqualsFn? : (function(typeA : StateTypeT, typeB : StateTypeT) : boolean), onChange? : function(now : StateTypeT, old : StateTypeT, commit : boolean), once? : boolean) : (ReactStateT<StateTypeT>, function(type : StateTypeT, cmd? : Command<CommandDataT>, callback? : function(cmdData : CommandDataT, success : boolean, affectedEntites : {{Engine.Entity, Engine.Revision}})))`  (call as `engine_react_util.useStepState(…)`): react state, commit fn
 
 Creates a React state that is re-read from the engine every step and can be committed back with a command.
@@ -40,7 +40,7 @@ Creates a React state that is re-read from the engine every step and can be comm
     - param `onChange`: Optional; called before the state changes, with `commit = true` when the change comes from the commit function.
     - param `once`: Optional; when `true`, the commit function only works while no command has been sent yet (avoids double clicks).
     - returns: The React state and the commit function `commit(newState, cmd?, callback?)`.
-    - used 313x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:679`: `local companyState = engine_react_util.useStepState(makeCompanyState)`
+    - used 315x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:679`: `local companyState = engine_react_util.useStepState(makeCompanyState)`
 - `useStepStateTimer : function<StateTypeT>(getFromEngine : (function(old? : StateTypeT) : StateTypeT), interval? : number, stateEqualsFn? : (function(typeA : StateTypeT, typeB : StateTypeT) : boolean)) : ReactStateT<StateTypeT>`  (call as `engine_react_util.useStepStateTimer(…)`): react state
 
 Creates a read-only React state that is re-read from the engine at a fixed interval instead of every step.
@@ -48,7 +48,7 @@ Creates a read-only React state that is re-read from the engine at a fixed inter
     - param `interval`: Optional interval between reads, in seconds; defaults to 0.5.
     - param `stateEqualsFn`: Optional comparison of old and new value; defaults to `table_util.deepEquals`.
     - returns: The React state.
-    - used 124x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_notification_greenify.script.tl:15`: `local state = engine_react_util.useStepStateTimer(makeState)`
+    - used 129x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company_notification_greenify.script.tl:15`: `local state = engine_react_util.useStepStateTimer(makeState)`
 - `useStepStateTimerWithCommit : function<StateTypeT, CommandDataT is ICommandData>(getFromEngine : (function(old? : StateTypeT) : StateTypeT), interval? : number, makeCommand? : (function(StateTypeT) : Command<CommandDataT>, (function(CommandDataT, boolean, {{Engine.Entity, Engine.Revision}}))), stateEqualsFn? : (function(typeA : StateTypeT, typeB : StateTypeT) : boolean), onChange? : function(now : StateTypeT, old : StateTypeT, commit : boolean), once? : boolean) : (ReactStateT<StateTypeT>, function(type : StateTypeT, cmd? : Command<CommandDataT>, callback? : function(cmdData : CommandDataT, success : boolean, affectedEntites : {{Engine.Entity, Engine.Revision}})))`  (call as `engine_react_util.useStepStateTimerWithCommit(…)`): react state, commit fn
 
 Like `useStepStateTimer` (re-read at an interval, default 0.5 seconds), but also returns a commit function as in `useStepState`.

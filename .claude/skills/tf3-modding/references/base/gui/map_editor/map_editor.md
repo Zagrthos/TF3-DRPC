@@ -16,7 +16,7 @@ The map editor tools.
 - `MapEditorTool : ReactToolDefinition<MapEditor.MapEditorToolParams>`: Tool that shows one of the map editor windows, selected by `variant`. The windows are created beforehand by `prepareWindows` and only shown and hidden.
     - used 3x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:41`: `getToolStackApi(gameCtx).pop(map_editor.MapEditorTool, nil)`
 - `prepareWindows : function(gameCtx : GameContext, MapEditor.MapEditorConfig)`  (call as `map_editor.prepareWindows(…)`): for performance reasons, the windows are created initially and reused later
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:366`: `map_editor.prepareWindows(gameCtx, toolParam)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:412`: `map_editor.prepareWindows(gameCtx, toolParam)`
 
 ### MapEditor.MapEditorToolVariant (enum)
 

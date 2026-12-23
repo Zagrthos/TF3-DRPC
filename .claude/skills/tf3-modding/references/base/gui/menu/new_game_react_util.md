@@ -71,7 +71,7 @@ Helpers for building the new game / new map settings pages.
     - used 3x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:254`: `setSeed(new_game_react_util.calculateSeedString(10))`
 - `getFilterTags : function() : {string}`  (call as `new_game_react_util.getFilterTags(…)`): Returns the tags used to select script parameter variants for the current platform.
     - returns: The tags of `getPlatformFilterTags`, plus `"experimentalMapFeatures"` if that app config option is enabled.
-    - used 2x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2112`: `local filterTags = new_game_react_util.getFilterTags()`
+    - used 2x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:2116`: `local filterTags = new_game_react_util.getFilterTags()`
 - `getPlatformFilterTags : function() : {string}`  (call as `new_game_react_util.getPlatformFilterTags(…)`): Returns the platform tag for script parameter variants.
     - returns: `{"console"}` on consoles, `{"desktop"}` on desktop.
 - `findConfigDictIndex : function<K, V>(dict : {{K, V}}, key : K) : integer`  (call as `new_game_react_util.findConfigDictIndex(…)`): Finds the position of a key in a config dictionary (a list of `{key, value}` pairs).

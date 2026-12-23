@@ -203,8 +203,7 @@ record TownLevelWidgetState
 Data of the town level widget.
 
 - `experience : integer`: Experience of the town.
-- `growthFactor : number`: Growth factor from `TownCargoUtil.getGrowthFactor`.
-- `growthLevel : RatingLevel`: Growth level from `TownUtil.getGrowthLevelMult`.
+- `growthLevel : RatingLevel`: Growth level from `TownUtil.getGrowthLevel`.
 
 ### TownUtilParallel.TownCapacityUsage (record)
 

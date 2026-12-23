@@ -17,10 +17,10 @@ Plugins and widgets of the line window.
     - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/line/line.tl:132`: `local pluginWidgets = gui_react_util.usePlugins(line_eow.LineEowExtensionPoint, {lastRef = lastInScrollAreaRef}, extensionParams)`
 - `LineFrequency : Recipe<Engine.Entity>`: Stopwatch icon with the line frequency (`line_util.calculateFrequencySeconds`, "--" when 0); the parameter is the line entity.
   In game: "Frequency: {count}" (German: „Takt: {count}“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:980`: `lineEntity and line_eow.LineFrequency(lineEntity or -1) or nil,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:988`: `lineEntity and line_eow.LineFrequency(lineEntity or -1) or nil,`
 - `LineRate : Recipe<Engine.Entity>`: Cargo icon with the line rate (`api.engine.util.line.calcLineStationThroughput`); the parameter is the line entity.
   In game: "Rate: {count}" (German: „Rate: {count}“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:979`: `lineEntity and line_eow.LineRate(lineEntity or -1) or nil,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:987`: `lineEntity and line_eow.LineRate(lineEntity or -1) or nil,`
 - `NotificationPlugin : Recipe<LineWidgetPluginParams>`: Notification cards of the line; registered with order 0.
 - `LineColorPickerPlugin : Recipe<LineWidgetPluginParams>`: Colour picker of the line; registered with order 10.
 - `LineBasicsPlugin : Recipe<LineWidgetPluginParams>`: "Basics" card with the line's carriage information and a card with the summed noise and pollution of all its vehicles; registered with order 20.

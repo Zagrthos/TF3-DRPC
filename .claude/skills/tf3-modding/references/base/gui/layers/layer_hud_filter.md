@@ -20,4 +20,4 @@ per carrier, plus `showCosts`, `showIncome`, `showEventIcons`, `showCargoFlow`).
 
 - `Layer : Recipe<LayersButtonRidge.LayerContentParam>`: Recipe of the window content with toggles for stations, industries, warehouses, towns, landmarks and each vehicle carrier.
   In game: "Buildings", "Vehicles", "Miscellaneous" (German: „Gebäude“, „Fahrzeuge“, „Verschiedenes“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layers_button_ridge.tl:481`: `content = layer_hud_filter.Layer,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layers_button_ridge.tl:483`: `content = layer_hud_filter.Layer,`

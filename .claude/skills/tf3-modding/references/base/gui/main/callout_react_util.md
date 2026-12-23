@@ -32,7 +32,7 @@ Recipes for toggle buttons that open callouts, and a default callout frame.
     }
     ```
 
-    - used 8x in the base game, e.g. `base/content/gui/gui/main/collapsible_checkbox_list.tl:198`: `local button = callout_react_util.ToggleCalloutButton{`
+    - used 4x in the base game, e.g. `base/content/gui/gui/main/collapsible_checkbox_list.tl:207`: `local button = callout_react_util.ToggleCalloutButton{`
 - `DefaultCalloutWrapper : Recipe<DefaultCalloutWrapperParamsT<IRecipeParamWithMeta>>`: Draws the content of `recipe` in a box with style class `callout-content` and a downward arrow below it.
     - notes: Use it as the `recipe` of `CalloutApi.open` when the callout sits above its node. The arrow is the image `::/gui/builtin/window/icons/callout_down.tga` with style class `callout-arrow`.
 
@@ -51,7 +51,7 @@ Recipes for toggle buttons that open callouts, and a default callout frame.
     } as CalloutApi.CalloutParamsT<IRecipeParamWithMeta>)
     ```
 
-    - used 3x in the base game, e.g. `base/content/gui/gui/main/tile_list_react_util.tl:59`: `recipe = callout_react_util.DefaultCalloutWrapper,`
+    - used 5x in the base game, e.g. `base/content/gui/gui/main/tile_list_react_util.tl:105`: `recipe = callout_react_util.DefaultCalloutWrapper,`
 
 ### CalloutReactUtil.ToggleCalloutButtonParamsT (record)
 
@@ -102,3 +102,5 @@ Parameters of the `DefaultCalloutWrapper` recipe.
 
 - `recipe : Recipe<R>`: Recipe that builds the content inside the callout frame.
 - `recipeParam : R`: Parameters passed to `recipe`.
+- `arrowSlotClass : string`: nil: arrow centered below the callout. Otherwise the arrow is centered within a slot with this css class
+- `below : boolean`: true to indicate that the callout is placed below its parent (default: false)

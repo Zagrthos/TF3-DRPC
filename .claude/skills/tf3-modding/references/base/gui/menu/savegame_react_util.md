@@ -15,7 +15,7 @@ Savegame helpers and recipes for the main menu and pause menu pages.
 
 - `makeModIdList : function({string}) : {Mod.ModId}`  (call as `savegame_react_util.makeModIdList(…)`): Converts mod names to mod ids.
     - returns: A `Mod.ModId` per name.
-    - used 4x in the base game, e.g. `base/content/gui/gui/menu/new_game_or_map_settings_page.tl:603`: `local modIdList = savegame_react_util.makeModIdList(activeModsState:old())`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/new_game_or_map_settings_page.tl:624`: `local modIdList = savegame_react_util.makeModIdList(activeModsState:old())`
 - `makeModStringList : function({Mod.ModId}) : {string}`  (call as `savegame_react_util.makeModStringList(…)`): Converts mod ids to mod names.
     - returns: The `name` of each mod id.
 - `groupSaves : function(savegames : {SaveGameInfo}, filter : string, prefix : string, sortMode? : SavegameFiltersParam.SortMode, ascending? : boolean, saveTypeFilter? : SaveGameType) : {SaveGroup}`  (call as `savegame_react_util.groupSaves(…)`): Groups savegames by their group name and sorts the groups.
@@ -26,32 +26,32 @@ Savegame helpers and recipes for the main menu and pause menu pages.
     - param `ascending`: Order of the sort.
     - param `saveTypeFilter`: If set, only saves of this type are included.
     - returns: The groups. Within a group the saves are sorted newest first; `mostRecent` is the newest manual save, or the newest save if there is no manual one.
-    - used 5x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:34`: `return savegame_react_util.groupSaves(app.findAllSavegames(saveGameNamespace), filterText, "!", sortMode, ascending)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:40`: `return savegame_react_util.groupSaves(savegames, filterText, "!", sortMode, ascending)`
 - `getSaveGroupAndType : function(saveName : string) : string, SaveGameType, string, string`  (call as `savegame_react_util.getSaveGroupAndType(…)`): group, type, ingame date, file timestamp
 
 Parses a savegame name with `app.parseSavegameName`.
     - returns: Group name, save type, in-game date and file timestamp.
-    - used 3x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:411`: `local continueTitle = continueState:old().lastSaveGameId and savegame_react_util.getSaveGroupAndType(continueState:old().lastSaveGameId.saveGameName) or ""`
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:417`: `local continueTitle = continueState:old().lastSaveGameId and savegame_react_util.getSaveGroupAndType(continueState:old().lastSaveGameId.saveGameName) or ""`
 - `checkForError : function(savegameData : SaveGameData) : {ErrorType}, string`  (call as `savegame_react_util.checkForError(…)`): Checks whether a savegame can be loaded.
-  In game: "Required mods or DLCs are missing.", "Map size or map format is not supported.", "The savegame could not be loaded." (German: „Erforderliche Mods oder DLCs fehlen.“, „Die Kartengrösse bzw. das Kartenformat wird nicht unterstützt.“, „Der Spielstand konnte nicht geladen werden.“)
+  In game: "Required DLCs are missing.", "Map size or map format is not supported.", "The savegame could not be loaded." (German: „Erforderliche DLCs fehlen.“, „Die Kartengrösse bzw. das Kartenformat wird nicht unterstützt.“, „Der Spielstand konnte nicht geladen werden.“)
     - param `savegameData`: Savegame data from `app.getSavegameInfo`.
     - returns: The list of errors (empty if none) and a translated error text.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:368`: `errorTypes, errorMsg = savegame_react_util.checkForError(dataContinueState:old())`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:374`: `errorTypes, errorMsg = savegame_react_util.checkForError(dataContinueState:old())`
 - `SavegameCard : Recipe<SavegameCardParams>`: Tile showing a savegame group with its screenshot, save date and info icons, and a load button unless `save` is set.
-  In game: "Load Game", "Date Saved", "Required mods or DLCs are missing." (German: „Spiel laden“, „Speicherdatum“, „Erforderliche Mods oder DLCs fehlen.“)
+  In game: "Load Game", "Date Saved", "Required DLCs are missing." (German: „Spiel laden“, „Speicherdatum“, „Erforderliche DLCs fehlen.“)
     - notes: The savegame information is loaded asynchronously; a loading or error image is shown meanwhile.
-    - used 4x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:143`: `table.insert(elements, savegame_react_util.SavegameCard(react.ref(focusedCardRef), params))`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:230`: `table.insert(elements, savegame_react_util.SavegameCard(react.ref(focusedCardRef), params))`
 - `SavegameFilters : Recipe<SavegameFiltersParam>`: Filter text field and sort mode combo box for savegame lists.
   In game: "Filter Savegames...", "Name", "Date" (German: „Spielstände filtern ...“, „Name“, „Datum“)
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:161`: `table.insert(headerChildren, savegame_react_util.SavegameFilters{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:248`: `table.insert(headerChildren, savegame_react_util.SavegameFilters{`
 - `SavegameSelectCard : Recipe<SavegameCardSelectParams>`: Detail view of a savegame group on the load page, with the saves of the group, their details, load, share and delete buttons and tabs for gameplay settings and mods.
   In game: "Load Game", "Delete Savegame", "The savegame will be lost permanently." (German: „Spiel laden“, „Spielstand löschen“, „Der Spielstand geht dauerhaft verloren.“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:95`: `savegame_react_util.SavegameSelectCard(react.ref(detailPageRef), {`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:179`: `savegame_react_util.SavegameSelectCard(react.ref(detailPageRef), {`
 - `SavegameStorageBar : Recipe0`: Progress bar showing the used and total savegame storage space in MB.
   In game: "Game Storage" (German: „Spielspeicher“)
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:209`: `table.insert(bodyChildren, savegame_react_util.SavegameStorageBar())`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:296`: `table.insert(bodyChildren, savegame_react_util.SavegameStorageBar())`
 - `LoadPreview : Recipe<LoadPreviewParam>`: Image of a savegame (from `app.getSavegameImage`, or the screenshot in the savegame data), or a loading or error image.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/new_game_or_map_settings_page.tl:861`: `childrenRight[#childrenRight + 1] = savegame_react_util.LoadPreview{`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/new_game_or_map_settings_page.tl:882`: `childrenRight[#childrenRight + 1] = savegame_react_util.LoadPreview{`
 - `ScrollableAchievementsList : Recipe<ScrollableAchievementsListParams>`: Scrollable list of all achievements with their unlocked state and progress.
   In game: "Done" (German: „Fertig“)
     - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:918`: `savegame_react_util.ScrollableAchievementsList{},`
@@ -59,6 +59,8 @@ Parses a savegame name with `app.parseSavegameName`.
     - param `campaign`: Resource name of the campaign.
     - returns: The campaign info, or `nil` if the campaign is not found.
     - used 3x in the base game, e.g. `base/content/gui/gui/menu/campaign_page.tl:171`: `local campaignInfo = savegame_react_util.getCampaignInfoSorted(campaign)`
+- `makeAchievementEarnableComp : function(achievementsAreForceEnabledDueToMods : boolean, achievementsEarnabledDueToMods : boolean, achievementsEarnabledInSavegame : boolean, currentUserId : string, initialUserId : string) : TreeNodeId`  (call as `savegame_react_util.makeAchievementEarnableComp(…)`)
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/new_game_or_map_settings_page.tl:912`: `noAchievementsComp = savegame_react_util.makeAchievementEarnableComp(achievementsAreForceEnabledDueToMods, achievementsEarnabledDueToMods, achievementsEarnabled`
 
 ### SavegameReactUtil.SavegameCardParams (record)
 
@@ -132,6 +134,7 @@ Parameters of `SavegameSelectCard`.
 
 - `selectedSavegame : SelectedSavegame`: Initially selected savegame.
 - `saveNameSpace : string`: Namespace of the savegames.
+- `initialTab : NewOrLoadPage`
 - `map : boolean`: Whether the save is loaded in the map editor.
 - `inPauseMenu : boolean`: Whether the card is shown in the pause menu; passed on to the mod selector page.
 - `commonParams : CommonMenuParams`: Common parameters of the menu page.

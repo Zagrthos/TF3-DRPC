@@ -73,7 +73,7 @@ runs the checks in this order: `checkBuilderId`, `checkSignal`, `checkSignalLoca
 - `makeCheckSignal : function(failureResult : MissionInterface.ProposalHandlerResult) : function<TaskContext>(event : BuildConstructionUtil.HandleProposalEventParams<TaskContext>) : MissionInterface.ProposalHandlerResult | boolean`  (call as `build_construction_util.makeCheckSignal(…)`): Returns `checkSignal` bound to a failure result.
     - param `failureResult`: Result otherwise.
     - returns: Check function.
-    - used 1x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:216`: `checkSignal = build_construction_util.makeCheckSignal({ error = _("Not a signal!") }),`
+    - used 1x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:217`: `checkSignal = build_construction_util.makeCheckSignal({ error = _("Not a signal!") }),`
 - `checkSignalLocation : function<TaskContext>(event : BuildConstructionUtil.HandleProposalEventParams, baseEdgeEntities : {Engine.Entity}, failureResult : MissionInterface.ProposalHandlerResult) : MissionInterface.ProposalHandlerResult | boolean`  (call as `build_construction_util.checkSignalLocation(…)`): Passes a proposal that adds one signal on one of the given edges.
     - param `event`: Proposal event.
     - param `baseEdgeEntities`: Allowed edges.
@@ -83,7 +83,7 @@ runs the checks in this order: `checkBuilderId`, `checkSignal`, `checkSignalLoca
     - param `baseEdgeEntities`: Allowed edges.
     - param `failureResult`: Result otherwise.
     - returns: Check function.
-    - used 1x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:217`: `checkSignalLocation = build_construction_util.makeCheckSignalLocation(edges, { error = _("MISSION_PROPOSAL_FEEDBACK_NOT_IN_OUTLINED_AREA") }),`
+    - used 1x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:218`: `checkSignalLocation = build_construction_util.makeCheckSignalLocation(edges, { error = _("MISSION_PROPOSAL_FEEDBACK_NOT_IN_OUTLINED_AREA") }),`
 - `checkSignalDirection : function<TaskContext>(event : BuildConstructionUtil.HandleProposalEventParams, baseEdgeEntitiesAndLeft : {Engine.Entity : boolean}, failureResult : MissionInterface.ProposalHandlerResult) : MissionInterface.ProposalHandlerResult | boolean`  (call as `build_construction_util.checkSignalDirection(…)`): Passes a proposal that adds one signal on one of the given edges, on the required side.
     - param `event`: Proposal event.
     - param `baseEdgeEntitiesAndLeft`: Allowed edge -> required `left` flag of the signal.
@@ -93,7 +93,7 @@ runs the checks in this order: `checkBuilderId`, `checkSignal`, `checkSignalLoca
     - param `baseEdgeEntitiesAndLeft`: Allowed edge -> required `left` flag.
     - param `failureResult`: Result otherwise.
     - returns: Check function.
-    - used 1x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:218`: `checkSignalDirection = build_construction_util.makeCheckSignalDirection(edgesAndLeft, { error = _("Signal direction is wrong!") }),`
+    - used 1x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:219`: `checkSignalDirection = build_construction_util.makeCheckSignalDirection(edgesAndLeft, { error = _("Signal direction is wrong!") }),`
 - `checkStop : function<TaskContext>(event : BuildConstructionUtil.HandleProposalEventParams, failureResult : MissionInterface.ProposalHandlerResult) : MissionInterface.ProposalHandlerResult | boolean`  (call as `build_construction_util.checkStop(…)`): Passes a proposal that replaces one segment and adds one or two street stops.
     - param `event`: Proposal event.
     - param `failureResult`: Result otherwise.
@@ -127,7 +127,9 @@ runs the checks in this order: `checkBuilderId`, `checkSignal`, `checkSignalLoca
     - param `failureResult`: Result otherwise.
     - param `customCheck`: Extra test of the proposed construction.
     - returns: Check function.
-    - used 8x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:444`: `checkConstruction = build_construction_util.makeCheckConstruction("::/landmarks/hq/headquarter.con", nil, { error = _("Pick the Headquarters!") }),`
+    - used 7x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:444`: `checkConstruction = build_construction_util.makeCheckConstruction("::/landmarks/hq/headquarter.con", nil, { error = _("Pick the Headquarters!") }),`
+- `makeCheckConstructions : function(conFileNames : {string}, hasCargoPlatform : boolean, failureResult : MissionInterface.ProposalHandlerResult, customCheck? : function(Proposal.ConstructionEntity) : boolean) : function<TaskContext>(event : BuildConstructionUtil.HandleProposalEventParams<TaskContext>) : MissionInterface.ProposalHandlerResult | boolean`  (call as `build_construction_util.makeCheckConstructions(…)`)
+    - used 1x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:851`: `checkConstruction = build_construction_util.makeCheckConstructions(`
 
 { error = _("MISSION_PROPOSAL_FEEDBACK_NOT_CONNECTED_TO_CROSSING") }
 - `checkSnapping : function<TaskContext>(event : BuildConstructionUtil.HandleProposalEventParams, snapAnyOf : {Engine.Entity}, failureResult : MissionInterface.ProposalHandlerResult) : MissionInterface.ProposalHandlerResult | boolean`  (call as `build_construction_util.checkSnapping(…)`): Passes a proposal whose new segments use one of the given existing nodes, or any existing node when the list is empty.
@@ -139,7 +141,7 @@ runs the checks in this order: `checkBuilderId`, `checkSignal`, `checkSignalLoca
     - param `snapAnyOf`: Nodes of which one must be used; empty or `nil` accepts any existing node.
     - param `failureResult`: Result otherwise.
     - returns: Check function.
-    - used 4x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:852`: `checkSnapping = build_construction_util.makeCheckSnapping({}, { error = _("MISSION_PROPOSAL_FEEDBACK_NOT_CONNECTED_TO_STREET") }),`
+    - used 4x in the base game, e.g. `base/content/mission/mission/tutorial/tutorial_story.tl:859`: `checkSnapping = build_construction_util.makeCheckSnapping({}, { error = _("MISSION_PROPOSAL_FEEDBACK_NOT_CONNECTED_TO_STREET") }),`
 
 { error = _("MISSION_PROPOSAL_FEEDBACK_NOT_IN_OUTLINED_AREA") }
 - `checkLocation : function<TaskContext>(event : BuildConstructionUtil.HandleProposalEventParams, targetPosX : number, targetPosY : number, targetMaxDist : number, failureResult : MissionInterface.ProposalHandlerResult) : MissionInterface.ProposalHandlerResult | boolean`  (call as `build_construction_util.checkLocation(…)`): Passes a proposal whose first new construction is within `targetMaxDist` metres of the target position.
@@ -172,7 +174,7 @@ runs the checks in this order: `checkBuilderId`, `checkSignal`, `checkSignalLoca
     - param `failureResult`: Result for changes inside the areas.
     - param `allowStreetTerminalBuilder`: Also allows the street-stop tool.
     - returns: Check function.
-    - used 2x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:371`: `checkRestrictedArea = build_construction_util.makeRestrictedArea(params.restrictedAreaPolygons, { error = _("MISSION_PROPOSAL_FEEDBACK_RESTRICTED_AREA") }, true`
+    - used 2x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:372`: `checkRestrictedArea = build_construction_util.makeRestrictedArea(params.restrictedAreaPolygons, { error = _("MISSION_PROPOSAL_FEEDBACK_RESTRICTED_AREA") }, true`
 - `handleConstructionProposal : function<TaskContext>(event : BuildConstructionUtil.HandleProposalEventParams<TaskContext>, config : HandleProposalEventConfig<TaskContext>, taskApi : MissionInterface.DeferredTaskApi, isWhitelist : boolean) : MissionInterface.ProposalHandlerResult`  (call as `build_construction_util.handleConstructionProposal(…)`): this is the 'master' function for 'builder.proposalCreate'
     - used 1x in the base game, e.g. `base/content/mission/mission/tasks/build_construction/build_construction.tl:42`: `return build_construction_util.handleConstructionProposal(event, config as BuildConstructionUtil.HandleProposalEventConfig<TaskContext>, taskApi, proposalHandle`
 

@@ -18,9 +18,9 @@ The "Pollution" layer, which shows pollution emission, the averaged pollution ma
     - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/pollution_cleanup_facility_layer.script.tl:5`: `return layerPollution.getConfig()`
 - `Legend : Recipe0`: Recipe of the layer legend.
   In game: "Pollution Emission", "Pollution Absorbtion", "Affected Region" (German: „Verschmutzungsemission“, „Verschmutzungsabsorption“, „Betroffene Region“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:1007`: `legendRecipe = layer_pollution.Legend`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:1008`: `legendRecipe = layer_pollution.Legend`
 - `Layer : Recipe<LayersButtonRidge.LayerContentParam>`: Recipe of the layer window content.
-    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layers_button_ridge.tl:469`: `content = layer_pollution.Layer,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layers_button_ridge.tl:471`: `content = layer_pollution.Layer,`
 - `getHudIconPreFilter : function() : {Engine.ComponentType}`  (call as `layer_pollution.getHudIconPreFilter(…)`): Component types that get HUD icons in this layer.
     - returns: `TRANSPORT_VEHICLE` and `TOWN`.
     - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_hud.tl:615`: `filter = layer_pollution.getHudIconPreFilter()`

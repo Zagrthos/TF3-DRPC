@@ -89,9 +89,9 @@ missions and subsidies) and `closeAllWindows`. To open the window of an entity f
 unpinned windows are closed first.
 
 - `ViewManager : Recipe<ViewManagerParam>`: Recipe that opens and closes entity windows in reaction to the `selectEntity`, `selectViewKey` and `closeAllWindows` events; renders nothing itself.
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:101`: `local refViewManager = react.useNodeRef(view_manager.ViewManager)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:106`: `local refViewManager = react.useNodeRef(view_manager.ViewManager)`
 - `getEntityDetailsDefaultTool : function(gameCtx : GameContext, isMapEditor : boolean, isSandboxMode : boolean, sharedStateRef : ReactRefT<ViewManager.ViewManagerParam.SharedState>) : ReactToolDefinition<any>, any`  (call as `view_manager.getEntityDetailsDefaultTool(…)`): get the EntityDetailsTool + parameters to be used for the special case of it being the default tool
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:398`: `local defaultTool, defaultToolParam = view_manager.getEntityDetailsDefaultTool(gameCtx, params.isMapEditor, params. isSandboxMode, sharedStateRef)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:444`: `local defaultTool, defaultToolParam = view_manager.getEntityDetailsDefaultTool(gameCtx, params.isMapEditor, params. isSandboxMode, sharedStateRef)`
 
 ### ViewManager.MakeEntityWindowResult (record)
 

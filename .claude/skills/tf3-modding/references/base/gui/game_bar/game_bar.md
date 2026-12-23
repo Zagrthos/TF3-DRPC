@@ -15,10 +15,10 @@ Module of the game bar recipe and the main radial menu recipe.
 
 - `GameBar : Recipe<GameBarParam>`: Recipe of the game bar at the bottom of the game screen.
   In game: "Company Finances", "Line Manager", "Bulldozer" (German: „Finanzübersicht“, „Linien-Manager“, „Bulldozer“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:421`: `item = game_bar.GameBar(react.ref{gameBarRef, params.gameBarRef}, {`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:467`: `item = game_bar.GameBar(react.ref{gameBarRef, params.gameBarRef}, {`
 - `MainRadialMenu : Recipe<MainRadialMenuParam>`: Recipe of the main radial menu (gamepad menu with notifications, statistics, calendar and more); its node has the API `GameBar.RadialMenuApi`.
   In game: "Layers", "Statistics", "Finances" (German: „Layers“, „Statistiken“, „Finanzen“)
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:381`: `local radialMenuRef = react.useNodeRef(game_bar.MainRadialMenu)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:427`: `local radialMenuRef = react.useNodeRef(game_bar.MainRadialMenu)`
 
 ### GameBar.RadialMenuApi (record)
 

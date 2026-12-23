@@ -124,6 +124,8 @@ sendCommand : function<T is ICommandData>(cmd : Command<T>,
 
 The callback gets the executed command's data, which "depending on the context ... might contain additional information", a `success` flag and the list of result entities. Each command has a data record whose fields are described in [cmd](../api/api/cmd.md); fields marked "result only" are filled in after execution.
 
+When a mod replaces a construction, the callback gets two different lists. The [refund example](#construction-refunds) below shows where each one goes.
+
 The base game's `custom_entity_util.spawn` chains two commands this way. From `base/content/game_mechanics/game_mechanics/fun_elements/custom_entity_util.tl`:
 
 ```teal
@@ -168,6 +170,21 @@ end
 | Scripts | `makeScriptingSendEventCmd` |
 
 A nested `Debug` record holds a few more (`makeMaintenanceCostUpdateCmd`, `makeSimPersonSetStateCmd`, ...).
+
+### Construction refunds
+
+The crossing replacement tool in `gui/entity_window/railroad_crossing.tl` updates the refund list after a successful build. If you used `updateRefundableEntities`, switch to [`updateRefundableEntities2`](../api/api/gui.md) (symbol: `Gui.Construction.updateRefundableEntities2`, see [symbol index](../index.tsv)). For a world build command named `cmd`, the callback looks like this.
+
+```lua
+api.cmd.sendCommand(cmd, function(data, success, entityAndRev)
+    if not success then return end
+    api.gui.construction.updateRefundableEntities2(
+        entityAndRev, data.resultEntities, data.proposal.proposal
+    )
+end)
+```
+
+Each entry in `entityAndRev` pairs an entity ID with its revision. [`data.resultEntities`](../api/api/cmd.md) (symbol: `WorldBuildProposalCommandData.resultEntities`, see [symbol index](../index.tsv)) contains only the IDs of the added constructions. To read the first construction ID, use `data.resultEntities[1]` after checking that the list has an entry. The third argument to the refund function is the street proposal.
 
 ## Game scripts
 

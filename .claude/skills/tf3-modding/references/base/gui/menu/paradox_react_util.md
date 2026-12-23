@@ -17,13 +17,13 @@ Recipes and helper texts for the Paradox account.
   In game: "Year", "Month", "Day" (German: „Jahr“, „Monat“, „Tag“)
 - `PdxAccountLogin : Recipe<PdxAccountLoginParams>`: Paradox account login form. Handles automatic login for linked platform accounts, account linking and creation of a missing profile.
   In game: "Paradox Account", "Username or Email", "Create New Account" (German: „Paradox-Konto“, „Benutzername oder E-Mail“, „Neues Konto erstellen“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3194`: `children[#children + 1] = paradox_react_util.PdxAccountLogin({`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:3751`: `children[#children + 1] = paradox_react_util.PdxAccountLogin({`
 - `PdxAccountName : Recipe0`: Paradox icon with the profile name of the logged-in account, or its email address if no profile exists.
     - notes: The name is fetched again on the `pdxAccountNameChanged` React event.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1203`: `and paradox_react_util.PdxAccountName{ wc = params.mmCtx.wc }`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1625`: `and paradox_react_util.PdxAccountName{ wc = params.mmCtx.wc }`
 - `PdxLinkButton : Recipe<PdxLinkButtonParams>`: Button to link or unlink the platform account and the Paradox account. Shows nothing if the platform does not support account linking.
   In game: "Link Account", "Unlink Account", "Paradox Account: {email}" (German: „Konto verknüpfen“, „Verknüpftes Konto trennen“, „Paradox-Konto: {email}“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1246`: `paradox_react_util.PdxLinkButton{`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1666`: `userState and userState.authenticationType == api.type.modhub.AuthenticationType.Paradox and paradox_react_util.PdxLinkButton{`
 - `PdxRenameProfileButton : Recipe<PdxRenameProfileButtonParams>`: "Rename Profile" button that opens the profile rename window. Shows nothing if no account is logged in.
   In game: "Rename Profile" (German: „Profil umbenennen“)
 - `getLinkText : function(linkState : PdxThirdPartyLinkState) : string`  (call as `paradox_react_util.getLinkText(…)`): Returns the translated explanation or question for an account link state, worded for the current platform (Steam, PlayStation Network, Xbox network or generic).

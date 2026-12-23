@@ -16,7 +16,7 @@ Shared parts of the entity window extension points.
 - `useOwnershipStepState : function(entity : Engine.Entity) : ReactStateT<OwnershipState>`  (call as `eow_extension_util.useOwnershipStepState(…)`): React hook returning the ownership state of an entity, updated every step.
     - param `entity`: Entity to check.
     - returns: React state; read it with `:old()`.
-    - used 13x in the base game, e.g. `base/content/gui/gui/entity_window/animal/animal.tl:40`: `ownershipState = eow_extension_util.useOwnershipStepState(entityId):old(),`
+    - used 14x in the base game, e.g. `base/content/game_mechanics/game_mechanics/fun_elements/holiday_balloon/holiday_balloon_entity_window.script.tl:37`: `ownershipState = eow_extension_util.useOwnershipStepState(entityId):old(),`
 
 ### EowExtensionUtil.IEowWidgetsExtensionParams (interface)
 

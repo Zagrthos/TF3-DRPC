@@ -24,6 +24,6 @@ Load: `local main_mod_button_area = ug_require "::/gui/main/main_mod_button_area
 Mod button bar of the game UI and its extension point.
 
 - `MainModButtonAreaExtension : ExtensionPoint0`: Extension point for mod buttons; register a recipe with `react.RegisterPluginRecipe(main_mod_button_area.MainModButtonAreaExtension, name, fn)`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:380`: `local mainModButtonAreaPlugins = react.getPlugins(main_mod_button_area.MainModButtonAreaExtension)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:426`: `local mainModButtonAreaPlugins = react.getPlugins(main_mod_button_area.MainModButtonAreaExtension)`
 - `MainModButtonArea : Recipe<MainModButtonAreaParams>`: Recipe that lays out all plugins of `MainModButtonAreaExtension` in a horizontal scroll area; it becomes focusable on the `focusMainModButtonArea` event and leaves focus on `IA_MENU_BACK`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:252`: `local modButtonAreaRef = react.useNodeRef(main_mod_button_area.MainModButtonArea)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:296`: `local modButtonAreaRef = react.useNodeRef(main_mod_button_area.MainModButtonArea)`

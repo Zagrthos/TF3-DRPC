@@ -332,7 +332,7 @@ Source and target shown in the window, each with a locate and a select button.
 ## SubventionScript (record)
 
 ```teal
-global record SubventionScript<T>
+global record SubventionScript<T, P is INotificationParam>
 ```
 
 Functions a subsidy type script implements. The subsidy game script calls them through the `scriptFile` of the type's `SubventionDesc`.
@@ -378,22 +378,24 @@ and `SubventionUtil.defaultTimeout` inside `shouldDespawn`.
     - param `param`: Event parameter.
     - param `state`: Active or completed subsidy.
     - returns: Event result. The game script returns the last non-`nil` result, e.g. ticket price factors for `OnCalcTicketPrice`.
-- `getNotificationParams : function(state : Subvention<T>) : any`: Data to store in a notification about the subsidy, so the notification can be built later without the subsidy.
+- `getNotificationParams : function(state : Subvention<T>) : P`: Data to store in a notification about the subsidy, so the notification can be built later without the subsidy.
     - param `state`: Subsidy.
     - returns: Type-specific table, passed back to `getNotificationData` and `getNotificationMissedData`.
-- `getNotificationData : function(subventionId : string, params : any, status : ISubvention.Status, reason : ISubvention.FailReason, entityNames : {Engine.Entity : string}) : NotificationGuiData`: Builds the notification for a status change.
+- `getNotificationData : function(subventionId : string, params : P, status : ISubvention.Status, reason : ISubvention.FailReason, entityNames : {Engine.Entity : string}) : NotificationGuiData`: Builds the notification for a status change.
     - param `subventionId`: Res name of the subsidy type.
     - param `params`: Table from `getNotificationParams`.
     - param `status`: Status to report.
     - param `reason`: Fail reason, `"None"` if there is none.
     - param `entityNames`: Display names of the relevant entities.
     - returns: Title, description and icon of the notification.
-- `getNotificationMissedData : function(subventionId : string, params : any, reason : ISubvention.FailReason, entityNames : {Engine.Entity : string}) : NotificationGuiData`: Builds the notification for an offer that was withdrawn before the player accepted it.
+- `getNotificationMissedData : function(subventionId : string, params : P, reason : ISubvention.FailReason, entityNames : {Engine.Entity : string}) : NotificationGuiData`: Builds the notification for an offer that was withdrawn before the player accepted it.
     - param `subventionId`: Res name of the subsidy type.
     - param `params`: Table from `getNotificationParams`.
     - param `reason`: Why the offer was withdrawn.
     - param `entityNames`: Display names of the relevant entities.
     - returns: Title, description and icon of the notification.
+- `getNotificationComparisonParams : function(params : P) : any`
+- `getNotificationComparisonEntities : function(state : Subvention<T>) : {Engine.Entity}`
 - `getCardData : function(state : Subvention<T>, lightweight? : boolean) : SubventionCardData`: Returns information about the subvention to display icons and cards, lgihtweird only returns icons, descriptions and progress
 
 Builds the card and window content of the subsidy.
@@ -403,6 +405,3 @@ Builds the card and window content of the subsidy.
 - `getRelevantEntities : function(state : Subvention<T>) : {Engine.Entity}, {CargoTypeId : CargoUtil.StockProperties}`: Entities and cargo types of the subsidy, used for notifications and for the subsidy icons on the map.
     - param `state`: Subsidy.
     - returns: Entities (e.g. the target, and for `deliver_cargo` also the delivering lines and their vehicles) and the cargo types to highlight with their stock properties.
-- `getRelevantEntityNames : function(state : Subvention<T>) : {Engine.Entity : string}`: Display names of the relevant entities. Only `deliver_cargo_town` implements it, and the base game does not call it.
-    - param `state`: Subsidy.
-    - returns: Name per entity.

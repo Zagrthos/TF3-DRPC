@@ -37,7 +37,7 @@ A parameter's value is either an entry of its `numbers` list or, when it has no
     })
     ```
 
-    - used 4x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1161`: `scriptParamForUiOld and scriptParamUtil.buildScriptParamCompSimple({`
+    - used 4x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1157`: `scriptParamForUiOld and scriptParamUtil.buildScriptParamCompSimple({`
 - `buildScriptParamComp : function(scriptParam : ScriptParam, initialIndex : integer, onValueChange : function(integer), addSpacer? : boolean, toggleButtonsFlowLayout? : boolean, onHover? : function(boolean), allowCoalesce? : boolean) : TreeNodeId`  (call as `script_param_util.buildScriptParamComp(…)`): filteredIndices are expected to be unique and sorted ascending --> these indices get filtered AWAY!
 
 Builds the widget for a `ScriptParam`, starting at the choice `initialIndex`; `onValueChange` receives the new value.
@@ -53,17 +53,19 @@ filteredIndices are expected to be unique and sorted ascending --> these indices
     - param `key`: Key of the parameter.
     - param `filterTags`: Tags the parameter must have (compared case-insensitively, all must match); parameters without tags always match.
     - returns: The parameter, or `nil`.
-    - used 7x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:907`: `local scriptParam = script_param_util.getScriptParam(optionName)`
+    - used 7x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:910`: `local scriptParam = script_param_util.getScriptParam(optionName)`
 - `clampScriptParamToDiscreteValue : function(value : number, scriptParam : ScriptParam) : number`  (call as `script_param_util.clampScriptParamToDiscreteValue(…)`): Returns the entry of the parameter's `numbers` closest to `value`, or, without `numbers`, `value` limited to the number of `values`.
 - `clampScriptParamValueIndex : function(value : number, scriptParam : ScriptParam) : integer`  (call as `script_param_util.clampScriptParamValueIndex(…)`): `clampScriptParamToDiscreteValue`, rounded to an integer.
     - used 4x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:534`: `params[scriptParam.key] = scriptparamutil.clampScriptParamValueIndex(params[scriptParam.key], scriptParam)`
 - `getScriptParamDefaultValue : function(numbers : {number}, defaultIndex : integer) : number`  (call as `script_param_util.getScriptParamDefaultValue(…)`): Returns `numbers[defaultIndex]` when `numbers` has more than `defaultIndex` entries, otherwise `defaultIndex` itself.
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1253`: `values[p.key] = scriptParamUtil.getScriptParamDefaultValue(`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1249`: `values[p.key] = scriptParamUtil.getScriptParamDefaultValue(`
 - `getScriptParamDefaultValueIndex : function(numbers : {number}, defaultIndex : integer) : integer`  (call as `script_param_util.getScriptParamDefaultValueIndex(…)`): `getScriptParamDefaultValue`, rounded to an integer.
     - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:536`: `params[scriptParam.key] = scriptparamutil.getScriptParamDefaultValueIndex(scriptParam.numbers, scriptParam.defaultIndex)`
 - `getScriptParamLabel : function(key : string, value : number, filterTags? : {string}) : string`  (call as `script_param_util.getScriptParamLabel(…)`): Returns the display text of the choice of a base-game parameter that is closest to `value`.
 - `getScriptParamLabelUnfiltered : function(key : string, value : number) : string`  (call as `script_param_util.getScriptParamLabelUnfiltered(…)`): get first match of the value (among all filterTags), or nil of no exact match
     - used 4x in the base game, e.g. `base/content/gui/gui/menu/new_game_or_map_settings_page.tl:216`: `local formatText = script_param_util.getScriptParamLabelUnfiltered("map.format", savegameData.info.modParams[""]["map.format"])`
+- `makeScriptParamFormatFn : function(formatValueScript : ScriptRef) : function(number) : string`  (call as `script_param_util.makeScriptParamFormatFn(…)`): make function that generates mod param value string
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:6681`: `formatValueFn = scriptparamutil.makeScriptParamFormatFn(scriptParam.formatValueScript),`
 
 ### ScriptParamUtil.ParamForUi (record)
 

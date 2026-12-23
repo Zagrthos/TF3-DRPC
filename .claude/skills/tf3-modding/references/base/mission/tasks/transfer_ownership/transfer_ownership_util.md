@@ -23,4 +23,4 @@ Ownership helpers used by mission tasks.
 - `transferEntity : function(entity : Engine.Entity, targetPlayer : Engine.Entity)`  (call as `transfer_ownership_util.transferEntity(…)`): Gives an entity, its construction and the construction's stations and station groups to a player.
     - param `entity`: Entity.
     - param `targetPlayer`: New owner.
-    - used 9x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:400`: `transfer_ownership_util.transferEntity(e, aiPlayerState:old())`
+    - used 10x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:400`: `transfer_ownership_util.transferEntity(e, aiPlayerState:old())`

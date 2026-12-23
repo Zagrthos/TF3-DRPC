@@ -66,18 +66,12 @@ global record CommonMenuParams
 
 Services that the main menu or the in-game pause menu hands to each of its pages as `commonParams`.
 
-Notes:
-
-The pause menu fills only `setPage`, `windowContainer`, `calloutContainerRef`, `onClose`, `inGame` (true) and
-`setBlockedForModal`. The main menu fills all other fields but not `onClose` and `inGame`.
-
 - `setPage : function(Page, params? : any)`: Switches the menu to another page.
     - notes: The second argument is passed to the new page as its `params` (e.g. a `CampaignParam` or a `ProgressPageMissionParam`). In the main menu, leaving a page while mods are still downloading first asks the player in a dialog, and switching also sets the Mod Hub management mode for the new page.
 - `showReleaseNotes : function(fadeIn? : boolean, closeCallback? : function(), pos? : Vec2f)`: Opens the release-notes window (main menu only).
     - notes: `fadeIn` adds the `fade-in` style class, `closeCallback` is called when the window closes and `pos` is the initial window position.
 - `windowContainer : ReactRefWrapApiT<Builtin.WindowContainerDelegateParam, Builtin.WindowAPI>`: Window container of the menu; call `windowContainer:get():getApi()` to get the `Builtin.WindowAPI` used to add and remove dialog windows.
 - `calloutContainerRef : ReactRefWrapApi0<CalloutApi>`: Ref to the menu's callout container.
-- `setBlockedForModal : function(blocked : boolean)`: Call with true when a modal dialog opens and with false when it closes. Calls are counted, so each true needs a matching false.
 - `onClose : function()`: Closes the pause menu (pause menu only).
 - `inGame : boolean`: True when the page is shown in the in-game pause menu; not set (nil) in the main menu.
 - `getDLCModState : function() : GameEditionTextParam`: Returns which edition packs are installed (main menu only).
@@ -174,8 +168,10 @@ global record ProgressData
 
 Mission and save game shown by the loading screen; also the payload of the `SetProgressData` GUI event.
 
+- `campaign : ResName`
 - `mission : ResName`: Mission resource being loaded, used for the loading-screen image and text. Optional.
 - `saveGameId : SaveGameId`: Save game being loaded; its group name is shown as the title. Optional.
+- `isMissionInit : boolean`
 
 ## MissionPageContentParam (record)
 

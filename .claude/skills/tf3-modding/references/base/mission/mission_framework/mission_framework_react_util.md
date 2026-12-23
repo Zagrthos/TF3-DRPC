@@ -19,7 +19,7 @@ GUI building blocks of the mission window.
     - returns: GUI node, or `nil` if nothing applies.
 - `followLink : function(link : MissionInterface.TaskInfo.LinkDef)`  (call as `mission_framework_react_util.followLink(…)`): Moves the camera to a link's entity or area.
     - param `link`: Link to follow.
-    - used 1x in the base game, e.g. `base/content/mission/mission/mission_framework/mission_framework_react.tl:1432`: `mission_framework_react_util.followLink(locateTarget)`
+    - used 1x in the base game, e.g. `base/content/mission/mission/mission_framework/mission_framework_react.tl:1538`: `mission_framework_react_util.followLink(locateTarget)`
 - `handleLinkClick : function(taskInfo : MissionInterface.TaskInfo, target : string)`  (call as `mission_framework_react_util.handleLinkClick(…)`): Follows the link with the given key of a task info.
     - param `taskInfo`: Task info with `links`.
     - param `target`: Link key clicked in a paragraph text.
@@ -34,6 +34,10 @@ GUI building blocks of the mission window.
     - used 2x in the base game, e.g. `base/content/mission/mission/mission_framework/mission_framework_react.tl:272`: `detailsChildren[#detailsChildren + 1] = MissionTaskDetailsCard(mission_framework_react_util.MissionTaskProgress(taskInfo, false))`
 - `MissionTaskInstructionsOverlayButton : Recipe<MissionTaskInstructionsOverlayButtonParam>`: Recipe of the portrait button that plays or stops a task's instruction.
     - used 2x in the base game, e.g. `base/content/mission/mission/mission_framework/mission_framework_react.tl:247`: `detailsChildren[#detailsChildren + 1] = MissionTaskDetailsCard(mission_framework_react_util.MissionTaskInstructionsOverlayButton(param))`
+- `getCurrentMissionDesc : function() : MissionDesc`  (call as `mission_framework_react_util.getCurrentMissionDesc(…)`)
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:144`: `local missionDesc = mission_framework_react_util.getCurrentMissionDesc()`
+- `restartMission : function(missionDesc : MissionDesc)`  (call as `mission_framework_react_util.restartMission(…)`)
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/pause_menu.tl:145`: `mission_framework_react_util.restartMission(missionDesc)`
 
 ### MissionFrameworkReactUtil.MissionTaskOptionButtonsParam (record)
 

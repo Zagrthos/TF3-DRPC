@@ -23,7 +23,7 @@ Feedback strip for short command results and confirmation questions; the recipe 
     refFeedbackViewer:get():getApi().addFeedback(_("Vehicle cannot be sold at this time."))
     ```
 
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:302`: `local refFeedbackViewer = react.useNodeRef(feedback_list_util.FeedbackList)`
+    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:303`: `local refFeedbackViewer = react.useNodeRef(feedback_list_util.FeedbackList)`
 
 ### FeedbackListUtil.FeedbackDialogParam (record)
 

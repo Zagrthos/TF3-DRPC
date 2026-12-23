@@ -16,7 +16,7 @@ Helpers that decide whether and for which entity an entity window is opened.
 - `baseNodeCanToggleDoubleSlipSwitch : function(Engine.Entity) : boolean`  (call as `view_manager_util.baseNodeCanToggleDoubleSlipSwitch(…)`): Returns whether a track node is a double slip switch that can be toggled.
     - param `#1`: Node entity.
     - returns: True if exactly four track segments meet at the node and exactly two pairs of them are nearly straight (angle between about 3 and 22 degrees).
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:651`: `meta = { tag = tag .. (view_manager_util.baseNodeCanToggleDoubleSlipSwitch(entity) and "doubleSlipSwitch" or "crossing")},`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:713`: `meta = { tag = tag .. (view_manager_util.baseNodeCanToggleDoubleSlipSwitch(entity) and "doubleSlipSwitch" or "crossing")},`
 - `baseNodeCanConfigTrafficLight : function(Engine.Entity) : boolean`  (call as `view_manager_util.baseNodeCanConfigTrafficLight(…)`): Returns whether a street node can have traffic lights configured.
     - param `#1`: Node entity.
     - returns: True if more than two street segments meet at the node.
@@ -35,4 +35,4 @@ for subconstructions, the original entity.
 - `makeEntityReplaceAndComponentTypeFilter : function(componentTypes : {Engine.ComponentType}) : function(Engine.Entity) : boolean`  (call as `view_manager_util.makeEntityReplaceAndComponentTypeFilter(…)`): Creates a filter that accepts entities for which a window of one of the given component types would be opened.
     - param `componentTypes`: Component types to accept.
     - returns: Function returning true when `wouldCreateView(entity, componentTypes)` finds a window.
-    - used 4x in the base game, e.g. `base/content/gui/gui/layers/layer_noise.tl:210`: `filter = view_manager_util.makeEntityReplaceAndComponentTypeFilter(layer_noise.getHudIconPreFilter()),`
+    - used 4x in the base game, e.g. `base/content/gui/gui/layers/layer_noise.tl:192`: `filter = view_manager_util.makeEntityReplaceAndComponentTypeFilter(layer_noise.getHudIconPreFilter()),`

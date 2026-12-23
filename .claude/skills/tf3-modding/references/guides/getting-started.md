@@ -312,7 +312,9 @@ After the first upload, the game writes `_metadata/mod.io_fileid.txt`. It holds 
 
 For an update, raise `revision` in `mod.json` and write a changelog message. If an update breaks existing savegames, the wiki recommends a new `modId` and a separate mod instead. Name and description from `modinfo.json` overwrite whatever you edited on mod.io, so keep a copy of such edits.
 
-The rules for publishing: only content you have the rights to, no offensive content, mod.io's terms apply, and mods must be free. Donations, commissions and supporter programs such as Patreon are allowed, with early access for supporters limited to 31 days. Selling mods or keeping them behind a permanent paywall is not. Files from Transport Fever, Transport Fever 2 and Transport Fever 3 may be used in Transport Fever 3 mods if you name the source.
+When you publish, upload only content you have the copyright for or the permission to distribute, and nothing offensive. mod.io's terms apply. You may reuse game files from the base games of Transport Fever, Transport Fever 2 and Transport Fever 3 in your Transport Fever 3 mods, but you must state where they come from. Using them in other games or projects needs Urban Games' permission.
+
+Mods must stay free for every player. The wiki's [monetization rules](https://wiki.transportfever3.com/doku.php?id=modding:monetization) allow donations, commissions whose result is free for everyone, and programs such as Patreon that offer extras like votes on future work or behind-the-scenes content. They forbid selling mods, limiting a mod to paying supporters or a paid membership, reduced or dummy mods that advertise a paid full version, and making access harder for free users, for example with slower downloads.
 
 Other sites, such as the filebase on transportfever.net, take uploads by hand under their own terms. Put the download URL into `modinfo.json`'s `url` so players can find the mod if it is missing.
 

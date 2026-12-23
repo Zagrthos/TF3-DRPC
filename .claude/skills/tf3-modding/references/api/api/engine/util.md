@@ -22,7 +22,7 @@ Transport-edge helpers (positions along edge geometry, ports, carriers), availab
     - param `eg`: edge geometry
     - param `t`: progress along the edge [ 0, 1 ]
     - returns: position on the edge
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:1118`: `local worldPos = api.engine.util.transport.calcPosition(edge.geometry, via.waypoint.edgePos.param)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:1151`: `local worldPos = api.engine.util.transport.calcPosition(edge.geometry, via.waypoint.edgePos.param)`
 - `calcPositionAndDirection : function(eg : EdgeGeometry, t : number, forward? : boolean) : {Vec3f}`  (call as `api.engine.util.transport.calcPositionAndDirection(…)`): Calc position along a transport edge.
 pos, dir
     - param `eg`: edge geometry
@@ -56,7 +56,7 @@ Stock and production statistics of stock lists (industries, warehouses), availab
     - param `stockListEntity`: entity containting the stocklist component
     - param `stockId`: stock id
     - returns: set of CargoTypeId
-    - used 4x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:52`: `local cargoTypes : {CargoTypeId} = api.engine.util.stock.getStockCargoTypes(entity, stockId)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:805`: `local stockCargoTypes = api.engine.util.stock.getStockCargoTypes(stockListEntity, (stockIndex - 1) as StockId)`
 - `getCargoTypeShippedPerYear : function(stockListEntity : Engine.Entity, cargoTypeId : CargoTypeId) : integer`  (call as `api.engine.util.stock.getCargoTypeShippedPerYear(…)`): Get num cargo shipped per year
     - param `stockListEntity`: list entity
     - param `cargoTypeId`: cargo type id
@@ -65,7 +65,7 @@ Stock and production statistics of stock lists (industries, warehouses), availab
 - `getCargoShippedPerYear : function(stockListEntity : Engine.Entity) : integer`  (call as `api.engine.util.stock.getCargoShippedPerYear(…)`): Get num cargo shipped per year
     - param `stockListEntity`: list entity
     - returns: num cargo shipped per year
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:173`: `local shippedPerYear = api.engine.util.stock.getCargoShippedPerYear(industry.stockList)`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:320`: `local shippedPerYear = api.engine.util.stock.getCargoShippedPerYear(industry.stockList)`
 - `getCargoTypeDeliveredPerYear : function(stockListEntity : Engine.Entity, cargoTypeId : CargoTypeId) : integer`  (call as `api.engine.util.stock.getCargoTypeDeliveredPerYear(…)`): Get num cargo delivered per year
     - param `stockListEntity`: list entity
     - param `cargoTypeId`: cargo type id
@@ -79,30 +79,30 @@ Stock and production statistics of stock lists (industries, warehouses), availab
     - param `stockListEntity`: list entity
     - param `cargoTypeId`: cargo type id
     - returns: num cargo consumed per year
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:663`: `count = inputCount and api.engine.util.stock.getCargoConsumedPerYear(entity, inputCargoTypeId) or nil,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:664`: `count = inputCount and api.engine.util.stock.getCargoConsumedPerYear(entity, inputCargoTypeId) or nil,`
 - `getCargoProducedPerYear : function(stockListEntity : Engine.Entity, cargoTypeId : CargoTypeId) : integer`  (call as `api.engine.util.stock.getCargoProducedPerYear(…)`): Get num cargo produced per year
     - param `stockListEntity`: list entity
     - param `cargoTypeId`: cargo type id
     - returns: num cargo produced per year
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:672`: `count = outputCount and api.engine.util.stock.getCargoProducedPerYear(entity, outputCargoTypeId) or nil,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:673`: `count = outputCount and api.engine.util.stock.getCargoProducedPerYear(entity, outputCargoTypeId) or nil,`
 - `getCargoMaxProductionPerYear : function(stockListEntity : Engine.Entity, cargoTypeId : CargoTypeId) : integer`  (call as `api.engine.util.stock.getCargoMaxProductionPerYear(…)`): Get num cargo max production per year
     - param `stockListEntity`: list entity
     - param `cargoTypeId`: cargo type id
     - returns: num cargo max production per year
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:673`: `max = outputMax and api.engine.util.stock.getCargoMaxProductionPerYear(entity, outputCargoTypeId) or nil,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:674`: `max = outputMax and api.engine.util.stock.getCargoMaxProductionPerYear(entity, outputCargoTypeId) or nil,`
 - `getCargoMaxConsumptionPerYear : function(stockListEntity : Engine.Entity, cargoTypeId : CargoTypeId) : integer`  (call as `api.engine.util.stock.getCargoMaxConsumptionPerYear(…)`): Get num cargo max consumption per year
     - param `stockListEntity`: list entity
     - param `cargoTypeId`: cargo type id
     - returns: num cargo max consumption per year
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:664`: `max = inputMax and api.engine.util.stock.getCargoMaxConsumptionPerYear(entity, inputCargoTypeId) or nil,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:665`: `max = inputMax and api.engine.util.stock.getCargoMaxConsumptionPerYear(entity, inputCargoTypeId) or nil,`
 - `getInputsOutputsFromRules : function(stockListEntity : Engine.Entity) : {{CargoTypeId}, {CargoTypeId}}`  (call as `api.engine.util.stock.getInputsOutputsFromRules(…)`): Get inputs and outputs from rules
     - param `stockListEntity`: list entity
     - returns: inputs and outputs cargo types
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:140`: `local outputCargo = api.engine.util.stock.getInputsOutputsFromRules(industry.stockList)[2]`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:284`: `local outputCargo = api.engine.util.stock.getInputsOutputsFromRules(industry.stockList)[2]`
 - `getCargoOutputPerYear : function(stockListEntity : Engine.Entity) : integer`  (call as `api.engine.util.stock.getCargoOutputPerYear(…)`): Get the total number of cargo produced per year
     - param `stockListEntity`: list entity
     - returns: num cargo produced per year
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:168`: `local outputPerYear = api.engine.util.stock.getCargoOutputPerYear(industry.stockList)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:315`: `local outputPerYear = api.engine.util.stock.getCargoOutputPerYear(industry.stockList)`
 - `getCargoLogValueDiffPerYear : function(stockListEntity : Engine.Entity, logType : string, cargoTypeId : CargoTypeId) : integer`  (call as `api.engine.util.stock.getCargoLogValueDiffPerYear(…)`): Get cargo log value in the last year for cargo type
     - param `stockListEntity`: stock list entity
     - param `logType`: the logbook type
@@ -115,7 +115,7 @@ Stock and production statistics of stock lists (industries, warehouses), availab
     - param `logType`: the logbook type
     - param `cargoTypeId`: the cargo type
     - returns: num cargo shipped per year
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:227`: `local numDelivered = api.engine.util.stock.getCargoLogPerYearForTarget(`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:228`: `local numDelivered = api.engine.util.stock.getCargoLogPerYearForTarget(`
 - `getCargoLogPerYearForTargetFilter : function(sourceStockListEntity : Engine.Entity, targetFilter : function(Engine.Entity) : boolean, logType : string, cargoTypeId : CargoTypeId) : integer`  (call as `api.engine.util.stock.getCargoLogPerYearForTargetFilter(…)`): Get num cargo log per year
     - param `sourceStockListEntity`: stock list entity
     - param `targetFilter`: filter function to filter target entities
@@ -125,7 +125,7 @@ Stock and production statistics of stock lists (industries, warehouses), availab
 - `getProductionRating : function(stockListEntity : Engine.Entity) : number`  (call as `api.engine.util.stock.getProductionRating(…)`): Get stocklist production rating
     - param `stockListEntity`: list entity
     - returns: production rating
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:172`: `local productionRating = api.engine.util.stock.getProductionRating(industry.stockList)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:319`: `local productionRating = api.engine.util.stock.getProductionRating(industry.stockList)`
 - `getStockGroupsByTypeAndCargoTypes : function(stockListEntity : Engine.Entity, sortByType : boolean, showEmpty : boolean, producedOnly : boolean) : {{StockListType, {StockId}, {CargoTypeId}, integer}}`  (call as `api.engine.util.stock.getStockGroupsByTypeAndCargoTypes(…)`): Get stock groups by type and cargo types
     - param `stockListEntity`: list entity
     - param `sortByType`: sort by type
@@ -161,41 +161,40 @@ Line helpers (capacity, frequency, line problems and issues, compatibility), ava
     - param `line`: line entity
     - param `allCapacities`: whether to return all capacities or the capacities for the vehicles current load config
     - returns: map of cargo type to capacity usage
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:709`: `local capacities = api.engine.util.line.getLineCapacityUsages(lineEntity, false)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:735`: `local capacities = api.engine.util.line.getLineCapacityUsages(lineEntity, false)`
 - `calcLineStationThroughput : function(lineEntity : Engine.Entity) : integer`  (call as `api.engine.util.line.calcLineStationThroughput(…)`): Calc line throughput
     - param `lineEntity`: line entity
     - returns: throughput value
-    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/line/line_eow.script.tl:36`: `local throughput = api.engine.util.line.calcLineStationThroughput(entityId)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/line/line_eow.script.tl:39`: `local throughput = api.engine.util.line.calcLineStationThroughput(entityId)`
 - `getMaxFrequency : function(lineEntity : Engine.Entity) : number`  (call as `api.engine.util.line.getMaxFrequency(…)`): Get line max frequency
     - param `lineEntity`: line entity
     - returns: max frequency
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1351`: `local maxFrequency = api.engine.util.line.getMaxFrequency(entityId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1609`: `local maxFrequency = api.engine.util.line.getMaxFrequency(entityId)`
 - `getDetailedLineProblems : function(lineEntity : Engine.Entity) : {{StopState}}`  (call as `api.engine.util.line.getDetailedLineProblems(…)`): Get lines with detailed problems per stop
     - param `lineEntity`: line entity
     - returns: list of stop problems
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:5993`: `local detailedLineProblems = api.engine.util.line.getDetailedLineProblems(lineEAR.entity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6179`: `local detailedLineProblems = api.engine.util.line.getDetailedLineProblems(lineEAR.entity)`
 - `getLineProblems : function() : {{Engine.Entity, integer, PathProblemLocation}}`  (call as `api.engine.util.line.getLineProblems(…)`): Get lines with problems
     - returns: list of {line entity, problem type, optional info about 1st problem and its location}
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:126`: `local lineAndProblems = api.engine.util.line.getLineProblems()`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:128`: `local lineAndProblems = api.engine.util.line.getLineProblems()`
 - `getLineStationProblems : function() : {{Engine.Entity, Engine.Entity, LineStationProblem}}`  (call as `api.engine.util.line.getLineStationProblems(…)`): Get station problems with lines
     - returns: list of line entity, station group entity and problem type
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:182`: `local lineStationAndProblems = api.engine.util.line.getLineStationProblems()`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:184`: `local lineStationAndProblems = api.engine.util.line.getLineStationProblems()`
 - `isLineCompatibleWithCarrier : function(lineEntity : Engine.Entity, carrier : Carrier, distinguishTramFromRoad : boolean) : boolean`  (call as `api.engine.util.line.isLineCompatibleWithCarrier(…)`): Check if line is ok with provided carrier
     - param `lineEntity`: line entity
     - param `carrier`: carrier type
     - param `distinguishTramFromRoad`: if tram should not be counted as road
     - returns: true if the line is compatible with the specified carrier
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:159`: `if api.engine.util.line.isLineCompatibleWithCarrier(lineEntity, api.type["enum"].Carrier.RAIL, false) then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:165`: `if api.engine.util.line.isLineCompatibleWithCarrier(lineEntity, api.type["enum"].Carrier.RAIL, false) then`
 - `isLineCompatibleWithAnyCarrier : function(lineEntity : Engine.Entity, carriers : {Carrier}, distinguishTramFromRoad : boolean) : boolean`  (call as `api.engine.util.line.isLineCompatibleWithAnyCarrier(…)`): Check if line is ok with any of provided carriers
     - param `lineEntity`: line entity
     - param `carriers`: list of carrier types
     - param `distinguishTramFromRoad`: if tram should not be counted as road
     - returns: true if the line is compatible with any of the specified carriers
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:2058`: `if api.engine.util.line.isLineCompatibleWithAnyCarrier(lineEntity, {c.TRAM, c.RAIL}, false) then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:162`: `if api.engine.util.line.isLineCompatibleWithAnyCarrier(lineEntity, commonCarriers, false) then`
 - `getLineTransportModesUnion : function(lineEntity : Engine.Entity) : {TransportMode : boolean}`  (call as `api.engine.util.line.getLineTransportModesUnion(…)`): Get union of all transport modes offered by all lines stops
     - param `lineEntity`: line entity
     - returns: List of transport modes
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:2043`: `local transportModes = api.engine.util.line.getLineTransportModesUnion(lineEntity)`
 - `supportsReservation : function(lineEntity : Engine.Entity) : boolean`  (call as `api.engine.util.line.supportsReservation(…)`): Check if line supports reservations
     - param `lineEntity`: line entity
     - returns: whether line supports reservations
@@ -204,21 +203,35 @@ Line helpers (capacity, frequency, line problems and issues, compatibility), ava
     - param `lineEntity`: line entity
     - param `allIssues`: whether to return all issues
     - returns: all line issues of the line
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notification_legacy_util.tl:154`: `local issues = api.engine.util.line.getLineIssues(entity, false)`
 - `getLinesIssues : function(playerEntity : Engine.Entity, allIssues : boolean) : {Engine.Entity : {LineIssue}}`  (call as `api.engine.util.line.getLinesIssues(…)`): Get line configuration problems for the player lines
     - param `playerEntity`: player entity
     - param `allIssues`: whether to return all issues
     - returns: all line issues of the lines belonging to the player
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:125`: `local misconfiguredLines = api.engine.util.line.getLinesIssues(api.engine.util.getPlayer(), false)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:159`: `local misconfiguredLines = api.engine.util.line.getLinesIssues(api.engine.util.getPlayer(), true)`
 - `getFailedPathReason : function(vehicle : Engine.Entity, line : Engine.Entity, fullLine? : boolean) : Failure`  (call as `api.engine.util.line.getFailedPathReason(…)`): Get the reason for failed pathfinding search
     - param `vehicle`: vehicle entity
     - param `line`: line entity
     - param `fullLine`: whether to check full line
     - returns: failure reason
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:4707`: `local failReason = api.engine.util.line.getFailedPathReason(`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:4881`: `local failReason = api.engine.util.line.getFailedPathReason(`
 - `getNoRoadConnectionProblems : function() : {Engine.Entity}`  (call as `api.engine.util.line.getNoRoadConnectionProblems(…)`): Get nodes (construction entities) without any road connection
     - returns: list of node entities
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:425`: `local noRoadConnectionProblem = api.engine.util.line.getNoRoadConnectionProblems()`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:422`: `local noRoadConnectionProblem = api.engine.util.line.getNoRoadConnectionProblems()`
+- `filterLineCapacity : function(showCargo : boolean, showPassenger : boolean, lineEntity : Engine.Entity) : boolean`  (call as `api.engine.util.line.filterLineCapacity(…)`): Match configured capacities and possible capacities of unset compartments.
+
+Tests the line for cargo or passenger capacity. With both filters on, either match counts. With both off, every line passes.
+    - param `showCargo`: include lines with cargo capacity.
+    - param `showPassenger`: include lines with passenger capacity (OR with cargo).
+    - param `lineEntity`: line entity to check.
+    - returns: true if either enabled kind matches, or neither filter is enabled.
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:2708`: `if not api.engine.util.line.filterLineCapacity(filterCargoCapacity, filterPassengerCapacity, key) then`
+- `filterLineCarriers : function(carriers : {Carrier}, lineEntity : Engine.Entity) : boolean`  (call as `api.engine.util.line.filterLineCarriers(…)`): Match the line against the carrier filter (stop transport modes, refined by the carriers of the line vehicles).
+
+Matches the line against the allowed carriers. An empty list matches nothing. Skip this call when the carrier filter is off.
+    - param `carriers`: non-nil list of allowed carriers; callers handle the "no carrier filter" case themselves.
+    - param `lineEntity`: line entity to check.
+    - returns: true if the line matches any of the carriers; false for an empty list.
+    - used 6x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:2298`: `return api.engine.util.line.filterLineCarriers(allowedCarriers, lineEntity)`
 
 ### UtilLine.LineCapacityUsage (record)
 
@@ -311,12 +324,12 @@ Read and write named logbook values and charts of entities with a logbook compon
     local perYear = api.engine.util.logbook.getLogValuePerYear(entity, logName)
     ```
 
-    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:736`: `local numPerYear = api.engine.util.logbook.getLogValuePerYear(params.entity, rawLogName)`
+    - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:737`: `local numPerYear = api.engine.util.logbook.getLogValuePerYear(params.entity, rawLogName)`
 - `getLogValueMostRecent : function(entity : Engine.Entity, logName : string) : integer`  (call as `api.engine.util.logbook.getLogValueMostRecent(…)`): Get most recent log value
     - param `entity`: entity with logbook component
     - param `logName`: log entry name
     - returns: log value difference in the last year for cargo type
-    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:162`: `local trackTotalLength = api.engine.util.logbook.getLogValueMostRecent(world, "trackTotalLength")`
+    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:196`: `local trackTotalLength = api.engine.util.logbook.getLogValueMostRecent(world, "trackTotalLength")`
 - `getLogValueOldest : function(entity : Engine.Entity, logName : string) : integer`  (call as `api.engine.util.logbook.getLogValueOldest(…)`): Get oldest log value
     - param `entity`: entity with logbook component
     - param `logName`: log entry name
@@ -340,7 +353,7 @@ Read and write named logbook values and charts of entities with a logbook compon
     - param `logNames`: log types
     - param `config`: chart config
     - returns: chart result
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:879`: `api.engine.util.logbook.getChartDiff(params.entityId, params.logNames, config)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:880`: `api.engine.util.logbook.getChartDiff(params.entityId, params.logNames, config)`
 
 ## UtilChart (record)
 
@@ -507,11 +520,11 @@ Maintenance cost calculation for station groups and subconstructions, available 
 - `calcMaintenanceForStationGroup : function(stationGroupEntity : Engine.Entity) : integer`  (call as `api.engine.util.maintenance.calcMaintenanceForStationGroup(…)`): Calculate maintenance cost for a station group
     - param `stationGroupEntity`: station group entity
     - returns: maintenance cost
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:158`: `return {mathutil.round(api.engine.util.maintenance.calcMaintenanceForStationGroup(param.entity)), "Upkeep"}`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:159`: `return {mathutil.round(api.engine.util.maintenance.calcMaintenanceForStationGroup(param.entity)), "Upkeep"}`
 - `calcMaintenanceForSubconstruction : function(subconstructionEntity : Engine.Entity) : integer`  (call as `api.engine.util.maintenance.calcMaintenanceForSubconstruction(…)`): Calculate maintenance cost for a subconstruction
     - param `subconstructionEntity`: subconstruction entity
     - returns: maintenance cost
-    - used 4x in the base game, e.g. `base/content/gui/gui/statistics/statistic_depots.tl:98`: `return api.engine.util.maintenance.calcMaintenanceForSubconstruction(entity)`
+    - used 4x in the base game, e.g. `base/content/gui/gui/statistics/statistic_depots.tl:99`: `return api.engine.util.maintenance.calcMaintenanceForSubconstruction(entity)`
 
 ## UtilVehicle (record)
 
@@ -525,18 +538,18 @@ Vehicle queries (position, speed, costs, capacities, maintenance penalties, prob
 - `findBestLineAndDepotForVehicle : function(vehicleEntity : Engine.Entity) : {Engine.Entity, Engine.Entity}`  (call as `api.engine.util.vehicle.findBestLineAndDepotForVehicle(…)`): Searches the best line and depot for the vehicle
     - param `vehicleEntity`: the vehicle for which to search the best line and depot
     - returns: line and depot entities, if found
-    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:8553`: `return api.engine.util.vehicle.findBestLineAndDepotForVehicle(-vehicleEntity-1)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:8827`: `return api.engine.util.vehicle.findBestLineAndDepotForVehicle(-vehicleEntity-1)`
 - `findBestDepotForLine : function(carrier : Carrier, transportModes : {TransportMode}, lineEntity : Engine.Entity, position : Vec3f) : Engine.Entity`  (call as `api.engine.util.vehicle.findBestDepotForLine(…)`): Searches the best depot for the line or position (in case of air vehicles)
     - param `carrier`: the carrier to search for
     - param `transportModes`: the transport modes to check for connectivity
     - param `lineEntity`: the line to search the depot for
     - param `position`: the position from which to search (air/water vehicles only)
     - returns: best depot, if any
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:1951`: `depotEntity = api.engine.util.vehicle.findBestDepotForLine(`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_util.tl:2209`: `depotEntity = api.engine.util.vehicle.findBestDepotForLine(`
 - `getSpeed : function(vehicleEntity : Engine.Entity) : number`  (call as `api.engine.util.vehicle.getSpeed(…)`): Get speed of the vehicle
     - param `vehicleEntity`: vehicle entity
     - returns: speed
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:566`: `if  api.engine.util.vehicle.getSpeed(vehicleEntity) == 0 then`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:573`: `if  api.engine.util.vehicle.getSpeed(vehicleEntity) == 0 then`
 - `getPosition : function(vehicleEntity : Engine.Entity) : Vec3f`  (call as `api.engine.util.vehicle.getPosition(…)`): Get the position of the vehicle
     - param `vehicleEntity`: vehicle entity
     - returns: world position
@@ -566,62 +579,62 @@ Vehicle queries (position, speed, costs, capacities, maintenance penalties, prob
 - `getRunningCost : function(vehicleEntity : Engine.Entity) : number`  (call as `api.engine.util.vehicle.getRunningCost(…)`): Get running cost of the vehicle per year
     - param `vehicleEntity`: vehicle entity
     - returns: running cost
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:162`: `return {mathutil.round(api.engine.util.vehicle.getRunningCost(param.entity)), "RunningCost"}`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:163`: `return {mathutil.round(api.engine.util.vehicle.getRunningCost(param.entity)), "RunningCost"}`
 - `getDepreciatedValue : function(vehicleEntity : Engine.Entity) : integer`  (call as `api.engine.util.vehicle.getDepreciatedValue(…)`): Get vehicle depreciated value
     - param `vehicleEntity`: vehicle entity
     - returns: depreciated value
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_window.tl:3451`: `return api.engine.util.vehicle.getDepreciatedValue(entity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_window.tl:3621`: `return api.engine.util.vehicle.getDepreciatedValue(entity)`
 - `getPartPrice : function(part : TransportVehiclePart) : integer`  (call as `api.engine.util.vehicle.getPartPrice(…)`): Get vehicle part value
     - param `part`: transport vehicle part
     - returns: value
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_window.tl:3690`: `totalPrice = totalPrice + api.engine.util.vehicle.getPartPrice(part)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_window.tl:3914`: `totalPrice = totalPrice + api.engine.util.vehicle.getPartPrice(part)`
 - `getLength : function(modelAsset : Model) : number`  (call as `api.engine.util.vehicle.getLength(…)`): Get length of the vehicle model
     - param `modelAsset`: model asset
     - returns: length
 - `getAllCargoForCargoTypeSet : function(cargoTypeSet : CargoTypeSet) : {CargoTypeId}`  (call as `api.engine.util.vehicle.getAllCargoForCargoTypeSet(…)`): Get cargo in CargoTypeSet
     - param `cargoTypeSet`: cargo type set
     - returns: CargoTypeId in the set
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3747`: `local cargoIds : { CargoTypeId } = api.engine.util.vehicle.getAllCargoForCargoTypeSet(definition.cargoTypeSet)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3770`: `local cargoIds : { CargoTypeId } = api.engine.util.vehicle.getAllCargoForCargoTypeSet(definition.cargoTypeSet)`
 - `getVehicleLoadedCargoTypes : function(vehicleEntity : Engine.Entity) : {CargoTypeId}`  (call as `api.engine.util.vehicle.getVehicleLoadedCargoTypes(…)`): Get list of cargo types loaded in the vehicle
     - param `vehicleEntity`: vehicle entity
     - returns: list of cargo types loaded in the vehicle
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:76`: `local cargoTypesLoaded = api.engine.util.vehicle.getVehicleLoadedCargoTypes(params.entity)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_cargo.tl:68`: `local cargoTypesLoaded = api.engine.util.vehicle.getVehicleLoadedCargoTypes(params.entity)`
 - `getVehicleProblems : function() : {{{Engine.Entity}, VehicleProblem}}`  (call as `api.engine.util.vehicle.getVehicleProblems(…)`): Get vehicles with problems
     - returns: vehicle entity and problem
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:262`: `local vehiclesAndProblems = api.engine.util.vehicle.getVehicleProblems()`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:261`: `local vehiclesAndProblems = api.engine.util.vehicle.getVehicleProblems()`
 - `getMaintenanceEmissionPenalty : function(maintenanceState : number) : number`  (call as `api.engine.util.vehicle.getMaintenanceEmissionPenalty(…)`): Get vehicle emission penalty in percent
     - param `maintenanceState`: maintenance state
     - returns: emission penalty in percent
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_util.tl:237`: `local penality = api.engine.util.vehicle.getMaintenanceEmissionPenalty(vehicle.maintenanceState)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_util.tl:249`: `local penality = api.engine.util.vehicle.getMaintenanceEmissionPenalty(vehicle.maintenanceState)`
 - `getMaintenanceComfortPenalty : function(maintenanceState : number) : number`  (call as `api.engine.util.vehicle.getMaintenanceComfortPenalty(…)`): Get vehicle comfort penalty in percent
     - param `maintenanceState`: maintenance state
     - returns: comfort penalty in percent
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_util.tl:246`: `local penality = api.engine.util.vehicle.getMaintenanceComfortPenalty(vehicle.maintenanceState)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_util.tl:258`: `local penality = api.engine.util.vehicle.getMaintenanceComfortPenalty(vehicle.maintenanceState)`
 - `getMaintenanceTopSpeedPenalty : function(topSpeedMaintenanceFactorPenaltyPerLevel : number, maintenanceState : number) : number`  (call as `api.engine.util.vehicle.getMaintenanceTopSpeedPenalty(…)`): Get vehicle top speed penalty in percent
     - param `topSpeedMaintenanceFactorPenaltyPerLevel`: penalty factor per level
     - param `maintenanceState`: maintenance state
     - returns: top speed penalty in percent
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_util.tl:252`: `local penality = api.engine.util.vehicle.getMaintenanceTopSpeedPenalty(topSpeedMaintenanceFactorPenaltyPerLevel, vehicle.maintenanceState)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_util.tl:264`: `local penality = api.engine.util.vehicle.getMaintenanceTopSpeedPenalty(topSpeedMaintenanceFactorPenaltyPerLevel, vehicle.maintenanceState)`
 - `getMaintenanceRunningCostPenalty : function(maintenanceState : number) : number`  (call as `api.engine.util.vehicle.getMaintenanceRunningCostPenalty(…)`): Get vehicle running cost penalty in percent
     - param `maintenanceState`: maintenance state
     - returns: running cost penalty in percent
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_util.tl:257`: `local penality = api.engine.util.vehicle.getMaintenanceRunningCostPenalty(vehicle.maintenanceState)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/vehicle_store_util.tl:269`: `local penality = api.engine.util.vehicle.getMaintenanceRunningCostPenalty(vehicle.maintenanceState)`
 - `getVehicleType : function(vehicleEntity : Engine.Entity) : integer`  (call as `api.engine.util.vehicle.getVehicleType(…)`): Get the vehicle's type
 VehicleIconType
     - param `vehicleEntity`: vehicle entity
     - returns: vehicle type
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:404`: `local vehicleType = api.engine.util.vehicle.getVehicleType(vehicleEntity) as VehicleIconType`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:486`: `local vehicleType = api.engine.util.vehicle.getVehicleType(vehicleEntity) as VehicleIconType`
 - `getVehicleCapacities : function(vehicleEntity : Engine.Entity) : {integer}`  (call as `api.engine.util.vehicle.getVehicleCapacities(…)`): Get vehicle capacities
     - param `vehicleEntity`: vehicle entity
     - returns: vehicle capacities
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:689`: `local capacities = locationParams.showEmpty and api.engine.util.vehicle.getVehicleCapacities(vehicle) or transportVehicle.config.capacities`
+    - used 3x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:715`: `local capacities = locationParams.showEmpty and api.engine.util.vehicle.getVehicleCapacities(vehicle) or transportVehicle.config.capacities`
 - `getVehicleUnsetCapacities : function(vehicleEntity : Engine.Entity) : {{integer}}`  (call as `api.engine.util.vehicle.getVehicleUnsetCapacities(…)`): Get vehicle unset capacities
     - param `vehicleEntity`: vehicle entity
     - returns: vehicle unset capacities for each unset capacity
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:944`: `local unsetTypes = api.engine.util.vehicle.getVehicleUnsetCapacities(vehicleEntity)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:970`: `local unsetTypes = api.engine.util.vehicle.getVehicleUnsetCapacities(vehicleEntity)`
 - `getVehicleMaintenanceState : function(vehicleEntity : Engine.Entity) : number`  (call as `api.engine.util.vehicle.getVehicleMaintenanceState(…)`): Get vehicle maintenance state
     - param `vehicleEntity`: vehicle entity
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:310`: `local maintenanceState = api.engine.util.vehicle.getVehicleMaintenanceState(vehicleEntity)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:309`: `local maintenanceState = api.engine.util.vehicle.getVehicleMaintenanceState(vehicleEntity)`
 
 ## UtilStation (record)
 
@@ -635,12 +648,12 @@ Station and station group usage and capacity helpers, available as `api.engine.u
 - `calculateStationUsage : function(station : Engine.Entity) : StationUsage`  (call as `api.engine.util.station.calculateStationUsage(…)`): Get station usages
     - param `station`: station entity
     - returns: total usage, overflow and pool capacity for station
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:213`: `= api.engine.util.station.calculateStationUsage(entity)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:235`: `= api.engine.util.station.calculateStationUsage(entity)`
 - `calculateStationTerminalUsage : function(station : Engine.Entity, terminalIndex : integer) : UtilLine.TerminalCapacityUsage`  (call as `api.engine.util.station.calculateStationTerminalUsage(…)`): Get station terminal usages
     - param `station`: station entity
     - param `terminalIndex`: terminal index
     - returns: capacity and usage for a terminal (or the pool if terminal is -1)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:645`: `return api.engine.util.station.calculateStationTerminalUsage(stationId, terminalIndex)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:1328`: `return api.engine.util.station.calculateStationTerminalUsage(stationId, terminalIndex0)`
 - `calculateStationGroupCargo : function(stationGroup : Engine.Entity, flatTerminalIndex : integer) : StationGroupCapacityUsage`  (call as `api.engine.util.station.calculateStationGroupCargo(…)`): Get station group cargo usage
     - param `stationGroup`: station group entity
     - param `flatTerminalIndex`: terminal index
@@ -654,7 +667,7 @@ Station and station group usage and capacity helpers, available as `api.engine.u
     end, api.type.ComponentType.STATION_GROUP)
     ```
 
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:599`: `local overflowing = api.engine.util.station.calculateStationGroupCargo(stationGroupEntity, -1).overflow`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:606`: `local overflowing = api.engine.util.station.calculateStationGroupCargo(stationGroupEntity, -1).overflow`
 - `isStationOfType : function(stationEntity : Engine.Entity, cargo : boolean) : boolean`  (call as `api.engine.util.station.isStationOfType(…)`): Check if station supports cargo/passengers
     - param `stationEntity`: station entity
     - param `cargo`: check for cargo support or passenger support
@@ -712,18 +725,18 @@ Town statistics (capacities, reachability, emissions, happiness, deliveries) and
 - `computeWeightedTargetTownBuildingCapacityPerType : function(townEntity : Engine.Entity) : {{integer, integer, integer, integer}}`  (call as `api.engine.util.town.computeWeightedTargetTownBuildingCapacityPerType(…)`): Get weighted target level to capacities distribution for each land use type for the town
     - param `townEntity`: town entity
     - returns: level to capacities distribution
-    - used 2x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:522`: `local weightedLevelToCapacitiesDistribution = api.engine.util.town.computeWeightedTargetTownBuildingCapacityPerType(entityId)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:523`: `local weightedLevelToCapacitiesDistribution = api.engine.util.town.computeWeightedTargetTownBuildingCapacityPerType(entityId)`
 - `computeUnweightedTargetTownBuildingCapacityPerType : function(townEntity : Engine.Entity) : {{integer, integer, integer, integer}}`  (call as `api.engine.util.town.computeUnweightedTargetTownBuildingCapacityPerType(…)`): Get unweighted target level to capacities distribution for each land use type for the town
     - param `townEntity`: town entity
     - returns: level to capacities distribution
-    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:521`: `local targetLevelToCapacitiesDistribution = api.engine.util.town.computeUnweightedTargetTownBuildingCapacityPerType(entityId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:522`: `local targetLevelToCapacitiesDistribution = api.engine.util.town.computeUnweightedTargetTownBuildingCapacityPerType(entityId)`
 - `computeActualTownBuildingCapacityPerType : function(townEntity : Engine.Entity) : {{integer, integer, integer, integer}}`  (call as `api.engine.util.town.computeActualTownBuildingCapacityPerType(…)`): Get actual level to capacities distribution for each land use type for the town
     - param `townEntity`: town entity
     - returns: level to capacities distribution
-    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:523`: `local actualLevelToCapacitiesDistribution = api.engine.util.town.computeActualTownBuildingCapacityPerType(entityId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:524`: `local actualLevelToCapacitiesDistribution = api.engine.util.town.computeActualTownBuildingCapacityPerType(entityId)`
 - `getLandUse2CargoTypes : function() : {LandUseType : {CargoTypeId}}`  (call as `api.engine.util.town.getLandUse2CargoTypes(…)`): Get town available cargo needs
     - returns: map of land use to cargo types
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:477`: `return api.engine.util.town.getLandUse2CargoTypes()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:479`: `return api.engine.util.town.getLandUse2CargoTypes()`
 - `getTownReachability : function(townEntity : Engine.Entity) : TownReachability`  (call as `api.engine.util.town.getTownReachability(…)`): Get town reachability
     - param `townEntity`: town entity
     - returns: reachability data
@@ -743,46 +756,46 @@ Town statistics (capacities, reachability, emissions, happiness, deliveries) and
     - param `townEntity`: town entity
     - param `numTopLines`: number of top lines to consider for the stat
     - returns: number of unhappy and total people travelling by lines
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:475`: `local unhappyAndTotal = api.engine.util.town.getTownHappinessStats(entity, 0)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:416`: `local unhappyAndTotal = api.engine.util.town.getTownHappinessStats(entity, 0)`
 - `getTownDeliveriesStats : function(townEntity : Engine.Entity, interval : integer, perLine : boolean, perCargoType : boolean) : {Engine.Entity : {CargoTypeId : {integer, integer}}}`  (call as `api.engine.util.town.getTownDeliveriesStats(…)`): Get town cargo deliveries stats
     - param `townEntity`: town entity
     - param `interval`: time interval in miliseconds for the stats
     - param `perLine`: whether to get stats per line
     - param `perCargoType`: whether to get stats per cargo type
     - returns: delivery stats
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:510`: `local deliveryStats = api.engine.util.town.getTownDeliveriesStats(entity, mathutil.round(api.util.getDefaultYearDuration() / 2), false, false)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:451`: `local deliveryStats = api.engine.util.town.getTownDeliveriesStats(entity, mathutil.round(api.util.getDefaultYearDuration() / 2), false, false)`
 - `getTownStockCargo : function(townEntity : Engine.Entity) : {CargoTypeId : {integer, integer}}`  (call as `api.engine.util.town.getTownStockCargo(…)`): Obtains information about towns and cargo
     - param `townEntity`: the entity of the town
     - returns: map of cargo type to stock and capacity
-    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:446`: `local townStockCargo = api.engine.util.town.getTownStockCargo(entityAndRevisionState:old().entity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/debug_panel/make_entity_debug_panel.tl:450`: `local townStockCargo = api.engine.util.town.getTownStockCargo(entityAndRevisionState:old().entity)`
 - `getTerrainBrushVolumeImpact : function(proposal : Proposal) : {Engine.Entity : {number, number}}`  (call as `api.engine.util.town.getTerrainBrushVolumeImpact(…)`): Get the impact of using terrain brush on towns reputation
     - param `proposal`: the terrain change proposal
     - returns: the impact change for volume added and volume removed for each town
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1245`: `local townBrushVolumeImpactChanges = api.engine.util.town.getTerrainBrushVolumeImpact(proposal)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1163`: `local townBrushVolumeImpactChanges = api.engine.util.town.getTerrainBrushVolumeImpact(proposal)`
 - `getTerrainAlignmentImpact : function(proposalData : ProposalData) : {Engine.Entity : {number, number}}`  (call as `api.engine.util.town.getTerrainAlignmentImpact(…)`): Get the terrain alignment impact on towns reputation
     - param `proposalData`: the proposal data
     - returns: the impact change for volume added and volume removed for each town
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1261`: `local terrainAlignmentImpactChanges : { Engine.Entity : { number, number }} = api.engine.util.town.getTerrainAlignmentImpact(proposalData);`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1179`: `local terrainAlignmentImpactChanges : { Engine.Entity : { number, number }} = api.engine.util.town.getTerrainAlignmentImpact(proposalData);`
 - `getAutoRemovalEntityImpact : function(proposalData : ProposalData) : {Engine.Entity : {number, number}}`  (call as `api.engine.util.town.getAutoRemovalEntityImpact(…)`): Get the impact from auto removal of trees and rocks on towns reputation
     - param `proposalData`: the proposal data
     - returns: the impact change for removed trees and rocks for each town
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1187`: `local autoRemovalEntityChanges : {Engine.Entity : {number, number}} = api.engine.util.town.getAutoRemovalEntityImpact(proposalData)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1105`: `local autoRemovalEntityChanges : {Engine.Entity : {number, number}} = api.engine.util.town.getAutoRemovalEntityImpact(proposalData)`
 - `getTownNoisePerDistrict : function(townEntity : Engine.Entity, landUseTypes : {LandUseType}) : {LandUseType : {number, integer}}`  (call as `api.engine.util.town.getTownNoisePerDistrict(…)`): Get town noise per district
     - param `townEntity`: town entity
     - param `landUseTypes`: land use types to check
     - returns: average noise and affected capacity per district
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1796`: `local noisePerDistrict = api.engine.util.town.getTownNoisePerDistrict(params.entity, town_util.getNoiseLandUseTypes())`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:1798`: `local noisePerDistrict = api.engine.util.town.getTownNoisePerDistrict(params.entity, town_util.getNoiseLandUseTypes())`
 - `getImpactFromDistance : function(distance : number) : number`  (call as `api.engine.util.town.getImpactFromDistance(…)`): Get the impact for reputation the distance has for towns
     - param `distance`: distance value
     - returns: the impact from the distance
-    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1147`: `townStats.removedTrees = townStats.removedTrees + api.engine.util.town.getImpactFromDistance(distance) * reputationFactor`
+    - used 4x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1065`: `townStats.removedTrees = townStats.removedTrees + api.engine.util.town.getImpactFromDistance(distance) * reputationFactor`
 - `computeTownsTrafficSpeedMap : function(samplesCoefficient : number) : {Engine.Entity : {number, {integer}}}`  (call as `api.engine.util.town.computeTownsTrafficSpeedMap(…)`): Get traffic speed for all towns
     - param `samplesCoefficient`: coefficient to adjust the number of samples of streets used for traffic rating calculation
     - returns: traffic speed and number of streets per congestion level
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:346`: `return api.engine.util.town.computeTownsTrafficSpeedMap(samplesCoefficient)[townEntity]`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:280`: `return api.engine.util.town.computeTownsTrafficSpeedMap(samplesCoefficient)[townEntity]`
 - `getTownProblems : function() : {{{Engine.Entity}, TownProblem}}`  (call as `api.engine.util.town.getTownProblems(…)`): Get towns with problems
     - returns: town entity and problem
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:198`: `local entitiesAndProblems = api.engine.util.town.getTownProblems()`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:200`: `local entitiesAndProblems = api.engine.util.town.getTownProblems()`
 - `isNeighbourTown : function(townEntity1 : Engine.Entity, townEntity2 : Engine.Entity) : boolean`  (call as `api.engine.util.town.isNeighbourTown(…)`): Check if town is neighbor town
     - param `townEntity1`: town entity
     - param `townEntity2`: town entity
@@ -811,7 +824,7 @@ Town statistics (capacities, reachability, emissions, happiness, deliveries) and
     - param `destinationIsTownMap`: map of entity to isTown (destinations of town)
     - param `selectLandUse`: 0 (Usage), 1 (Shopping), 2 (Work)
     - returns: destination use counts
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:483`: `return api.engine.util.town.getSourceToDestinationCount(param.entity, destinationsIsTownMap, landUseType == 0 and 0 or (landUseType -1))`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:484`: `return api.engine.util.town.getSourceToDestinationCount(param.entity, destinationsIsTownMap, landUseType == 0 and 0 or (landUseType -1))`
 - `getTownDistrictCenter : function(entity : Engine.Entity, landUseType : LandUseType) : Vec3f`  (call as `api.engine.util.town.getTownDistrictCenter(…)`): Get the district center of the town entity
     - param `entity`: town entity
     - param `landUseTypes`: land use types to check
@@ -931,17 +944,17 @@ Cargo and passenger quality data (delivery time, happiness) for lines, vehicles,
 - `isGoodQuality : function(passengerOrCargoEntity : Engine.Entity) : boolean`  (call as `api.engine.util.cargo.isGoodQuality(…)`): Check if a cargo is in time / a person is happy
     - param `sim`: cargo or person entity
     - returns: true if good quality
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/towns.script.tl:425`: `local isOnTime = api.engine.util.cargo.isGoodQuality(onCalcTicketPriceParam.simEntity)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/towns.script.tl:550`: `local isOnTime = api.engine.util.cargo.isGoodQuality(onCalcTicketPriceParam.simEntity)`
 - `getCargoQualityDataForLine : function(lineEntity : Engine.Entity, cargoTypeId : CargoTypeId) : UtilCargo.CargoQualityData`  (call as `api.engine.util.cargo.getCargoQualityDataForLine(…)`): Get cargo type quality data in a line.
     - param `lineEntity`: line entity
     - param `cargoTypeId`: cargo type (passengers allowed)
     - returns: data about cargo quality
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:717`: `local qualityData = api.engine.util.cargo.getCargoQualityDataForLine(lineEntity, cargoTypeId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_util.tl:743`: `local qualityData = api.engine.util.cargo.getCargoQualityDataForLine(lineEntity, cargoTypeId)`
 - `getCargoQualityDataForVehicle : function(vehicleEntity : Engine.Entity, cargoTypeId? : CargoTypeId) : UtilCargo.CargoQualityData`  (call as `api.engine.util.cargo.getCargoQualityDataForVehicle(…)`): Get cargo type quality data in a vehicle.
     - param `vehicleEntity`: vehicle entity
     - param `cargoTypeId`: cargo type (passengers allowed)
     - returns: data about cargo quality
-    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:624`: `local cargoQualityData = api.engine.util.cargo.getCargoQualityDataForVehicle(params.vehicleEntity)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:632`: `local cargoQualityData = api.engine.util.cargo.getCargoQualityDataForVehicle(params.vehicleEntity)`
 - `getCargoQualityDataAtStation : function(stationEntity : Engine.Entity, cargoTypeId : CargoTypeId) : UtilCargo.CargoQualityData`  (call as `api.engine.util.cargo.getCargoQualityDataAtStation(…)`): Get all persons waiting at a station plus the number of unhappy ones.
     - param `stationEntity`: station entity
     - param `cargoTypeId`: the cargo type (passengers allowed)
@@ -950,19 +963,19 @@ Cargo and passenger quality data (delivery time, happiness) for lines, vehicles,
     - param `stationGroupEntity`: station group entity
     - param `cargoTypeId`: the cargo type (passengers allowed)
     - returns: cargo quality data
-    - used 4x in the base game, e.g. `base/content/gui/gui/layers/layer_public_transport.tl:114`: `local waitingAtGroup = api.engine.util.cargo.getCargoQualityDataAtStationGroup(params.entity, cargo_util.getPassengerCargoTypeId())`
+    - used 4x in the base game, e.g. `base/content/gui/gui/layers/layer_public_transport.tl:106`: `local waitingAtGroup = api.engine.util.cargo.getCargoQualityDataAtStationGroup(params.entity, cargo_util.getPassengerCargoTypeId())`
 - `getCargoQualityDataAtStop : function(lineEntity : Engine.Entity, stopIndex : integer, CargoTypeId) : UtilCargo.CargoQualityData`  (call as `api.engine.util.cargo.getCargoQualityDataAtStop(…)`): Get all persons waiting at a certain line stop plus the number of unhappy ones.
     - param `lineEntity`: line entity
     - param `stopIndex`: index of stop
     - param `cargoTypeId`: the cargo type (passengers allowed)
     - returns: cargo quality data
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:705`: `local qualityData = api.engine.util.cargo.getCargoQualityDataAtStop(lineEntity, stopIndex0, passengerCargoTypeId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:1392`: `local qualityData = api.engine.util.cargo.getCargoQualityDataAtStop(lineEntity, stopIndex0, passengerCargoTypeId)`
 - `getCargoQualityDataAtTerminal : function(stationGroupEntity : Engine.Entity, stationTerminal : StationTerminal, CargoTypeId) : UtilCargo.CargoQualityData`  (call as `api.engine.util.cargo.getCargoQualityDataAtTerminal(…)`): Get all persons waiting at a certain terminal plus the number of unhappy ones.
     - param `stationGroupEntity`: station group entity
     - param `stationTerminal`: the affected station and terminal indices
     - param `cargoTypeId`: the cargo type (passengers allowed)
     - returns: cargo quality data
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_public_transport.tl:107`: `local waitingAtTerminal = api.engine.util.cargo.getCargoQualityDataAtTerminal(params.entity, stationSelectionDetails.stationTerminal, cargo_util.getPassengerCar`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_public_transport.tl:99`: `local waitingAtTerminal = api.engine.util.cargo.getCargoQualityDataAtTerminal(params.entity, stationSelectionDetails.stationTerminal, cargo_util.getPassengerCar`
 - `getCargoQualityDataForStockList : function(stockListEntity : Engine.Entity, CargoTypeId) : UtilCargo.CargoQualityData`  (call as `api.engine.util.cargo.getCargoQualityDataForStockList(…)`): Get stock list cargo type quality.
     - param `stockListEntity`: stockList entity
     - param `cargoTypeId`: the cargo type (passengers allowed but doesn't make sense)
@@ -977,15 +990,15 @@ Cargo and passenger quality data (delivery time, happiness) for lines, vehicles,
 - `getSummarizedCargoQualityDataForStockList : function(stockListEntity : Engine.Entity) : UtilCargo.SummarizedCargoQualityData`  (call as `api.engine.util.cargo.getSummarizedCargoQualityDataForStockList(…)`): Get stock list cargo type quality (over all cargo types).
     - param `stockListEntity`: stockList entity
     - returns: cargo quality data
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:367`: `summarizedInfo = api.engine.util.cargo.getSummarizedCargoQualityDataForStockList(stockListEntity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:368`: `summarizedInfo = api.engine.util.cargo.getSummarizedCargoQualityDataForStockList(stockListEntity)`
 - `getSummarizedCargoQualityDataForLine : function(lineEntity : Engine.Entity) : UtilCargo.SummarizedCargoQualityData`  (call as `api.engine.util.cargo.getSummarizedCargoQualityDataForLine(…)`): Get cargo type quality summary.
     - param `lineEntity`: line entity
     - returns: cargo quality data
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:369`: `summarizedInfo = api.engine.util.cargo.getSummarizedCargoQualityDataForLine(params.lineEntity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:370`: `summarizedInfo = api.engine.util.cargo.getSummarizedCargoQualityDataForLine(params.lineEntity)`
 - `getSummarizedCargoQualityDataForVehicle : function(vehicleEntity : Engine.Entity) : UtilCargo.SummarizedCargoQualityData`  (call as `api.engine.util.cargo.getSummarizedCargoQualityDataForVehicle(…)`): Get cargo type quality summary.
     - param `vehicleEntity`: vehicle entity
     - returns: cargo quality data
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:371`: `summarizedInfo = api.engine.util.cargo.getSummarizedCargoQualityDataForVehicle(params.vehicleEntity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/cargo_react_util.tl:372`: `summarizedInfo = api.engine.util.cargo.getSummarizedCargoQualityDataForVehicle(params.vehicleEntity)`
 - `getNumCargoPerTypeInVehicle : function(vehicleEntity : Engine.Entity) : {integer}`  (call as `api.engine.util.cargo.getNumCargoPerTypeInVehicle(…)`): Get total amount of cargo loaded in the vehicle
     - param `vehicleEntity`: vehicle entity
     - returns: number of cargo items per type
@@ -1041,25 +1054,25 @@ Construction helpers (owning construction entity, slots, construction results, c
 - `getConstructionEntity : function(depotEntity : Engine.Entity) : Engine.Entity`  (call as `api.engine.util.construction.getConstructionEntity(…)`): Gets construction entity for the entity.
     - param `depotEntity`: the entity for which the containing construction should be fetched
     - returns: construction entity
-    - used 5x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:778`: `local actual = api.engine.util.construction.getConstructionEntity(k)`
+    - used 5x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:777`: `local actual = api.engine.util.construction.getConstructionEntity(k)`
 - `getSlotTypes : function(entity : Engine.Entity) : {string}`  (call as `api.engine.util.construction.getSlotTypes(…)`): Get slot types of construction.
     - param `entity`: construction entity
     - returns: slot types
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:4116`: `local slotTypes = api.engine.util.construction.getSlotTypes(refEntity:get())`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:4179`: `local slotTypes = api.engine.util.construction.getSlotTypes(refEntity:get())`
 - `getConstructionResult : function(constructionResName : ResName, constructionTemplate : integer, parameters : table) : ConstructionResult`  (call as `api.engine.util.construction.getConstructionResult(…)`): Get construction result for a given construction.
     - param `constructionResName`: resource name of the construction
     - param `constructionTemplate`: template index
     - param `parameters`: parameters for the updateFn
     - returns: construction result
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3650`: `local constructionResult = api.engine.util.construction.getConstructionResult(constr, templateIndex, paramsAll)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3673`: `local constructionResult = api.engine.util.construction.getConstructionResult(constr, templateIndex, paramsAll)`
 - `getGlobalConstructionParams : function() : {string : number}`  (call as `api.engine.util.construction.getGlobalConstructionParams(…)`): Get global construction params
     - returns: global construction parameters
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3663`: `local paramsAll = api.engine.util.construction.getGlobalConstructionParams()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3686`: `local paramsAll = api.engine.util.construction.getGlobalConstructionParams()`
 - `getCostMultiplierForYear : function(costMultipliers : {integer : number}, currentYear : integer) : number`  (call as `api.engine.util.construction.getCostMultiplierForYear(…)`): Get cost multiplier for year
     - param `costMultipliers`: cost multipliers by year
     - param `currentYear`: current year
     - returns: cost multiplier
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3592`: `local costScaleFactor = api.engine.util.construction.getCostMultiplierForYear(baseConfig.treeCostYearMultipliers, year)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3615`: `local costScaleFactor = api.engine.util.construction.getCostMultiplierForYear(baseConfig.treeCostYearMultipliers, year)`
 - `findSegmentsToDelete : function(constructionEntity : Engine.Entity, keepIndustryRoads? : boolean) : {Engine.Entity}`  (call as `api.engine.util.construction.findSegmentsToDelete(…)`): Get street segments to remove when a construction entity is removed
     - param `constructionEntity`: the construction entity we want to find segments for
     - param `keepIndustryRoads`: (default = false) whether to keep the segments that are built with the industry
@@ -1092,7 +1105,7 @@ Account, balance and finance chart helpers, available as `api.engine.util.financ
     - param `true`: if only maintenance/income entries are to be considered
     - param `only`: consider for given maintenance type (use nil for all)
     - returns: (summed) balance over given interval's time
-    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2177`: `return api.engine.util.finance.calculateBalance({construction}, fromTime, toTime, true, params.maintenanceType)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2146`: `return api.engine.util.finance.calculateBalance({construction}, fromTime, toTime, true, params.maintenanceType)`
 - `calculateEarnings : function(playerEntity : Engine.Entity) : integer`  (call as `api.engine.util.finance.calculateEarnings(…)`): Get the earnings from beginning of the year to now
     - param `playerEntity`: player entity
     - returns: earnings
@@ -1111,16 +1124,16 @@ Account, balance and finance chart helpers, available as `api.engine.util.financ
     local infiniteMoney = balance == nil
     ```
 
-    - used 17x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/account.tl:16`: `return api.engine.util.finance.getPlayersBalance(api.engine.util.getPlayer()) ~= nil`
+    - used 18x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/account.tl:16`: `return api.engine.util.finance.getPlayersBalance(api.engine.util.getPlayer()) ~= nil`
 - `calcIncomeSince : function(time : number, playerEntity : Engine.Entity) : number`  (call as `api.engine.util.finance.calcIncomeSince(…)`): The income since the specified time (non-inclusive).
     - param `playerEntity`: the player entity
     - param `current`: game time
     - returns: The income
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:202`: `local incomeSinceLastUpdate = api.engine.util.finance.calcIncomeSince(achievementState.lastIncomeUpdateTime, player)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:236`: `local incomeSinceLastUpdate = api.engine.util.finance.calcIncomeSince(achievementState.lastIncomeUpdateTime, player)`
 - `getLastIncomeTime : function(playerEntity : Engine.Entity) : integer`  (call as `api.engine.util.finance.getLastIncomeTime(…)`): The time of the last income.
     - param `playerEntity`: the player entity
     - returns: The time of the last income entry
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:121`: `local lastIncomeUpdateTime = api.engine.util.finance.getLastIncomeTime(player)`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:154`: `local lastIncomeUpdateTime = api.engine.util.finance.getLastIncomeTime(player)`
 - `getFirstIncomeTime : function(playerEntity : Engine.Entity) : integer`  (call as `api.engine.util.finance.getFirstIncomeTime(…)`): The time of the first income.
     - param `playerEntity`: the player entity
     - returns: The time of the first income entry
@@ -1142,13 +1155,13 @@ Emission values and noise / pollution emitters near settlements, available as `a
 - `getPollutionEmittersInSettlementArea : function(entity : Engine.Entity) : {{Engine.Entity, number}}`  (call as `api.engine.util.emission.getPollutionEmittersInSettlementArea(…)`): Get all pollution emitters in settlement area.
     - param `entity`: the town entity
     - returns: list of emitters with emission values
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1765`: `local emitters = pollution and api.engine.util.emission.getPollutionEmittersInSettlementArea(townEntity) or`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1683`: `local emitters = pollution and api.engine.util.emission.getPollutionEmittersInSettlementArea(townEntity) or`
 - `getNoiseEmittersNearSettlementLandUses : function(entity : Engine.Entity, distance : number, landUseTypes : {LandUseType}) : {{Engine.Entity, number}}`  (call as `api.engine.util.emission.getNoiseEmittersNearSettlementLandUses(…)`): Get all noise emitters near land uses of a settlement.
     - param `entity`: the settlement entity
     - param `distance`: maximum distance
     - param `landUseTypes`: land use type filter
     - returns: list of emitters with emission values
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1766`: `api.engine.util.emission.getNoiseEmittersNearSettlementLandUses(townEntity, 150, town_util.getNoiseLandUseTypes())`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1684`: `api.engine.util.emission.getNoiseEmittersNearSettlementLandUses(townEntity, 150, town_util.getNoiseLandUseTypes())`
 
 ## UtilHeadquarters (record)
 
@@ -1178,10 +1191,24 @@ Industry productivity, closing industries and economy cargo dependencies, availa
 - `getIndustryProductivityInfo : function(entity : Engine.Entity) : IndustryProductivityInfo`  (call as `api.engine.util.industry.getIndustryProductivityInfo(…)`): Get the industry's productivity
     - param `entity`: the industry entity
     - returns: productivity info
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:154`: `= api.engine.util.industry.getIndustryProductivityInfo(entity)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/emission/emissions.script.tl:172`: `= api.engine.util.industry.getIndustryProductivityInfo(entity)`
 - `getClosingIndustries : function() : {{Engine.Entity, ResName}}`  (call as `api.engine.util.industry.getClosingIndustries(…)`): Get list of industries that are closing
     - returns: list of industry entities and their resource names
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:439`: `local closingIndustries = api.engine.util.industry.getClosingIndustries()`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:436`: `local closingIndustries = api.engine.util.industry.getClosingIndustries()`
+- `getLandmarksRequiredCargos : function() : {CargoTypeId}`  (call as `api.engine.util.industry.getLandmarksRequiredCargos(…)`): Get the cargo types required by player-owned landmarks
+    - returns: sorted list of cargo type ids
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:178`: `local landmarkRequiredCargos = api.engine.util.industry.getLandmarksRequiredCargos()`
+- `getIndustryTagsAndSizes : function() : {{string, number}}`  (call as `api.engine.util.industry.getIndustryTagsAndSizes(…)`): Get the placement tag and size factor of each industry on the map
+    - returns: list of {placementTag, sizeFactor}
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industry_spawn_util.tl:293`: `for __, tagAndSize in ipairs(api.engine.util.industry.getIndustryTagsAndSizes()) do`
+- `getMissingDistributedIndustryTags : function() : {string}`  (call as `api.engine.util.industry.getMissingDistributedIndustryTags(…)`): Get the placement tags of the industries missing on the map, compared to the distribution of the map's target number of industries
+over the economy's placement tags, as done for new maps (economies without cargoRequiredIndustries only)
+    - returns: list of placement tags, in build order
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industry_spawn_util.tl:128`: `return api.engine.util.industry.getMissingDistributedIndustryTags()`
+- `getTargetIndustryCounts : function(landmarkRequiredCargos? : {CargoTypeId}) : {string : number}`  (call as `api.engine.util.industry.getTargetIndustryCounts(…)`): Get how many industries of each placement tag the towns and landmarks require (economies with cargoRequiredIndustries only)
+    - param `landmarkRequiredCargos`: (default = {}) cargo types required by player-owned landmarks
+    - returns: map from placement tag to required count of industries with size factor 1 (comparable to the sum of getIndustryTagsAndSizes sizes)
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industry_spawn_util.tl:132`: `api.engine.util.industry.getTargetIndustryCounts(landmarkRequiredCargos), industryCounts)`
 - `getEconomyCargoDependencies : function(economyId : integer) : {string : {string : number}}`  (call as `api.engine.util.industry.getEconomyCargoDependencies(…)`): Get the cargo dependencies of an economy
     - param `economyId`: the economy id
     - returns: A map from cargoTag to a map of industryTag to count
@@ -1216,11 +1243,25 @@ Builds `Proposal`s (industry spawn and extension, removal, replacement, bridges 
     - param `proposal`: The proposal to process.
     - param `context`: Optional construction context (`api.type.Context`).
     - returns: The processed proposal data.
+- `makeRailroadCrossingProposal : function(railroadCrossingEntity : Engine.Entity, typeIndex : integer) : Proposal`  (call as `api.engine.util.proposal.makeRailroadCrossingProposal(…)`): Tries to generate a proposal for changing an railroad crossing.
+
+Creates a proposal to switch the crossing to `typeIndex`. Check for `nil` before sending the command.
+    - param `railroadCrossingEntity`: The railroad crossing entity (RailroadCrossing)
+    - param `typeIndex`: the new railroad crossing type
+    - returns: the generated proposal, or nil
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/railroad_crossing.tl:27`: `return api.engine.util.proposal.makeRailroadCrossingProposal(param.keyEntity, id)`
+- `makeSignalTypeProposal : function(signalEntity : Engine.Entity, oneWay : boolean) : Proposal`  (call as `api.engine.util.proposal.makeSignalTypeProposal(…)`): Tries to generate a proposal for changing an edge object type.
+
+Creates a proposal for a one-way signal if `oneWay` is true or a normal signal otherwise. May return `nil`.
+    - param `signalEntity`: The signal entity (SignalList)
+    - param `oneWay`: whether it should be made one way or not
+    - returns: the generated proposal, or nil
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/make_entity_window.tl:285`: `local proposal = api.engine.util.proposal.makeSignalTypeProposal(param.keyEntity, oneWay)`
 - `makeIndustrySpawnProposal : function(typeTag : string, townEntity? : Engine.Entity) : Proposal`  (call as `api.engine.util.proposal.makeIndustrySpawnProposal(…)`): Tries to generate a proposal for randomly placing an industry.
     - param `townEntity`: the town designating the target voronoi cell (or nil to spawn anywhere in the world)
     - param `industryTypeTag`: The type of the industry
     - returns: the generated proposal, or nil
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.script.tl:202`: `proposal = api.engine.util.proposal.makeIndustrySpawnProposal(industryType, (not entity_util.entityChanged0(pending.townEntity)) and pending.townEntity.entity o`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.script.tl:203`: `proposal = api.engine.util.proposal.makeIndustrySpawnProposal(industryType, (not entity_util.entityChanged0(pending.townEntity)) and pending.townEntity.entity o`
 - `makeSegmentsRemoveProposal : function(segmentsToRemove : {Engine.Entity}) : Proposal`  (call as `api.engine.util.proposal.makeSegmentsRemoveProposal(…)`): Makes a proposal to remove segments
     - param `segmentsToRemove`: list of segments to remove
     - returns: the generated proposal
@@ -1235,13 +1276,13 @@ Builds `Proposal`s (industry spawn and extension, removal, replacement, bridges 
     - param `params`: parameters for the new construction
     - param `newResName`: resource name of the new construction (if nil, the same as the old one is used)
     - returns: the generated proposal, or nil
-    - used 5x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1295`: `local proposal = api.engine.util.proposal.createProposalReplaceConstruction(paramState:old().entity, modifiedParams as table)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1291`: `local proposal = api.engine.util.proposal.createProposalReplaceConstruction(paramState:old().entity, modifiedParams as table)`
 - `createIndustryProposal : function(seed : string, industryRectangle : IndustryInfo, context : Context) : Proposal`  (call as `api.engine.util.proposal.createIndustryProposal(…)`): Tries to generate a proposal to build an industry
     - param `seed`: random seed
     - param `industryRectangle`: industry rectangle data
     - param `context`: construction context
     - returns: the generated proposal, or nil
-    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1579`: `local newIndustryProposal = api.engine.util.proposal.createIndustryProposal(seed or "", industry, context)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/map_editor/map_editor.tl:1585`: `local newIndustryProposal = api.engine.util.proposal.createIndustryProposal(seed or "", industry, context)`
 - `createBridgeOrTunnelProposal : function(parallelStripEntity : Engine.Entity, newTypeIndex : integer) : Proposal`  (call as `api.engine.util.proposal.createBridgeOrTunnelProposal(…)`): Creates a bridge or tunnel proposal for changing the type of a parallel strip entity.
     - param `parallelStripEntity`: parallel strip entity
     - param `newTypeIndex`: new resource type index for bridge or tunnel
@@ -1250,7 +1291,7 @@ Builds `Proposal`s (industry spawn and extension, removal, replacement, bridges 
 - `createDoubleSlipSwitchProposal : function(entity : Engine.Entity, doubleSlipSwitch : boolean) : Proposal`  (call as `api.engine.util.proposal.createDoubleSlipSwitchProposal(…)`): Creates a double slip switch proposal for changing the switch type of a base node configuration entity.
     - param `entity`: base node entity
     - param `doubleSlipSwitch`: double slip switch true to create double slip switch, false for single slip switch
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/double_slip_switch.tl:648`: `local proposal = api.engine.util.proposal.createDoubleSlipSwitchProposal(param.keyEntity, (value == "yes") and true or false)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/double_slip_switch.tl:639`: `local proposal = api.engine.util.proposal.createDoubleSlipSwitchProposal(param.keyEntity, useDoubleSlipSwitch)`
 - `createTrafficLightProposal : function(entity : Engine.Entity, trafficLightConfig : Engine.Component.TrafficLightConfig, trafficLightPreference : TrafficLightPreference) : Proposal`  (call as `api.engine.util.proposal.createTrafficLightProposal(…)`): Creates a proposal that changes the traffic light configuration of a base node
     - param `entity`: base node entity
     - param `trafficLightConfig`: the configuration of traffic light, including phases and type
@@ -1301,7 +1342,7 @@ Builds `Proposal`s (industry spawn and extension, removal, replacement, bridges 
     - param `trySlots`: number of slots to try extending to
     - param `numExtendSlots`: number of slots to extend
     - returns: the proposal and (if it is colliding) indices of colliding subconstructions
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:15`: `local proposalAndCollidingSubconstructions = api.engine.util.proposal.makeIndustryExtendProposal(entityId, 0, 1)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/industries/industries.script.tl:71`: `local proposalAndCollidingSubconstructions = api.engine.util.proposal.makeIndustryExtendProposal(entityId, 0, 1)`
 - `createSubconstructionLotList : function(subconstruction : Proposal.Subconstruction, transf : Mat4f) : Engine.Component.LotList`  (call as `api.engine.util.proposal.createSubconstructionLotList(…)`): Builds the ground lots (terrain texture areas) of a proposal subconstruction, transformed by the given matrix.
     - param `subconstruction`: Subconstruction of a proposal, e.g. `proposal.toAdd_native:at(1).construction.subconstructions_native:at(i)`.
     - param `transf`: Transformation applied to the lots, e.g. the construction's `transf`.
@@ -1322,7 +1363,7 @@ Builds `Proposal`s (industry spawn and extension, removal, replacement, bridges 
 - `getConstructionArea : function(proposal : Proposal) : number`  (call as `api.engine.util.proposal.getConstructionArea(…)`): Calculate the area of new constructions in the proposal.
     - param `proposal`: the proposal to calculate the area for
     - returns: the approximate area of new constructions in the proposal in square meters
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1257`: `local area = api.engine.util.proposal.getConstructionArea(proposal)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:1175`: `local area = api.engine.util.proposal.getConstructionArea(proposal)`
 
 ## EngineUtil (record)
 
@@ -1342,20 +1383,20 @@ Forward declaration of the `EngineUtil` record (defined in `api/engine/util.d.tl
     local balance = api.engine.util.finance.getPlayersBalance(api.engine.util.getPlayer())
     ```
 
-    - used 116x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:120`: `local player = api.engine.util.getPlayer()`
+    - used 121x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:124`: `local playerEntity = api.engine.util.getPlayer()`
 - `getWorld : function() : Engine.Entity`  (call as `api.engine.util.getWorld(…)`): Obtains the world entity.
     - returns: entity id
-    - used 169x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:161`: `local world = api.engine.util.getWorld()`
+    - used 169x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:195`: `local world = api.engine.util.getWorld()`
 - `getCalendarDate : function(gameTime : number) : Date`  (call as `api.engine.util.getCalendarDate(…)`): Return the calendar date of the gametime, assuming current ingame speed.
     - param `gameTime`: gametime for which to obtain the date
     - returns: calendar date matching the game time at the current speed
     - used 27x in the base game, e.g. `base/content/game_mechanics/game_mechanics/finance/finances_assets.tl:373`: `local date = api.engine.util.getCalendarDate(val)`
 - `getYear : function() : integer`  (call as `api.engine.util.getYear(…)`): Return year of the gametime
     - returns: calendar year matching the game time at the current speed
-    - used 19x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:72`: `local year = api.engine.util.getYear()`
+    - used 22x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/explorations/exploration_plane.script.tl:72`: `local year = api.engine.util.getYear()`
 - `hasStartedAsMission : function() : boolean`  (call as `api.engine.util.hasStartedAsMission(…)`): Returns true if currently an active mission, started from the menu, is running
     - returns: true if mission is running
-    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebrations.script.tl:140`: `if api.engine.util.hasStartedAsMission() then`
+    - used 12x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebrations.script.tl:140`: `if api.engine.util.hasStartedAsMission() then`
 - `getEntityName : function(entity : Engine.Entity) : string`  (call as `api.engine.util.getEntityName(…)`): Get name of an (existing) entity, computing it from the base construction if needed.
     - returns: string Entity name, or nil
     - used 125x in the base game, e.g. `base/content/game_mechanics/game_mechanics/company/company.tl:935`: `local playerName = api.engine.util.getEntityName(playerEntity)`

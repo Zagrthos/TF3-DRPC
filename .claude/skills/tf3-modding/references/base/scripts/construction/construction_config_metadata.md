@@ -18,7 +18,7 @@ Metadata accessors for the `constructionConfig` key (see `getKey`).
 - `constructionDesc : MetadataAccessor<ConstructionDescMetadata, ConstructionConfigMetadata.ConstructionConfig>`: Accessor for the configuration in a construction description's metadata.
     - used 4x in the base game, e.g. `base/content/gui/gui/construction/construction_desc_react_util.tl:585`: `local constructionConfig = construction_config_metadata.constructionDesc.get(metadata)`
 - `constructionInstance : MetadataAccessor<ConstructionInstanceMetadata, ConstructionConfigMetadata.ConstructionConfig>`: Accessor for the configuration in a built construction's persistent metadata.
-    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:523`: `local constructionData = construction_config_metadata.constructionInstance.get(con.persistentMetadata)`
+    - used 9x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:530`: `local constructionData = construction_config_metadata.constructionInstance.get(con.persistentMetadata)`
 - `getKey : function() : string`  (call as `construction_config_metadata.getKey(…)`): Returns the metadata key, `"constructionConfig"`.
 
     ```lua
@@ -29,7 +29,7 @@ Metadata accessors for the `constructionConfig` key (see `getKey`).
         end)
     ```
 
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:520`: `api.engine.system.streetConnectorSystem.forEachConstructionWithMetadata(construction_config_metadata.getKey(), false, true,`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/notifications.script.tl:527`: `api.engine.system.streetConnectorSystem.forEachConstructionWithMetadata(construction_config_metadata.getKey(), false, true,`
 
 ### ConstructionConfigMetadata.ConstructionConfig (record)
 

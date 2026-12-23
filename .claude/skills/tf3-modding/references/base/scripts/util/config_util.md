@@ -24,4 +24,4 @@ Helper returned by `ug_require "/scripts/util/config_util.tl"`.
     end)
     ```
 
-    - used 7x in the base game, e.g. `base/content/base/base/mod.script.tl:397`: `config_util.changeScriptConfig("::/gui/construction/tools/traffic_light_tool.res", function(config : ConstructionToolData)`
+    - used 7x in the base game, e.g. `base/content/base/base/mod.script.tl:416`: `config_util.changeScriptConfig("::/gui/construction/tools/traffic_light_tool.res", function(config : ConstructionToolData)`

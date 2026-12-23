@@ -14,7 +14,7 @@ Load: `local station_group_eow = ug_require "::/gui/entity_window/station_group/
 Extension point of the station window.
 
 - `StationGroupEowExtensionPoint : ExtensionPoint<StationGroupWidgetPluginParams>`: Extension point of the station window; register plugins with a resource of type `"react-plugin ::StationGroupEowExtensionPoint"`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:864`: `local pluginWidgets = gui_react_util.usePlugins(station_group_eow.StationGroupEowExtensionPoint, nil, extensionParams)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:1568`: `local pluginWidgets = gui_react_util.usePlugins(station_group_eow.StationGroupEowExtensionPoint, nil, extensionParams)`
 
 ### StationGroupEow.StationGroupWidgetPluginParams (record)
 
@@ -23,3 +23,15 @@ record StationGroupWidgetPluginParams is EowExtensionUtil.IEowWidgetsExtensionPa
 ```
 
 Parameters passed to the plugins of the station window.
+
+### StationGroupEow.DnDLineStopEow (record)
+
+```teal
+record DnDLineStopEow
+```
+
+- `lineEntity : Engine.Entity`
+- `lineRevision : Engine.Revision`
+- `stopNumber : integer`
+- `stationIndex1 : integer`
+- `terminalIndex0 : integer`

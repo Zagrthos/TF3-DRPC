@@ -71,4 +71,4 @@ GUI recipe for celebration callouts.
     item = celebration_react_util.CelebrationsContainer{ gameCtx = gameCtx },
     ```
 
-    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:595`: `item = celebration_react_util.CelebrationsContainer{ gameCtx = gameCtx },`
+    - used 1x in the base game, e.g. `base/content/gui/gui/main/game.tl:639`: `item = celebration_react_util.CelebrationsContainer{ gameCtx = gameCtx },`

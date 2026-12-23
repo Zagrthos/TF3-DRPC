@@ -42,23 +42,24 @@ Line utilities of the Line & Vehicle Manager. Load with `ug_require "/gui/line_v
     - param `path`: Path of a `Line.ReactLine`.
     - returns: The stops for `Engine.Component.Line.stops`, with waypoints attached to the preceding stop.
     - notes: Waypoints before the first stop are appended to the last stop. Stops without a station or terminal are assigned with `api.engine.system.lineSystem.getBestLineAssignment`; if that finds nothing, station 0 / terminal 0 is used.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6527`: `newLineComp.stops = line_util.autoAssignTerminals(lineEntity, lineStateNew.path)`
+- `createLineComponentFromReactLine : function(lineEntity : Engine.Entity, lineStateNew : Line.ReactLine) : Engine.Component.Line`  (call as `line_util.createLineComponentFromReactLine(…)`)
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:971`: `local newLineComp = line_util.createLineComponentFromReactLine(lineEntity, lineStateNew)`
 - `makeLineColor : function(Engine.Entity) : Vec3f`  (call as `line_util.makeLineColor(…)`): Picks a colour for a new line from `::/gui/line_vehicle_mgmt/line_colors.gres`, preferring colours the player's lines use least.
     - param `#1`: Player entity.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6535`: `lineStateNew.color = line_util.makeLineColor(playerEntity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6783`: `lineStateNew.color = line_util.makeLineColor(playerEntity)`
 - `makeLineName : function(Engine.Entity) : string`  (call as `line_util.makeLineName(…)`): Returns the first unused default line name ("Line 1", "Line 2", ...) among the player's lines.
   In game: "Line {lineNumber}", "New Line" (German: „Linie {lineNumber}“, „Neue Linie“)
     - param `#1`: Player entity.
     - returns: Translated name; "New Line" if the numbers up to 999 are all used.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6536`: `local name = line_util.makeLineName(playerEntity)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6784`: `local name = line_util.makeLineName(playerEntity)`
 - `getReactLineFromGameState : function(Engine.Entity) : Line.ReactLine`  (call as `line_util.getReactLineFromGameState(…)`): Reads the `LINE` component of a line entity and returns it as an editable `Line.ReactLine`.
     - param `#1`: Line entity; nil returns nil.
-    - used 6x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/auto_rename/scheme_components/scheme_component_firststop.script.tl:6`: `local reactLine =  line_util.getReactLineFromGameState(renameParams.lineEntity)`
+    - used 7x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:967`: `local lineStateNew = line_util.getReactLineFromGameState(lineEntity)`
 - `computeStopAndWaypointIndex0 : function(line : Engine.Entity, stopNumber : integer) : {integer, integer}`  (call as `line_util.computeStopAndWaypointIndex0(…)`): Converts a stop number (1-based index in the flat stop-and-waypoint path) into engine indices.
     - param `line`: Line entity.
     - param `stopNumber`: 1-based index in the flat path.
     - returns: `{stopIndex0, waypointIndex}`; the waypoint index is -1 (stop without waypoints), 0 (stop with waypoints) or the 1-based waypoint number. Nil if out of range.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:1019`: `local apiStopIndex0 = line_util.computeStopAndWaypointIndex0(params.lineEntity, params.stopNumber)[1]`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:1051`: `local apiStopIndex0 = line_util.computeStopAndWaypointIndex0(params.lineEntity, params.stopNumber)[1]`
 - `computeWaypointIndex0FromTag : function(line : Engine.Entity, stopIndex0 : integer, waypointTag : integer) : integer`  (call as `line_util.computeWaypointIndex0FromTag(…)`): Finds the 0-based index of a waypoint (by its tag) within a stop of the line.
     - returns: The index, -1 if the tag is nil or negative, or nil (with an error log) if not found.
 - `computeStopNumber : function(line : Engine.Entity, stopIndex0 : integer, apiWaypointIndex : integer) : integer`  (call as `line_util.computeStopNumber(…)`): Converts engine indices (stop index and waypoint index) into the stop number, i.e. the 1-based index in the flat stop-and-waypoint path.
@@ -68,67 +69,65 @@ Line utilities of the Line & Vehicle Manager. Load with `ug_require "/gui/line_v
     - returns: Details with one field set; for plain entities: station group, station, vehicle depot, signal, or `entity`. Nil if the entity does not exist.
 - `makeNewStop : function(details : StationSelectionDetails) : Line.ReactVia`  (call as `line_util.makeNewStop(…)`): Creates a new path entry for a stop at the given station, with an empty load configuration and the default waiting time.
     - returns: A `Line.ReactVia` with `stop` set.
-    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6702`: `local stop = line_util.makeNewStop(newLineStartingWithStation)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6950`: `local stop = line_util.makeNewStop(newLineStartingWithStation)`
 - `applyInputActionConfig : function(guiCtx : GuiContextState)`  (call as `line_util.applyInputActionConfig(…)`): Calls `react.useInputAction` for every input action configured in the context state (so it can also be applied on the owning window).
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6251`: `line_util.applyInputActionConfig(guiCtxForInputActions:old())`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6493`: `line_util.applyInputActionConfig(guiCtxForInputActions:old())`
 - `guiContextEquals : function(old : GuiContextState, newContext : GuiContextState) : boolean`  (call as `line_util.guiContextEquals(…)`): Compares two context states (tooltips, highlights, filters, input actions and their compare proxies); used to avoid needless state updates.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6370`: `if line_util.guiContextEquals(old, newContext) then`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6618`: `if line_util.guiContextEquals(old, newContext) then`
 - `useContextState : function(prepareContextBuilder? : (function() : LineUtil.ContextBuilder), updateIA? : function(ctx : LineUtil.GuiContextState)) : (LineUtil.GuiContextState, function(ctx : LineUtil.GuiContextState))`  (call as `line_util.useContextState(…)`): React hook that keeps a `GuiContextState` and applies its input actions.
     - param `prepareContextBuilder`: Optional; returns the builder whose result is the initial state.
     - param `updateIA`: Optional; called with the current state each render.
     - returns: The current state and a setter that only updates when `LineUtil.guiContextEquals` reports a change.
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:287`: `= line_util.useContextState(prepareContextBuilder, commonParams.updateIA)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:320`: `= line_util.useContextState(prepareContextBuilder, commonParams.updateIA)`
 - `MakeContextBuilder : function() : ContextBuilder`  (call as `line_util.MakeContextBuilder(…)`): Returns a new, empty `LineUtil.ContextBuilder`.
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:253`: `local ctx : LineUtil.ContextBuilder = line_util.MakeContextBuilder()`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:286`: `local ctx : LineUtil.ContextBuilder = line_util.MakeContextBuilder()`
 - `makeLineActionDescriptor : function<CommonParams, Mode>(commonParams : CommonActionParams, gameCtx : GameContext, parent : ReactNodeRef, switchMode : function(newMode : {Mode, any | LineUtil.StopSelectionDetails | nil}), lineVisualizations : {Builtin.Type.LineVisualization}, continuousRenderLine : Engine.Entity, highlightedEntities : {Engine.Entity}, oldContext : GuiContextState, pickedEntity : function(details : LineUtil.SelectionDetails) : LineUtil.GuiContextState, processMosueEvent : function(evt : Gui.Mouse.Event) : boolean, lineSelectable : boolean, showTownDistrictColors : boolean, pushTownIconsToBack : boolean, isGamepadInputMode : boolean, lvm2D3DMode : LVM2D3DMode, horizontalPromptList : boolean, preferLineOverTNEdge : boolean) : TreeNodeId`  (call as `line_util.makeLineActionDescriptor(…)`): Builds the `builtin.ActionDescriptor` (tool "management") of the Line & Vehicle Manager, with layer config, line viewer, selector, cursor tooltip and HUD icon config.
     - returns: The action descriptor node.
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:435`: `return line_util.makeLineActionDescriptor(`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:471`: `return line_util.makeLineActionDescriptor(`
 - `getStationHudPath : function(carrier : Carrier, depot : boolean, cargo : boolean) : string`  (call as `line_util.getStationHudPath(…)`): Returns the HUD icon path for a station or depot of the given carrier.
     - param `carrier`: Carrier of the station or depot.
     - param `depot`: True for a depot icon.
     - param `cargo`: True for the cargo variant of a station icon.
     - returns: Icon path under `::/gui/hud/icons/`, or an empty string for an unknown carrier.
 - `getLineCarriers : function(line : Line.ReactLine) : {Carrier : boolean}`  (call as `line_util.getLineCarriers(…)`): Returns the carriers served by the first stop of the line that has a station assigned (empty if there is none).
-    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:468`: `carriers = line_util.getLineCarriers(commonParams.lineState:old())`
+    - used 2x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:504`: `carriers = line_util.getLineCarriers(commonParams.lineState:old())`
 - `isWaypointTooClose : function(line : Line.ReactLine, position : Vec3f, ignoreStopNumber : integer) : boolean`  (call as `line_util.isWaypointTooClose(…)`): Checks whether a position is within 8 metres of a waypoint of the line.
     - param `ignoreStopNumber`: Path index to skip (the waypoint being moved).
-    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:723`: `elseif line_util.isWaypointTooClose(commonParams.lineState:old(), apiWaypoint.pos, nil) then`
+    - used 4x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:767`: `elseif line_util.isWaypointTooClose(commonParams.lineState:old(), apiWaypoint.pos, nil) then`
 - `calculateFrequencySeconds : function(entityId : Engine.Entity) : integer`  (call as `line_util.calculateFrequencySeconds(…)`): Returns the line interval in seconds (1 / `api.engine.util.line.getMaxFrequency`), or 0 if the frequency is zero.
-    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/line/line_eow.script.tl:58`: `return line_util.calculateFrequencySeconds(entityId)`
+    - used 4x in the base game, e.g. `base/content/gui/gui/entity_window/line/line_eow.script.tl:61`: `return line_util.calculateFrequencySeconds(entityId)`
 - `getVehicleInstructionName : function(vehicleEntity : Engine.Entity) : string`  (call as `line_util.getVehicleInstructionName(…)`): Returns the name of the vehicle's line if it is en route or at a terminal, otherwise "Going to Depot" or "In Depot".
   In game: "Going to Depot", "In Depot" (German: „Unterwegs ins Depot“, „Im Depot“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistic_vehicles.tl:448`: `local vehicleInstructionName = line_util.getVehicleInstructionName(key)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/statistics/statistic_vehicles.tl:491`: `local vehicleInstructionName = line_util.getVehicleInstructionName(key)`
 - `autoLoadConfig : function(line : Line.ReactLine)`  (call as `line_util.autoLoadConfig(…)`): Sets the cargo loading of all stops automatically from the stations' supply and demand. Does nothing if the line has `customFilters`.
     - notes: Also assigns terminals first if a stop has none. Passengers are loaded at passenger stations; cargo is loaded where it is produced if another stop of the line needs it.
-    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6712`: `line_util.autoLoadConfig(lineState2)`
+    - used 5x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6960`: `line_util.autoLoadConfig(lineState2)`
 - `isTerminalCargoTypeAllowed : function(stop : Line.ReactTerminal, cargoTypeId : CargoTypeId) : boolean`  (call as `line_util.isTerminalCargoTypeAllowed(…)`): Returns false only for passengers at a terminal that neither loads nor unloads passengers.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:372`: `data[k].allowed = line_util.isTerminalCargoTypeAllowed(reactStop, cargoTypeId)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:438`: `data[k].allowed = line_util.isTerminalCargoTypeAllowed(reactStop, cargoTypeId)`
 - `getTerminalAlternative : function(details : LineUtil.StationSelectionDetails, lineState : Line.ReactLine, stopNumber : integer) : LineUtil.TerminalAlternative`  (call as `line_util.getTerminalAlternative(…)`): Checks whether a terminal can be (or already is) an alternative terminal of the given stop.
     - param `details`: The terminal under the cursor.
     - param `lineState`: The edited line.
     - param `stopNumber`: 1-based index of the stop in the line path.
 - `isLineCompatibleWithTransportMode : function(lineEntity : Engine.Entity, tm : TransportMode) : boolean`  (call as `line_util.isLineCompatibleWithTransportMode(…)`): Returns true if the edges at every assigned terminal of the line allow the transport mode.
-    - used 3x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:165`: `showLine = (line_util.isLineCompatibleWithTransportMode(lineEntity, tmSmAircraft)`
+    - used 3x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:171`: `showLine = (line_util.isLineCompatibleWithTransportMode(lineEntity, tmSmAircraft)`
 - `getLineHasVehicles : function(lineEntity : Engine.Entity) : LineUtil.LineHasVehicles`  (call as `line_util.getLineHasVehicles(…)`): Returns which kinds of vehicles are assigned to the line.
 - `getLineAndVehicleCompatibleTransportModesAndCarrier : function(vehicleEntities : {Engine.Entity}) : VehicleStoreUtil.TransportModesAndCarrier`  (call as `line_util.getLineAndVehicleCompatibleTransportModesAndCarrier(…)`): Returns the carrier of the vehicles and the transport modes a replacement vehicle may have (used by the vehicle store).
     - returns: Empty transport modes and nil carrier when the vehicles have different carriers.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:450`: `local transportModesAndCarrier = line_util.getLineAndVehicleCompatibleTransportModesAndCarrier({vehicleEntityId})`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle.tl:453`: `local transportModesAndCarrier = line_util.getLineAndVehicleCompatibleTransportModesAndCarrier({vehicleEntityId})`
 - `isStopProtected : function(lineEntity : Engine.Entity, stationGroupEntity : Engine.Entity, protectedEntities : {Engine.Entity : GameContext.Filters.ProtectionConfig | boolean}) : boolean`  (call as `line_util.isStopProtected(…)`): Checks whether a line (or one of its stops) is protected against changes by `GameContext.Filters.protectedEntities` (e.g. in missions).
     - param `stationGroupEntity`: Station group to check; nil checks the line as a whole.
-    - used 6x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:656`: `return line_util.isStopProtected(params.lineEntity, stationGroup, params.commonParams.gameCtx.filters:get().protectedEntities)`
+    - used 6x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/line_manager_panel.tl:663`: `return line_util.isStopProtected(params.lineEntity, stationGroup, params.commonParams.gameCtx.filters:get().protectedEntities)`
 - `getBestDepotForLine : function(lineEntity : Engine.Entity) : Engine.Entity`  (call as `line_util.getBestDepotForLine(…)`): Finds a depot suited to the line's carriers and vehicles with `api.engine.util.vehicle.findBestDepotForLine`; the result is negative (or nil) if none is found.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:7400`: `local depotForLine = line_util.getBestDepotForLine(singleLine)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:7688`: `local depotForLine = line_util.getBestDepotForLine(singleLine)`
 - `getTerminal : function(stop : Line.ReactTerminal) : Terminal`  (call as `line_util.getTerminal(…)`): Returns the `Terminal` of the stop's station and terminal, or nil if none is assigned.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:344`: `local terminal = line_util.getTerminal(reactStop)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/cargofilter_window.tl:410`: `local terminal = line_util.getTerminal(reactStop)`
 - `getTerminalLength : function(stationEntity : Engine.Entity, terminalIndex1 : integer) : number`  (call as `line_util.getTerminalLength(…)`): Returns the largest cargo transfer length of the terminal (1-based index) of the station.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:739`: `local terminalLength = line_util.getTerminalLength(stationEntity, terminalIndex1)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:1426`: `local terminalLength = line_util.getTerminalLength(stationEntity, terminalIndex1)`
 - `getRelaxationType : function(okModes : {TransportMode : boolean}, relaxedModes : {TransportMode : boolean}, allowedModes : {TransportMode : boolean}) : LineUtil.RelaxationType`  (call as `line_util.getRelaxationType(…)`): Compares the original and relaxed transport modes and returns what infrastructure is missing, or nil.
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_warning.script.tl:90`: `local relaxationType = line_util.getRelaxationType(param.okModes, param.relaxedModes, param.allowedModes)`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_problem.script.tl:71`: `local relaxationType = line_util.getRelaxationType(param.okModes, param.relaxedModes, param.allowedModes)`
 - `getRelaxationText : function(relaxationType : RelaxationType) : string`  (call as `line_util.getRelaxationText(…)`): Returns the translated text for a relaxation type ("Missing catenaries", ...), or nil.
   In game: "Missing road", "Missing train tracks", "Missing catenaries" (German: „Strasse fehlt“, „Bahngleise fehlen“, „Oberleitungen fehlen“)
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_warning.script.tl:91`: `local relaxationText = line_util.getRelaxationText(relaxationType)`
-- `filterLine : function(allowedCarriers : {Carrier}, lineEntity : Engine.Entity) : boolean`  (call as `line_util.filterLine(…)`): Returns true if the line matches the allowed carriers, based on its transport modes and the vehicles assigned to it (used by the LVM carrier filter).
-    - used 3x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:241`: `if line_util.filterLine(allowedCarriers, lineEntity) then`
+    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/types/line_problem.script.tl:72`: `local relaxationText = line_util.getRelaxationText(relaxationType)`
 
 ### LineUtil.LineSelectionDetails (record)
 
@@ -570,8 +569,10 @@ Icon paths used by the Line & Vehicle Manager; `row*` for list rows (20 px), `re
 - `rowLocate : string`
 - `rowRemove : string`
 - `rowCart : string`
+- `rowPaint : string`: Paint bucket icon for the colour picker in a row.
 - `problemAlert : string`
 - `problemArrow : string`
+- `alternativeTerminal : string`: Icon for an alternative terminal at a stop.
 - `regSelectTerminals : string`
 - `regRename : string`
 - `regAutoRename : string`
@@ -587,6 +588,9 @@ Icon paths used by the Line & Vehicle Manager; `row*` for list rows (20 px), `re
 - `abFilterRail : string`
 - `abFilterWater : string`
 - `abFilterAir : string`
+- `abFilterCargo : string`: Icon for the cargo capacity filter.
+- `abFilterPassenger : string`: Icon for the passenger capacity filter.
+- `abFilterProblems : string`: Icon for the line problem filter.
 - `abReverse : string`
 - `abStartStop : string`
 - `abPaint : string`
@@ -624,7 +628,6 @@ Shared state, refs and actions of the Line & Vehicle Manager, created once by th
 - `lvmActionButtonsState : ReactStateT<LVMActionButtons>`: Action button bar with the focus.
 - `moreOptionsState : ReactStateT<boolean>`: True while the "more options" button is held.
 - `sendToLineHoveredLineState : ReactStateT<Engine.Entity>`: Line hovered in the send-to-line popover.
-- `addStopHoveredStationState : ReactStateT<LineUtil.StationSelectionDetails>`: Station hovered while adding a stop.
 - `preferLineOverTNEdgeState : ReactStateT<boolean>`: Passed to the line viewer's `preferLineOverTransportNetworkEdge`.
 - `creatingNewLineState : ReactStateT<boolean>`: True while the player picks the first station of a new line.
 - `gamepadNo3DSelectionInfoState : ReactStateT<boolean>`
@@ -638,6 +641,7 @@ Shared state, refs and actions of the Line & Vehicle Manager, created once by th
 - `bufferedSendDataRef : ReactRefT<{BufferedLVMSendData}>`: Failed send-to-line commands waiting for a retry.
 - `prevLvmModeRef : ReactRefT<{LVMMode, any}>`
 - `lvmDnDDataRef : ReactRefT<LVMDnDData>`: State of a running stop drag-and-drop.
+- `addStopHoveredStationRef : ReactRefT<LineUtil.StationSelectionDetails>`: Read the station under the pointer with `addStopHoveredStationRef:get()` while adding a stop.
 - `configureLinesPopoverPosRef : ReactRefWrap`
 - `sendToLinePopoverPosRef : ReactRefWrap`
 - `btnBuyVehiclesRef : ReactRefWrap`
@@ -649,8 +653,12 @@ Shared state, refs and actions of the Line & Vehicle Manager, created once by th
 - `addFeedback : function(message : string, mode : string, dialogData : FeedbackListUtil.FeedbackDialogParam, id : number)`: Shows a message in the manager's feedback list (mode e.g. "Error", "Warning", "Question").
 - `updateIA : function(newContext : LineUtil.GuiContextState)`: Sets the context state whose input actions the manager window applies.
 - `onProcessMouseEvent : function(evt : Gui.Mouse.Event) : boolean`
-- `accessNotificationCacheFn : function(entity : Engine.Entity) : {Notification}`: The game context's `accessNotificationCacheFn`.
+- `accessNotificationCacheFn : function(entity : Engine.Entity) : {Notification}`: Use `gameCtx.notificationCache.accessNotificationCacheFn` to look up the notifications for a line.
 - `carrierFn : function() : {Carrier}`: Returns the carriers allowed by the manager's category filter, or nil.
+- `lineCapacityFilterFn : function(lineEntity : Engine.Entity) : boolean`: Tests a line against the current capacity filters.
+- `isCapacityFilterActiveFn : function() : boolean`: Checks whether the player has selected a cargo or passenger capacity filter.
+- `lineProblemFilterFn : function(lineEntity : Engine.Entity) : boolean`: Tests whether the problem filter lets this line through.
+- `isProblemFilterActiveFn : function() : boolean`: Checks whether the line manager is filtering for problems.
 - `getDisableHudInteraction : function() : boolean`: True while HUD icons should not react (gamepad input in 2D mode).
 - `resetLVMDnDData : function()`: Clears `lvmDnDDataRef`.
 - `getFirstStopToSendTo : function(vehicleToSendToLine : Engine.Entity, lineToSendTo : Engine.Entity) : integer`: Returns the stop index a vehicle should start at on a line, using the "first stop to send" scheme for its carrier.
@@ -673,6 +681,9 @@ Shared state, refs and actions of the Line & Vehicle Manager, created once by th
 - `addWaypoint : function(waypoint : Waypoint, insertAtStopNumber : integer)`: Inserts a waypoint after the given stop number.
 - `removeWaypoint : function(waypoint : LineUtil.WaypointSelectionDetails)`: Removes the waypoint with the given tag.
 - `moveWaypoint : function(movingWaypoint : LineUtil.WaypointSelectionDetails, apiWaypoint : Waypoint)`: Replaces the waypoint at the given stop number with a new position.
+- `setPassengerLoad : function(stopNumber : integer, enabled : boolean)`: stopNumber is the 1-based index in ReactLine.path
+
+Sets whether passengers may board at the given stop number.
 - `addOrRemoveVehicleToVehicleList : function(vehicleDepotDetails : LineUtil.VehicleDepotDetails)`: Adds a vehicle to the vehicle list (selected) or removes it.
 - `addOrRemoveDepotVehiclesToVehicleList : function(vehicleDepotDetails : LineUtil.VehicleDepotDetails)`: Adds all vehicles of a depot to the vehicle list or removes them.
 - `addOrRemoveLineVehiclesToVehicleList : function(lineEntity : Engine.Entity, removeFromList : boolean, clearList : boolean)`: Adds all vehicles of a line to the vehicle list or removes them, optionally clearing the list first.
@@ -687,7 +698,7 @@ Shared state, refs and actions of the Line & Vehicle Manager, created once by th
 - `sendVehiclesToDepot : function(selection : {Engine.Entity}, depotEntity : Engine.Entity)`: Sends the vehicles to a depot and returns to `MAIN` mode.
 - `openWarehouse : function(warehouseEntity : Engine.Entity)`: Closes the vehicle store and opens the entity window of the warehouse.
 - `sellVehicle : function(vehicleEntity : Engine.Entity)`: Sells the vehicle and removes it from the vehicle list.
-- `openCargoFilter : function(where : LineUtil.StopSelectionDetails, pos : Vec2f, onClose? : function())`: Opens the cargo filter (stop configuration) window for a stop.
+- `openCargoFilter : function(where : LineUtil.StopSelectionDetails, pos : Vec2f, onClose? : function(), nextToManagerWindow? : boolean)`: Opens the cargo filter (stop configuration) window for a stop.
 - `closeCargoFilter : function()`: Closes the cargo filter window.
 - `btnNewLineEnabled : function() : boolean`: True if "New Line" is available (not already creating one and not disabled by the game context).
 - `btnNewLineOnClick : function()`: Clears the selection and starts creating a new line.

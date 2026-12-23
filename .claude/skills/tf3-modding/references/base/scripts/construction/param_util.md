@@ -31,11 +31,11 @@ Construction parameter helpers returned by `ug_require "::/scripts/construction/
     - used 1x in the base game, e.g. `base/content/stations/street/street/modular_street_station/modular_terminal.con.lua:190`: `param_util.makeTramTrackElectricParam(),`
 - `makeTramCatenaryParam : function() : ScriptParam`  (call as `param_util.makeTramCatenaryParam(…)`): Create tram catenary parameters.
     - returns: script param for tram catenary toggle
-    - used 3x in the base game, e.g. `base/content/depots/road/road/tram_depot/tram_depot.con.lua:39`: `params = param_util.makeTramCatenaryParam(),`
+    - used 5x in the base game, e.g. `base/content/depots/road/road/tram_depot/tram_depot.con.lua:39`: `params = param_util.makeTramCatenaryParam(),`
 - `getRailTrackTypes : function(withCaternay : boolean) : {string}`  (call as `param_util.getRailTrackTypes(…)`): Get available rail track type values.
     - param `withCaternay`: whether to include catenary variants
     - returns: list of track type template paths
-    - used 2x in the base game, e.g. `base/content/depots/rail/rail/rail_depot.script.lua:278`: `local trackTypes = param_util.getRailTrackTypes(params.catenary == 2)`
+    - used 2x in the base game, e.g. `base/content/depots/rail/rail/rail_depot.script.lua:482`: `local trackTypes = param_util.getRailTrackTypes(params.catenary == 2)`
 - `makeRotationParam : function(key : string, name : string) : ScriptParam`  (call as `param_util.makeRotationParam(…)`): Create rotation parameters.
     - param `key`: unique parameter key
     - param `name`: display name

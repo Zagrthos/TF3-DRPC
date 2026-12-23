@@ -17,29 +17,29 @@ Load: `local menu_category_util = ug_require "::/gui/main/menu_category_util.tl"
 Menu category filtering helpers and recipes.
 
 - `filterCategoryLess : function(a : FilterCategory, b : FilterCategory) : boolean`  (call as `menu_category_util.filterCategoryLess(…)`): Sort comparator for filter categories. `"*"` comes first, then sorting is by `order`, `name` and `category`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:2316`: `table.sort(categories, menu_category_util.filterCategoryLess)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:2328`: `table.sort(categories, menu_category_util.filterCategoryLess)`
 - `fetchMenuFilterCategories : function() : {string : FilterCategory}`  (call as `menu_category_util.fetchMenuFilterCategories(…)`): Loads all `menu_filter_category` resources.
     - returns: The filter categories, keyed by `category`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:4341`: `menuCategoryDataRef:set(menu_category_util.fetchMenuFilterCategories())`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:4404`: `menuCategoryDataRef:set(menu_category_util.fetchMenuFilterCategories())`
 - `CategoryFilterPanel : Recipe<CategoryFilterPanelParam>`: Row of toggle buttons, one per filter category; hidden when the only categories are `"*"` and one other.
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:2390`: `local categoryFilterPanelRef : ReactRefWrapT<MenuCategoryUtil.CategoryFilterPanel> = react.useNodeRef(nil)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:2402`: `local categoryFilterPanelRef : ReactRefWrapT<MenuCategoryUtil.CategoryFilterPanel> = react.useNodeRef(nil)`
 - `ObjectFilterBox : Recipe<ObjectFilterBoxParam>`: Object picker. It shows a category filter panel above a flow of toggle buttons with the objects' icons (and speed limit, if any).
   In game: "Change Type" (German: „Typ ändern“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/bridge_and_tunnel.tl:215`: `menu_category_util.ObjectFilterBox{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/bridge_and_tunnel.tl:209`: `menu_category_util.ObjectFilterBox{`
 - `FilterObjectsCalloutButton : Recipe<ObjectsCalloutButtonParam>`: Button showing the icon of the current object that opens an `ObjectFilterBox` in a callout.
   In game: "Change Type" (German: „Typ ändern“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1179`: `isFilterObjectCalloutButton and menu_category_util.FilterObjectsCalloutButton{`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1175`: `isFilterObjectCalloutButton and menu_category_util.FilterObjectsCalloutButton{`
 - `createNoObject : function(objectType : ObjectType) : FilterObject`  (call as `menu_category_util.createNoObject(…)`): Creates the "No Bridge" or "No Tunnel" entry (id `-1`, always available, sorted first).
   In game: "No Bridge", "No Tunnel" (German: „Keine Brücke“, „Kein Tunnel“)
     - returns: The entry, or `nil` for object types without such an entry.
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:310`: `availableObjects[1] = menu_category_util.createNoObject(objectType)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:309`: `availableObjects[1] = menu_category_util.createNoObject(objectType)`
 - `getIds : function(objects : {MenuCategoryUtil.FilterObject}) : {integer}`  (call as `menu_category_util.getIds(…)`): Returns the ids of the given objects, in the same order.
-    - used 5x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1081`: `local newFilterObjectIds = (newApiParams and newApiParams.filterObjects) and menu_category_util.getIds(newApiParams.filterObjects) or nil`
+    - used 7x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1077`: `local newFilterObjectIds = (newApiParams and newApiParams.filterObjects) and menu_category_util.getIds(newApiParams.filterObjects) or nil`
 - `getAvailableObjectsSorted : function(rep : ResTypeRep<integer, table>, year : integer, previousId? : integer) : {FilterObject}`  (call as `menu_category_util.getAvailableObjectsSorted(…)`): get all objects based on rep which are available at the given year, sorted by the types inherent MenuCategory order
     - param `rep`: repository
     - param `year`: year in-game
     - param `previousId`: optional id of the object which was previously selected, if it is available it will be included in the result regardless of the current year
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:314`: `local available = menu_category_util.getAvailableObjectsSorted(rep as ResTypeRep<integer, table>, api.engine.util.getYear())`
+    - used 3x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:313`: `local available = menu_category_util.getAvailableObjectsSorted(rep as ResTypeRep<integer, table>, api.engine.util.getYear())`
 
 ### MenuCategoryUtil.FilterCategory (record)
 

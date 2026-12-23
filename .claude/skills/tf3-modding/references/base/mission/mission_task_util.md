@@ -21,7 +21,7 @@ Declarative task description used by stories, plus helpers for task keys and are
     - param `taskKey`: Task key local to the story.
     - param `root`: Script key of the story (e.g. `"urbangames_campaign_mission_01::/mission/mission.script"`).
     - returns: `root .. "||" .. taskKey`.
-    - used 246x in the base game, e.g. `base/content/mission/mission/mission_boot_util.tl:40`: `uniqueKey = mission_task_util.makeTaskKey(key, scriptKey)`
+    - used 247x in the base game, e.g. `base/content/mission/mission/mission_boot_util.tl:40`: `uniqueKey = mission_task_util.makeTaskKey(key, scriptKey)`
 - `makeJoinParams : function(keys : {string}, root : string, showProgress? : boolean) : MissionTaskJoin.Params`  (call as `mission_task_util.makeJoinParams(…)`): Builds the params of a join task that waits for several tasks of the same story.
     - param `keys`: Local task keys to wait for.
     - param `root`: Script key of the story.
@@ -43,7 +43,7 @@ Declarative task description used by stories, plus helpers for task keys and are
     - param `entities`: Entities to enclose; missing ones are skipped.
     - param `radiusOffset`: Extra radius in metres.
     - returns: Sphere, or an empty table if no entity has a bounding volume.
-    - used 4x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:205`: `return mission_task_util.mergeBoundingVolumes(validEdges, 80)`
+    - used 4x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:206`: `return mission_task_util.mergeBoundingVolumes(validEdges, 80)`
 - `mergeAreas : function(areas : {MissionInterface.PosRadius}, radiusOffset? : number) : MissionInterface.PosRadius`  (call as `mission_task_util.mergeAreas(…)`): Builds a sphere that encloses several areas.
     - param `areas`: Areas to enclose.
     - param `radiusOffset`: Extra radius in metres.

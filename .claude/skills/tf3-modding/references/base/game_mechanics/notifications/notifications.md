@@ -62,6 +62,7 @@ Optional state of an `Opportunity` notification that changes its icon and progre
 
 - `"Pending"`: The subsidy is proposed and not yet started.
 - `"Failed"`: The subsidy failed.
+- `"HolidayChristmas"`
 
 ### NotificationGuiData.Progress (record)
 
@@ -184,8 +185,9 @@ api.cmd.sendCommand(api.cmd.makeScriptingSendEventCmd("", "Notifications", "add"
 ```
 
 - `type : string`: Name of the notification type script, e.g. `"::/game_mechanics/notifications/types/subvention.script"` (the resource path with `.script` instead of `.res`).
+- `status : string`
 - `params : table`: Type-specific params, passed to the type's `useDataState` and to its sim update script. A list of entities in `params.entities` makes the notification expire once all of them have changed.
-- `notificationId : integer`: Id of the notification. It is not stored in the state (the id is the key of `NotificationsState.notifications`); the function from `NotificationReactUtil.createNotificationCacheAccessFn` fills it in.
+- `notificationId : integer`: ID of a persistent notification. The lookup function in `gameCtx.notificationCache` copies it from the index into the returned record.
 - `autoDismissDuration : integer`: NOTE: THIS IS NOT THE SAME AS "dismiss", this is basically a "hide" after a certain time
 - `simParams : any`: Data computed on the simulation side by the type's `simUpdateScript` (for example entity names), passed to `useDataState` as the second argument. `addNotification` overwrites it.
 
@@ -230,8 +232,11 @@ record EntitiesAndParam
 
 One persistent notification.
 
-- `entities : {EntityUtil.EntityAndRevision}`: Entities the notification sticks to; it is matched by these and shown for them.
+- `entities : {EntityUtil.EntityAndRevision}`: decide about HUD icons and EOW entries (and by default, also about updates)
+
+Entities the notification sticks to; it is matched by these and shown for them.
 - `param : any`: Type-specific param of the notification.
+- `compareState : any`: if nil, entities and param are used to compare if an update is needed
 
 ## RemovePersistentNotifications (record)
 
@@ -301,7 +306,6 @@ api.cmd.sendCommand(api.cmd.makeScriptingSendEventCmd("", "Notifications", "upda
     - notes: `initMission` sets it. The `pause` event with `false` clears it. In this version the `pause` event with `true` builds a fresh state but stores the old one, so it does not set the flag.
 - `noRoadConnectionUpdateTimestamp : integer`: Game time (ms) of the last check for stations without road connection. The check runs again after `75 * api.util.getDefaultDayDuration()`.
 - `vehicle2problem : {Engine.Entity : VehicleProblem}`: Player vehicles that are en route, not stopped by the user, and have speed 0. After 5 minutes of game time (300000 ms) they get a "Vehicle Stuck" notification.
-- `line2problemTimestamp : {Engine.Entity : integer}`: Game time (ms) when a problem of each line was first seen; lines without a problem are removed.
 - `stationGroup2overflowResolvedTimestamp : {Engine.Entity : integer}`: Game time (ms) when each station group was first seen without overflow. The cooldown that read it is commented out in the base game.
 - `wastedVehicles : {Engine.Entity : boolean}`: Vehicles that have a "Vehicle Condition" notification. A vehicle is added at maintenance state 0.2 or less and stays until the state rises above 0.3.
 
@@ -316,6 +320,7 @@ One stored notification with its display state.
 - `timestamp : integer`: Game time (ms) when the notification was added.
 - `notification : Notification`: The notification.
 - `persisting : {EntityUtil.EntityAndRevision}`: if #> 0, the notification will not be deleted with the history entry
+- `compareState : any`
 - `dismissed : boolean`: user input: dismiss via right mouse click on pop-up or toggle in log to hide it in popups
 - `expired : boolean`: not "active" anymore, (maximal, ie only iff tracked) visible in history log
 - `tracked : boolean`: if not ignored for popups/log then it is tracked for log and also shown there

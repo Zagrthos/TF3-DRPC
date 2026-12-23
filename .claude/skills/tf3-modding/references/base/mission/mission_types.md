@@ -27,7 +27,7 @@ Helpers that build zone shapes (polygons around the origin, circles) for mission
 - `railStationOutline : function() : PolygonUtil.Polygon`  (call as `mission_outline.railStationOutline(…)`): Returns the outline of a rail station (polygon around the origin, metres).
 - `railDepotOutline : function() : PolygonUtil.Polygon`  (call as `mission_outline.railDepotOutline(…)`): Returns the outline of a rail depot (polygon around the origin, metres).
 - `cargoStationOutline : function() : PolygonUtil.Polygon`  (call as `mission_outline.cargoStationOutline(…)`): Returns the outline of a cargo station (136 x 48 m rectangle around the origin).
-    - used 1x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:1282`: `polygon = polygon_util.transform(api.type.Mat4f.rotZTransl(params.stationAngle, api.type.Vec3f.new(params.stationZone.pos[1], params.stationZone.pos[2], 0)), mi`
+    - used 1x in the base game, e.g. `mods/release/urbangames_campaign_mission_02/content/mission/mission/mission_story.tl:1283`: `polygon = polygon_util.transform(api.type.Mat4f.rotZTransl(params.stationAngle, api.type.Vec3f.new(params.stationZone.pos[1], params.stationZone.pos[2], 0)), mi`
 - `getPosRadiusFromEntityWithBoundingVolume : function(entity : Engine.Entity, radius : number) : MissionInterface.PosRadius`  (call as `mission_outline.getPosRadiusFromEntityWithBoundingVolume(…)`): Builds a circle with the given radius at the centre of an entity's bounding volume.
     - param `entity`: Entity.
     - param `radius`: Radius in metres.

@@ -27,17 +27,17 @@ React recipes and label helpers for the town window (`game_mechanics/towns/town_
     - param `#2`: Number of severed main connections; the severed connection advice needs more than 0.
     - returns: Advice text, or `nil` for other reasons.
 - `RatingBar : Recipe<RatingBarParams>`: Recipe of a segmented rating bar with an optional icon and rating level label.
-    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_react_util.tl:129`: `children[#children + 1] = town_react_util.RatingBar{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/layers/layer_react_util.tl:107`: `children[#children + 1] = town_react_util.RatingBar{`
 - `getEditorSupplyDetails : function() : Recipe<TownReactUtil.TownDetailsParam>`  (call as `town_react_util.getEditorSupplyDetails(…)`): Recipe of the supplies card in the map editor's town window.
   In game: "Public transport coverage is {percent}.", "{percent} of demand for {cargoName} is currently met." (German: „Die Abdeckung des öffentlichen Verkehrsnetzes beträgt {percent}.“, „{percent} der Nachfrage nach "{cargoName}" wird derzeit gedeckt.“)
     - returns: Recipe taking `TownDetailsParam`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:455`: `town_react_util.getEditorSupplyDetails(),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:458`: `town_react_util.getEditorSupplyDetails(),`
 - `GetRatingsDashboard : function() : {TownInfoTabType : {TownUtil.Rating, Recipe<TownDetailsParam>, string}}`  (call as `town_react_util.GetRatingsDashboard(…)`): Content of the rating tabs of the town window. Each entry has the rating, the recipe of its detail widget and a hint text. `Overview` has no entry.
   In game: "Reputation Rating", "Traffic Rating", "Noise Rating" (German: „Bewertung des Rufs“, „Verkehrsbewertung“, „Lärmbewertung“)
     - returns: Rating, detail recipe and hint per tab.
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:672`: `local ratings = town_react_util.GetRatingsDashboard()`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:673`: `local ratings = town_react_util.GetRatingsDashboard()`
 - `TownRatingIconWithText : Recipe<TownRatingIconWithTextParams>`: Recipe of a town window tab button with the rating icon, coloured by the current rating level.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:683`: `content = town_react_util.TownRatingIconWithText{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/town/town.tl:684`: `content = town_react_util.TownRatingIconWithText{`
 - `getGrowthLevelText : function(growthLevel : RatingLevel) : string`  (call as `town_react_util.getGrowthLevelText(…)`): Localized growth text of a growth level, from "Stagnant" (`VeryPoor`) to "Growing Lightning Fast" (`Excellent`).
   In game: "Stagnant", "Growing", "Growing Lightning Fast" (German: „Stagnierend“, „Wachsend“, „Unfassbar schnell wachsend“)
     - param `growthLevel`: Growth level.
@@ -45,7 +45,7 @@ React recipes and label helpers for the town window (`game_mechanics/towns/town_
     - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:102`: `text = town_react_util.getGrowthLevelText(stepState:old().growthLevel),`
 - `TownPopulationWidget : Recipe<TownDetailsParam>`: Recipe of the expandable part of the town level card. It shows the experience needed for the next level, the next level's name, the supplies state and the growth rate.
   In game: "Town Authority", "Growth Rate:", "Earn {exp} Experience Points" (German: „Stadtverwaltung“, „Wachstumsrate:“, „Verdiene {exp} Erfahrungspunkte“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:136`: `town_react_util.TownPopulationWidget,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/town/town_eow.script.tl:139`: `town_react_util.TownPopulationWidget,`
 - `TownRatingIcon : Recipe<TownRatingIconParams>`: Recipe of a rating icon coloured by the town's current level of that rating. The level comes from `rating.getRatingFnName` through `useStepStateParallelSimple`.
     - used 1x in the base game, e.g. `base/content/mission/mission/mission_framework/mission_framework_react_util.tl:151`: `return town_react_util.TownRatingIcon{`
 

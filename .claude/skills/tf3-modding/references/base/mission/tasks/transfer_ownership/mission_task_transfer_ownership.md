@@ -39,6 +39,7 @@ Params of the task.
 - `removeEntityFromPlayer : {Engine.Entity}`: Entities (and their constructions, stations, station groups) moved to an AI player.
 - `getTransferLineAndPlayerOwnership : function(readOnlyApi : MissionInterface.MissionTaskReadOnlyApi) : {Engine.Entity}, boolean`: Second return value, if true: assign, else: remove
 - `getTransferEntityAndPlayerOwnership : function(readOnlyApi : MissionInterface.MissionTaskReadOnlyApi) : {Engine.Entity}, boolean`: Second return value, if true: assign, else: remove
+- `getRemovePlayerOwnershipComponent : function(readOnlyApi : MissionInterface.MissionTaskReadOnlyApi) : {Engine.Entity}`
 
 ### MissionTaskTransferOwnership.State (record)
 

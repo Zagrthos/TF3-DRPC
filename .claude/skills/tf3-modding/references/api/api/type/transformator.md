@@ -106,7 +106,7 @@ ParticleSystem of transformator
     - param `index`: 0-based entry index.
 - `getParticleId : function(particleSystem : ParticleSystem, index : integer) : string`  (call as `particleSystem:getParticleId(…) (method)`): Returns the id of an entry; the base scripts match substrings of it (e.g. `"steam_chimney"`, `"diesel"`, `"|idle"`, `"|boost"`) to treat entries differently.
     - param `index`: 0-based entry index.
-    - used 2x in the base game, e.g. `base/content/industries/shared/shared/transformator_industry.script.tl:60`: `local id = particleSystem:getParticleId(i)`
+    - used 2x in the base game, e.g. `base/content/industries/shared/shared/transformator_industry.script.tl:58`: `local id = particleSystem:getParticleId(i)`
 
 ### Transformator.UserTransf (record)
 
@@ -127,8 +127,13 @@ record StateInfo
 
 Information about the state for animations
 
-- `state : integer`
-- `stateTime : integer`
+- `state : integer`: Current state of the entity
+For railroad crossing: 0 = open, 1 = closed (reserved by train), 2 = opening
+For depots: 0 = closed, 1 = open (reserved by vehicle)
+For signal list: 0 = red, 1 = green (reserved by vehicle)
+For traffic light: 1 for green, 0 for red
+For model person: currently always -1
+- `stateTime : integer`: Time at which the state change occurred
 
 ### Transformator.DepotInfo (record)
 
@@ -243,13 +248,13 @@ Vehicle Scripting Information
 - `powerOutput : number`: Current power output; `powerOutput / power` is the engine load used for smoke size and life time.
 - `power : number`: Maximum power of the vehicle.
 - `power01 : number`: Power output normalised to 0..1, used by the base sound sets.
-- `cargoCapacityVehicle01 : number`: -1.0 if no capacity in entire vehicle
+- `cargoCapacityVehicle01 : number`: A number [0, 1] specifying the fill level, -1.0 if no capacity in entire vehicle
 - `cargoCapacities01 : {number}`: -1.0 for each carriage with no capacity
 - `loadState : Engine.Component.TransportVehicle.LoadState`: Loading state of the vehicle.
 - `doorAnimationInfo : DoorAnimationInfo`: State of the door animation, see `transformator_util.addDoorAnimationState`.
 - `doorsLeft : boolean`
 - `carriageListLength : integer`: Number of carriages in the vehicle's carriage list.
-- `positionInCarriageList : integer`: 0 index based
+- `positionInCarriageList : integer`: Position of the carriage entity in the carriage list, 0-index based
 - `maintenance : number`: 0 is best, 1 is worst
 - `velocity : Vec3f`: Velocity vector; the base scripts pass it to `ParticleSystem.setVelocity`.
 - `direction : Vec3f`: Direction vector of the vehicle.
@@ -704,7 +709,7 @@ Transformation output, which contains user transformations and animations of tra
     transfsOutput:setUserTransf(0, api.type.Mat4f.scale(api.type.Vec3f.new(0)))
     ```
 
-    - used 13x in the base game, e.g. `base/content/industries/shared/shared/transformator_industry.script.tl:26`: `transfsOutput:setUserTransf(0, api.type.Mat4f.scale(api.type.Vec3f.new(0)))`
+    - used 13x in the base game, e.g. `base/content/industries/shared/shared/transformator_industry.script.tl:24`: `transfsOutput:setUserTransf(0, api.type.Mat4f.scale(api.type.Vec3f.new(0)))`
 - `getAnimationStates : function(transfOutput : TransfOutput) : {AnimationState}`: Returns the animation states added so far.
 - `addAnimationState : function(transfOutput : TransfOutput, animation : string, startTime : number, param : number, loop : boolean, reversed : boolean)`  (call as `transfOutput:addAnimationState(…) (method)`): Sets a specific animation to a specific frame
     - param `transfOutput`: Handle to self
@@ -713,7 +718,7 @@ Transformation output, which contains user transformations and animations of tra
     - param `param`: Only used if startTime is < 0, in  which case is the time (in milliseconds) of the animation frame
     - param `loop`: Whether the animation should loop around or should stop at the end
     - param `reversed`: Whether the animation has to loop backwards
-    - used 47x in the base game, e.g. `base/content/industries/shared/shared/transformator_industry.script.tl:16`: `transfsOutput:addAnimationState(animation, -1, startTime, true, false)`
+    - used 47x in the base game, e.g. `base/content/industries/shared/shared/transformator_industry.script.tl:16`: `transfsOutput:addAnimationState(animation, -1, time, true, false)`
 - `triggerAnimation : function(transfOutput : TransfOutput, animation : string, startTime? : integer, endTime? : integer)`  (call as `transfOutput:triggerAnimation(…) (method)`): Start an animation for the running in the given interval (and then gets removed)
     - param `transfOutput`: Handle to self
     - param `animation`: Name of the animation to play

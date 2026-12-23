@@ -2,6 +2,9 @@
 
 Definition file: `base/tealdef/scripts/builtin.d.tl` (in the game folder).
 
+__DEPRECATED__
+record RailroadCrossingCompParam is ICompParam end
+
 ## Builtin (record)
 
 ```teal
@@ -80,9 +83,11 @@ Offers `ToolStackAPI`.
 - `ProposalViewer : Recipe<ProposalViewerParam>`: Previews a building proposal in the 3D view.
 - `MapPreviewComp : Recipe<MapPreviewCompParam>`: Map preview.
 - `LayerConfig : Recipe<LayerConfig>`: Configures the active map layer.
-- `RailroadCrossingComp : Recipe<RailroadCrossingCompParam>`
-- `SignalComp : Recipe<SignalCompParam>`
 - `ReactAdapterGuestContainer : RecipeWithApi0<ReactAdapterGuestContainerAPI>`
+- `PauseMenuHost : Recipe0`: Container for the pause menu.
+Consider the pause menu a blackbox. (it lives in its own non-moddable lua State and has access to otherwise unavailable APIs)
+
+Hosts the pause menu in the GUI tool stack.
 
 ### Builtin.Type (record)
 
@@ -124,9 +129,13 @@ record ImageViewScaling
 
 How an image is scaled to the size of its view.
 
-- `AutoFit : ImageViewScaling`
-- `AutoZoom : ImageViewScaling`
-- `Stretch : ImageViewScaling`: Stretches the image to the view size.
+- `AutoFit : ImageViewScaling`: Keeps aspect ratio and fits the image into the available area (maximum size, or the image size if none is set).
+The content is centered, the remaining space is left blank.
+- `AutoZoom : ImageViewScaling`: Zooms the image until the entire content area is covered (symmetrically cropping parts of the image).
+- `Stretch : ImageViewScaling`: The image's pixel size is the initial/preferred content size.
+If the layout assigns a different area, the image is stretched to it, ignoring aspect ratio.
+
+Stretches the image to the view size.
 
 #### Builtin.Type.ScrollBarPolicy (record)
 
@@ -579,9 +588,16 @@ record FloatingLayoutOverflowMode
 
 How a floating layout child may extend beyond its parent.
 
-- `None : FloatingLayoutOverflowMode`
-- `Overflow : FloatingLayoutOverflowMode`: this mode will ignore outerSpacing, borderWidth, padding but allow leaving the parent rect
-- `KeepInside : FloatingLayoutOverflowMode`: The child is kept inside the parent rectangle.
+- `None : FloatingLayoutOverflowMode`: default: placed/rendered inside given layout
+does contribute to the minimum size of the parent item
+- `Overflow : FloatingLayoutOverflowMode`: placed relative to the layout and may be leaving it
+does not contribute to the minimum size of the parent item
+rendered in a second pass on top of all non-overflow ancestor items, until
+the closest ancestor item that has called react.setFlushRenderLater(true)
+- `OverflowWithin : FloatingLayoutOverflowMode`: like Overflow, but clipped to the rect of the closest ancestor with setFlushRenderLater(true)
+- `KeepInside : FloatingLayoutOverflowMode`: placed like None, but snapped back inside the layout if it would overflow; rendered later like Overflow
+
+The child is kept inside the parent rectangle.
 
 #### Builtin.Type.InputActionBubbleUpFilter (record)
 
@@ -635,6 +651,9 @@ Visibility rule for the HUD icons of entities with one component type.
 - `forceVisible : boolean`: Forces the hud icon to always be visible
 - `minDist : number`: Minimum camera distance from which the hud icon gets drawn
 - `scale : number`: Scale multiplier for hud icon
+- `ignoreIconDistanceSettings : boolean`: Whether this component visibility scale is impacted by graphics settings
+
+If true, the HUD icon distance setting does not affect this component.
 - `maxDist : number`: Maximum camera distance until which the hud icon gets drawn
 - `randomizeMaxDistBase : number`: add random value to add to MaxDist
 - `layer : integer`: Controls the draw order of the main hud icon (lower toward front)
@@ -937,8 +956,11 @@ record TextViewParam
 Parameters of a text view.
 
 - `text : string`: The text.
+- `linkCallbackFn : function(string)`
 - `inlineHintSupport : boolean`
-- `useUnicodeCompatibilityFont : boolean`: Use the font with wider Unicode coverage (the language selection uses it).
+- `useUnicodeCompatibilityFont : boolean`: e.g. for user generated text (Asian and European characters in all languages), false by default
+
+Use the font with wider Unicode coverage (the language selection uses it).
 - `tooltipWhenClipped : string`: Tooltip shown when the text does not fit.
 
 ### Builtin.RichTextViewParam (record)
@@ -1147,8 +1169,14 @@ Parameters of a number input with up and down steps.
 - `step : number`: Step size.
 - `value : number`: Current value.
 - `onValueChange : function(number)`: Called with the new value.
+- `formatter : function(number) : string`: optional
+- `useWideLayout : boolean`: defaults to false
 - `virtualKeyboardTitle : string`: Title of the on-screen keyboard.
 - `virtualKeyboardDescription : string`: Description on the on-screen keyboard.
+
+those two functions are recommended to be used in combination
+the effect is usually wanted for a popup spin box wanted to grow
+eventually bigger than its "parent"
 - `startInEditMode : boolean`: Start with text editing active.
 - `onStopEditMode : function()`: Called when text editing ends.
 
@@ -1179,6 +1207,11 @@ Parameters of a text input field.
 - `popFocusOnStopEditing : boolean`: Give the focus back when editing stops.
 - `maxLength : integer`: Maximum number of characters.
 - `displayOnly : boolean`: defaults to false
+- `useUnicodeCompatibilityFont : boolean`: e.g. for user generated text (Asian and European characters in all languages), false by default
+- `multilines : boolean`
+- `ignoreNewLines : boolean`: only if multilines is true: does not allow new lines to be entered
+- `scrollPolicyHorizontal : Type.ScrollBarPolicy`: only if multilines is true
+- `scrollPolicyVertical : Type.ScrollBarPolicy`: only if multilines is true
 
 ### Builtin.SliderParam (record)
 
@@ -1250,7 +1283,9 @@ record GradientLegendParam
 
 Parameters of a colour gradient legend.
 
-- `colors : table`: Colours of the gradient.
+__DEPRECATED__ use gradientColors and legendLabels instead
+- `gradientColors : {Vec4f}`
+- `legendLabels : {string}`: can be smaller or larger than gradientColors, the only thing that matters is the order
 - `horizontal : boolean`: Horizontal legend (otherwise vertical).
 - `discrete : boolean`: Show separate colour steps instead of a smooth gradient.
 - `internalLabels : boolean`
@@ -1504,6 +1539,7 @@ Parameters of a window.
 - `onClose : function()`: Called when the window is closed.
 - `closable : boolean`: Show the close button.
 - `movable : boolean`: Allow moving the window.
+- `resizable : boolean`
 - `pinnable : boolean`: Show the pin button.
 - `pinned : boolean`: Window is pinned.
 - `autoFocusOnBecomingVisible : boolean`: Give the window the focus when it becomes visible.
@@ -1512,10 +1548,12 @@ Parameters of a window.
 - `initialX : number`: Start position, X.
 - `initialY : number`: Start position, Y.
 - `titleEditable : boolean`: Let the player edit the title (e.g. to rename an entity).
+- `titleUseUnicodeCompatibilityFont : boolean`: e.g. for user generated titles (Asian and European characters in all languages)
 - `onTitleChange : function(string)`: Called with the edited title.
 - `locateVisible : boolean`: Show the locate button.
 - `onLocate : function()`: Called when the locate button is pressed.
 - `onPinned : function(boolean)`: Called when the window is pinned or unpinned.
+- `onMovedChange : function(Vec2i)`
 - `id : string`: Element id, e.g. `"menu.pause"`; `api.gui.byId` finds the window by it.
 - `tool : string`: Name of the tool the window belongs to, e.g. `"notification-log"`.
 - `expanded : boolean`: if true, specify expanded size with a css rule using !window-expanded, furthermore: !window-collapsed is set when returning from expanded mode (but not initially)
@@ -1543,9 +1581,9 @@ record WindowAPI
 API of the window container, from `gameCtx.windowContainer:get():getApi()`.
 
 note that if these reuse a window, they do *not* change its visibility
-- `addSingletonWindow : function<T>(Recipe<T>, params : T)`: Opens a window of the recipe; there is at most one such window.
-- `addSingletonWindow : function<T, A>(RecipeWithApi<T, A>, params? : T)`: Opens a window of the recipe; there is at most one such window.
-- `addWindow : function<T>(Recipe<T>, key : string, params : T)`: Opens a window of the recipe under a key; several windows of one recipe can be open with different keys.
+- `addSingletonWindow : function<T>(Recipe<T>, params : T, modal? : boolean)`: Opens a window of the recipe; there is at most one such window.
+- `addSingletonWindow : function<T, A>(RecipeWithApi<T, A>, params? : T, modal? : boolean)`: Opens a window of the recipe; there is at most one such window.
+- `addWindow : function<T>(Recipe<T>, key : string, params : T, modal? : boolean)`: Opens a window of the recipe under a key; several windows of one recipe can be open with different keys.
 
 note that these only move the window in z order, they do *not* change its visibility
 - `moveSingletonWindowToFront : function(IRecipe)`: Brings the single window of the recipe to the front.
@@ -1556,6 +1594,7 @@ note that these only move the window in z order, they do *not* change its visibi
 - `removeAllWindows : function<T>(Recipe<T>)`: Closes all windows of the recipe.
 - `removeAllWindows : function<T, A>(?RecipeWithApi<T, A>)`: Closes all windows of the recipe.
 - `removeWindow : function<T>(Recipe<T>, key : string)`: Closes the window of the recipe with the key.
+- `hasAnyModal : function() : boolean`
 
 ### Builtin.ToolStackContext (record)
 
@@ -1768,7 +1807,13 @@ Parameters of a building action in the 3D view. Set the descriptor of the tool k
 - `bulldozer : Type.ConstructionAction.Bulldozer`: Settings for bulldozing.
 - `moduleBuilder : Type.ConstructionAction.ModuleBuilder`: Settings for placing modules.
 - `moduleBulldozer : Type.ConstructionAction.ModuleBulldozer`: Settings for removing modules.
-- `getProposalStringsFn : function(proposal : Proposal, proposalData : ProposalData) : {string}`: Returns text lines for the current proposal.
+- `getProposalStringsScript : ResName`: Script reference used for proposal strings by all construction actions.
+The script must export `getProposalStrings(proposal : Proposal, proposalData : ProposalData, proposalStringsInput : ProposalStringsInput) : {string}`.
+It may run on a worker thread, so it must not access GUI state.
+- `getProposalStringsFn : function(proposal : Proposal, proposalData : ProposalData, proposalStringsInput : ProposalStringsInput, strings : {string}, params : ProposalStringsParams) : {string}`: Runs on the GUI thread once per proposal with the strings from getProposalStringsScript.
+The returned strings are appended to them. Set params.override to true to replace them instead.
+
+Returns text lines for the current proposal.
 - `inputActions : {string : string}`: Extra input actions of the action, by name.
 - `inputActionsHandler : function(string)`: Called with the name of a triggered input action.
 - `inputActionPrompts : {string : string}`: Prompt text per input action.
@@ -1800,6 +1845,7 @@ Parameters of the entity selector in the 3D view.
 - `filter : function(entity : Engine.Entity)`: Returns false for entities that cannot be selected.
 - `terminalFilter : function(stationGroupEntity : Engine.Entity, stationTerminal : StationTerminal, flatTerminalIndex : integer)`: Returns false for station terminals that cannot be selected.
 - `lineViewerSupport : boolean`: Allow selecting lines drawn by the line viewer.
+- `stationViewerSupport : boolean`
 - `stopOnMenuBack : boolean`: End the selection with the back input action.
 - `onProcessMouseEvent : function(evt : Gui.Mouse.Event) : boolean`: Called with mouse events before the selector handles them.
 - `selectionColor : Vec4f`: Highlight colour of the selection.
@@ -1904,22 +1950,6 @@ interface ICompParam
 Parameters of an entity component widget.
 
 - `entity : Engine.Entity`: The entity.
-
-### Builtin.RailroadCrossingCompParam (record)
-
-```teal
-record RailroadCrossingCompParam is ICompParam
-```
-
-Parameters of the railroad crossing widget.
-
-### Builtin.SignalCompParam (record)
-
-```teal
-record SignalCompParam is ICompParam
-```
-
-Parameters of the signal widget.
 
 ### Builtin.ReactAdapterHost (record)
 

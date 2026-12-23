@@ -30,10 +30,14 @@ Type of the global `app` object, which controls the application (save games, loa
     - param `mods`: list of mods to start the game with
     - param `configDict`: list of game settings
     - param `modParams`: list of mod params
-- `stopGame : function()`  (call as `app.stopGame(…)`): Stops the current game.
+- `stopGame : function(returnToMissionPage? : boolean)`  (call as `app.stopGame(…)`): Stops the current game.
+    - param `returnToMissionPage`: used only in missions
 - `findAllSavegames : function(namespace : string) : {SaveGameInfo}`  (call as `app.findAllSavegames(…)`): Obtain list of all savegames.
     - param `namespace`: from which to obtain information (see app.SaveGameNamespace.getSavemap() or app.SaveGameNamespace.getSavegame() for the namespaces)
     - returns: a list of all savegame
+- `findAllSavegamesAsync : function(namespace : string) : Async<SaveGameListData>`  (call as `app.findAllSavegamesAsync(…)`): Obtain list of all savegames asynchronously.
+    - param `namespace`: from which to obtain information (see app.SaveGameNamespace.getSavemap() or app.SaveGameNamespace.getSavegame() for the namespaces)
+    - returns: an async object with the list of all savegames (SaveGameListData.errorMsg is set on failure)
 - `loadGame : function(saveId : SaveGameId, isMapEditor : boolean, info? : SaveGameData.SaveGameDetails, isTutorialInit? : boolean)`  (call as `app.loadGame(…)`): Loads a savegame
     - param `saveId`: the savegame id
     - param `isMapEditor`: if the savegame is loaded in the map editor
@@ -65,12 +69,15 @@ Note: This is - usually, if not explicitly changed in userdata - the same image 
     - returns: the image, or nil if no preview image is available
 - `deleteSavegame : function(saveId : SaveGameId) : boolean`  (call as `app.deleteSavegame(…)`): Deletes a savegame
     - param `saveId`: the savegame to delete
-    - returns: if the savegame was successfully deleted
+    - returns: if the savegame was successfully deleted privileged api, not available to mods
 - `getUserProfile : function() : UserProfile`  (call as `app.getUserProfile(…)`): Obtain the user profile.
     - returns: the user profile
 - `findBuiltinSavegames : function(isMapSave : boolean) : {SaveGameInfo}`  (call as `app.findBuiltinSavegames(…)`): Obtains a list of built-in savegames.
     - param `isMapSave`: true to list built-in maps, false to list built-in savegames
     - returns: list of savegames
+- `findBuiltinSavegamesAsync : function(isMapSave : boolean) : Async<SaveGameListData>`  (call as `app.findBuiltinSavegamesAsync(…)`): Obtains a list of built-in savegames asynchronously.
+    - param `isMapSave`: true to list built-in maps, false to list built-in savegames
+    - returns: an async object with the list of savegames (SaveGameListData.errorMsg is set on failure)
 - `getSaveGameStorageInfo : function() : SaveGameStorageInfo`  (call as `app.getSaveGameStorageInfo(…)`): Returns the savegame storage infos
     - returns: savegame storage info
 - `getSupportedMSAASampleCounts : function() : {integer}`  (call as `app.getSupportedMSAASampleCounts(…)`): Returns the supported MSAA sample counts
@@ -86,9 +93,12 @@ Note: This is - usually, if not explicitly changed in userdata - the same image 
 - `removeUserdata : function(directory : string, fileName : string)`  (call as `app.removeUserdata(…)`): Removes a userdata.
     - param `directory`: a folder in the userdata directory
     - param `fileName`: the filename to remove (without .lua extension)
-- `getAllUserdata : function(directory : string) : {string}`  (call as `app.getAllUserdata(…)`): Returns a list of all saved mod preset names.
+- `getAllUserdata : function(directory : string) : {string}`  (call as `app.getAllUserdata(…)`): Returns a list of all user data in a given directory.
     - param `directory`: a folder in the userdata directory
-    - returns: a list of mod preset names
+    - returns: a list of the user data filenames sorted by last write time
+- `getAllUserdataWithTimestamp : function(directory : string) : {{string, integer}}`  (call as `app.getAllUserdataWithTimestamp(…)`): Returns a list of all user data in a given directory with their last write time
+    - param `directory`: a folder in the userdata directory
+    - returns: a list of the user data filenames with their last write time (unsorted list)
 - `playVoiceOverOrStop : function(resName : string)`  (call as `app.playVoiceOverOrStop(…)`): Plays a voice over if not currently playing, otherwise stops it.
     - param `resName`: the file to play
 - `makeEmptyMap : function(climate : string, numTiles : Vec2i, waterLevel : number) : GameMap`  (call as `app.makeEmptyMap(…)`): Creates an empty map (for tooling / map generation workflows).
@@ -128,6 +138,9 @@ Note: This is - usually, if not explicitly changed in userdata - the same image 
     - param `biomesData`: if biomes data should as well be exported (will be written in the biomes folder)
     - returns: if the heightmap was successfully written
 - `showNodeEditor : function()`  (call as `app.showNodeEditor(…)`): Shows the node editor.
+- `callScriptFn : function(fn : ResName, captureParams : any, param : any) : any`  (call as `app.callScriptFn(…)`): Call a script function that lives in the menu ScriptRep (where you can load scripts of mods that are not activated)
+Note: the ScriptRep does not have access to privileged APIs.
+Use with caution!
 - `debug : Debug`: The `App.Debug` helpers (`app.debug`).
 
 ### App.ProgressMonitor (record)

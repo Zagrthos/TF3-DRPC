@@ -14,7 +14,7 @@ Load: `local industry_eow = ug_require "::/gui/entity_window/industry/industry_e
 Plugin types of the industry window.
 
 - `IndustryEowExtensionPoint : ExtensionPoint<IndustryWidgetPluginParams>`: Extension point of the industry window; register plugins with a resource of type `"react-plugin ::IndustryEowExtensionPoint"`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:300`: `widgets = table_util.concatenate(widgets, gui_react_util.usePlugins(industry_eow.IndustryEowExtensionPoint, { firstRef = initialFocusRef, }, extensionParams))`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry.tl:303`: `widgets = table_util.concatenate(widgets, gui_react_util.usePlugins(industry_eow.IndustryEowExtensionPoint, { firstRef = initialFocusRef, }, extensionParams))`
 - `NotificationPlugin : Recipe<IndustryWidgetPluginParams>`: Notification cards of the industry; registered with order 0.
 - `IndustryProductionRulesPlugin : Recipe<IndustryWidgetPluginParams>`: "Production" card with the production rules (`IndustryReactUtil.ProductionRulesWidget`); registered with order 10 and condition `conditionProductionRules`.
   In game: "Production" (German: „Produktion“)

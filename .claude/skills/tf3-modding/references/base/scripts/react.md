@@ -283,13 +283,13 @@ global record ReactStateT<T>
 Typed state created with `React.useState(initialValue)`; see `ReactState`.
 
 - `old : function(ReactStateT<T>) : T`  (call as `reactStateT:old(…) (method)`): Returns the value of the current render.
-    - used 1593x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:199`: `local s = state:old()`
+    - used 1617x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:199`: `local s = state:old()`
 - `set : function(ReactStateT<T>, T)`  (call as `reactStateT:set(…) (method)`): Sets a new value; the recipe renders again with it.
-    - used 667x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:227`: `state:set(s)`
+    - used 695x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:227`: `state:set(s)`
 - `transform : function(ReactStateT<T>, function(T) : T)`  (call as `reactStateT:transform(…) (method)`): Sets the value to `fn(current value)`.
     - used 41x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:154`: `state:transform(function(currentState : CelebrationState) : CelebrationState`
 - `hasExpired : function(ReactStateT<T>) : boolean`  (call as `reactStateT:hasExpired(…) (method)`): True if the node that owns the state no longer exists.
-    - used 9x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:921`: `if diagramWidgetState:hasExpired() then`
+    - used 13x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:922`: `if diagramWidgetState:hasExpired() then`
 
 ## ReactRefT (record)
 
@@ -301,13 +301,13 @@ A value kept between renders, created with `React.useRef`. Unlike a state, chang
 render the recipe again.
 
 - `get : function(ReactRefT<T>) : T`  (call as `reactRefT:get(…) (method)`): Returns the stored value.
-    - used 535x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:190`: `if calloutStartTimeRef:get() then`
+    - used 585x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:190`: `if calloutStartTimeRef:get() then`
 - `set : function(ReactRefT<T>, T)`  (call as `reactRefT:set(…) (method)`): Stores a value without rendering again.
-    - used 292x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:186`: `calloutStartTimeRef:set(nil)`
+    - used 345x in the base game, e.g. `base/content/game_mechanics/game_mechanics/celebrations/celebration_react_util.tl:186`: `calloutStartTimeRef:set(nil)`
 - `transform : function(ReactRefT, function(T) : T)`  (call as `reactRefT:transform(…) (method)`): Stores `fn(current value)`.
-    - used 9x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6640`: `depot2VehiclesCompareRef:transform(function(curr : {Engine.Entity : {Engine.Entity}}) : {Engine.Entity : {Engine.Entity}}`
+    - used 9x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_window.tl:6888`: `depot2VehiclesCompareRef:transform(function(curr : {Engine.Entity : {Engine.Entity}}) : {Engine.Entity : {Engine.Entity}}`
 - `hasExpired : function(ReactRefT<T>) : boolean`  (call as `reactRefT:hasExpired(…) (method)`): True if the node that owns the ref no longer exists.
-    - used 3x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:1289`: `return tooltipHolder:hasExpired()`
+    - used 10x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:1296`: `return tooltipHolder:hasExpired()`
 
 ## ReactRefWrap (record)
 
@@ -318,11 +318,12 @@ global record ReactRefWrap
 A ref to a GUI node, from `React.useNodeRef()` or `React.useSelfRef()`.
 
 - `get : function(ReactRefWrap) : ReactNodeRef`  (call as `reactRefWrap:get(…) (method)`): Returns the node, or nil before the node exists.
-    - used 39x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_popups.tl:152`: `if notificationPopupRef and notificationPopupRef:get() ~= nil and not notificationPopupRef:hasExpired() then`
-- `set : function(ReactRefWrap, any)`: Stores a node; `React.ref(...)` does this when the node is created.
+    - used 41x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_popups.tl:150`: `if notificationPopupRef and notificationPopupRef:get() ~= nil and not notificationPopupRef:hasExpired() then`
+- `set : function(ReactRefWrap, any)`  (call as `reactRefWrap:set(…) (method)`): Stores a node; `React.ref(...)` does this when the node is created.
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/station_group/station_group.tl:1225`: `toFocusRef:set(nil)`
 - `transform : function(ReactRefWrap, function(any) : any)`: Stores `fn(current value)`.
 - `hasExpired : function(ReactRefWrap) : boolean`  (call as `reactRefWrap:hasExpired(…) (method)`): True if the node that owns the ref no longer exists.
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_popups.tl:152`: `if notificationPopupRef and notificationPopupRef:get() ~= nil and not notificationPopupRef:hasExpired() then`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_popups.tl:150`: `if notificationPopupRef and notificationPopupRef:get() ~= nil and not notificationPopupRef:hasExpired() then`
 
 ## ReactNodeRefT (record)
 
@@ -385,7 +386,7 @@ global record ReactRefWrapT<T>
 Typed node ref from `React.useNodeRef(SomeRecipe)`.
 
 - `get : function(ReactRefWrapT<T>) : ReactNodeRefT<T>`  (call as `reactRefWrapT:get(…) (method)`): Returns the node, or nil before the node exists.
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:2416`: `categoryFilterPanelRef:get():focus()`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:2428`: `categoryFilterPanelRef:get():focus()`
 - `set : function(ReactRefWrapT<T>, ReactNodeRefT<T>)`: Stores a node; `React.ref(...)` does this when the node is created.
 - `transform : function(ReactRefWrapT<T>, function(ReactNodeRefT<T>) : ReactNodeRefT<T>)`: Stores `fn(current value)`.
 - `hasExpired : function(ReactRefWrapT<T>) : boolean`: True if the node that owns the ref no longer exists.
@@ -399,11 +400,11 @@ global record ReactRefWrapApiT<T, Api>
 Node ref from `React.useNodeRef(SomeRecipeWithApi)`; its node has `getApi()`.
 
 - `get : function(ReactRefWrapApiT<T, Api>) : ReactNodeRefApiT<T, Api>`  (call as `reactRefWrapApiT:get(…) (method)`): Returns the node, or nil before the node exists.
-    - used 86x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1503`: `refSelf:get():focus()`
+    - used 90x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:1499`: `refSelf:get():focus()`
 - `set : function(ReactRefWrapApiT<T, Api>, ReactNodeRefApiT<T, Api>)`: Stores a node.
 - `transform : function(ReactRefWrapApiT<T, Api>, function(ReactNodeRefApiT<T, Api>) : ReactNodeRefApiT<T, Api>)`: Stores `fn(current value)`.
 - `hasExpired : function(ReactRefWrapApiT<T, Api>) : boolean`  (call as `reactRefWrapApiT:hasExpired(…) (method)`): True if the node that owns the ref no longer exists.
-    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:3619`: `if (false == refSublistParams:hasExpired()) and refSublistParams:get() ~= nil and refSublistParams:get():getIdentity() ~= nil and refSublistParams:get():getApi(`
+    - used 1x in the base game, e.g. `base/content/gui/gui/construction/construction_react_util.tl:3636`: `if (false == refSublistParams:hasExpired()) and refSublistParams:get() ~= nil and refSublistParams:get():getIdentity() ~= nil and refSublistParams:get():getApi(`
 
 ## ReactRefWrapApi0 (record)
 
@@ -414,7 +415,7 @@ global record ReactRefWrapApi0<Api>
 Node ref for a parameterless recipe with an API.
 
 - `get : function(ReactRefWrapApi0<Api>) : ReactNodeRefApi0<Api>`  (call as `reactRefWrapApi0:get(…) (method)`): Returns the node, or nil before the node exists.
-    - used 6x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1937`: `if galleryRef:get() == nil or not params.logoImage or params.logoImage == "" then`
+    - used 8x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:928`: `local calloutContainer = calloutContainerRef ~= nil and calloutContainerRef:get() or nil`
 - `set : function(ReactRefWrapApi0<Api>, ReactNodeRefApi0<Api>)`: Stores a node.
 - `transform : function(ReactRefWrapApi0<Api>, function(ReactNodeRefApi0<Api>) : ReactNodeRefApi0<Api>)`: Stores `fn(current value)`.
 - `hasExpired : function(ReactRefWrapApi0<Api>) : boolean`: True if the node that owns the ref no longer exists.
@@ -431,6 +432,7 @@ Access to a created node, from an untyped `ReactRefWrap`.
 - `containsPosition : function(ReactNodeRef, position : Vec2i) : boolean`: True if the screen position lies inside the node.
 - `getPosition : function(ReactNodeRef, gravityX : number, gravityY : number) : Vec2f`: Screen position of a point of the node; `gravityX`/`gravityY` 0 is the left/top edge and 1 the right/bottom edge.
 - `getIdentity : function(ReactNodeRef) : integer`: Identity number of the node.
+- `ensureVisible : function(ReactNodeRef)`
 
 ## ReactStyleParams (record)
 
@@ -509,8 +511,11 @@ global record DragAndDropHandler
 
 Callbacks given to `React.onDragAndDrop`.
 
-- `grab : function() : {Gui.DataTransferItem}, integer`: return what you started to drag, {} to deny grabbing, nil/false to let parent handle it.
+- `grab : function() : {Gui.DataTransferItem}, integer, ReactRefWrap | boolean`: return what you started to drag, {} to deny grabbing, nil/false to let parent handle it.
 second return value: initial dragging mouse cursor (defaults to gui_react_util.getMouseCursorInteger("Grab"))
+third return value: render a preview at the mouse cursor while dragging: return a ref to a specific component, true
+(default) for the component handling the drag (or its table row), or false for no preview.
+Transparency can be set in css adding an additional style class called `dnd-preview` with the `alphaScale` property
 - `filter : function(type : ResName, data : any) : boolean`: optional filter, return true if an item should be accepted. If not set, all items are accepted.
 - `drop : function(dropContext : DndDropContext) : boolean`: Called when items are dropped on the node; return true if handled.
 - `enter : function(dropContext : DndDragContext) : boolean`: Called when dragged items enter the node; return true if handled.
@@ -864,9 +869,10 @@ Creates a ref that maps child index to paused, to pause the steps of hidden chil
     local wc = param.gameCtx.windowContainer:get():getApi()
     ```
 
-Deprecated, will be replaced by ToolStack. Returns selfRef that can be passed in setActiveOwner()
+- `useAction : function(rcRef : ReactRefWrapT<Builtin.RendererComponentParam>, actionFn? : (function() : TreeNodeId), key2? : string) : ReactRefWrap`: Deprecated, will be replaced by ToolStack. Returns selfRef that can be passed in setActiveOwner()
 useAction and setActiveOwner are for internal use only!
-- `useAction : function(rcRef : ReactRefWrapT<Builtin.RendererComponentParam>, actionFn? : (function() : TreeNodeId), key2? : string) : ReactRefWrap`: Binds an action function to a renderer component; deprecated in favour of the tool stack.
+
+Binds an action function to a renderer component; deprecated in favour of the tool stack.
     - returns: Self ref to pass to `setActiveOwner`.
 - `useAction : function(rcRef : ReactRefWrapApiT<Builtin.RendererComponentParam, Builtin.RenderComponentAPI>, actionFn? : (function() : TreeNodeId), key2? : string) : ReactRefWrap`: Binds an action function to a renderer component; deprecated in favour of the tool stack.
     - returns: Self ref to pass to `setActiveOwner`.
@@ -879,6 +885,8 @@ useAction and setActiveOwner are for internal use only!
 - `setLightweight : function(boolean)`: Marks the current node as lightweight.
     - notes: The implementation always sets the flag to true, whatever the argument.
 - `setClipContent : function(boolean)`: use with care: special animation cases only, otherwise it might mess with the "natural" gui behaviour
+- `setFlushRenderLater : function(boolean)`: descendants with overflow mode (e.g. FloatingLayoutChild(ren) with overflowMode == FloatingLayoutOverflowMode.Overflow
+or FloatingLayoutOverflowMode.KeepInside) are rendered on top of their closest parent component having set FlushRenderLater == true
 - `setStyleClasses : function(string, string...)`: Sets the style classes of the current node (joined with commas).
 - `setPreferredFocusChild : function<T, Api>(ReactRefWrapApiT<T, Api>)`: Sets the child that gets the focus when the current node receives it.
 - `setPreferredFocusChild : function<T>(ReactRefWrapT<T>)`: Sets the child that gets the focus when the current node receives it.

@@ -15,8 +15,10 @@ Util table of `menu_util.tl`.
 
 - `UserProfile : Recipe0`: Recipe without parameters that shows a profile icon and the player's user name (`app.getUserProfile():getUserName()`).
     - used 2x in the base game, e.g. `base/content/gui/gui/menu/license_page.tl:124`: `menu_util.UserProfile(),`
+- `playMissionAudio : function(missionDesc : MissionDesc) : boolean`  (call as `menu_util.playMissionAudio(…)`)
+    - used 3x in the base game, e.g. `base/content/gui/gui/menu/main_menu.tl:681`: `menu_util.playMissionAudio(restartMissionDesc)`
 - `EditionLogo : Recipe<EditionLogoParams>`: Recipe of the animated game logo (shader quad with a shine effect that repeats every 37 seconds); shows the Deluxe logo when `gameEditionText.hasDeluxeDLC` is true.
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:732`: `menu_util.EditionLogo{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/main_page.tl:738`: `menu_util.EditionLogo{`
 
 ### MenuUtil.EditionLogoParams (record)
 

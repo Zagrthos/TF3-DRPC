@@ -314,7 +314,7 @@ react.fireEvent(nil, "openVehicleManager", openManagerParam)
 ```
 
 - `ManagerEntryPoint : Recipe<ManagerEntryPointParam>`: Invisible recipe placed in the game GUI (`gui/main/game.tl`) that loads the scheme resources and handles the `openVehicleManager`, `closeVehicleManager` and `duplicateVehicles` events.
-    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:279`: `local managerEntryPointRef = react.useNodeRef(manager_window.ManagerEntryPoint)`
+    - used 2x in the base game, e.g. `base/content/gui/gui/main/game.tl:324`: `local managerEntryPointRef = react.useNodeRef(manager_window.ManagerEntryPoint)`
 - `ManagerTool : ReactToolDefinition<ManagerToolParam>`: Tool definition of the Line & Vehicle Manager, pushed onto the game context's tool stack.
 - `ManagerToolWindow : Recipe<ToolReactUtil.IToolWindowParam<ManagerToolParam>>`: Singleton window of the manager tool.
 - `ManagerWindowContent : Recipe<ToolReactUtil.ToolWindowParamPayload<ManagerToolParam>>`: Content of the manager window.
@@ -332,6 +332,7 @@ Parameter of the `openVehicleManager` event.
 - `openWithDepotEntity : Engine.Entity`: Depot to select when the manager opens.
 - `openWithVehicleEntities : {Engine.Entity}`: Vehicles to put in the vehicle list when the manager opens.
 - `sendToLineMode : boolean`: Open in send-to-line mode for the given vehicles.
+- `stack : boolean`
 
 ### ManagerWindow.ManagerToolParam (record)
 

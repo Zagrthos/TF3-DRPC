@@ -19,7 +19,10 @@ api.gui.sound.playRandomSoundEffect(townSFX.Marketing)
 ```
 
 - `LevelUp : {FilePath}`: Sounds of the town level-up notification (three variants).
+- `Decline : {FilePath}`
+- `Plunge : {FilePath}`
 - `Select : {FilePath}`: Selection sound of a town entity (`view_manager_util.tl`).
 - `Prospection : {FilePath}`: Sound played when a new exploration plane appears.
 - `Marketing : {FilePath}`: Sound played by the marketing campaign HUD display.
 - `Greenification : {FilePath}`: Sound played by the greenification HUD display.
+- `CargoDemand : {FilePath}`

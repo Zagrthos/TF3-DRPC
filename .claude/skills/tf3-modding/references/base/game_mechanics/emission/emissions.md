@@ -12,7 +12,8 @@ global record EmissionSimState
 
 State of the emissions game script.
 
-- `ecoLevels : {Engine.Entity : {EntityUtil.EntityAndRevision, integer}}`: Industry construction -> `{ entity and revision, eco level }`; set to level 1 by the industry-greenify perk.
+- `ecoLevels : {Engine.Entity : {EntityUtil.EntityAndRevision, integer, number}}`: Industry construction -> `{ entity and revision, eco level }`; set to level 1 by the industry-greenify perk.
+- `normalizeEmissionsOnProductivity : boolean`: defaults to true
 - `version : integer`: Layout version of the state.
 
 ## EmissionLegacyUtil (record)

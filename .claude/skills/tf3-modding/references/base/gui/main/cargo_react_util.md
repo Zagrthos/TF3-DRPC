@@ -22,10 +22,10 @@ Recipes and builders that show cargo icons and cargo lists.
     - used 8x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_hud.tl:335`: `children[#children + 1] = cargo_react_util.makeVehicleCargoInfo{`
 - `LineCargoInfo : Recipe<LineCargoInfoParams>`: Shows the cargo of all vehicles of a line (count/capacity per cargo type, loading animation and unhappy/delayed indicators).
   In game: "Waiting For Cargo", "{count} Unhappy Passenger / {count} Unhappy Passengers", "{count} Delayed Delivery / {count} Delayed Deliveries" (German: „Warte auf Güter“, „{count} unzufriedener Passagier / {count} unzufriedene Passagiere“, „{count} verspätete Lieferung / {count} verspätete Lieferungen“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/line/line_eow.script.tl:507`: `cargo_react_util.LineCargoInfo {`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/line/line_eow.script.tl:510`: `cargo_react_util.LineCargoInfo {`
 - `WarehouseCargoInfo : Recipe<WarehouseCargoInfoParams>`: Shows the stock of a warehouse per cargo type (count/capacity, optional tendency, unhappy/delayed indicators).
   In game: "Waiting For Cargo", "Average Remaining Delivery Time: {quality}" (German: „Warte auf Güter“, „Durchschnittliche verbleibende Lieferzeit: {quality}“)
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/warehouse/warehouse_eow.script.tl:94`: `cargo_react_util.WarehouseCargoInfo {`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/warehouse/warehouse_eow.script.tl:105`: `cargo_react_util.WarehouseCargoInfo {`
 - `makeIcon : function(class : string, icon : string, tooltip : string, forceFocusable? : boolean) : TreeNodeId`  (call as `cargo_react_util.makeIcon(…)`): Builds a `builtin.ImageView` with the given style class, image path and tooltip.
     - param `class`: Style class.
     - param `icon`: Image path.
@@ -38,17 +38,17 @@ Recipes and builders that show cargo icons and cargo lists.
     - param `withoutTooltip`: If `true`, no tooltip is set.
     - param `forceFocusable`: Passed to `meta.forceFocusable`.
     - param `tooltipModifier`: Called with the tooltip text (or `nil`); its result becomes the tooltip.
-    - used 15x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:319`: `local child = cargo_react_util.makeCargoIcon(cargoTypeId, cargoState:old().overflow and "text-icon-size-hack" or "")`
+    - used 16x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:320`: `local child = cargo_react_util.makeCargoIcon(cargoTypeId, cargoState:old().overflow and "text-icon-size-hack" or "")`
 - `makeCargoClassIcon : function(CargoTypeId, ?string) : TreeNodeId`  (call as `cargo_react_util.makeCargoClassIcon(…)`): Builds a horizontal row with the icons of all cargo classes of a cargo type, each with the class name as tooltip.
     - param `#1`: Cargo type id.
     - param `#2`: Style class of the icons.
 - `makeTooltipStockCompatibility : function(Engine.Component.TransportVehicle.LoadSpeedModifiers) : string`  (call as `cargo_react_util.makeTooltipStockCompatibility(…)`): Builds the tooltip text "Specialized Warehouse" with the load speed boost from warehouse specialization.
   In game: "Specialized Warehouse: {boost}" (German: „Spezialisiertes Lager: {boost}“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2236`: `tooltip = tooltip .. cargo_react_util.makeTooltipStockCompatibility(loadSpeedModifiers)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2205`: `tooltip = tooltip .. cargo_react_util.makeTooltipStockCompatibility(loadSpeedModifiers)`
 - `makeTooltipVehicleCompatibility : function(Engine.Component.TransportVehicle.LoadSpeedModifiers) : string`  (call as `cargo_react_util.makeTooltipVehicleCompatibility(…)`): Builds the tooltip lines that explain the terminal part of the load speed (specialized terminal, mismatched specialization, terminal too short).
   In game: "Specialized Terminal: {boost}", "Specializations Don't Match: {penalty}", "Terminal Too Short: {penalty}" (German: „Spezialisiertes Terminal: {boost}“, „Spezialisierungen stimmen nicht überein: {penalty}“, „Terminal zu kurz: {penalty}“)
     - returns: Translated lines joined with newlines.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2230`: `tooltip = tooltip .. cargo_react_util.makeTooltipVehicleCompatibility(loadSpeedModifiers)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:2199`: `tooltip = tooltip .. cargo_react_util.makeTooltipVehicleCompatibility(loadSpeedModifiers)`
 - `makeCargoIconLabelIndicator : function(CargoIconLabelIndicatorParams) : TreeNodeId`  (call as `cargo_react_util.makeCargoIconLabelIndicator(…)`): Builds an icon/label indicator for a cargo type with the cargo icon and name filled in.
     - notes: Calls `GuiReactUtil.makeContentLabelIndictator` with the cargo icon(s) as `iconPath` and the cargo name(s) as `iconTooltip`.
     - used 5x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:150`: `cargo_react_util.makeCargoIconLabelIndicator{`
@@ -63,7 +63,7 @@ Recipes and builders that show cargo icons and cargo lists.
     - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:242`: `children[#children + 1] = cargo_react_util.CargoIconLabelIndicator{`
 - `makeCargoInputOutputDataForStorage : function(entity : Engine.Entity) : CargoReactUtil.CargoInputOutputData`  (call as `cargo_react_util.makeCargoInputOutputDataForStorage(…)`): Builds `CargoInputOutputData` for a storage, listing the accepted cargo types (or "any cargo") as inputs without counts.
     - param `entity`: Stock list entity.
-    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_hud_util.tl:920`: `stockList = cargo_react_util.makeCargoInputOutputDataForStorage(hudIconParam.entity),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/line_vehicle_mgmt/manager_hud_util.tl:910`: `stockList = cargo_react_util.makeCargoInputOutputDataForStorage(hudIconParam.entity),`
 - `makeCargoInputOutputDataForStocklist : function(entity : Engine.Entity, inputCount : boolean, inputMax : boolean, outputCount : boolean, outputMax : boolean) : CargoInputOutputData`  (call as `cargo_react_util.makeCargoInputOutputDataForStocklist(…)`): Builds `CargoInputOutputData` from the inputs and outputs of the rules of a stock list.
     - param `entity`: Stock list entity (e.g. `Industry.stockList`).
     - param `inputCount`: If `true`, fills `count` of inputs with the consumption per year.
@@ -83,7 +83,7 @@ Recipes and builders that show cargo icons and cargo lists.
 - `CargoClassSpecialization : Recipe<CargoSpecializationParams>`: Shows a badge per cargo class with the class name and a border in the class colour.
   In game: "Passengers", "Passengers and All Cargo Types", "All Cargo" (German: „Passagiere“, „Passagiere und alle Güterarten“, „Alle Güter“)
     - notes: `PASSENGERS` alone shows the text "Passengers"; `UNIVERSAL` together with `PASSENGERS` shows "Passengers and All Cargo Types"; `UNIVERSAL` alone is shown as "All Cargo".
-    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3393`: `cargo_react_util.CargoClassSpecialization {`
+    - used 2x in the base game, e.g. `base/content/gui/gui/construction/construction.tl:3408`: `cargo_react_util.CargoClassSpecialization {`
 
 ### CargoReactUtil.VehicleCargoInfoParams (record)
 

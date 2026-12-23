@@ -15,10 +15,10 @@ Load: `local tile_list_react_util = ug_require "::/gui/main/tile_list_react_util
 Tile grid and tile recipes.
 
 - `TileList : Recipe<TileListParams>`: Arranges tiles in rows of `numCols`.
-    - used 4x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:197`: `tile_list_react_util.TileList {`
+    - used 4x in the base game, e.g. `base/content/gui/gui/menu/load_game_page.tl:284`: `tile_list_react_util.TileList {`
 - `TileElement : Recipe<TileElementParams>`: A tile with title, image, info row and buttons; `IA_CONTEXT_HELP` clicks the details button.
   In game: "Details" (German: „Details“)
-    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:449`: `local tileElement = tile_list_react_util.TileElement{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:569`: `local tileElement = tile_list_react_util.TileElement{`
 
 ### TileListReactUtil.TileListParams (record)
 
@@ -31,6 +31,7 @@ Parameters of `TileList`.
 - `elements : {TreeNodeId}`: The tiles, filled row by row.
 - `numCols : integer`: Number of tiles per row.
 - `numRows : integer`: Minimum number of rows (empty rows are added when there are fewer tiles).
+- `scrollAreaRef : ReactRefWrap`: (optional) the scroll area showing the list: rows far outside of it are paused
 
 ### TileListReactUtil.TileElementParams (record)
 
@@ -42,8 +43,15 @@ Parameters of `TileElement`.
 
 - `title : string`: Title of the tile.
 - `tileTooltip : string`: Tooltip of the whole tile.
+- `summary : string`
+- `summaryButton : TreeNodeId`
+- `useUnicodeCompatibilityFont : boolean`: e.g. for user generated text (Asian and European characters in all languages), false by default
 - `infoIcons : {InfoIconParams}`: Entries of the info row.
+- `centerInfo : string`: optional, shown between the left and the right (secondary) info icons
+- `centerInfoTooltip : string`: optional, defaults to centerInfo
 - `detailsAsPrimaryButton : boolean`: Styles the details (gear) button as primary button (mouse mode only).
+- `detailsIconPath : string`: optional, defaults to a gear icon
+- `detailsIconTooltip : string`: optional, defaults to "Details"
 - `onClickMain : function()`: optional
 - `onClickDetails : function()`: optional
 - `onDoubleClickMain : function()`: optional
@@ -67,3 +75,5 @@ An icon with a label in the info row of a tile.
 - `labelTooltip : string`: Tooltip of the label alone.
 - `secondary : boolean`: Places the entry on the right side of the info row instead of the left.
 - `critical : boolean`: true ==> ERROR, false ==> WARNING, nil ==> no problem
+- `onClick : function()`
+- `onClickTooltip : string`

@@ -47,7 +47,7 @@ The 3D vector library returned by `ug_require "/scripts/vec3.tl"`, and the names
     local normalizedXYTangent = vec3.normalize(vec3.new(p1.x - p0.x, p1.y - p0.y, 0))
     ```
 
-    - used 1041x in the base game, e.g. `base/content/base/base/metadataanimationutil.lua:79`: `return { times = { 0 }, transfs = { transf.scale(vec3.new(1,1,1)) }, interpolation = "NEAREST" }`
+    - used 1064x in the base game, e.g. `base/content/base/base/metadataanimationutil.lua:79`: `return { times = { 0 }, transfs = { transf.scale(vec3.new(1,1,1)) }, interpolation = "NEAREST" }`
 - `degToRad : function(dx : number, dy : number, dz : number) : Vec3`  (call as `vec3.degToRad(…)`): Converts three angles from degrees to radians and returns them as a vector.
     - param `dx`: Angle in degrees, stored in `x`.
     - param `dy`: Angle in degrees, stored in `y`.
@@ -55,18 +55,19 @@ The 3D vector library returned by `ug_require "/scripts/vec3.tl"`, and the names
     - returns: Vector of the angles in radians.
     - used 34x in the base game, e.g. `base/content/landmarks/hq/hq/headquarter.script.tl:337`: `transf = mat4.rotZYXTransl(vec3.degToRad(orientation and orientation * 90 or 0, 0, 0), center),`
 - `add : function(v1 : Vec3, v2 : Vec3) : Vec3`  (call as `vec3.add(…)`): Returns `v1 + v2`.
-    - used 14x in the base game, e.g. `base/content/infrastructure/street_construction/street_construction/street_constructions.script.lua:47`: `local pm = vec3.add(`
+    - used 15x in the base game, e.g. `base/content/industries/industryutil.lua:29`: `t = vec3.add(t, transf.getTransl(result.models[m].transf))`
 - `sub : function(v1 : Vec3, v2 : Vec3) : Vec3`  (call as `vec3.sub(…)`): Returns `v1 - v2`.
     - used 7x in the base game, e.g. `base/content/infrastructure/street_construction/street_construction/street_constructions.script.lua:49`: `vec3.mul(0.125, vec3.sub(q0, q1))`
 - `mul : function(f : number, v : Vec3) : Vec3`  (call as `vec3.mul(…)`): Returns the vector `v` scaled by the number `f`.
     - used 20x in the base game, e.g. `base/content/infrastructure/street_construction/street_construction/street_constructions.script.lua:43`: `q0 = vec3.mul(scale, q0)`
 - `div : function(v : Vec3, d : number) : Vec3`  (call as `vec3.div(…)`): Returns the vector `v` with each component divided by `d`.
+    - used 1x in the base game, e.g. `base/content/industries/industryutil.lua:31`: `t = vec3.div(t, #result.models - a)`
 - `dot : function(v1 : Vec3, v2 : Vec3) : number`  (call as `vec3.dot(…)`): Dot product `v1.x * v2.x + v1.y * v2.y + v1.z * v2.z`.
 - `cross : function(v1 : Vec3, v2 : Vec3) : Vec3`  (call as `vec3.cross(…)`): Cross product `v1 × v2` (right-handed).
 - `length : function(v : Vec3) : number`  (call as `vec3.length(…)`): Get the length (magnitude) of the vector.
     - param `v`: vector
     - returns: length of the vector
-    - used 3x in the base game, e.g. `base/content/industries/industryutil.lua:334`: `local length = vec3.length(vec3.new( curve[2][1] - curve[1][1], curve[2][2] - curve[1][2], curve[2][3] - curve[1][3] ))`
+    - used 3x in the base game, e.g. `base/content/industries/industryutil.lua:376`: `local length = vec3.length(vec3.new( curve[2][1] - curve[1][1], curve[2][2] - curve[1][2], curve[2][3] - curve[1][3] ))`
 - `distance : function(v1 : Vec3, v2 : Vec3) : number`  (call as `vec3.distance(…)`): Get the distance between two vectors.
     - param `v1`: first vector
     - param `v2`: second vector

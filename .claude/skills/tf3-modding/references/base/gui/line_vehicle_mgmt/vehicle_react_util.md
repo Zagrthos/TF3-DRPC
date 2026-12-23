@@ -19,7 +19,7 @@ GUI recipes for vehicles and the helper that applies vehicle store results.
 - `ConditionIcon : Recipe<Engine.Entity>`: Recipe taking a vehicle entity; shows its condition icon with the condition text as tooltip. Clicking selects the vehicle.
 - `VehicleImage : Recipe<VehicleIconData>`: Recipe drawing one vehicle part icon; tinted with `color` through `cblendFileName` when both are set.
 - `VehicleWidget : Recipe<VehicleWidgetParams>`: Recipe showing the icons of one or more vehicles in a horizontal scroll area, grouping equal compositions and equal consecutive parts with counters.
-    - used 6x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1939`: `vehicle_react_util.VehicleWidget { vehicleEntities = {entityId} }`
+    - used 6x in the base game, e.g. `base/content/gui/gui/entity_window/entity_window_util.tl:1914`: `vehicle_react_util.VehicleWidget { vehicleEntities = {entityId} }`
 - `getVehicleIconType : function(Engine.Entity) : VehicleIconType`  (call as `vehicle_react_util.getVehicleIconType(…)`): Picks the `VehicleIconType` of a vehicle from its carrier, transport modes, engine type (rail) and helicopter flag (air).
     - returns: The icon type, or nil for unknown carriers.
 - `getVehicleIconPathBig : function(Engine.Entity) : string`  (call as `vehicle_react_util.getVehicleIconPathBig(…)`): Path of the large HUD vehicle icon (`::/gui/hud/icons/vehicle_*.tga`) for a vehicle, based on `getVehicleIconType`.
@@ -34,7 +34,7 @@ GUI recipes for vehicles and the helper that applies vehicle store results.
     - param `onFail`: Called with a translated reason if buying fails or no depot is found.
     - notes: Uses `api.cmd.makeVehicleBuyCmd`, `makeVehicleSetLineCmd`, `makeVehicleReplaceCmd` and `makeVehicleSellCmd`. Replacing a vehicle spawns a happy emote HUD image above it unless event icons are hidden in the HUD filter.
 - `VehicleBalance : Recipe<VehicleBalanceParams>`: Recipe showing a vehicle's balance over the last game year (`api.engine.util.finance.calculateBalance`), styled `negative` or `positive`.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:764`: `vehicle_react_util.VehicleBalance{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/vehicle/vehicle_eow.script.tl:772`: `vehicle_react_util.VehicleBalance{`
 
 ### VehicleReactUtil.VehicleImageParams (record)
 
@@ -61,6 +61,7 @@ Data for drawing one vehicle part icon with `VehicleImage`.
 - `flippedHorizontally : boolean`: True if the part is reversed in the consist.
 - `color : Vec3f`: Part colour; nil if the part has no custom colour (colour x < 0).
 - `tooltipOverride : string`: Tooltip used instead of `name`.
+- `mouseTransparent : boolean`
 
 ### VehicleReactUtil.VehicleWidgetParams (record)
 

@@ -82,7 +82,7 @@ Persistent state object of a game script, passed to `update`, `postUpdate` and `
 table is saved with the game; change it by reading with `get`, modifying and writing back with `set`.
 
 - `get : function(GameScriptState<T>) : T`  (call as `gameScriptState:get(…) (method)`): Returns the script's current state table.
-    - used 78x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:496`: `local achievementGuiState : AchievementGuiState = guiState:get()`
+    - used 85x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:578`: `local achievementGuiState : AchievementGuiState = guiState:get()`
 - `get_native : function(GameScriptState<T>) : NativeLuaTable`: Returns the state as a native Lua table without Teal typing.
 - `set : function(GameScriptState<T>, T)`  (call as `gameScriptState:set(…) (method)`): Replaces the script's state with the given table.
 
@@ -92,10 +92,10 @@ table is saved with the game; change it by reading with `get`, modifying and wri
     state:set(scriptState)
     ```
 
-    - used 87x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:781`: `guiState:set(achievementGuiState)`
+    - used 109x in the base game, e.g. `base/content/game_mechanics/game_mechanics/achievements/achievements.script.tl:871`: `guiState:set(achievementGuiState)`
 - `set_native : function(GameScriptState<T>, NativeLuaTable)`: Replaces the state with a native Lua table.
 - `hasEventSubscriptions : function(GameScriptState<T>) : boolean`  (call as `gameScriptState:hasEventSubscriptions(…) (method)`): True if the script has subscribed to at least one event.
-    - used 12x in the base game, e.g. `base/content/game_mechanics/game_mechanics/arrival_tracker/arrivaltracker.script.tl:70`: `if not state:hasEventSubscriptions() then`
+    - used 13x in the base game, e.g. `base/content/game_mechanics/game_mechanics/arrival_tracker/arrivaltracker.script.tl:70`: `if not state:hasEventSubscriptions() then`
 - `subscribeToAllEvents : function(GameScriptState<T>)`  (call as `gameScriptState:subscribeToAllEvents(…) (method)`): Makes `handleEvent` receive every event.
     - used 1x in the base game, e.g. `base/content/mission/mission/mission_sim.script.tl:186`: `scriptState:subscribeToAllEvents()`
 - `subscribeToNoEvents : function(GameScriptState<T>)`: Removes all event subscriptions.
@@ -112,7 +112,7 @@ table is saved with the game; change it by reading with `get`, modifying and wri
     end
     ```
 
-    - used 42x in the base game, e.g. `base/content/game_mechanics/game_mechanics/arrival_tracker/arrivaltracker.script.tl:71`: `state:subscribeToEvent("onDeleteState")`
+    - used 52x in the base game, e.g. `base/content/game_mechanics/game_mechanics/arrival_tracker/arrivaltracker.script.tl:71`: `state:subscribeToEvent("onDeleteState")`
 
 ## GameScriptStateReadOnly (record)
 

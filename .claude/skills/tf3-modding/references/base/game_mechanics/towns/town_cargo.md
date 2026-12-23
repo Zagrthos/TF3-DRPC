@@ -56,7 +56,7 @@ Constants and state access of the town growth script (`game_mechanics/towns/town
 - `levelUpFactorRange : number`: Set to `0.02` with the code comment "Level up size increase (compound)". No base-game script reads it.
 - `townExpScaling : number`: Ratio between the experience needed for a level and for the level before it. The base game sets it to `1.5`.
 - `authority2xpFactor : {RatingLevel : number}`: Experience multiplier per town growth level, from `0.0` at `VeryPoor` to `1.0` at `Excellent` in steps of `0.2`.
-    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:958`: `local xpFactor = town_cargo_util.authority2xpFactor[growthLevel]`
+    - used 2x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_util.tl:876`: `local xpFactor = town_cargo_util.authority2xpFactor[growthLevel]`
 - `ensureState : function(scriptState : TownsGrowthState, townEntity : Engine.Entity)`  (call as `town_cargo_util.ensureState(…)`): Creates the growth data of a town if it is missing. A new town starts at level 2, 3 or 4 when its initial residential capacity is above 100, 150 or 200 (otherwise level 1), with the experience that level needs.
     - param `scriptState`: State of the town growth script; changed in place.
     - param `townEntity`: Town entity.
@@ -64,14 +64,14 @@ Constants and state access of the town growth script (`game_mechanics/towns/town
 - `getTownCargoState : function(entity : Engine.Entity) : TownsGrowthState.TownData`  (call as `town_cargo_util.getTownCargoState(…)`): Reads the growth data of a town from the `town_cargo.gs` game script component.
     - param `entity`: Town entity.
     - returns: The town's experience and level data.
-    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:882`: `local state = town_cargo_util.getTownCargoState(params.entity)`
+    - used 7x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_react_util.tl:883`: `local state = town_cargo_util.getTownCargoState(params.entity)`
 - `getLevelAndFraction : function(exp : integer) : integer, number, integer, integer`  (call as `town_cargo_util.getLevelAndFraction(…)`): return: current level, fraction/percentage reached of current level, experience needed for current level, experience needed for next level
     - used 8x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_growth.script.tl:87`: `local newLevel = town_cargo_util.getLevelAndFraction(exp)`
 - `getGrowthFactor : function(townEntity : Engine.Entity, scriptState : TownsGrowthState) : number`  (call as `town_cargo_util.getGrowthFactor(…)`): Growth factor of a town from `TownGrowthFunction.getGrowthFactor`, based on the levels gained since `initialLevel` plus the fraction of the current level.
     - param `townEntity`: Town entity.
     - param `scriptState`: State of the town growth script.
     - returns: Growth factor of the town.
-    - used 3x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_growth.script.tl:373`: `local baseFactor = town_cargo_util.getGrowthFactor(townEntity, scriptState)`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/towns/town_growth.script.tl:373`: `local baseFactor = town_cargo_util.getGrowthFactor(townEntity, scriptState)`
 
 ## TownGrowthConfig (record)
 

@@ -19,7 +19,7 @@ The "Cargo Flow" layer, which shows where cargo is supplied and demanded.
 - `Legend : Recipe0`: Recipe of the layer legend.
   In game: "Cargo Transport Rate", "Commercial Supply" (German: „Gütertransportrate“, „Versorgung Gewerbegebiet“)
 - `Layer : Recipe<LayersButtonRidge.LayerContentParam>`: Recipe of the layer window content.
-    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layers_button_ridge.tl:436`: `content = layer_cargo_flow.Layer,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/layers/layers_button_ridge.tl:438`: `content = layer_cargo_flow.Layer,`
 - `getHudIconPreFilter : function() : {Engine.ComponentType}`  (call as `layer_cargo_flow.getHudIconPreFilter(…)`): Component types that get HUD icons in this layer.
     - returns: `TRANSPORT_VEHICLE`, `TOWN`, `INDUSTRY` and `WAREHOUSE`.
 - `HudIconMaster : Recipe2<Builtin.HudIconParam, LayersButtonRidge.HudIconUserParam>`: HUD icon recipe of the layer; shows supply and demand of town districts, industry and warehouse stocks, and vehicle cargo.

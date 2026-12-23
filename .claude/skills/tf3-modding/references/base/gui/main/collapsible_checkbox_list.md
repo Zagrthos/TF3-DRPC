@@ -17,9 +17,9 @@ Recipes for checkbox lists with a header.
 
 - `CollapsibleCheckboxList : Recipe<CollapsibleCheckboxListParam>`: Header button with a checkbox list below it that expands and collapses in place.
     - notes: The list starts expanded with mouse/keyboard and collapsed with a gamepad; `IA_BACK` collapses it. The style class of the recipe is `expanded` or `collapsed`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1151`: `groupChildren[#groupChildren + 1] = checkboxList.CollapsibleCheckboxList{`
+    - used 1x in the base game, e.g. `base/content/gui/gui/menu/mod_manager_react_util.tl:1546`: `groupChildren[#groupChildren + 1] = checkboxList.CollapsibleCheckboxList{`
 - `CheckboxListCallout : Recipe<CheckboxListCalloutParam>`: Button that opens a checkbox list in a callout (via `CalloutReactUtil.ToggleCalloutButton`); supports indeterminate (tri-state) entries.
-    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_log.tl:450`: `local configurationButton = checkboxList.CheckboxListCallout{`
+    - used 1x in the base game, e.g. `base/content/game_mechanics/game_mechanics/notifications/gui/notification_log.tl:445`: `local configurationButton = checkboxList.CheckboxListCallout{`
 
 ### CheckboxList.CollapsibleCheckboxListParam (record)
 

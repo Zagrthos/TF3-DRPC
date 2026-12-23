@@ -15,25 +15,25 @@ Widgets of the game bar.
 
 - `GameSpeedControl : Recipe<GameSpeedControlParams>`: Recipe of the game speed buttons.
   In game: "Pause", "Speed: 1x", "Speed: 4x" (German: „Pause“, „Geschwindigkeit: 1x“, „Geschwindigkeit: 4x“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1342`: `game_bar_widgets.GameSpeedControl{`
+    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1350`: `game_bar_widgets.GameSpeedControl{`
 - `CalendarDisplay : Recipe<DateState>`: Recipe that shows the given date with a weather icon in the game bar.
-    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1371`: `content = game_bar_widgets.CalendarDisplay(dateState:old()),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1379`: `content = game_bar_widgets.CalendarDisplay(dateState:old()),`
 - `makeDateState : function() : DateState`  (call as `game_bar_widgets.makeDateState(…)`): Reads the current game date from the world's `GAME_TIME` component.
     - returns: The current date as `DateState`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1132`: `local dateState = engine_react_util.useStepState(game_bar_widgets.makeDateState)`
+    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1140`: `local dateState = engine_react_util.useStepState(game_bar_widgets.makeDateState)`
 - `CalendarEditorTool : ReactToolDefinition<CalendarEditorToolParams>`: Tool with the "Weather and Time" window: weather, time of day and calendar speed, plus date and environment when enabled in `CalendarEditorToolParams`.
     - used 3x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:30`: `getToolStackApi(gameCtx).pop(game_bar_widgets.CalendarEditorTool, nil)`
 - `AdvancedCameraControl : Recipe0`: Toggle button that shows or hides the camera manager window (`cameraManagerWindow`).
   In game: "Advanced Camera" (German: „Erweiterte Kamera“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1316`: `cameraToolVisibleState:old() and game_bar_widgets.AdvancedCameraControl() or nil,`
+    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1324`: `cameraToolVisibleState:old() and game_bar_widgets.AdvancedCameraControl() or nil,`
 - `FreeCameraTool : Recipe<GameContext>`: Button that pushes the free camera tool (input action `selectCameraTool`).
   In game: "Free Camera" (German: „Freie Kamera“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1315`: `game_bar_widgets.FreeCameraTool(react.ref(freeCameraToolRef), param.gameCtx),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1323`: `game_bar_widgets.FreeCameraTool(react.ref(freeCameraToolRef), param.gameCtx),`
 - `MusicPlayerControl : Recipe<GameContext>`: Tool button that opens the music player (input action `selectMusicPlayer`).
   In game: "Music Player" (German: „Musikplayer“)
-    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1329`: `game_bar_widgets.MusicPlayerControl(react.ref(musicPlayerControlRef), param.gameCtx),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1337`: `game_bar_widgets.MusicPlayerControl(react.ref(musicPlayerControlRef), param.gameCtx),`
 - `GameBarInfoDisplay : Recipe0`: Horizontal, scrollable area that shows all plugins of `GameBarInfoDisplayExtension`.
-    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1069`: `game_bar_widgets.GameBarInfoDisplay(),`
+    - used 1x in the base game, e.g. `base/content/gui/gui/game_bar/game_bar.tl:1077`: `game_bar_widgets.GameBarInfoDisplay(),`
 - `GameBarInfoDisplayExtension : ExtensionPoint0`: Extension point for widgets in the game bar info display; the base game adds the earnings and transported displays through it.
     - notes: A plugin is registered with `react.RegisterPluginRecipe(game_bar_widgets.GameBarInfoDisplayExtension, "Name", fn)` and a resource of type `"react-plugin ::GameBarInfoDisplayExtension"` with `filePath` and `priority` (see `gui/game_bar/game_bar_display_earnings_plugin`).
 

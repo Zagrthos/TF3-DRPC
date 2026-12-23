@@ -188,18 +188,18 @@ React recipes and helpers for production rules and the workers boost in the indu
     - notes: While the rule is running, the interval of its last application is used; otherwise one game year divided by the rule's capacity, divided by the industry boost for non-booster rules.
 - `IndustryWindowRuleDurationWidget : Recipe<IndustryWindowRuleDurationParams>`: Text with the cycle duration of a production rule, styled `success` when boosted.
 - `RuleProgressBar : Recipe<RuleProgressBarParams>`: Progress bar of the running cycle of a production rule, with the duration as tooltip or text; styled `slowdown` when delivery time slows it down.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:138`: `industry_react_util.RuleProgressBar{`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:141`: `industry_react_util.RuleProgressBar{`
 - `IndustryWindowRuleInputOutputWidget : Recipe<RuleInputOutputWidgetParams>`: Row with one `recipe` widget per input or output cargo of a production rule.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:126`: `industry_react_util.IndustryWindowRuleInputOutputWidget{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:129`: `industry_react_util.IndustryWindowRuleInputOutputWidget{`
 - `ProductionRuleWidget : Recipe<RuleWidgetParams>`: One production rule as a bar split into inputs and outputs (cargo icons with amounts, current and maximum production) and a progress bar.
   In game: "Current Production", "No Input", "{count} Plots" (German: „Aktuelle Produktion“, „Keine Eingabe“, „{count} Parzellen“)
 - `ProductionRulesWidget : Recipe<ProductionRulesWidgetParams>`: All non-booster production rules of an entity, plus a note when the industry is fully expanded or blocked from expansion.
   In game: "Industry is expanded to its full potential.", "Industry is blocked from further expansion." (German: „Maximale Industrieerweiterung erreicht.“, „Industrieerweiterung ist blockiert.“)
-    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:731`: `industry_react_util.ProductionRulesWidget,`
+    - used 3x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:734`: `industry_react_util.ProductionRulesWidget,`
 - `ProductionIconWithBubble : Recipe<ProductionIconWithBubbleParams>`: Icon with a small text bubble on top, e.g. a cargo icon with its amount.
 - `IconAndLabelWidget : Recipe<IconAndLabelParams>`: Icon with a text next to it and an optional annual count below.
-    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:87`: `children[#children + 1] = industry_react_util.IconAndLabelWidget{`
+    - used 1x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:90`: `children[#children + 1] = industry_react_util.IconAndLabelWidget{`
 - `WorkplacesBoosterRow : Recipe<WorkplacesBoosterParams>`: Table row showing the workers boost of an entity: current/required workers, a progress bar towards
 the required number (capacity times `industry_productivity_util.RequiredWorkersFractionForBoost`),
 the potential boost in percent and a tick icon.
-    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:610`: `workerBoosterRows[#workerBoosterRows + 1] = industry_react_util.WorkplacesBoosterRow{`
+    - used 2x in the base game, e.g. `base/content/gui/gui/entity_window/industry/industry_eow.script.tl:613`: `workerBoosterRows[#workerBoosterRows + 1] = industry_react_util.WorkplacesBoosterRow{`
