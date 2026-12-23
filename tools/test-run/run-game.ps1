@@ -1,7 +1,8 @@
 <#
 Starts, drives and stops Transport Fever 3 for a scripted test run, in any of the game's 13 languages.
-  run-game.ps1 prepare [-Language <code>]   back up <userdata>/settings.lua and switch screenMode to BORDERLESS; with
-                          -Language also back up profile.lua and set the game language (game closed only)
+  run-game.ps1 prepare [-Language <code>]   back up <userdata>/settings.lua and switch screenMode to BORDERLESS and,
+                          on Windows, vsync to true (screenshots freeze without it); with -Language also back up
+                          profile.lua and set the game language (game closed only)
   run-game.ps1 start      start the game through Steam; wait for the process and for "Main menu is ready", then until
                           the Mod Hub downloads on the main menu are finished (the bar under the account box is gone)
   run-game.ps1 load [-SaveName <name>]   Load Game tile; with a name type it into the filter; then the first card's
@@ -70,8 +71,8 @@ $commands = @('prepare', 'start', 'load', 'continue', 'quit', 'restore')
 $usage = @"
 Usage: run-game.ps1 <command> [options]
 Commands:
-  prepare    back up settings.lua, set screenMode to BORDERLESS; with -Language <code> also set the game
-             language in profile.lua (game must be closed)
+  prepare    back up settings.lua, set screenMode to BORDERLESS and, on Windows, vsync to true; with
+             -Language <code> also set the game language in profile.lua (game must be closed)
   start      start the game through Steam, wait for the main menu and for the Mod Hub downloads
   load       load a savegame from the Load Game screen (-SaveName <name>, else the newest) and wait until it is ready
   quit       leave the game through its menu and wait for the process to end
@@ -113,6 +114,13 @@ function Get-ProfileLuaPath {
     $path = Join-Path (Get-UserDataFolder $UserDataFolder) 'profile.lua'
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "No profile.lua at '$path'. Start the game once first." }
     $path
+}
+
+# The value of a top-level key in the text of settings.lua, without quotes; "(not found)" without the key.
+function Get-LuaValue {
+    param([string]$Text, [string]$Key)
+    $found = [regex]::Match($Text, "(?m)^\s*$Key\s*=\s*""?(\w+)")
+    if ($found.Success) { $found.Groups[1].Value } else { '(not found)' }
 }
 
 function Get-BackupFolder {
@@ -194,13 +202,18 @@ function Get-GameShot {
     }
 }
 
-# The screen state (screen.ps1) now, or $null when no screenshot was possible (the game not in front yet).
+# The screen state (screen.ps1) now, or $null when no screenshot was possible (the game not in front yet, or its picture
+# frozen); $script:shotProblem then says why.
 function Get-GameScreenState {
+    $script:shotProblem = ''
     try {
         $row = @{}
         if ($QuitPoint.Count -eq 2) { $row.QuitY = $QuitPoint[1] }
         Get-ScreenState (Get-GameShot) @row
-    } catch { $null }
+    } catch {
+        $script:shotProblem = " No screenshot: $($_.Exception.Message)"
+        $null
+    }
 }
 
 # Waits until the main menu shows no download bar. While Mod Hub downloads run the menu shows a progress bar under the
@@ -224,10 +237,11 @@ function Wait-DownloadsFinished {
     $clear = 0
     while ($true) {
         $shot = $null
-        try { $shot = Get-GameShot } catch { $shot = $null }
+        $problem = ''
+        try { $shot = Get-GameShot } catch { $problem = $_.Exception.Message }
         if ($null -eq $shot) {
             $clear = 0
-            $detail = 'no screenshot yet'
+            $detail = "no screenshot yet: $problem"
         } elseif (-not (Test-MainMenu $shot)) {
             $clear = 0
             $detail = 'the main menu is not on the screen'
@@ -275,7 +289,7 @@ function Invoke-QuitSteps {
         }
         Start-Sleep -Milliseconds 1500
     }
-    throw "No way to the game's quit entry found: the last screen was '$state'. Look at it with tf3ctl.ps1 shot x.png and open the menu by hand, or use -NoMenuCheck."
+    throw "No way to the game's quit entry found: the last screen was '$state'.$shotProblem Look at it with tf3ctl.ps1 shot x.png and open the menu by hand, or use -NoMenuCheck."
 }
 
 switch ($Command) {
@@ -285,14 +299,14 @@ switch ($Command) {
         $backup = Get-BackupPath
         # Latin-1 maps every byte to one character, so the file comes back byte for byte except for the edit.
         $text = [IO.File]::ReadAllText($settings, [Text.Encoding]::Latin1)
-        # Case-sensitive and at the line start: "oldScreenMode" is another key.
-        $pattern = '(?m)^(\s*screenMode\s*=\s*)"FULLSCREEN"'
-        $changeScreen = $text -cmatch $pattern
+        # Case-sensitive and at the line start: "oldScreenMode" and "oldVsync" are other keys.
+        $edited = [regex]::Replace($text, '(?m)^(\s*screenMode\s*=\s*)"FULLSCREEN"', '$1"BORDERLESS"')
+        # Without vsync the game presents straight to the display on Windows, and every screenshot shows an old picture.
+        if (-not $IsMacOS) { $edited = [regex]::Replace($edited, '(?m)^(\s*vsync\s*=\s*)false\b', '$1true') }
+        $changeSettings = $edited -cne $text
+        $current = "screenMode $(Get-LuaValue $edited 'screenMode'), vsync $(Get-LuaValue $edited 'vsync')"
         $messages = [Collections.Generic.List[string]]::new()
-        if (-not $changeScreen) {
-            $current = [regex]::Match($text, '(?m)^\s*screenMode\s*=\s*"(\w+)"')
-            $messages.Add("settings.lua has screenMode $(if ($current.Success) { $current.Groups[1].Value } else { '(not found)' }), not FULLSCREEN; nothing changed, no backup made.")
-        }
+        if (-not $changeSettings) { $messages.Add("settings.lua has $current; nothing changed, no backup made.") }
         $profile = $null
         $profileText = $null
         $codeGroup = $null
@@ -308,27 +322,27 @@ switch ($Command) {
             if (-not $changeLanguage) { $messages.Add("profile.lua has the language $($wanted.Code) already; nothing changed, no backup made.") }
         }
         # Check everything before the first write, so that a refusal leaves both files alone.
-        if ($changeScreen -and (Test-Path -LiteralPath $backup)) {
+        if ($changeSettings -and (Test-Path -LiteralPath $backup)) {
             throw "A backup exists already: '$backup'. Run 'restore' first, or delete it if it is outdated."
         }
         if ($changeLanguage -and (Test-Path -LiteralPath (Get-ProfileBackupPath))) {
             throw "A backup exists already: '$(Get-ProfileBackupPath)'. Run 'restore' first, or delete it if it is outdated."
         }
-        if ($changeScreen) {
+        if ($changeSettings) {
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $backup) | Out-Null
             Copy-Item -LiteralPath $settings -Destination $backup
-            [IO.File]::WriteAllText($settings, [regex]::Replace($text, $pattern, '$1"BORDERLESS"'), [Text.Encoding]::Latin1)
-            $messages.Add("screenMode is BORDERLESS now. Backup: $backup")
+            [IO.File]::WriteAllText($settings, $edited, [Text.Encoding]::Latin1)
+            $messages.Add("settings.lua has $current now. Backup: $backup")
         }
         if ($changeLanguage) {
             $profileBackup = Get-ProfileBackupPath
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $profileBackup) | Out-Null
             Copy-Item -LiteralPath $profile -Destination $profileBackup
-            $edited = $profileText.Substring(0, $codeGroup.Index) + $wanted.Code + $profileText.Substring($codeGroup.Index + $codeGroup.Length)
-            [IO.File]::WriteAllText($profile, $edited, [Text.Encoding]::Latin1)
+            $editedProfile = $profileText.Substring(0, $codeGroup.Index) + $wanted.Code + $profileText.Substring($codeGroup.Index + $codeGroup.Length)
+            [IO.File]::WriteAllText($profile, $editedProfile, [Text.Encoding]::Latin1)
             $messages.Add("The game language is $($wanted.Code) now (was $($codeGroup.Value)). Backup: $profileBackup")
         }
-        if ($changeScreen -or $changeLanguage) { $messages.Add('After the run: run-game.ps1 restore') }
+        if ($changeSettings -or $changeLanguage) { $messages.Add('After the run: run-game.ps1 restore') }
         $messages
     }
     'restore' {
@@ -378,7 +392,7 @@ switch ($Command) {
         if (Test-RunCalibrated $stateValues) {
             # Not blind: the points are those of the main menu, and a download must not run while a game loads.
             $state = Get-GameScreenState
-            if ($state -ne 'main-menu') { throw "The main menu is not on the screen (it shows '$state'); load starts there. Check with tf3ctl.ps1 shot x.png." }
+            if ($state -ne 'main-menu') { throw "The main menu is not on the screen (it shows '$state'); load starts there.$shotProblem Check with tf3ctl.ps1 shot x.png." }
             Wait-DownloadsFinished
         } else {
             Write-Warning "The screen checks are not calibrated for '$((Get-RunCalibration).Key)' (calibration.psd1); not checking for the main menu or the downloads. Make sure the main menu shows and no download runs."

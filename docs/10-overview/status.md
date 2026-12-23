@@ -55,5 +55,4 @@ When an issue is opened, its item here is replaced by a link to it.
 - **Translation checks** (`area-translations`): the app's own texts in 12 languages, the translocation text included (DeepL, 2026-10-20), checked by native speakers; each language ships once its check is done, independent of a release.
 - **CI image** (`area-tools`): move macOS from the `xcode-27` preview image to a regular image once one has Xcode 27.2.
 - **NuGet lock files** (`area-tools`): try `packages.lock.json` per platform, because the app's target framework depends on the operating system; check that a locked restore still allows `publish -r` and a rolled-forward SDK ([CI and releases](../40-reference/ci-and-release.md#release)).
-- **Frozen screenshots in the test scripts** (`area-tools`): find a capture that works when the game's picture freezes, or stop `run-game.ps1` when two shots are identical ([known traps](../50-testing/known-traps.md)).
 - **CodeQL packs and SDK** (`area-tools`): raise the pinned CodeQL pack versions and `companion/global.json` from time to time; Dependabot updates the actions and the NuGet packages.

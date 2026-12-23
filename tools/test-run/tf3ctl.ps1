@@ -15,9 +15,11 @@ Drives the Transport Fever 3 window in a test run (Windows: SendInput, screensho
   tf3ctl.ps1 measure <png> <x> <y> <w> <h>   the statistics that the checks use (mean colour, spread, largest
                                  channel, bright pixels) for a box of a saved screenshot; to read off values for
                                  calibration.psd1 (see "Calibrating" in the README). No game, no input.
-Every input first brings TF3 to the front and refuses to act if another window is in front.
+Every input first brings TF3 to the front and refuses to act if another window is in front; on Windows a click also
+refuses when another program's window covers the game at that point.
 The click coordinates are those of the 1280 px wide screenshot (change $scaleWidth to use another scale).
-The game must run in BORDERLESS mode or the screenshots show only the splash (see run-game.ps1 prepare).
+The game must run in BORDERLESS mode or the screenshots show only the splash, and on Windows with vsync or they show an
+old picture (see run-game.ps1 prepare); without vsync every command that takes a screenshot fails.
 On macOS the same commands go through tf3mac.swift (CoreGraphics input), screencapture and sips; key names
 are those of tf3mac.swift. They need the Accessibility and Screen Recording permissions.
 photo, state, classify and measure read pixels (System.Drawing on Windows, `tf3mac pixels` on macOS); all but
@@ -235,6 +237,8 @@ public static class Tf3Input {
     [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint type);
     [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
@@ -293,16 +297,13 @@ $scale = $area.W / $scaleWidth
 
 # Saves the 1280 px wide screenshot of the game window; returns the text that the shot command prints.
 function Save-Screenshot {
-    param([string]$Target, [string]$Mode)
+    param([string]$Target)
+    Assert-LivePicture $UserDataFolder
     Set-Foreground
     $bmp = New-Object System.Drawing.Bitmap $area.W, $area.H
     $g = [System.Drawing.Graphics]::FromImage($bmp)
-    if ($Mode -eq 'gdi') {
-        $g.CopyFromScreen($area.X, $area.Y, 0, 0, $bmp.Size)
-    } else {
-        # PW_CLIENTONLY | PW_RENDERFULLCONTENT: asks DWM for the window's current content.
-        $hdc = $g.GetHdc(); [Tf3Input]::PrintWindow($hwnd, $hdc, 3) | Out-Null; $g.ReleaseHdc($hdc)
-    }
+    # PW_CLIENTONLY | PW_RENDERFULLCONTENT: asks DWM for the window's current content.
+    $hdc = $g.GetHdc(); [Tf3Input]::PrintWindow($hwnd, $hdc, 3) | Out-Null; $g.ReleaseHdc($hdc)
     $h = [int]($area.H / $scale)
     $small = New-Object System.Drawing.Bitmap $bmp, $scaleWidth, $h
     $path = [IO.Path]::GetFullPath($Target, (Get-Location).ProviderPath)
@@ -312,10 +313,23 @@ function Save-Screenshot {
     "saved $path (client $($area.W)x$($area.H) at $($area.X),$($area.Y); image ${scaleWidth}x$h)"
 }
 
+# Moves the mouse to a screen point; throws when another program's window covers it there. An always-on-top window stays
+# above the game although the game is in front, and it would get the click.
+function Move-Mouse {
+    param([int]$X, [int]$Y)
+    [Tf3Input]::SetCursorPos($X, $Y) | Out-Null; Start-Sleep -Milliseconds 120
+    $point = New-Object Tf3Input+POINT; $point.X = $X; $point.Y = $Y
+    $owner = [uint32]0; [Tf3Input]::GetWindowThreadProcessId([Tf3Input]::WindowFromPoint($point), [ref]$owner) | Out-Null
+    if ($owner -ne $proc.Id) {
+        $name = (Get-Process -Id $owner -ErrorAction SilentlyContinue).Name
+        throw "A window of '$name' covers the game at screen $X,$Y; click refused. Close or move that window."
+    }
+}
+
 function Send-Click {
     param([int]$X, [int]$Y)
     Set-Foreground
-    [Tf3Input]::SetCursorPos($area.X + [int]($X * $scale), $area.Y + [int]($Y * $scale)) | Out-Null; Start-Sleep -Milliseconds 120
+    Move-Mouse ($area.X + [int]($X * $scale)) ($area.Y + [int]($Y * $scale))
     [Tf3Input]::Mouse(0x0002); Start-Sleep -Milliseconds 60; [Tf3Input]::Mouse(0x0004)
 }
 
@@ -327,14 +341,14 @@ function Send-Key {
 }
 
 switch ($Cmd) {
-    'shot' { Save-Screenshot $A1 $A2 }
+    'shot' { Save-Screenshot $A1 }
     'size' { "${scaleWidth}x$([int]($area.H / $scale))" }
     'state' { Get-StateText }
     'photo' { Save-PhotoModeShot $A1 }
     { $_ -in 'click', 'rclick' } {
         Set-Foreground
         $x = $area.X + [int]([double]$A1 * $scale); $y = $area.Y + [int]([double]$A2 * $scale)
-        [Tf3Input]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -Milliseconds 120
+        Move-Mouse $x $y
         $down, $up = if ($Cmd -eq 'click') { 0x0002, 0x0004 } else { 0x0008, 0x0010 }
         [Tf3Input]::Mouse($down); Start-Sleep -Milliseconds 60; [Tf3Input]::Mouse($up)
         "$Cmd at screen $x,$y"

@@ -27,8 +27,9 @@
     #                 PhotoMode     the three dark patches in the photo mode hint box
 
     # Measured on build 40423; checked unchanged on build 40425 on 2026-10-24, all but the editor points and
-    # DownloadBar (no Mod Hub download ran). On build 40464 (2026-12-23) the points that load and quit a savegame and
-    # the MainMenu check still fit; the other checks were not tested.
+    # DownloadBar (no Mod Hub download ran). On build 40464 (2026-12-23) the points and checks for loading, the
+    # game menu, the Quit flyout, photo mode and quitting fit too. DarkPanel's MaxSpread was raised from 14 to 22 then:
+    # the panels are translucent, and blue water behind the menu gave a spread of 17.4.
     'windows-720' = @{
         Points = @{
             LoadGameTile    = @(370, 627)
@@ -44,7 +45,7 @@
             Eye             = @(1006, 710)
         }
         Screen = @{
-            DarkPanel   = @{ MaxHigh = 70; MaxSpread = 14; MaxDeviation = 8 }
+            DarkPanel   = @{ MaxHigh = 70; MaxSpread = 22; MaxDeviation = 8 }
             DownloadBar = @{
                 X0 = 82; X1 = 298; XStep = 4; Y0 = 100; Y1 = 130
                 RowFraction = 0.6; MinRows = 6

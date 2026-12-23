@@ -88,6 +88,16 @@ function Find-LogLine {
     $found
 }
 
+# Windows: throws when the game presents straight to the display. Its window then keeps an old picture, and a screenshot
+# would show that one. The game logs the mode each time it creates its swapchain; without such a line nothing is checked.
+function Assert-LivePicture {
+    param([string]$UserDataFolder)
+    $swapchain = Find-LogLine -LogPath (Get-GameLogPath $UserDataFolder) -Pattern 'Swapchain recreated: .*presentMode = '
+    if ($swapchain -and $swapchain.Line -match 'presentMode = Immediate') {
+        throw 'The game runs without vsync (presentMode = Immediate), so a screenshot would show an old picture. Close the game and run run-game.ps1 prepare, or turn VSync on in its settings.'
+    }
+}
+
 # The last [drpc-status] line: its time and the parsed JSON; $null without one.
 function Get-LastStatus {
     param([string]$LogPath)
