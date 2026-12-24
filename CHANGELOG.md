@@ -6,7 +6,7 @@ app's version is on GitHub, the mod's revision on mod.io.
 Each paragraph and list item of a version's section stays on one line: the section is the text
 of the GitHub release and the Mod Hub upload, and both show every line break.
 
-## 0.1.1 (app) — not released yet
+## 0.1.1 (app) — 2026-12-24
 
 An update of the companion app. The mod stays at revision 1 and needs no update.
 
@@ -14,7 +14,7 @@ An update of the companion app. The mod stays at revision 1 and needs no update.
 - The app runs on the final release of .NET 11 instead of a release candidate.
 - The app talks only to a Discord that runs under your own user account, and finds Discord even when an unresponsive program holds its first connection.
 - A savegame name is shown as one plain line: line breaks, control characters and characters that turn the text around are left out.
-- A day's log file stays below 10 MB.
+- A day's log takes up no more than about 10 MB.
 - The app no longer starts through "Run as administrator": it needs no administrator rights, and started that way it can't reach Discord. It tells you so and closes.
 - The app recognises the game only when it runs under your own account, and finds the game's files through Steam's list of library folders, so a game in another library is found as well.
 - The app's log shows your home folder as `~` and your Steam account folder as `<steam-account>`.
