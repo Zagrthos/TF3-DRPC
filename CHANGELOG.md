@@ -18,6 +18,7 @@ An update of the companion app. The mod stays at revision 1 and needs no update.
 - The app no longer starts through "Run as administrator": it needs no administrator rights, and started that way it can't reach Discord. It tells you so and closes.
 - The app recognises the game only when it runs under your own account, and finds the game's files through Steam's list of library folders, so a game in another library is found as well.
 - The app's log shows your home folder as `~` and your Steam account folder as `<steam-account>`.
+- `THIRD-PARTY-NOTICES.txt` gives the licence of every package in the app. Some packages were listed without their own licence, or only with a link to it.
 
 **Good to know**
 
