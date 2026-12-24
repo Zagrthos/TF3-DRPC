@@ -23,7 +23,7 @@ An update of the companion app. The mod stays at revision 1 and needs no update.
 
 - The app isn't code-signed yet. Windows shows a SmartScreen warning, and macOS blocks the first start. The [README](https://github.com/Zagrthos/TF3-DRPC#3-get-the-companion-app) explains what to do.
 - The Windows app needs a processor with the x86-64-v2 instruction sets; the [README](https://github.com/Zagrthos/TF3-DRPC#requirements) lists the requirements.
-- The macOS app is experimental and needs a Mac with Apple silicon and macOS 26 or later.
+- The macOS app is experimental and needs a Mac with Apple silicon and macOS 26 or later. This version wasn't tested with the game on macOS; if it shows no status there, please [report it](https://github.com/Zagrthos/TF3-DRPC/issues).
 
 ## 0.1.0 (app) and revision 1 (mod) — 2026-10-24
 

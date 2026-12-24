@@ -87,7 +87,8 @@ To avoid the warning, right-click the downloaded zip before you extract it, choo
 
 > [!WARNING]
 > The macOS app is experimental.
-> It works in our tests, but it has had far less use than the Windows app, so expect rough edges and please [report problems](../../issues).
+> Version 0.1.0 worked in our tests with the game; version 0.1.1 wasn't tested with the game on a Mac.
+> The app has had far less use there than on Windows, so expect rough edges and please [report problems](../../issues).
 >
 > The app isn't signed or notarised by Apple yet, so macOS blocks it the first time.
 > You have to allow it once by hand, as described below.
