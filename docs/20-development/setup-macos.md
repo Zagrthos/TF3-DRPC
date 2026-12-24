@@ -9,7 +9,7 @@ covers:
   - .gitattributes
   - tools/test-run/.swift-format
   - tools/test-run/tf3mac.swift
-last-reviewed: 2026-11-30
+last-reviewed: 2026-12-24
 ---
 
 # Set up a Mac
@@ -36,6 +36,7 @@ The steps a Mac needs on top of [setting up a development machine](setup.md).
    ```
 
    `dotnet workload list` then shows that workload version and `maui-maccatalyst`.
+   When it reports the version as not found, another SDK, such as one in `~/.dotnet`, may come first in `PATH` and hide the Homebrew one; `which dotnet` shows which one runs.
 3. Install the Xcode version the Mac Catalyst SDK was made for (Xcode 27.2 for the .NET 11 GA workload set) and select it:
 
    ```sh
