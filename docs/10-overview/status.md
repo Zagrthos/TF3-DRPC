@@ -3,7 +3,7 @@ title: Project status
 type: explanation
 audience: [player, contributor, maintainer, agent]
 area: [mod, app, docs]
-last-reviewed: 2026-12-23
+last-reviewed: 2026-12-24
 ---
 
 # Project status
@@ -24,23 +24,30 @@ Reference documents describe the current behaviour only; plans and open work liv
 `VersionPrefix` is `0.1.1` already, so the zips that CI keeps from `main` are the release candidates.
 The changes since `0.1.0` (the .NET 11 adoption in pull request #11) were built and unit-tested on both platforms, but run with the game and Discord only on Windows.
 The run of 2026-12-23 used a local publish and the game's Update 1 (build 40464): the app found the game, connected to Discord, and showed the main menu, the loading, the rank and date of a savegame, both kinds of pause and the build label.
+The run of 2026-12-24 repeated this on Windows with the release zip from CI and build 40464, and added the settings window: every preset, the custom templates, the preview, the three themes, the store button, the switch of the language and back, the second start, the way back to the main menu, the end of the game and the Exit button.
+The same day the rest of the manual test's table followed with that zip: the tray menu and its double-click, the preset tooltips, a second line of 150 characters, Exit right after typing, a new game on a generated map with Tycoon, one on a ready-made map with the sandbox mode, a campaign mission, the map editor, a savegame without the mod, and closing the game's window; every step showed what the table says.
+Only the store button's view from a second Discord account wasn't checked.
 The mod needed no change for Update 1; macOS hasn't been run with it yet.
 `0.1.1` is tagged once these are done:
 
-- [ ] **Windows:** the [manual test](../50-testing/manual-test.md) with the release zip from CI, including the pickers, the preview and the custom templates.
-- [ ] **macOS:** the [manual test on a Mac](../50-testing/manual-test-macos.md) with the release zip from CI.
-- [ ] **Game process lookup on macOS:** with the game, `Process.TryGetProcessById` keeps finding it from the Mac Catalyst app while it runs, and its end is noticed ([Windows and macOS parity](../40-reference/platform-parity.md)).
-- [ ] **Discord connection with the owner check:** on macOS, the app connects to the real Discord through `PipeOptions.CurrentUserOnly` and shows the presence; on Windows, where the normal connection worked on 2026-12-23, the cases left are Discord started as administrator, the app's refusal of "Run as administrator", and UAC off, where the app starts and connects ([Discord connection](../40-reference/companion/discord-connection.md#transport)).
-- [ ] **Game process owner check on Windows:** with the game running elevated, the app still finds it (`OpenProcess` and `OpenProcessToken` succeed for the user's own process) and shows the status; the normal case worked on 2026-12-23 ([platform](../40-reference/companion/platform.md#process-owner-check)).
-- [ ] **Game process owner check on macOS:** with the game, the app still finds it, and the game folder comes from the library list.
-- [ ] The changelog's `0.1.1` heading carries the release date in place of "not released yet".
+- [x] **Windows:** the [manual test](../50-testing/manual-test.md) with the release zip from CI, including the pickers, the preview and the custom templates (2026-12-24).
+- [x] **Discord connection with the owner check on Windows:** with Discord started as administrator the app stays unconnected, with a normal Discord it connects, and "Run as administrator" shows the warning and closes the app (2026-12-24).
+- [x] **Game process owner check on Windows:** the normal case works with the game (2026-12-23 and 2026-12-24); the elevated case is a [known limit](#known-limits).
+- [x] The changelog's `0.1.1` heading carries the release date; when the tag is pushed on another day, the date changes with it.
 
 ## Known limits
 
 These are accepted as they are.
 
 - The edge cases of the mod's hardening (NaN or infinity, a clock set back, a balance above 2^31, a failing date field, values of an unexpected type, a malformed configuration pair) were covered only by the Lua harnesses of the mod reviews, which were removed on 2026-11-30; they are in git history under `reviews/mod/` at commit `d7cfd74`, and none of the cases occurred in the game runs.
+- Version `0.1.1` is released without a run with the game on macOS, because no Mac with the game was at hand (decided on 2026-12-24).
+  What changed there since `0.1.0` and is unchecked: the lookup of the running game by its process ID and the notice of its end (`Process.TryGetProcessById`), the owner check of the game process, the game folder from Steam's library list ([Windows and macOS parity](../40-reference/platform-parity.md)), the app's own connection to Discord while the game runs, and the game's Update 1.
+  Checked there without the game on 2026-12-24, with a local build made with Xcode 27.3 instead of the release's 27.2: the unit tests, the live Discord test, which connects to the real Discord through `PipeOptions.CurrentUserOnly` ([Discord connection](../40-reference/companion/discord-connection.md#transport)), the settings window with its themes, presets, templates and the languages German, French and English, the second start, the menu bar menu, and Exit right after typing.
+  The [manual test on a Mac](../50-testing/manual-test-macos.md) covers them once the game is there.
 - A real second Steam account with a log dated in the future is covered by unit tests only.
+- The app wasn't run against a game with administrator rights on Windows: a game started as administrator hands over to Steam, which starts it again with normal rights, so only a Steam that runs as administrator gives such a game.
+  The calls of the app's owner check (`OpenProcess` and `OpenProcessToken`) succeeded on an elevated game process (2026-12-24, [platform](../40-reference/companion/platform.md#process-owner-check)).
+- Windows with UAC off, where the app should start without the warning and connect to Discord, wasn't tested.
 - While a new game's map is generated (up to a minute) the app shows the main menu: the log has `Seed text:` there, but no line the app uses for Loading ([the game log](../40-reference/game-log.md#lines-that-matter)).
 
 ## To do
