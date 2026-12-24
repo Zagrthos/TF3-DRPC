@@ -7,7 +7,7 @@ covers:
   - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
   - companion/Tf3Drpc.App/Platforms/**
   - companion/Tf3Drpc.App/Resources/Tray/**
-last-reviewed: 2026-11-30
+last-reviewed: 2026-12-24
 ---
 
 # Companion app platform
@@ -45,7 +45,8 @@ The app needs no administrator rights, and on Windows the owner check of the Dis
 
 `tools/build-release.ps1` builds the zip of the platform it runs on ([build and publish](../../20-development/build-and-publish.md#steps)), and CI publishes both ([CI and releases](../ci-and-release.md#release)).
 Each zip holds `LICENSE.txt` (the MIT licence of this project) and `THIRD-PARTY-NOTICES.txt` next to the exe or the `.app`.
-`tools/new-third-party-notices.ps1` generates the notices at build time from the publish's restore output (`project.assets.json`): the licence texts of every package and runtime pack of the target, so they follow the package versions.
+`tools/new-third-party-notices.ps1` generates the notices at build time from the publish's restore output (`project.assets.json`): the licence of every package and runtime pack of the target and the notices files they ship, so they follow the package versions.
+A package that only links to its licence has the text in `tools/licences/packages/`.
 The first release ([decision 0024](../../70-decisions/0024-first-release-unsigned.md)) is unsigned on both platforms.
 
 ## Icons

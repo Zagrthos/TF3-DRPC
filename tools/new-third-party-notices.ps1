@@ -10,16 +10,19 @@ identifier, plus the runtime, ILCompiler and framework packs the publish downloa
 Test projects are not part of that file. Build-only packages (analysers, MSBuild tasks) are included
 too: an extra notice is harmless, a missing one is not.
 
-Per package the texts are, in this order of preference:
-- the files in the package folder: LICENSE*, COPYING*, NOTICE*, THIRD-PARTY-NOTICES*, ThirdPartyNotices*
-  and the file the nuspec names in <license type="file">;
+Per package the licence is, in this order of preference:
+- the licence files in the package folder: LICENSE*, LICENCE*, COPYING* and the file the nuspec names
+  in <license type="file">;
 - when there is none, the standard text of the SPDX expression in <license type="expression">
   (tools/licences/spdx/<expression>.txt) with the nuspec's <copyright>;
 - when there is none, the text kept in tools/licences/packages/<id>.txt, for packages that only
   link to their licence (the file names its source);
 - when there is none, the nuspec's <licenseUrl>.
-A package without any of these fails the script. Packages that share a text are listed under one
-copy of it. The output is sorted and has no timestamps, so equal inputs give an equal file.
+A package without any of these fails the script, even when it ships a notices file; an optional
+workload pack doesn't. The package's notices files (NOTICE*, THIRD-PARTY-NOTICES*,
+ThirdPartyNotices*) are always added after its licence and never take its place. Packages that share
+a text are listed under one copy of it. The output is sorted and has no timestamps, so equal inputs
+give an equal file.
 
 Package folders are the ones restore used (packageFolders in the assets file), then NUGET_PACKAGES,
 then ~/.nuget/packages; packs missing there are looked up in the dotnet root's packs folder.
@@ -117,7 +120,9 @@ function Add-Text([string]$text, [string]$package) {
     if (-not $sections[$text].Contains($package)) { $sections[$text].Add($package) }
 }
 
-$filePattern = '^(licen[cs]e|copying|notice|third[-_ ]?party[-_ ]?notices?)'
+# A notices file covers what the package contains, not the package, so it never counts as its licence.
+$licencePattern = '^(licen[cs]e|copying)'
+$noticesPattern = '^(notice|third[-_ ]?party[-_ ]?notices?)'
 foreach ($key in $packages.Keys) {
     $package = $packages[$key]
     $folder = $package.Candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -130,7 +135,8 @@ foreach ($key in $packages.Keys) {
     $nuspec = if ($nuspecFile) { [xml](Get-Content $nuspecFile.FullName -Raw) } else { $null }
 
     $files = [System.Collections.Generic.List[string]]::new()
-    foreach ($file in Get-ChildItem $folder -File | Where-Object { $_.Name -match $filePattern }) { $files.Add($file.FullName) }
+    foreach ($file in Get-ChildItem $folder -File | Where-Object { $_.Name -match $licencePattern }) { $files.Add($file.FullName) }
+    $noticesFiles = @(Get-ChildItem $folder -File | Where-Object { $_.Name -match $noticesPattern })
     $expression = $null
     $url = $null
     if ($nuspec) {
@@ -163,11 +169,14 @@ foreach ($key in $packages.Keys) {
         Add-Text (Get-Content $kept -Raw -Encoding utf8) $key
     } elseif ($url -and $url -ne 'https://aka.ms/deprecateLicenseUrl') {
         Add-Text "No licence file ships in the package. Its licence is published at:`n$url" $key
-    } elseif ($package.Optional) {
-        $skipped.Add($key)
-    } else {
+    } elseif (-not $package.Optional) {
         throw "Package $key has no licence information (no licence file, SPDX expression or licenseUrl) in $folder"
+    } elseif ($noticesFiles.Count -eq 0) {
+        $skipped.Add($key)
     }
+
+    # Add-Text lists a package once per text, so a notices file that the nuspec names as the licence isn't added twice.
+    foreach ($file in $noticesFiles) { Add-Text (Get-Content $file.FullName -Raw -Encoding utf8) $key }
 }
 
 $lines = [System.Collections.Generic.List[string]]::new()
