@@ -3,7 +3,7 @@ title: Discord Rich Presence for Transport Fever 3
 type: index
 audience: [player, contributor, maintainer, agent]
 area: [docs]
-last-reviewed: 2026-11-11
+last-reviewed: 2026-12-24
 ---
 
 # Discord Rich Presence for Transport Fever 3
@@ -86,3 +86,4 @@ Coding agents start at [AGENTS.md](../AGENTS.md).
 | [70-decisions/](70-decisions/README.md) | decision records, one file per decision |
 | [90-records/](90-records/README.md) | dated records: test runs, releases |
 | [90-records/2026-10-24-first-release.md](90-records/2026-10-24-first-release.md) | the first release: the steps and checks |
+| [90-records/2026-12-24-release-0-1-1.md](90-records/2026-12-24-release-0-1-1.md) | release 0.1.1: the checks and their results |

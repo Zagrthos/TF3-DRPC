@@ -3,7 +3,7 @@ title: Records
 type: index
 audience: [contributor, maintainer, agent]
 area: [docs]
-last-reviewed: 2026-11-30
+last-reviewed: 2026-12-24
 ---
 
 # Records
@@ -13,4 +13,5 @@ The rules for records are in the [documentation guide](../00-meta/documentation-
 
 | Date | Record |
 |---|---|
+| [2026-12-24](2026-12-24-release-0-1-1.md) | Release 0.1.1: what was checked on Windows and macOS, and the published zips |
 | [2026-10-24](2026-10-24-first-release.md) | The first release: the steps and checks, from the mod to the public release |
