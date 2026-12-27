@@ -9,8 +9,9 @@ name: CI
 # on macOS. Run it by hand with workflow_dispatch.
 #
 # The "CI on main" ruleset requires the Windows and macOS checks, and a workflow that a path filter
-# never starts leaves them pending forever. So every pull request starts the jobs, and the first
-# step skips the rest when the pull request changes none of these paths (keep both lists in sync).
+# never starts leaves them pending forever. So every pull request starts the jobs, and the step
+# "Check whether the build reads a changed file" lets the later steps skip when the pull request
+# changes none of these paths (keep both lists in sync).
 on:
   pull_request:
   push:
@@ -19,9 +20,16 @@ on:
       - 'companion/**'
       - 'docs/400-reference/log-samples/**'
       - 'assets/discord/cover.png'
+      - 'Shared.Build.props'
+      - 'Shared.Build.targets'
+      - 'BannedSymbols*.txt'
+      - 'src/CodeRules.Analyzers/**'
       - 'tools/build-release.ps1'
-      - 'tools/new-third-party-notices.ps1'
-      - 'tools/licences/**'
+      - 'scripts/New-ThirdPartyNotice.ps1'
+      - 'scripts/ThirdParty*.psm1'
+      - 'scripts/DotnetCommand.psm1'
+      - 'scripts/ProcessRunner.psm1'
+      - 'scripts/licences/**'
       - 'LICENSE'
       - '.editorconfig'
       - '.gitattributes'
@@ -54,21 +62,22 @@ jobs:
             os: xcode-27
             workload: maui-maccatalyst
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
         working-directory: companion
     steps:
-      # .editorconfig wants CRLF; without this, macOS checks out LF and the analysers warn on every line.
+      # .editorconfig wants CRLF. Without this, macOS checks out LF and the analysers warn on every line.
       - name: Check out with CRLF line endings
         working-directory: .
         run: git config --global core.autocrlf true
 
-      # A pull request checks out its merge commit; two commits deep, HEAD^1 is the base branch.
+      # A pull request checks out its merge commit. Two commits deep, HEAD^1 is the base branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+          fetch-depth: ${{ case(github.event_name == 'pull_request', 2, 1) }}
 
       # Same paths as push.paths above. --no-renames lists both names of a moved file.
       - name: Check whether the build reads a changed file
@@ -77,19 +86,25 @@ jobs:
         shell: bash
         run: |
           build=true
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+          if [[ "${GITHUB_EVENT_NAME}" == pull_request ]]; then
             build=false
+            changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
             while IFS= read -r file; do
-              case "$file" in
-                companion/*|docs/400-reference/log-samples/*|assets/discord/cover.png|tools/build-release.ps1|\
-                tools/new-third-party-notices.ps1|tools/licences/*|LICENSE|.editorconfig|\
-                .gitattributes|.github/workflows/ci.yml)
+              case "${file}" in
+                companion/*|docs/400-reference/log-samples/*|assets/discord/cover.png|\
+                Shared.Build.props|Shared.Build.targets|BannedSymbols*.txt|src/CodeRules.Analyzers/*|\
+                tools/build-release.ps1|scripts/New-ThirdPartyNotice.ps1|scripts/ThirdParty*.psm1|\
+                scripts/DotnetCommand.psm1|scripts/ProcessRunner.psm1|scripts/licences/*|\
+                LICENSE|.editorconfig|.gitattributes|.github/workflows/ci.yml)
                   build=true ;;
+                *) ;;
               esac
-            done < <(git diff --name-only --no-renames HEAD^1 HEAD)
+            done <<< "${changed}"
           fi
-          [ "$build" = true ] || echo "::notice::No file the build reads changed; skipping the build and tests."
-          echo "build=$build" >> "$GITHUB_OUTPUT"
+          if [[ "${build}" != true ]]; then
+            printf '::notice::No file that the build reads changed, so the build and the tests are skipped.\n'
+          fi
+          printf 'build=%s\n' "${build}" >> "${GITHUB_OUTPUT}"
 
       - name: Select Xcode 27.2
         if: runner.os == 'macOS' && steps.changes.outputs.build == 'true'
@@ -103,17 +118,19 @@ jobs:
       # Run in companion/, so the workload set pinned in global.json is the one installed.
       - name: Install the MAUI workload
         if: steps.changes.outputs.build == 'true'
-        run: dotnet workload install ${{ matrix.workload }}
+        env:
+          WORKLOAD: ${{ matrix.workload }}
+        run: dotnet workload install $env:WORKLOAD
 
-      # Every warning fails the build, except the advisories for packages (NU1901-NU1904) and for the SDK (NETSDK1238, NETSDK1239):
-      # a new advisory shows as an annotation without turning every pull request red.
+      # Every warning fails the build, also an advisory for a package (NU1901 to NU1904) or for the SDK (NETSDK1238, NETSDK1239),
+      # because a known vulnerability must not reach a release.
       - name: Build Debug
         if: steps.changes.outputs.build == 'true'
-        run: dotnet build TF3-DRPC.slnx -c Debug -warnaserror -warnnotaserror:NU1901,NU1902,NU1903,NU1904,NETSDK1238,NETSDK1239
+        run: dotnet build TF3-DRPC.slnx -c Debug -warnaserror
 
       - name: Build Release
         if: steps.changes.outputs.build == 'true'
-        run: dotnet build TF3-DRPC.slnx -c Release -warnaserror -warnnotaserror:NU1901,NU1902,NU1903,NU1904,NETSDK1238,NETSDK1239
+        run: dotnet build TF3-DRPC.slnx -c Release -warnaserror
 
       # The tests take seconds: the timeout stops a hung test, and the failure limit a broken build that fails everything.
       - name: Test
