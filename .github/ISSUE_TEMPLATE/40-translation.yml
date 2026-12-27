@@ -8,7 +8,8 @@ body:
       value: |
         Thank you for helping with the texts of TF3-DRPC.
         The app's own texts were translated by a machine, so corrections from native speakers are very welcome.
-        Texts that come from the game itself, such as ranks, months and labels like "Lines", can only be changed by the game's developers.
+        Texts that come from the game itself, such as ranks and labels like "Lines", can only be changed by the game's developers.
+        The names of the months come from the language data of .NET.
         For anything else, pick another form in the [chooser](https://github.com/Zagrthos/TF3-DRPC/issues/new/choose).
 
         **An issue is public.** Remove your user name in paths, account IDs and other personal details from everything that you paste.

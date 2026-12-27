@@ -37,8 +37,7 @@ They can't cover the game, Discord or the MAUI app (its timer loop and UI).
 - The app is published ([build and publish](../200-development/025-build-and-publish.md#steps)):
 
   ```sh
-  cd companion
-  dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64
+  (cd companion && dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64)
   ```
 
 - A copy of the publish folder outside the repository, without a `DATA` folder, has its `TF3-DRPC.exe` started from there.

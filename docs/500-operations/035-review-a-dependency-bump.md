@@ -41,6 +41,7 @@ Follow it from the top and skip no check.
 ## Move a pin of a tool
 
 `scripts/tool-pins-project.json` holds the tools of this project and `scripts/tool-pins.json` the general ones, which come with their next version ([the pinned tools](170-pinned-tools.md)).
+The project pins no tool of its own today, so a pin that the first step marks with `(general)` waits for that version, and only a pin in the project file moves here.
 
 1. List the pins that are behind:
 
@@ -50,7 +51,7 @@ Follow it from the top and skip no check.
 
    **Expect:** one line for each pin that is behind, with the page of the release, and the count.
    **Otherwise:** `Failed:` names the request that gave no answer, so sign in with `gh auth login` when the limit is reached.
-2. Read the notes of the versions in between, then move the pin:
+2. For a pin in the project file, read the notes of the versions in between, then move it:
 
    ```bash
    pwsh scripts/Update-ToolPin.ps1 -Tool <tool>
@@ -58,6 +59,7 @@ Follow it from the top and skip no check.
 
    **Expect:** `<tool>: <old version> to <new version> in scripts/<file>.`
    **Otherwise:** nothing is written.
+   `It moves only with -General` means that the pin is a general one, so leave it.
    Run it again after a checksum mismatch, and leave the pin alone when the mismatch stays.
 
 ## Placement

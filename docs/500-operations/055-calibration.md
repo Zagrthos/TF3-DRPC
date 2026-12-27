@@ -18,7 +18,7 @@ Follow it from the top and skip no check.
 
 ## Before you start
 
-- Run the commands in a PowerShell 7 session at the root of the repository.
+- Run the commands in a session of PowerShell 7.6 or later at the root of the repository.
 - The game is running in BORDERLESS mode (macOS starts that way), on Windows with VSync on, with UI scale 100% and the language you will test in (the layout is the same in every language).
   `run-game.ps1 prepare`, with the game closed, sets the first two.
 - You have a set of `calibration.psd1` under the key `<windows|macos>-<height>`, copied from `windows-720` or `macos-804`: the same keys with the same meaning, see the comments in the file.
@@ -123,6 +123,8 @@ Take the file back from Git, and put the game's settings back with the game clos
 git restore tools/test-run/calibration.psd1
 ./tools/test-run/run-game.ps1 restore
 ```
+
+"Nothing to restore" is right when `prepare` changed nothing and made no backup.
 
 ## Afterwards
 

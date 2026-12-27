@@ -25,4 +25,4 @@ status: current
 
 ## Follow-ups
 
-- <Issue or status.md item, or "None".>
+- <Issue, or a known limit in the [project status](../400-reference/015-status.md), or "None".>

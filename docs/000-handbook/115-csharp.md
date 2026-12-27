@@ -30,6 +30,7 @@ What Native AOT asks for is in [Native AOT in this project](135-native-aot.md).
 ## Types
 
 1. **A type is `internal sealed` unless generated code needs it to be public,** which is only the application class of WinUI, because nobody outside uses our types and the trimmer removes more.
+   A test class is the other exception and stays public, because [xUnit needs it](../200-development/045-test-strategy.md).
    CA1515 checks this in `Tf3Drpc.Core` too, through `output_kind` in [companion/.editorconfig](../../companion/.editorconfig).
 2. **The app and the tests see the internal types of `Tf3Drpc.Core` through `InternalsVisibleTo`,** because a public type there would only exist for them.
 3. **A class that only dependency injection or a framework creates stands between `#pragma warning disable CA1812` and its `restore`,** because the analyser sees no code that creates it.

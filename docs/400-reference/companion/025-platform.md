@@ -73,6 +73,8 @@ Three other rules would not do as well:
 - Checking that the folder of the process ends in `steamapps/common/Transport Fever 3` would not help, because a decoy can be put in a folder with that name.
 - Comparing the session ID instead of the owner is weaker, because it tells which login session a process runs in and not which account owns it.
 
+Each system asks for the owner in its own way:
+
 - **Windows** ([ProcessOwnerUtils.cs](../../../companion/Tf3Drpc.App/Platforms/Windows/ProcessOwnerUtils.cs)): `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION` and `OpenProcessToken` with `TOKEN_QUERY` through `[LibraryImport]`, then the token's user as `WindowsIdentity.User` against the user of `WindowsIdentity.GetCurrent()`.
   A process of another account normally fails at `OpenProcess` or `OpenProcessToken`.
 - **macOS** ([ProcessOwnerUtils.cs](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/ProcessOwnerUtils.cs)): `proc_pidinfo` with `PROC_PIDTBSDINFO` from libSystem, whose `pbi_uid` (the effective user ID) is compared with `geteuid()`.

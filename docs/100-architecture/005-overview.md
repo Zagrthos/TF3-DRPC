@@ -14,6 +14,7 @@ This page explains the two parts of TF3-DRPC, how they work together and why the
 - **[The mod](../400-reference/mod/005-mod.md)** reads the game state (date, mode, company rank, money, network statistics) and writes it as one JSON line to the game log every ~10 s.
 - **[The companion app](../400-reference/companion/005-overview.md)**, a portable .NET 11 MAUI app for Windows and macOS published with Native AOT, sits in the tray or menu bar, follows the game log and shows the result in Discord.
   It runs from the extracted zip and writes only into a `DATA` folder next to it.
+  It is a MAUI app because one app serves both systems, and a pure WinUI app would be smaller but run only on Windows.
 
 ```text
 ┌──────────────────────── Transport Fever 3 ────────────────────────┐

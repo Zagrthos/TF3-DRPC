@@ -21,7 +21,7 @@ The values in angle brackets are explained in [placeholders to replace](075-test
 
 ## Before you start
 
-- Windows, or macOS for the game scripts, and PowerShell 7 (`pwsh`).
+- Windows, or macOS for the game scripts, and PowerShell 7.6 or later (`pwsh`).
   Run the commands in a PowerShell session at the root of the repository.
 - On macOS: the Xcode command line tools (`swiftc`), and for the app that runs the scripts (Terminal, VS Code) the **Accessibility** permission for the input and **Screen Recording** for the screenshots (System Settings → Privacy & Security).
   [common.ps1](../../tools/test-run/common.ps1) compiles `tf3mac.swift` into `artifacts/bin/tf3mac` on first use.
@@ -38,8 +38,9 @@ The values in angle brackets are explained in [placeholders to replace](075-test
   Publish, then copy the output:
 
   ```powershell
-  cd companion
+  Push-Location companion
   dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64
+  Pop-Location
   ```
 
 ## Steps
@@ -53,7 +54,9 @@ The values in angle brackets are explained in [placeholders to replace](075-test
 
    **Expect:** `settings.lua` is backed up, `screenMode` is `BORDERLESS` and on Windows `vsync` is `true` ([why](../600-knowledge/015-known-traps.md)), and with `-Language` `profile.lua` is backed up and holds the new language.
    On macOS the game starts in `BORDERLESS` already, and `vsync` stays as it is.
+   A file that has these values already gets no backup, and the script prints "Nothing changed, no backup made".
    **Otherwise:** the script refuses while the game runs, so close the game first.
+   "A backup exists already" comes from a run that was broken off: do the last step first, then start again.
 
 2. Start the published app from its own folder, then start it a second time to show the settings window.
 
@@ -65,7 +68,21 @@ The values in angle brackets are explained in [placeholders to replace](075-test
    **Expect:** the settings window of the app.
    **Otherwise:** look in the app log ([where to look](015-manual-test.md#where-to-look)).
 
-3. Start the game through Steam.
+3. On Windows, check the settings window before the game starts.
+   The script compares the preview with the sample values, and the app shows the last real status instead once the game has written one.
+   The presets still have their default texts, and `DATA/settings.json` exists.
+   A new copy writes that file only after a change, so switch the theme once and back.
+   `-Language <code>` is needed when the app's setting is not the language you test.
+
+   ```powershell
+   ./tools/test-run/ui-tests.ps1 -AppFolder "<app folder>"
+   ```
+
+   **Expect:** a `PASS` line for each step and no `FAIL` line.
+   **Otherwise:** `FAIL setup` means that `settings.json` or the settings window is missing.
+   When the date of the preview is wrong, the app has seen a status already, so exit it and start it again.
+
+4. Start the game through Steam.
 
    ```powershell
    ./tools/test-run/run-game.ps1 start
@@ -77,7 +94,7 @@ The values in angle brackets are explained in [placeholders to replace](075-test
    **Otherwise:** on macOS the download bar isn't calibrated, so the script prints a warning and doesn't wait, and you wait by hand.
    When the game's update information covers the main menu, close it.
 
-4. Load the savegame.
+5. Load the savegame.
 
    ```powershell
    ./tools/test-run/run-game.ps1 load -SaveName <your save>
@@ -90,20 +107,19 @@ The values in angle brackets are explained in [placeholders to replace](075-test
    Where the screen checks are not calibrated, the check of the main menu and the wait for downloads are skipped with a warning.
    `continue` is the old name of `load`: the scripts don't use the "Continue" tile, which the game has in some builds and not in others, and "Load Game" stays where it is.
 
-5. Run the checks of the app.
-   `custom` reads the save name from the last status line when you leave `-SaveName` out, `ui-tests.ps1` needs no game, and `-Language <code>` is needed when the app's setting is not the language you test.
+6. Run the checks of the app in the game.
+   `custom` reads the save name from the last status line when you leave `-SaveName` out, and `-Language <code>` is needed when the app's setting is not the language you test.
 
    ```powershell
    ./tools/test-run/game-tests.ps1 -Phase presets -AppFolder "<app folder>"
    ./tools/test-run/game-tests.ps1 -Phase alternating -AppFolder "<app folder>"
    ./tools/test-run/game-tests.ps1 -Phase custom -SaveName <your save> -AppFolder "<app folder>"
-   ./tools/test-run/ui-tests.ps1 -AppFolder "<app folder>"
    ```
 
    **Expect:** a `PASS` line for each step of a phase and no `FAIL` line.
    **Otherwise:** read the message of the `FAIL` line and the screenshots in `tools/test-run/artifacts/`.
 
-6. Optional: take a picture of the game without its HUD ([photo mode](075-test-run-scripts.md#the-screen-checks)).
+7. Optional: take a picture of the game without its HUD ([photo mode](075-test-run-scripts.md#the-screen-checks)).
 
    ```powershell
    ./tools/test-run/tf3ctl.ps1 photo tools/test-run/artifacts/game.png
@@ -112,7 +128,7 @@ The values in angle brackets are explained in [placeholders to replace](075-test
    **Expect:** the picture at the path, without HUD.
    **Otherwise:** check that the game menu is closed and that the set has the eye icon's point and the photo mode check ([calibrate](055-calibration.md)).
 
-7. Quit the game without saving.
+8. Quit the game without saving.
 
    ```powershell
    ./tools/test-run/run-game.ps1 quit
@@ -122,7 +138,7 @@ The values in angle brackets are explained in [placeholders to replace](075-test
    Where the screen checks are not calibrated, it warns and goes blind: Escape, then the Quit and Return to Desktop points.
    **Otherwise:** run it with `-NoMenuCheck`, or open the menu by hand ([limits of a run](#limits-of-a-run)).
 
-8. With the game closed, put its settings back.
+9. With the game closed, put its settings back.
    The game rewrites both files when it quits, so restore only after the game has ended.
 
    ```powershell
@@ -131,6 +147,7 @@ The values in angle brackets are explained in [placeholders to replace](075-test
 
    **Expect:** the original `settings.lua` and `profile.lua` are back.
    **Otherwise:** the script refuses while the game runs, so wait until the process has ended.
+   "Nothing to restore" is right when the first step made no backup.
 
 ## Undo
 
