@@ -81,7 +81,7 @@ The entry can go when a screenshot works in exclusive fullscreen.
 **Avoid it:** turn VSync on, then the line says `Fifo` and the pictures are live; `run-game.ps1 prepare` also sets `vsync = true` on Windows and `restore` puts the old value back.
 `tf3ctl.ps1` and `winshot.ps1` stop with a message instead of taking a picture of the game while the last such line says `Immediate`.
 
-**Seen:** 2026-12-23, build 40464, NVIDIA driver 621.47.
+**Seen:** 2026-12-23, build 40464.
 The entry can go when a screenshot shows the live frame with VSync off.
 
 ## The update information covers the main menu
