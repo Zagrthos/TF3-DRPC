@@ -13,7 +13,7 @@ internal sealed record class AppSettings
     /// <summary>
     /// The language setting: the game setting or a language code.
     /// </summary>
-    [JsonPropertyName("language")]
+    [JsonPropertyName(SettingsConstants.LanguageKey)]
     [JsonConverter(typeof(LenientStringConverter))]
     public string Language { get; init; } = LanguageConstants.GameSetting;
 
@@ -41,7 +41,7 @@ internal sealed record class AppSettings
     /// <summary>
     /// Whether the presence carries a store button.
     /// </summary>
-    [JsonPropertyName("storeButton")]
+    [JsonPropertyName(SettingsConstants.StoreButtonKey)]
     [JsonConverter(typeof(LenientBooleanConverter))]
     public bool StoreButton { get; init; }
 }

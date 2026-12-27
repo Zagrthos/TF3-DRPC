@@ -8,7 +8,6 @@ using CoreGraphics;
 using Foundation;
 
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.ApplicationModel;
 
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Logging.General;
@@ -46,6 +45,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     private readonly ISettingsService _settings;
     private readonly IWindowService _windows;
     private readonly IAppLifecycleService _lifecycle;
+    private readonly IMainThreadService _mainThread;
     private readonly IPathService _paths;
     private readonly ILogger<MacTrayService> _logger;
     private readonly MenuTarget _target;
@@ -65,6 +65,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         IMonitorService monitor,
         IWindowService windows,
         IAppLifecycleService lifecycle,
+        IMainThreadService mainThread,
         IPathService paths,
         IMessenger messenger,
         ILogger<MacTrayService> logger
@@ -77,6 +78,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         _status = monitor.Status;
         _windows = windows;
         _lifecycle = lifecycle;
+        _mainThread = mainThread;
         _paths = paths;
         _logger = logger;
         _target = new MenuTarget(this);
@@ -133,10 +135,10 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     }
 
     public void Receive(AppStatusChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(message.Status));
+        => _mainThread.Post(() => RefreshTexts(message.Status));
 
     public void Receive(SettingsChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(in _status));
+        => _mainThread.Post(() => RefreshTexts(in _status));
 
     public void Dispose()
     {

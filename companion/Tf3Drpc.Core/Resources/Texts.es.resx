@@ -100,7 +100,7 @@
     <value>Rango de tu empresa de transporte, tal y como aparece en la barra del juego</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Modos de juego como «Tycoon» o «Sandbox», se queda en blanco en una partida normal</value>
+    <value>Modos de juego como «Tycoon» o «Sandbox», en blanco en una partida normal</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Mes y año del juego</value>

@@ -100,7 +100,7 @@
     <value>Pozycja twojej firmy transportowej, jak widać na pasku gry</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Tryby gry, takie jak „Tycoon” czy „Sandbox”, w zwykłej rozgrywce są puste</value>
+    <value>Tryby gry, takie jak „Tycoon” czy „Sandbox”, puste w zwykłej rozgrywce</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Miesiąc i rok w grze</value>

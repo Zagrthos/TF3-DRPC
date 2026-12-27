@@ -88,5 +88,8 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Error, "The link {Url} could not be opened.")]
     public static partial void UrlOpenFailed(this ILogger<SettingsViewModel> logger, string url, Exception exception);
 
+    [LoggerMessage(LogLevel.Error, "Work on the main thread failed, and the app keeps running.")]
+    public static partial void PostedWorkFailed(this ILogger logger, Exception exception);
+
     #endregion Error
 }

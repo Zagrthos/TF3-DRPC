@@ -34,8 +34,8 @@ The data folder in the Library, the take-over of the old folder and "Open Data F
 | Click on the tray icon | Double-click opens the settings, right-click the menu | A click opens the menu, with Settings… in it | Keep: each follows its platform |
 | Mouse wheel over a closed picker | Scrolls the page instead of changing the setting | The pop-up button ignores the wheel | Keep: nothing to fix on macOS |
 | Window look | Mica or Acrylic, MAUI title bar with icon and version | Native title bar with the version as subtitle, grouped boxes | Keep: each looks native |
-| More contrast | A contrast theme: the page's own colours become the ones that the user chose | "Increase contrast": the page shows the program's own set with at least 7:1 | Keep: the Mac has no colours of the user to take. Not seen on either system |
-| Announcement of a warning | Given to the screen reader when the window shows it | The same, but only while VoiceOver runs | Keep: MAUI does it so. Not checked on a Mac |
+| More contrast | A contrast theme: the page's own colours become the ones that the user chose | "Increase contrast": the page shows the program's own set with at least 7:1 | Keep: the Mac has no colours of the user to take. Not seen on either system yet (2026-12-28) |
+| Announcement of a warning | Given to the screen reader when the window shows it | The same, but only while VoiceOver runs | Keep: MAUI does it so. Not checked on a Mac yet (2026-12-28) |
 | An exception in an entry of the tray menu | Logged, and the app goes on | Logged, and the app ends | Keep, not tried on a Mac ([below](#kept-different)) |
 | Cmd+Q, App Translocation, Gatekeeper | Not applicable | macOS only | Keep |
 | Data folder | `DATA` beside the program | `~/Library/Application Support/com.zagrthos.tf3drpc/`, which takes over an old `DATA` folder beside the `.app` | Keep: a downloaded Mac app can run from a place where it cannot write ([portable operation](companion/045-portable-operation.md#where-the-data-folder-is)) |

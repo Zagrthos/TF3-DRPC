@@ -30,6 +30,7 @@ internal sealed partial class CompanionApplication : Application
     private readonly ITrayService _tray;
     private readonly IMonitorService _monitor;
     private readonly IWindowService _windows;
+    private readonly IMainThreadService _mainThread;
     private readonly ILogger<CompanionApplication> _logger;
     private bool _started;
 
@@ -40,6 +41,7 @@ internal sealed partial class CompanionApplication : Application
         ITrayService tray,
         IMonitorService monitor,
         IWindowService windows,
+        IMainThreadService mainThread,
         IThemeService theme,
         IColourService colours,
         ISingleInstanceService singleInstance,
@@ -57,6 +59,7 @@ internal sealed partial class CompanionApplication : Application
         _tray = tray;
         _monitor = monitor;
         _windows = windows;
+        _mainThread = mainThread;
         _logger = logger;
         singleInstance.ActivationRequested += OnActivationRequested;
         InitializeComponent();
@@ -78,7 +81,7 @@ internal sealed partial class CompanionApplication : Application
     }
 
     private void OnActivationRequested(object? sender, EventArgs e)
-        => _windows.ShowSettings();
+        => _mainThread.Post(_windows.ShowSettings);
 
     private void StartServices()
     {

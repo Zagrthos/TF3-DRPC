@@ -100,7 +100,7 @@
     <value>Рейтинг твоей транспортной компании, как показано на игровой панели</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Игровой режим, например «Tycoon» или «Sandbox», в обычной игре он пустой</value>
+    <value>Игровой режим, например «Tycoon» или «Sandbox», пустой в обычной игре</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Игровой месяц и год</value>

@@ -37,7 +37,7 @@
     <value>TF3-DRPC 無法寫入其所在資料夾，因此設定不會被儲存。請將 TF3-DRPC 資料夾移到可以寫入的位置，例如「文件」資料夾。</value>
   </data>
   <data name="LibraryNotWritable" xml:space="preserve">
-    <value>TF3-DRPC 無法寫入「資料庫」中它的檔案夾，因此設定不會被儲存。請確認你的帳號可以寫入該檔案夾。</value>
+    <value>TF3-DRPC 無法寫入「資源庫」中它的檔案夾，因此設定不會被儲存。請確認你的帳號可以寫入該檔案夾。</value>
   </data>
   <data name="MacMenuOpenDataFolder" xml:space="preserve">
     <value>打開資料檔案夾</value>

@@ -4,7 +4,7 @@ type: reference
 summary: The settings window, namely its placement, layout, theme, colours, pickers, accessibility and its look on the Mac.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/Services/Settings/ThemeService.cs, companion/Tf3Drpc.App/Services/General/ColourService.cs, companion/Tf3Drpc.App/Services/General/ScreenReaderService.cs, companion/Tf3Drpc.App/Constants/ColourConstants.cs, companion/Tf3Drpc.Core/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSwitchHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacContrastService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsContrastService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 status: current
 ---
 
@@ -90,9 +90,8 @@ The game status and the preview's first line, second line and tooltip show at mo
 - While a contrast theme of Windows is on, text and lines take the text colour that the user chose and backgrounds the window colour ([WindowsContrastService](../../../companion/Tf3Drpc.App/Platforms/Windows/WindowsContrastService.cs)).
   The controls follow the contrast theme without help.
 - While "Increase contrast" of macOS is on, the program's own set applies, with at least 7:1 ([MacContrastService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacContrastService.cs)).
-- Text and the border of the preview button keep their contrast against the backgrounds of both systems: 4.5:1 and 3:1.
+- Text, the border of the preview button and the border of a template field on the Mac keep their contrast against the backgrounds of both systems: 4.5:1 for text and 3:1 for the two borders.
   The separator lines and the borders of the boxes only decorate.
-  The border of a template field on the Mac is below 3:1 unless "Increase contrast" is on.
 
 ## Pickers
 
@@ -126,5 +125,6 @@ Mica on Windows 11 and Desktop Acrylic on Windows 10, in the light or dark varia
 - The app runs in the Mac idiom (`UIDeviceFamily` 6), so UIKit draws macOS controls instead of scaled iPad ones.
 - `MacPickerHandler` replaces MAUI's iPad control with a `UIButton` whose menu changes the selection, which is AppKit's pop-up button.
 - [MacSwitchHandler](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSwitchHandler.cs) gives the switch its sliding style, because UIKit draws a `UISwitch` as a check box in the Mac idiom unless it is told otherwise.
+  It also keeps MAUI from painting a grey box around a switch that is off, which [a later version of MAUI](https://github.com/dotnet/maui/pull/40936) no longer does.
 - The page groups its two areas in rounded boxes on a grey background, like System Settings, and the template fields get a rounded border, since MAUI's text field draws none in the Mac idiom; the separator lines are hidden.
 - The styles are in [SettingsPage.xaml](../../../companion/Tf3Drpc.App/Views/Settings/SettingsPage.xaml) (`MacPage`, `MacGroup`, `MacField`), chosen per platform through typed `OnPlatform<T>` resources (`PageStyle`, `GroupStyle`, `FieldStyle`); on Windows the plain variants keep the layout unchanged.

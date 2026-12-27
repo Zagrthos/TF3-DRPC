@@ -246,7 +246,7 @@ grep -n -E "Game is ready|\[drpc|Game is stopped" "$L" | cut -c1-200  # status c
   Tab reaches the three pickers, the template fields with the preset Custom, the switch, "GitHub", "mod.io" and "Beenden" in this order, each with a visible focus, and the space bar turns the switch.
 - **Contrast theme:** turn on a contrast theme (Settings → Accessibility → Contrast themes) while the window is open, with the store button on and, for a warning, the locked daily log of above.
   The warning, the secondary text, the separator lines and the border of the preview button take the colours of the theme at once, and everything stays readable.
-  Change to another contrast theme, then to none: the window follows each time.
+  Change to another contrast theme, edit a colour of the theme that is on, then change to none: the window follows each time.
   Start the app once with a contrast theme on, and the window has its colours from the start.
 - **Administrator rights:** right-click `TF3-DRPC.exe` and choose **Run as administrator**.
   A warning in the system's language says the app doesn't run with administrator rights, and after OK no process and no tray icon is left.

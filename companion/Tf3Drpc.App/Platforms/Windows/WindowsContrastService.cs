@@ -33,6 +33,9 @@ internal sealed class WindowsContrastService : IContrastService
         ArgumentNullException.ThrowIfNull(window);
         _themeSettings = ThemeSettings.CreateForWindowId(window.AppWindow.Id);
         _themeSettings.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+
+        // The user can also edit a colour of the theme that is on, and the theme settings name only the theme.
+        _settings.ColorValuesChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

@@ -11,4 +11,9 @@ internal static class DataFolderConstants
     public const string LogFileDateFormat = "yyyy-MM-dd";
     public const string LogFileExtension = ".log";
     public const string WriteProbePrefix = ".write-test-";
+
+    /// <summary>
+    /// The file in which Finder keeps how it shows a folder. The app never writes it.
+    /// </summary>
+    public const string FinderFileName = ".DS_Store";
 }

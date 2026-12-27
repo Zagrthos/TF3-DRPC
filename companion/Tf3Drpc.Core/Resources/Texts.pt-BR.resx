@@ -100,7 +100,7 @@
     <value>Classificação da sua empresa de transporte, conforme aparece na barra do jogo</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Modos de jogo como “Tycoon” ou “Sandbox”, fica vazio em uma partida normal</value>
+    <value>Modos de jogo como “Tycoon” ou “Sandbox”, vazio em uma partida normal</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Mês e ano no jogo</value>

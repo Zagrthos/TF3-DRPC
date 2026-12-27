@@ -5,7 +5,6 @@ using System.IO;
 using CommunityToolkit.Mvvm.Messaging;
 
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.ApplicationModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -39,6 +38,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
     private readonly ISettingsService _settings;
     private readonly IWindowService _windows;
     private readonly IAppLifecycleService _lifecycle;
+    private readonly IMainThreadService _mainThread;
     private readonly ILogger<WindowsTrayService> _logger;
     private readonly MenuFlyoutSubItem _languageMenu = new();
     private readonly MenuFlyoutItem _settingsItem = new();
@@ -56,6 +56,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         IMonitorService monitor,
         IWindowService windows,
         IAppLifecycleService lifecycle,
+        IMainThreadService mainThread,
         IMessenger messenger,
         ILogger<WindowsTrayService> logger
     )
@@ -67,6 +68,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         _status = monitor.Status;
         _windows = windows;
         _lifecycle = lifecycle;
+        _mainThread = mainThread;
         _logger = logger;
         _languageItems = new ToggleMenuFlyoutItem[translation.Languages.Count];
         messenger.Register<AppStatusChangedMessage>(this);
@@ -109,10 +111,10 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
     }
 
     public void Receive(AppStatusChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(message.Status));
+        => _mainThread.Post(() => RefreshTexts(message.Status));
 
     public void Receive(SettingsChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(in _status));
+        => _mainThread.Post(() => RefreshTexts(in _status));
 
     public void Dispose()
     {

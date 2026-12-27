@@ -43,8 +43,9 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
   | The rest of the start, until `OnLaunched` returns | Logged, and the app ends, because it would otherwise run without its window, and every later start would hand over to it and exit |
   | A click on an entry of the tray menu | Logged, and the app goes on |
   | The setter of a binding, such as that of the store button | MAUI catches it, so the app goes on without a line in the log |
+  | Work that was posted to the main thread, such as new texts of the tray menu or the window that a second start asks for | Logged by [MainThreadServiceBase](../../../companion/Tf3Drpc.Core/Services/General/MainThreadServiceBase.cs), and the app goes on, because WinUI would tell nobody about it |
   | A click on the tray icon itself | Logged, and the app ends, because the call comes from a window message and not from WinUI |
-  | Work that was posted to the main thread, and the closing of the window | The app ends without a line in the log, because WinUI tells nobody about it |
+  | The closing of the window | The app ends without a line in the log, because WinUI tells nobody about it |
 
 ## Services
 
@@ -64,7 +65,7 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
 | `ISingleInstanceService` | one running instance |
 | `IWindowService` | the settings window: starts hidden, closing hides it, shown centred on the primary display; tells when it has come on the screen |
 | `IScreenReaderService` | gives a message to the screen reader, and tells whether the window is there |
-| `IMainThreadService` | runs work on the thread of the window |
+| `IMainThreadService` | runs work on the thread of the window, and writes its failure to the log |
 | `ILinkService` | opens a link in the browser of the system |
 | `IAppLifecycleService` | exit: stops the loop, clears the presence, raises `Exiting` (the tray icon goes, a pending template edit is saved), quits |
 

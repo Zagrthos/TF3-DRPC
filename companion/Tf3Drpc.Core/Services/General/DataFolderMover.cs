@@ -6,6 +6,7 @@ using System.Security;
 
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Enums.General;
+using Tf3Drpc.Core.Services.Settings;
 using Tf3Drpc.Core.Structs.General;
 using Tf3Drpc.Core.Utilities.General;
 
@@ -50,15 +51,22 @@ internal static class DataFolderMover
         DirectoryInfo oldFolder = new(oldDirectory);
 
         // A link is never followed. It could also make the two folders one, and a delete would then take the only copy.
-        if (IsLink(oldFolder) || IsLink(new DirectoryInfo(newDirectory)))
+        if (IsLink(oldFolder))
             return DataFolderMoveResult.Failed;
 
         if (!oldFolder.Exists)
             return DataFolderMoveResult.NothingToDo;
 
+        if (IsLink(new DirectoryInfo(newDirectory)))
+            return DataFolderMoveResult.Failed;
+
         List<string> files = [];
         List<string> leftovers = [];
         bool isComplete = FindOwnFiles(oldFolder, files, leftovers);
+
+        // Another program or the user can have a folder of this name there too, also with a settings.json in it.
+        if (!IsFolderOfTheApp(oldDirectory, files))
+            return (isComplete) ? DataFolderMoveResult.NothingToDo : DataFolderMoveResult.Failed;
 
         for (int i = 0; i < files.Count; i++)
         {
@@ -71,19 +79,32 @@ internal static class DataFolderMover
         if (!isComplete)
             return DataFolderMoveResult.Failed;
 
-        Delete(oldDirectory, files);
+        // The files come last, because the next start knows the folder by them when this one is interrupted.
         Delete(oldDirectory, leftovers);
+        Delete(oldDirectory, files);
         RemoveIfEmpty(Path.Join(oldDirectory, DataFolderConstants.LogFolderName));
         RemoveIfEmpty(oldDirectory);
 
-        return ((files.Count is 0) && (leftovers.Count is 0))
-            ? DataFolderMoveResult.NothingToDo
-            : DataFolderMoveResult.TakenOver;
+        return DataFolderMoveResult.TakenOver;
     }
 
     #endregion Take-over
 
     #region Finding the files
+
+    /// <summary>
+    /// Returns whether the app wrote the folder: it holds a daily log, whose name carries the name of the app, or settings with the keys of the app.
+    /// </summary>
+    private static bool IsFolderOfTheApp(string directory, List<string> files)
+    {
+        for (int i = 0; i < files.Count; i++)
+        {
+            if (!string.Equals(files[i], DataFolderConstants.SettingsFileName, StringComparison.Ordinal) || SettingsStore.IsSettingsFile(Path.Join(directory, files[i])))
+                return true;
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// Collects the paths of the app's own files relative to the folder, the settings first. Returns false when a link stands where such a file or the log folder belongs.
@@ -238,12 +259,22 @@ internal static class DataFolderMover
         }
     }
 
+    /// <summary>
+    /// Deletes the folder when it holds nothing, or only the file that Finder leaves in a folder that it has shown.
+    /// </summary>
     private static void RemoveIfEmpty(string directory)
     {
         try
         {
-            if (!IsLink(new DirectoryInfo(directory)))
-                Directory.Delete(directory);
+            DirectoryInfo folder = new(directory);
+
+            if (IsLink(folder))
+                return;
+
+            if (folder.GetFileSystemInfos() is [FileInfo { Name: DataFolderConstants.FinderFileName } finderFile])
+                finderFile.Delete();
+
+            folder.Delete();
         }
         catch (Exception exception) when (IsExpected(exception))
         {

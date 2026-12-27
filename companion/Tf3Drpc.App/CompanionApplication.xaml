@@ -46,8 +46,8 @@
             <Color x:Key="FieldBackgroundColourContrastLight">#FFFFFF</Color>
             <Color x:Key="FieldBackgroundColourContrastDark">#000000</Color>
 
-            <Color x:Key="FieldBorderColourLight">#C7C7CC</Color>
-            <Color x:Key="FieldBorderColourDark">#48484A</Color>
+            <Color x:Key="FieldBorderColourLight">#8A8A8E</Color>
+            <Color x:Key="FieldBorderColourDark">#7C7C80</Color>
             <Color x:Key="FieldBorderColourContrastLight">#3C3C43</Color>
             <Color x:Key="FieldBorderColourContrastDark">#D6D6DB</Color>
         </ResourceDictionary>

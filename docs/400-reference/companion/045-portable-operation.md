@@ -4,7 +4,7 @@ type: reference
 summary: The data folder of each system, what the app never writes, the take-over of the old folder on the Mac and the log files.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, companion/Tf3Drpc.App/Services/General/LogFileCleaner.cs, companion/Tf3Drpc.App/Services/General/AppLifecycleService.cs, companion/Tf3Drpc.Core/Services/Settings/SettingsStore.cs, companion/Tf3Drpc.Core/Services/General/DataFolderMover.cs]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 status: current
 ---
 
@@ -43,12 +43,14 @@ Versions up to 0.1.1 kept a `DATA` folder beside the `.app`.
 The Mac app looks for that folder at each start and moves its files before it probes the data folder and opens its log ([DataFolderMover](../../../companion/Tf3Drpc.Core/Services/General/DataFolderMover.cs)).
 So an update takes over the old folder when the new app is moved with Finder to where the old one was.
 
+- The folder counts as the app's only when it holds a daily log or a `settings.json` with the keys `language` and `storeButton`, which every version wrote.
+  Another program or the user can have a folder of that name in the same place, and that one is not touched, also when it is empty.
 - Only files that the app wrote count: `settings.json`, its temporary file, leftovers of the write test and the daily logs directly in `logs`.
   The temporary file and the leftovers are deleted and not copied.
 - Each file is copied to a temporary name, written to the disk, read back, compared byte by byte and only then given its name, without overwriting.
   A log keeps the time of its last writing, which the clean-up of old logs goes by.
 - The old files are deleted only after every file was copied and compared.
-  Then `logs` and `DATA` are removed when they are empty, so a file that is not the app's, such as a `.DS_Store` of Finder, keeps its folder.
+  Then `logs` and `DATA` are removed when they hold nothing or only the `.DS_Store` of Finder, so any other file that is not the app's keeps its folder.
 - A file that is already in the data folder with the same content counts as copied, so an interrupted take-over ends at the next start.
 - A file of the same name with other content in the data folder wins, and the old folder keeps all its files.
 - A link in the place of the old folder, the data folder, a log folder or a file is not followed, and nothing is deleted.

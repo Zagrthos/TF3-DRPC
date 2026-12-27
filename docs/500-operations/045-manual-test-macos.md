@@ -30,7 +30,7 @@ Last checked on the Mac on 2026-10-24 with build 40425 of the game.
 - The preset tooltips appear when the pointer rests on an entry of the open "Status appearance" menu, beside the menu.
   The menu is a window of its own, so capture the screen region; find the entry's frame through the Accessibility API (its `AXMenuItem`).
 - The theme follows the macOS appearance (System Settings → Appearance) with "Same as the system"; with "Light mode" or "Dark mode" the native title bar has to match the page.
-- The store button setting is a sliding switch, not a check box.
+- The store button setting is a sliding switch, not a check box, and no grey box stands around it while it is off.
 - "Increase contrast" (System Settings → Accessibility → Display) takes the place of the contrast theme: turned on and off while the window is open, the page changes at once, in light and in dark mode, to black or white backgrounds with strong borders.
   Start the app once with it on, and the window has these colours from the start.
 - The screen reader is VoiceOver (Cmd+F5): it reads each control's name, and each button's name once.
@@ -51,7 +51,7 @@ Do this when a change affects the data folder.
 It was not done on a Mac yet.
 
 1. Exit the app and move `~/Library/Application Support/com.zagrthos.tf3drpc/` away.
-2. Put a `DATA` folder with a `settings.json` of another language and a log of an earlier day beside the copy of the `.app`, and start the app.
+2. Put a `DATA` folder with a `settings.json` of another language and a log of an earlier day beside the copy of the `.app`, open that folder once in Finder, and start the app.
 
    **Expect:** the app has that language, both files are in the data folder, the `DATA` folder is gone, and the app log says that it was moved.
    **Otherwise:** look in the app log for the warning about the old folder.
