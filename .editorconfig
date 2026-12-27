@@ -1536,18 +1536,6 @@ roslynator_use_var_instead_of_implicit_object_creation = false
 ## On until the build of the app loads RUL0011, which reports the same (2026-12-27).
 dotnet_diagnostic.CA1068.severity = warning
 
-## CA1515: Consider making public types internal
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.CA1515.severity = none
-
-## CA1707: Remove the underscores from assembly name
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.CA1707.severity = none
-
-## CA2025: Do not pass 'IDisposable' instances into unawaited tasks
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.CA2025.severity = none
-
 ## RCS0015: Add/remove blank line between using directives
 ## Off: the code does not follow this rule yet (2026-12-27).
 dotnet_diagnostic.rcs0015.severity = none
