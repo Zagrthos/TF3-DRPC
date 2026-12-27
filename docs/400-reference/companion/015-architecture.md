@@ -43,7 +43,7 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
   | The rest of the start, until `OnLaunched` returns | Logged, and the app ends, because it would otherwise run without its window, and every later start would hand over to it and exit |
   | A click on an entry of the tray menu | Logged, and the app goes on |
   | The setter of a binding, such as that of the store button | MAUI catches it, so the app goes on without a line in the log |
-  | Work that was posted to the main thread, such as new texts of the tray menu or the window that a second start asks for | Logged by [MainThreadServiceBase](../../../companion/Tf3Drpc.Core/Services/General/MainThreadServiceBase.cs), and the app goes on, because WinUI would tell nobody about it |
+  | Work that was posted to the main thread, such as new texts of the tray menu or the window that a second start asks for | Logged by [MainThreadServiceBase](../../../companion/Tf3Drpc.Core/Services/General/MainThreadServiceBase.cs), and the app goes on, because WinUI would tell nobody about it. A test covers it, and it was not tried in the app |
   | A click on the tray icon itself | Logged, and the app ends, because the call comes from a window message and not from WinUI |
   | The closing of the window | The app ends without a line in the log, because WinUI tells nobody about it |
 

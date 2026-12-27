@@ -4,7 +4,7 @@ type: runbook
 summary: Test the app by hand with the game and Discord on Windows, and where to look when something is wrong.
 audience: [agent, human]
 covers: [tools/install-mod.ps1, companion/Tf3Drpc.App/Tf3Drpc.App.csproj]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 status: current
 ---
 
@@ -255,7 +255,7 @@ grep -n -E "Game is ready|\[drpc|Game is stopped" "$L" | cut -c1-200  # status c
 - **Discord quitting and starting:** quit Discord while a game runs.
   The app logs one `DiscordConnectionLost` warning and shows that it isn't connected, with no warning repeated after it.
   Start Discord again, and the app connects within about 15 s and sends the presence again.
-- **Screen reader:** start Narrator (Ctrl+Win+Enter), bring the settings window to the front and press Tab through it.
+- **Screen reader:** take the published app, because a Debug build can give a button its name in another way, and start Narrator (Ctrl+Win+Enter), bring the settings window to the front and press Tab through it.
   Narrator speaks each control's name ("Design", "Sprache", "Statusanzeige", "Erste Zeile", …, "Beenden"), each button's name once, and for the switch whether it is on.
   In scan mode (Caps Lock+Space), H jumps between the headings "Vorschau", "Design", "Sprache" and "Statusanzeige".
   Then close the window, make the daily log unwritable as under "Locked daily log", start the app with Narrator running and open the window.

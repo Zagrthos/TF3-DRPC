@@ -104,7 +104,8 @@ The game status and the preview's first line, second line and tooltip show at mo
 ## Accessibility
 
 - The pickers, the three template entries and the switch have no text of their own, so each has an accessible name (`SemanticProperties.Description`, bound to the translated text of its label).
-- The "GitHub", "mod.io" and Exit buttons are named by their text, and the first two have their URL as hint.
+- The "GitHub", "mod.io" and Exit buttons repeat their text as their accessible name, and the first two have their URL as hint.
+  Without it the buttons have a name only in a build without Native AOT ([MauiButtonAutomationPeer](https://github.com/dotnet/maui/blob/11.0.0/src/Core/src/Platform/Windows/MauiButtonAutomationPeer.cs)), so check the names in the published app.
 - The titles of the preview, the theme, the language and the preset are headings (`SemanticProperties.HeadingLevel`).
   They take the style `Emphasis`: semibold on Windows, bold on the Mac.
 - Every interactive control has an `AutomationId`, for scripts: `ThemePicker`, `LanguagePicker`, `PresetPicker`, `DetailsEntry`, `StateEntry`, `HoverEntry`, `StoreButtonSwitch`, `RepositoryButton`, `ModIoButton` and `ExitButton`.

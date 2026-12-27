@@ -4,7 +4,7 @@ type: reference
 summary: What differs on the Mac when the app is tested by hand.
 audience: [agent, human]
 covers: [tools/install-mod.ps1, tools/test-run/tf3mac.swift, companion/Tf3Drpc.App/Tf3Drpc.App.csproj]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 status: current
 ---
 

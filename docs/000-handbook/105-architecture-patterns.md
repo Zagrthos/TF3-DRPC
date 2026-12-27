@@ -4,7 +4,7 @@ type: rules
 summary: The patterns of the companion app, from the builder, the services and the messages to the look and the code of one system.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.App/Extensions/General/ServiceCollectionExtensions.cs, companion/Tf3Drpc.App/GlobalUsings.cs, companion/Tf3Drpc.App/CompanionApplication.xaml]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 status: current
 ---
 
@@ -29,6 +29,11 @@ How the app is built from them is in the [architecture of the app](../400-refere
 
 1. **Parts that do not know each other talk through `IMessenger`,** with a message type for each subject, because a direct reference would tie the window to the loop.
 2. **A value that is exactly one of several shapes, such as an event of the game log, is a `closed` record with a `sealed` record for each case,** and is matched with type patterns, because the compiler then reports a case that nobody handles.
+
+## Screen readers
+
+1. **A button with a text has a `SemanticProperties.Description` with the same text,** because MAUI finds the text of a button on Windows through a type that Native AOT drops, and the published app would then give the button no name.
+   This is an exception to the rule of *MAUI rules* that a button with a text has none.
 
 ## The look of each system
 

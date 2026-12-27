@@ -94,6 +94,9 @@ internal static class MauiProgram
         logging.SetMinimumLevel(LogLevel.Information);
 #endif
 
+        // MAUI looks for a file of each font and logs an error when there is none. The app names only a font of Windows, which has no file here.
+        logging.AddFilter("Microsoft.Maui.FontManager", LogLevel.None);
+
         // The path service already counts an unwritable log folder as an unavailable log file.
         if (!pathService.IsLogDirectoryWritable)
             return;
