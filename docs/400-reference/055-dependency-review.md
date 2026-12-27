@@ -42,8 +42,9 @@ Read [AGENTS.md](../../AGENTS.md) first, then [Native AOT](../000-handbook/135-n
 | An action | A full commit SHA in the workflow with its version in a comment | Nothing, or the tool that it brings |
 
 Dependabot opens grouped pull requests each week: one for the actions, and one each for the patch and the minor versions of the NuGet packages.
-It also opens one for the SDK in `companion/global.json`.
-The workload set in the same file, the CodeQL packs and the tools of the checks are raised by hand.
+It also opens one for the SDK in `companion/global.json`, which raises the workload set in the same file too.
+The workload set `11.0.101.2` needs Xcode 27.3, so a newer set waits until the workflows select that version.
+The CodeQL packs and the tools of the checks are raised by hand.
 A package with a known vulnerability fails each restore, because the audit of NuGet is an error here.
 
 ## What this repository does not have

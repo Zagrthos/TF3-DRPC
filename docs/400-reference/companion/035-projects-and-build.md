@@ -47,7 +47,7 @@ In both projects, as far as they apply:
 
 The rules are in [C# rules of this project](../../000-handbook/115-csharp.md) and [Native AOT in this project](../../000-handbook/135-native-aot.md).
 
-- [global.json](../../../companion/global.json): `sdk.version` `11.0.100` (`allowPrerelease: false`, `rollForward: latestPatch`), `sdk.workloadVersion` `11.0.100.1` (MAUI `11.0.0`, Mac Catalyst SDK `27.2.11039`), `test.runner` `Microsoft.Testing.Platform`.
+- [global.json](../../../companion/global.json): `sdk.version` `11.0.101` (`allowPrerelease: false`, `rollForward: latestPatch`), `sdk.workloadVersion` `11.0.101.1` (MAUI `11.0.0`, Mac Catalyst SDK `27.2.11078`), `test.runner` `Microsoft.Testing.Platform`.
 - All in `companion/`, where the commands run:
   - [TF3-DRPC.slnx](../../../companion/TF3-DRPC.slnx).
   - [Directory.Build.props](../../../companion/Directory.Build.props): the build policy, Debug and Release settings, trim analysis, our 13 satellite languages, file properties, and `EnableWindowsTargeting` so the Windows projects restore on macOS.
