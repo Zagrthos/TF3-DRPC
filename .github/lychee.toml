@@ -1,0 +1,16 @@
+# The links that .github/workflows/links.yml leaves out, read by lychee (https://github.com/lycheeverse/lychee/blob/master/lychee.example.toml).
+# Every entry has a comment with its reason and its date.
+
+# Regular expressions for addresses
+exclude = [
+    # The site often refuses or times out, and docs/500-operations/050-hooks.md links it (2026-12-27)
+    '^https://www\.gnu\.org/',
+]
+
+# Regular expressions for the paths of files
+exclude_path = [
+    # The mod skill is a vendored copy, so its links stay as they were written (2026-12-27)
+    '\.claude/skills/tf3-modding/',
+    # A review is a record, whose links describe the code of its date (2026-12-27)
+    'reviews/',
+]

@@ -1,21 +1,84 @@
-# Keeps the pinned actions and the NuGet packages current. Each ecosystem opens one grouped pull
-# request a week; CI and the docs gate check it like any other. Dependabot keeps actions pinned to
-# a commit and updates the version comment next to the hash. The CodeQL packs in
-# .github/codeql/codeql-config.yml and the SDK in companion/global.json are raised by hand.
+# Dependabot version updates, every Wednesday, in as few pull requests as possible (docs/500-operations/005-ci.md#dependabot).
+# https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 version: 2
+
 updates:
-  - package-ecosystem: github-actions
-    directory: /
+  # This project does not change links.yml and pull-request-text.yml, and their next version brings the new pins
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    exclude-paths:
+      - ".github/workflows/links.yml"
+      - ".github/workflows/pull-request-text.yml"
     schedule:
-      interval: weekly
+      interval: "weekly"
+      day: "wednesday"
+      time: "18:00"
+      timezone: "Etc/UTC"
+    assignees:
+      - "Zagrthos"
+    commit-message:
+      prefix: "[Actions]"
+      include: "scope"
+    labels:
+      - "area-ci"
+      - "area-dependencies"
     groups:
       actions:
-        patterns: ['*']
+        applies-to: version-updates
+        patterns:
+          - "*"
 
-  - package-ecosystem: nuget
-    directory: /companion
+  # The SDK of companion/global.json. A new major version is a move of its own.
+  # The same file names the workload set in workloadVersion, so check it in the same pull request.
+  - package-ecosystem: "dotnet-sdk"
+    directory: "/companion"
     schedule:
-      interval: weekly
+      interval: "weekly"
+      day: "wednesday"
+      time: "18:00"
+      timezone: "Etc/UTC"
+    assignees:
+      - "Zagrthos"
+    commit-message:
+      prefix: "[.NET SDK]"
+      include: "scope"
+    labels:
+      - "area-dependencies"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+
+  # One pull request for the patches and one for the minor versions, each of which is reviewed as a task of its own.
+  # A package with both a new patch and a new minor version comes only in the second one, so raise its patch by hand while that one waits.
+  - package-ecosystem: "nuget"
+    directory: "/companion"
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+      time: "18:00"
+      timezone: "Etc/UTC"
+    assignees:
+      - "Zagrthos"
+    commit-message:
+      prefix: "[NuGet]"
+      include: "scope"
+    labels:
+      - "area-dependencies"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
     groups:
-      nuget:
-        patterns: ['*']
+      patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+      minor:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"

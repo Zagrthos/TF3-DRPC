@@ -1,62 +1,60 @@
-# Repository Guidelines
+# TF3-DRPC
 
-TF3-DRPC shows a Transport Fever 3 game in the player's Discord status.
-It has two parts: a game mod that writes the game state to the game log, and a portable companion app for Windows and macOS that reads the log and talks to Discord.
+TF3-DRPC shows a Transport Fever 3 game in the Discord status of the player.
+It has two parts: a game mod in Lua that writes the state of the game to the game log (`mod/`), and a portable companion app with .NET MAUI and Native AOT for Windows and the Mac that reads the log and talks to Discord (`companion/`).
+The tests of the app are in `companion/` too, and the tools are in `tools/` and `scripts/`.
 
-This file is the entry point for coding agents: the rules that hold for every change, and where to read before you touch a part.
-[CLAUDE.md](CLAUDE.md) only points here.
-When the code and a document disagree, inspect the code and correct the document.
+## Source of truth
 
-## Every change
+This is the guide for contributors and coding agents, and [CLAUDE.md](CLAUDE.md) and [.github/copilot-instructions.md](.github/copilot-instructions.md) only lead here.
+When the code and a document disagree, trust the code and correct the document that owns the fact, and this file where it repeats it.
 
-- Read the rows of [Before you change](#before-you-change) that match the files you touch, before you edit them.
-- Pass the [docs gate](docs/00-meta/documentation-guide.md#docs-gate) before every commit: it ends when `pwsh ./tools/docs/Test-Docs.ps1 -Base origin/main` reports no errors.
-- A change adds no build, analyser, trim or AOT warning.
-- The app and `Tf3Drpc.Core` follow the [Native AOT rules](docs/30-conventions/native-aot.md): loops in place of LINQ, compile-time metadata in place of reflection, source generators for JSON, logging and regular expressions.
-- The app writes only into its `DATA/` folder ([portable app](docs/30-conventions/portable-app.md)).
-- Before any work on the mod or on a new game build, update the `tf3-modding` skill when it is outdated ([the TF3 modding skill](docs/20-development/git-workflow.md#the-tf3-modding-skill)).
-- The mod reads every game value inside its own `pcall` and calls only the documented TF3 API ([Lua style](docs/30-conventions/lua.md)).
-- Everything in the repository is public: placeholders for local paths, no personal or machine details ([SECURITY.md](SECURITY.md#keeping-personal-data-out)).
-- Security reviews, vulnerability details and their reproductions stay out of the repository, its commits and its pull requests; ask the maintainer before anything of the kind is published ([SECURITY.md](SECURITY.md#security-reviews)).
-- Prose, documents and commit messages are in British English ([written content](docs/30-conventions/writing.md)).
-- Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer for an AI model and no "Generated with" line ([commits and pull requests](docs/20-development/git-workflow.md)).
-- The commit or pull request names what wasn't verified, for example the other platform.
+## Quick reference
 
-## Before you change
+Run every command from the root of the repository, except the three for the app, which run from `companion/`, because its `global.json` names the SDK.
 
-| Files | Read first |
-|---|---|
-| `companion/**/*.cs` | [C# style](docs/30-conventions/csharp.md), [Native AOT](docs/30-conventions/native-aot.md), [architecture patterns](docs/30-conventions/architecture-patterns.md), [companion architecture](docs/40-reference/companion/architecture.md) |
-| `companion/**/*.xaml` | [architecture patterns](docs/30-conventions/architecture-patterns.md#xaml-first), [settings window](docs/40-reference/companion/settings-window.md) |
-| `companion/**/*.resx` | [written content](docs/30-conventions/writing.md), [texts and languages](docs/40-reference/presence/texts-and-languages.md) |
-| `companion/Tf3Drpc.Core/Presence/**`, `companion/Tf3Drpc.Core/Settings/**` | [presets and templates](docs/40-reference/presence/presets-and-templates.md), [settings file](docs/40-reference/companion/settings-file.md) |
-| `companion/Tf3Drpc.Core/GameLog/**`, `companion/Tf3Drpc.Core/State/**` | [the game log](docs/40-reference/game-log.md), [game states](docs/40-reference/companion/states.md) |
-| `companion/Tf3Drpc.Core/Discord/**` | [Discord connection](docs/40-reference/companion/discord-connection.md) |
-| `companion/Tf3Drpc.App/Platforms/**` | [companion app platform](docs/40-reference/companion/platform.md), [Windows and macOS parity](docs/40-reference/platform-parity.md), [single instance](docs/40-reference/companion/single-instance.md) |
-| project and build files in `companion/` | [build and publish](docs/20-development/build-and-publish.md), [build pitfalls](docs/20-development/build-pitfalls.md), [projects and build setup](docs/40-reference/companion/projects-and-build.md) |
-| `companion/Tf3Drpc.Core.Tests/**` | [testing strategy](docs/50-testing/strategy.md) |
-| `mod/**` | [Lua style](docs/30-conventions/lua.md), [the mod](docs/40-reference/mod/mod.md), the `tf3-modding` skill |
-| the status line, on either side | [the status line](docs/40-reference/mod/status-line.md) (raise `v` when a key changes meaning) |
-| `.github/workflows/**`, `tools/build-release.ps1` | [CI and releases](docs/40-reference/ci-and-release.md) |
-| `tools/test-run/**` | [scripted test runs](docs/50-testing/scripted-runs.md), [calibrate the test-run scripts](docs/50-testing/calibration.md) |
-| any Markdown file | [documentation guide](docs/00-meta/documentation-guide.md) |
+- Before every push: `pwsh scripts/Invoke-LocalCheck.ps1 -Push` runs the checks that the change needs and pushes ([the gate](docs/000-handbook/045-git-workflow.md#the-gate)).
+- Once in each clone: `git config core.hooksPath .githooks`
+- Build the app: `dotnet build TF3-DRPC.slnx`
+- Test the app: `dotnet test TF3-DRPC.slnx`
+- Publish the app: `dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64`, on a Mac with `-r maccatalyst-arm64` ([build and publish](docs/200-development/025-build-and-publish.md)).
+- Link the mod into the game: `pwsh tools/install-mod.ps1` ([work on the mod](docs/200-development/035-mod-development.md)).
+- Build the zip of a release: `pwsh tools/build-release.ps1`
+- Check the documents: `pwsh scripts/Test-Documentation.ps1`, with `-WriteIndex` to generate the index ([rules](docs/000-handbook/030-documentation.md)), and `pwsh scripts/Test-ProjectText.ps1` ([what it finds](docs/000-handbook/035-documentation.md#the-check-of-this-project)).
 
-## Commands
+## Hard rules
 
-From `companion/`, where `global.json` and the solution are:
+- Everything here is public: no secret, no name of a person, an account or a computer, and a placeholder for each local path ([personal data](docs/000-handbook/035-documentation.md#personal-data)).
+- A vulnerability and how it can be used stay out of the repository, its commits and its pull requests ([security policy](SECURITY.md)).
+- The app writes only into its own data folder ([portable app](docs/000-handbook/145-portable-app.md)).
+- The app and `Tf3Drpc.Core` use nothing that Native AOT cannot compile ([Native AOT](docs/000-handbook/120-csharp-json-aot-and-analysers.md#native-aot-and-trimming), [in this project](docs/000-handbook/135-native-aot.md)).
+- A change adds no warning of the build, the analysers or the publish ([validation](docs/000-handbook/055-validation.md)).
+- The mod reads each value of the game in its own `pcall` and calls only the documented functions of Transport Fever 3 ([Lua rules](docs/000-handbook/125-lua.md#reading-the-game)).
+- Work on the mod or on a new build of the game starts with the update of the skill `tf3-modding` ([the modding skill](docs/000-handbook/045-git-workflow.md#the-modding-skill)).
+- A key of the status line that changes its meaning raises `v` ([Lua rules](docs/000-handbook/125-lua.md#writing-to-the-log)).
+- A pull request says what was not checked, such as the other system ([validation](docs/000-handbook/055-validation.md)).
+- A change of scope and every merge need the owner's answer ([scope](docs/000-handbook/010-working-rules.md#scope-and-decisions), [merges](docs/000-handbook/010-working-rules.md#reviews-and-merges)).
 
-```sh
-dotnet build TF3-DRPC.slnx
-dotnet test TF3-DRPC.slnx
-dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64   # -r maccatalyst-arm64 on macOS
-```
+## Review guidelines
 
-From the repository root: `pwsh ./tools/install-mod.ps1` links the mod into the game, `pwsh ./tools/build-release.ps1` builds the release zip, and `pwsh ./tools/docs/Test-Docs.ps1` checks the documents.
-Details and traps: [build and publish](docs/20-development/build-and-publish.md), [build pitfalls](docs/20-development/build-pitfalls.md), [set up a Mac](docs/20-development/setup-macos.md).
+No check enforces these, so every reviewer reports a breach ([code review](docs/000-handbook/060-code-review.md#review-guidelines)).
 
-## Where things are
+- A file does one job ([one job per file](docs/000-handbook/070-code-layout.md#one-job-per-file)).
+- A comment says only what the code cannot ([comments](docs/000-handbook/050-writing-style.md#comments)).
+- A resource that must be released before the code after it gets a block of its own ([resources](docs/000-handbook/070-code-layout.md#resources)).
+- No code rebuilds what the framework, a package in use or this repository already offers ([framework first](docs/000-handbook/010-working-rules.md#framework-first)).
+- What the log or another mod wrote is outside input, also when it looks like our own line ([outside input](docs/000-handbook/080-security.md#outside-input)).
+- What XAML can express stands in XAML ([interface rules](docs/000-handbook/490-interface-rules.md#views-and-view-models)).
 
-- [docs/README.md](docs/README.md): every document.
-- [docs/10-overview/repository-layout.md](docs/10-overview/repository-layout.md): what each folder is for.
-- [docs/10-overview/status.md](docs/10-overview/status.md): the project's state, known limits and to-dos.
-- [docs/20-development/git-workflow.md](docs/20-development/git-workflow.md): commits, pull requests and `gh stack`.
+## Documentation map
+
+The [documentation index](docs/README.md) lists every document, and the [handbook overview](docs/000-handbook/000-overview.md) says which page to read for which task.
+The [repository map](docs/000-handbook/005-repository-map.md#what-to-read-for-the-tasks-of-this-project) says what to read before you change a certain file.
+
+Trust this guide for the conventions of the whole repository.
+Search further when a task needs a detail of the implementation, an instruction looks out of date, or an error is not described.
+
+## Agent skills
+
+The [skills index](.agents/skills/README.md) lists the skills of this repository and what each one does.
+The skill for the mod, [tf3-modding](.claude/skills/tf3-modding/SKILL.md), has its own place, because it is [a copy of a published package](docs/000-handbook/045-git-workflow.md#the-modding-skill).

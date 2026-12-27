@@ -2,12 +2,12 @@
 // CoreGraphics and the Accessibility API. common.ps1 compiles it into artifacts/bin/tf3mac.
 //   tf3mac window <pid>           the process's largest window: "<id> <x> <y> <w> <h>" in points
 //   tf3mac frontpid               pid of the owner of the frontmost normal window
-//   tf3mac activate <pid>         bring the app to the front; exit code 1 if it isn't afterwards
+//   tf3mac activate <pid>         bring the app to the front, exit code 1 if it isn't afterwards
 //   tf3mac click <x> <y> [right]  click at global coordinates in points
 //   tf3mac key <name> [count]     press a key by name (ESCAPE, RETURN, SPACE, F5, A, D1, ...)
 //   tf3mac type <text>            type text with the keys of the current layout (Unicode otherwise)
 //   tf3mac pixels <png> <out> [width]   the picture's pixels as raw 8-bit B, G, R, A bytes (sRGB, row after row,
-//                                 no padding) in <out>, scaled to [width] if given; prints "<width> <height>"
+//                                 no padding) in <out>, scaled to [width] if given, prints "<width> <height>"
 // Input needs the Accessibility permission, window pictures the Screen Recording permission,
 // both for the app that runs the script (Terminal, VS Code).
 import ApplicationServices
@@ -82,7 +82,7 @@ func layoutKeys() -> [Character: (CGKeyCode, CGEventFlags)] {
                     OptionBits(kUCKeyTranslateNoDeadKeysBit), &deadKeyState, characters.count, &length, &characters)
                 guard status == noErr, length > 0 else { continue }
                 let text = String(utf16CodeUnits: characters, count: length)
-                // The first, simplest way wins; control characters aren't typed this way.
+                // The first, simplest way wins. Control characters aren't typed this way.
                 if text.count == 1, let character = text.first, keys[character] == nil, !(character.asciiValue.map { $0 < 32 } ?? false) {
                     keys[character] = (CGKeyCode(code), flags)
                 }
@@ -149,7 +149,7 @@ case "type":
         let units = Array(String(character).utf16)
         // A character on the layout is typed with its own key, as a person types it: in one run a
         // Mac Catalyst text field took real keys but not events with only a Unicode string (the
-        // cause wasn't found; later runs took both). The string is kept for SDL and for
+        // cause wasn't found, and later runs took both). The string is kept for SDL and for
         // characters off the layout.
         let (code, flags) = layout[character] ?? (0, [])
         let modifiers = modifierKeys.filter { flags.contains($0.flag) }
@@ -172,7 +172,7 @@ case "pixels":
     guard width > 0 else { fail("bad width \(args.last!)") }
     let height = max(1, Int((Double(image.height) * Double(width) / Double(image.width)).rounded()))
     var buffer = [UInt8](repeating: 0, count: width * height * 4)
-    // premultipliedFirst with 32-bit little-endian order is B, G, R, A in memory; the first row is the top row.
+    // premultipliedFirst with 32-bit little-endian order is B, G, R, A in memory. The first row is the top row.
     let bitmapInfo = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
     let drawn = buffer.withUnsafeMutableBytes { (raw: UnsafeMutableRawBufferPointer) -> Bool in
         guard

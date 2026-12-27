@@ -33,9 +33,11 @@ jobs:
     # A stable image: CodeQL's Swift extractor supports released Xcode versions, not previews.
     runs-on: macos-15
     timeout-minutes: 60
+    # A pull request from a fork can start this job, so it only reads the cache
+    cache-mode: read
     permissions:
       contents: read
-      security-events: write
+      security-events: write # uploads the results of the analysis
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,12 +55,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/swift-build"
-          mkdir -p "$out"
+          out="${RUNNER_TEMP}/swift-build"
+          mkdir -p "${out}"
           git ls-files -z -- '*.swift' ':!:reviews/**' | while IFS= read -r -d '' file; do
-            echo "::group::$file"
-            swiftc -o "$out/$(echo "${file%.swift}" | tr '/' '_')" "$file"
-            echo "::endgroup::"
+            printf '::group::%s\n' "${file}"
+            name="${file%.swift}"
+            swiftc -o "${out}/${name//\//_}" "${file}"
+            printf '::endgroup::\n'
           done
 
       - name: Perform CodeQL Analysis

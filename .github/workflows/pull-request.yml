@@ -1,0 +1,35 @@
+# Runs the parts of the local check that a pull request needs, also for one from a fork (docs/500-operations/005-ci.md#workflows).
+# It runs the code of the pull request, so it never gets a secret or a write permission and never starts on pull_request_target.
+# The companion app does not build on Linux, so ci.yml builds and tests it, and scripts/LocalCheckProject.psm1 has no part for it here.
+name: Pull request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Pull request check
+    runs-on: ubuntu-latest
+    # A change of many scripts runs the tests of all of them
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The checks compare the change with its base
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run the local check
+        shell: pwsh
+        env:
+          # gh asks about each changed pin of an action (docs/500-operations/120-pins-of-the-actions.md). This token only reads
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/Invoke-LocalCheck.ps1 -Base $env:GITHUB_BASE_REF -Part auto -Strict

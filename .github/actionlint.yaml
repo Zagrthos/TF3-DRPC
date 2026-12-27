@@ -1,0 +1,5 @@
+# The settings of actionlint for the step actionlint of the local check, and for a run by hand.
+self-hosted-runner:
+  # Labels of runners of GitHub that actionlint does not know yet
+  labels:
+    - xcode-27

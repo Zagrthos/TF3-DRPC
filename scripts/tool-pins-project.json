@@ -1,0 +1,3 @@
+{
+  "$comment": "The pinned tools of this project, in the form of tool-pins.json beside this file. It pins none, because the local check has no CodeQL step here and the workflows codeql-*.yml analyse each change."
+}

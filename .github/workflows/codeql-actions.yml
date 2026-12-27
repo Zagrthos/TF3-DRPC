@@ -11,8 +11,9 @@ on:
     branches: [main]
     paths: *paths
   schedule:
-    # Every Saturday at 04:00 UTC, so new queries also cover code that has not changed.
-    - cron: '0 4 * * 6'
+    # Every Saturday at 04:23 UTC, so new queries also cover code that has not changed, and away from the start of the hour,
+    # when GitHub delays or drops scheduled runs
+    - cron: '23 4 * * 6'
   workflow_dispatch:
 
 permissions:
@@ -27,9 +28,11 @@ jobs:
     name: Analyze (actions)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # A pull request from a fork can start this job, so it only reads the cache
+    cache-mode: read
     permissions:
       contents: read
-      security-events: write
+      security-events: write # uploads the results of the analysis
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

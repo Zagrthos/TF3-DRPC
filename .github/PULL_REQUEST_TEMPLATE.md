@@ -1,31 +1,27 @@
-<!--
-Thanks for contributing.
-Please read CONTRIBUTING.md first.
-Everything here is public: keep personal details out of descriptions, logs and screenshots. -->
+<!-- docs/000-handbook/040-commits-and-prs.md owns the rules of these sections.
+The title is a short imperative subject in British English, such as "Add the export of a playlist". -->
 
-## What changes
+## What and why
 
-<!-- The change in behaviour, and why. Link the issue it fixes, for example "Fixes #12". -->
+<!-- What changes for a user or a contributor, and why, in a few sentences.
+Write "Part of #<number>" instead of "Closes #<number>" when the issue stays open. -->
+
+Closes #
 
 ## Validation
 
-<!-- Tick what you did and add details where useful. -->
+<!-- The commands that ran with their results, such as "pwsh scripts/Invoke-LocalCheck.ps1 - Local check OK.", and what was not verified.
+For a change of code, add one line in one of these forms:
+Framework first: checked <what, this repository included> - <why none fits or what is used>
+Framework first: none needed - <reason> -->
 
-- [ ] `dotnet build` in Debug and Release without new warnings
-- [ ] `dotnet test`
-- [ ] `dotnet publish` (Native AOT) without new warnings
-- [ ] Tested with the game and Discord ([docs/50-testing/manual-test.md](https://github.com/Zagrthos/TF3-DRPC/blob/main/docs/50-testing/manual-test.md)): which steps
-- [ ] Windows
-- [ ] macOS
+## Documentation
 
-## Not verified
+<!-- The documents added, updated or removed, or one of these lines:
+Documentation: none needed - <reason>
+Documentation: not reviewed - <reason> -->
 
-<!-- What you couldn't check, for example the other platform or a game mode. Write "Nothing" if you checked everything. -->
+## Call-outs
 
-## Checklist
-
-- [ ] The [docs gate](https://github.com/Zagrthos/TF3-DRPC/blob/main/docs/00-meta/documentation-guide.md#docs-gate) is done: every document it lists is updated (added, changed or removed content) and has a new `last-reviewed` date, and `pwsh ./tools/docs/Test-Docs.ps1 -Base origin/main` reports no errors.
-- [ ] `docs/10-overview/status.md` is up to date, and a new or reversed decision has its record in `docs/70-decisions/`.
-- [ ] A change players notice has a line in `CHANGELOG.md`, and `README.md` follows what players see or do.
-- [ ] Logs, screenshots and evidence contain no personal or machine details.
-- [ ] Documentation and commit messages are in British English.
+<!-- What a reviewer must not miss: a change of a public API, a contract or a database, a new dependency or setting, generated files, a security effect, a limit of a platform.
+Delete this section when nothing applies. -->

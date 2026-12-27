@@ -1,33 +1,53 @@
-# Security
+# Security policy
+
+This policy tells you how to report a vulnerability in TF3-DRPC privately, and what happens after you do.
+Thank you for helping to keep the project and its users safe.
+
+## What this policy covers
+
+- The companion app in [companion/](companion/) and the zips that are released from it.
+- The game mod in [mod/](mod/) and its version in the Mod Hub.
+- The tools, scripts and workflows of this repository.
+
+A weakness in the game, in Discord or in .NET belongs to its maker, not here.
+
+## Supported versions
+
+Only the newest version receives fixes.
 
 ## Reporting a vulnerability
 
-Report a vulnerability privately through the repository's [Security tab](https://github.com/Zagrthos/TF3-DRPC/security/advisories/new) ("Report a vulnerability"), not in a public issue.
-Describe what you found, how to reproduce it, and which app version or commit it affects.
+Do not open a public issue, discussion or pull request about a vulnerability, and never post a password, a key or a personal detail anywhere.
 
-## How the project handles input
+1. Open a [private report](https://github.com/Zagrthos/TF3-DRPC/security/advisories/new), which is also behind **Report a vulnerability** in the **Security** tab.
+   The report stays private to you and the maintainer until a fix is published.
+2. Name the affected version or commit, the steps that reproduce the problem and what an attacker gains.
+   Replace your own names and paths with placeholders such as `<userdata>`.
 
-- The app treats paths, log content and file input as untrusted: it reads the game log, the game's language setting and its own `settings.json`, and talks only to the Discord app on the same computer.
-- Any mod in the game can write lines into the game log, including the mod's [status line](docs/40-reference/mod/status-line.md), so the app treats its free text as untrusted and reduces the save name to one plain line before Discord sees it.
-- The app talks only to a Discord pipe or socket that belongs to the current user ([Discord connection](docs/40-reference/companion/discord-connection.md#transport)).
-- The app's log shortens the paths it writes: the user's home folder becomes `~` and the Steam account folder under `userdata` becomes `<steam-account>`, so a log pasted into an issue carries neither; check it before you share it all the same.
-- The app accepts the game's process only when it belongs to the current user, and takes the game's folder from Steam's library list, not from the process.
-- The repository holds no tokens or credentials; the Discord application ID is public and not a secret.
-- Build output, `DATA/` folders, logs and machine-specific settings stay out of commits.
+## What happens next
 
-## Security reviews
+The maintainer confirms the report, works on a fix with you, and agrees with you on a date to publish it.
+The fix is published with a GitHub security advisory, which can credit you if you wish.
+It says what changes and not how the old behaviour could be attacked.
 
-Security reviews and their evidence (findings, reproductions, attack scenarios) are not committed and not quoted in commit messages or pull requests, because the repository is public.
-They stay private with the maintainer; a fix says what it changes, not how the old behaviour could be attacked.
+## How the app treats what it reads
 
-## Keeping personal data out
+- The app reads the game log, the language setting of the game and its own `settings.json`, and treats all of it as outside input.
+- Any mod can write a line into the game log, also one that looks like our [status line](docs/400-reference/mod/015-status-line.md), so the app shortens the name of a savegame to one plain line before Discord sees it.
+- The app talks only to a Discord on the same computer whose pipe or socket belongs to the same user ([the connection to Discord](docs/400-reference/companion/095-discord-connection.md#transport)).
+- The app accepts the process of the game only when it belongs to the same user, and takes the folder of the game from the library list of Steam and not from the process ([platform](docs/400-reference/companion/025-platform.md)).
+- The log of the app shows your home folder as `~` and your Steam account folder as `<steam-account>`.
+  Look through it all the same before you share it.
+- The repository holds no token and no key.
+  The ID of the Discord application is public and no secret.
 
-Everything in this repository is public.
-Before you commit logs, screenshots or other evidence:
+## Reviews of the security
 
-- Replace local paths with placeholders such as `<repo>`, `<Steam>`, `<userdata>` and `<steam-account>`.
-- Leave out user and computer names, account IDs, e-mail addresses, hardware, display size and scaling, time zones and installed software.
-- Record UI coordinates in device-independent pixels, and strip the metadata from images.
-- Check the presence text in the app's settings window; screenshots of the Discord window stay out, because it shows content unrelated to the test.
+A review of the security, with its findings and the steps that reproduce them, is never committed and never quoted in a commit or a pull request, because the repository is public.
+It stays with the maintainer, so ask before you publish anything of the kind.
 
-`tools/docs/Test-Docs.ps1` checks Markdown for user folders, e-mail addresses and Steam account IDs.
+## Related
+
+- The rules that the code follows for secrets, logs and outside input are in the [security rules](docs/000-handbook/080-security.md).
+- What has to be removed from a log or a picture is in [personal data](docs/000-handbook/035-documentation.md#personal-data).
+- The [code of conduct](CODE_OF_CONDUCT.md) covers how people treat each other in this project.

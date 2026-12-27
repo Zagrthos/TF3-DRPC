@@ -1,0 +1,122 @@
+name: Bug report
+description: Something doesn't work as described in the readme.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report a bug in TF3-DRPC.
+        Please check the [troubleshooting table](https://github.com/Zagrthos/TF3-DRPC#troubleshooting) first, because it solves most problems with an empty status.
+        For anything other than a bug, pick another form in the [chooser](https://github.com/Zagrthos/TF3-DRPC/issues/new/choose).
+
+        **An issue is public.** Remove your user name in paths, account IDs and other personal details from everything that you paste.
+        Report a vulnerability privately, as the [security policy](https://github.com/Zagrthos/TF3-DRPC/blob/main/SECURITY.md) describes.
+
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown in the title of the settings window.
+      placeholder: 0.1.1
+    validations:
+      required: true
+
+  - type: input
+    id: game-version
+    attributes:
+      label: Game version
+      description: The build number shown in the app's settings window while the game runs, and at the bottom right of the game's main menu.
+      placeholder: Build 40464
+    validations:
+      required: true
+
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where does the problem appear?
+      options:
+        - Discord shows the wrong status or none
+        - The settings window or the tray / menu bar icon
+        - The mod in the game
+        - Installation or starting the app
+        - Something else
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: basics
+    attributes:
+      label: Basics
+      description: Tick what applies.
+      options:
+        - label: The Discord desktop app was running and logged in.
+        - label: The mod was turned on in the savegame, and the savegame was saved once after that.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What you should have seen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps that show it
+      description: What you did, step by step. Include the status appearance (preset) and the language that you chose.
+      placeholder: |
+        1. Start the app, then the game.
+        2. Load a savegame with the mod.
+        3. [...]
+    validations:
+      required: true
+
+  - type: textarea
+    id: app-log
+    attributes:
+      label: App log
+      description: The lines around the problem from today's file in the `DATA/logs/` folder next to the app.
+      render: text
+
+  - type: textarea
+    id: game-log
+    attributes:
+      label: Game log
+      description: Lines from the game's `stdout.txt` that start with `[drpc` or mention the problem. The page about [the game log](https://github.com/Zagrthos/TF3-DRPC/blob/main/docs/400-reference/025-game-log.md) says where to find it.
+      render: text
+
+  - type: textarea
+    id: more-info
+    attributes:
+      label: Anything else
+      description: A workaround that you found, whether it worked in an earlier version, or a link to a related issue.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the [open and closed issues](https://github.com/Zagrthos/TF3-DRPC/issues?q=is%3Aissue) and found none for this bug.
+          required: false
+        - label: I removed personal details from everything I pasted above.
+          required: true

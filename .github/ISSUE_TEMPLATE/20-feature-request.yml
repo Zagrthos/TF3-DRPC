@@ -1,0 +1,55 @@
+name: Feature request
+description: An idea for what TF3-DRPC could show or do.
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting a feature for TF3-DRPC.
+        Keep in mind that the mod can only report what the game offers to mods, and that Discord shows two lines of text, one image tooltip and up to two buttons.
+        For something that does not work, use the [bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml), and for anything else the [chooser](https://github.com/Zagrthos/TF3-DRPC/issues/new/choose).
+
+        **An issue is public.** Remove your user name in paths, account IDs and other personal details from everything that you paste.
+        Report a vulnerability privately, as the [security policy](https://github.com/Zagrthos/TF3-DRPC/blob/main/SECURITY.md) describes.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you want to do and what stops you today. If a custom status can do it already, say why that isn't enough.
+      placeholder: I want to [...], but [...].
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: What you'd like to see in your status or in the app, for example the two lines of the status.
+      placeholder: |
+        Mechanic · 12 trains
+        September 1905
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives that you considered
+      description: Other ways to reach the same goal, and why they fall short.
+
+  - type: textarea
+    id: more-info
+    attributes:
+      label: Anything else
+      description: Whether you would like to work on it yourself, or anything else that helps.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the [open and closed issues](https://github.com/Zagrthos/TF3-DRPC/issues?q=is%3Aissue) and found none for this feature.
+          required: false
+        - label: I removed personal details from everything I pasted above.
+          required: true

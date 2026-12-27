@@ -2,11 +2,14 @@
 
 The scripts that drive Transport Fever 3 and the TF3-DRPC companion app in scripted test runs.
 They are tools for a developer's machine, not part of the app.
-How to run them, the order of a run, their limits and the values to replace are in [scripted test runs](../../docs/50-testing/scripted-runs.md); how to measure the click points and screen check boxes is in [calibrate the test-run scripts](../../docs/50-testing/calibration.md).
+How to run them, the order of a run and its limits are in [scripted test runs](../../docs/500-operations/065-scripted-runs.md).
+How they work, the screen checks and their limits, the click points and the values to replace are in [the test-run scripts](../../docs/500-operations/075-test-run-scripts.md).
+How to measure the click points and screen check boxes is in [calibrate the test-run scripts](../../docs/500-operations/055-calibration.md).
 
 ## Scripts
 
 - `common.ps1`: shared helpers (user data lookup, game log, calibration set, language helpers); dot-sourced by the others.
+- `appwindow.ps1`: helpers that read the settings window through the WinApp CLI (Windows only), dot-sourced by the scripts that need it.
 - `calibration.psd1`: every click point and screen check box, one set per platform and screenshot height.
 - `screen.ps1`: pixel checks on a screenshot (download bar, main menu, game menu, Quit flyout, photo mode).
 - `tf3mac.swift`: the macOS helper for clicks, keys, text and screenshot pixels.

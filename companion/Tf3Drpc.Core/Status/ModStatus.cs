@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Tf3Drpc.Core.Status;
 
 /// <summary>
-/// The mod's status line (docs/40-reference/mod/status-line.md); every key is optional.
+/// The mod's status line (docs/400-reference/mod/015-status-line.md), in which every key is optional.
 /// </summary>
 internal sealed record ModStatus
 {

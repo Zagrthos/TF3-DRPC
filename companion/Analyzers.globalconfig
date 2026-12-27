@@ -1,13 +1,13 @@
 is_global = true
 
 # Every analyser rule that is on by default but reports below a warning (info or hidden) reports a warning.
-# A rule the shared .editorconfig configures keeps that setting, because .editorconfig takes precedence.
+# A rule that the .editorconfig at the root of the repository configures keeps that setting, because .editorconfig takes precedence.
 # Bulk entries (dotnet_analyzer_diagnostic.severity) do nothing here: AnalysisLevel latest-all ignores them, so each rule is listed.
 
 # MA0127 wants string.Equals in place of an is pattern, against the C# style rule "patterns for every comparison with a constant".
 dotnet_diagnostic.MA0127.severity = silent
 
-# IDE0010 is a .NET rule and wins over Roslynator RCS1069, RCS1070 and RCS1136: a switch statement ends in a default section that throws.
+# IDE0010 is a .NET rule and wins over Roslynator RCS1069, RCS1070 and RCS1136: a switch statement has a default section.
 dotnet_diagnostic.IDE0010.severity = warning
 
 dotnet_diagnostic.CA1000.severity = warning
