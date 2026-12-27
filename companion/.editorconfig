@@ -1,19 +1,19 @@
-# Local settings on top of the shared .editorconfig at the repository root, which changes only upstream.
-# No "root = true": everything else comes from the shared file. An entry here wins over the shared one for the files below companion/,
+# Settings of the app on top of the .editorconfig at the root of the repository.
+# No "root = true", because everything else comes from that file. An entry here wins over it for the files below companion/,
 # and over Analyzers.globalconfig, because .editorconfig entries take precedence over a global analyser configuration.
-# The .NET analysers are the baseline: a .NET rule the shared file turns off is turned on again here.
+# The first four rules are rules of .NET that the root file turns off and that the app follows.
 
 [*.cs]
 
 ## CA1515: Consider making public types internal
 dotnet_diagnostic.CA1515.severity = warning
-# By default CA1515 checks executables only; Tf3Drpc.Core is a library that only the app and the tests use.
+# By default CA1515 checks executables only, but Tf3Drpc.Core is a library that only the app and the tests use.
 dotnet_code_quality.CA1515.output_kind = ConsoleApplication, WindowsApplication, DynamicallyLinkedLibrary
 
 ## CA1707: Identifiers should not contain underscores
 dotnet_diagnostic.CA1707.severity = warning
 
-## CA2025: Do not pass IDisposable instances into unawaited tasks (the shared file waited for .NET 11)
+## CA2025: Do not pass IDisposable instances into unawaited tasks
 dotnet_diagnostic.CA2025.severity = warning
 
 ## CS1591: Missing XML comment for publicly visible type or member

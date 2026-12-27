@@ -1,6 +1,6 @@
 <Project>
 
-  <!-- Runtime async (decision 0026), still a preview in .NET 11: here and not in Directory.Build.props, so a project file can opt out with <UseRuntimeAsync>false</UseRuntimeAsync> -->
+  <!-- Runtime async (docs/400-reference/companion/035-projects-and-build.md#runtime-async), still a preview in .NET 11: here and not in Directory.Build.props, so a project file can opt out with <UseRuntimeAsync>false</UseRuntimeAsync> -->
   <PropertyGroup Condition="'$(UseRuntimeAsync)' != 'false'">
     <Features>$(Features);runtime-async=on</Features> <!-- https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/runtime#runtime-async -->
   </PropertyGroup>

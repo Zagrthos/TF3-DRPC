@@ -21,10 +21,10 @@ internal static class LogFileUtils
             if (!Directory.Exists(logDirectory))
                 return;
 
-            const string pattern = AppConstants.LogFilePrefix + "*" + AppConstants.LogFileExtension;
+            const string Pattern = AppConstants.LogFilePrefix + "*" + AppConstants.LogFileExtension;
             DateTime limit = nowUtc.AddDays(-AppConstants.LogRetentionDays);
 
-            string[] files = Directory.GetFiles(logDirectory, pattern);
+            string[] files = Directory.GetFiles(logDirectory, Pattern);
 
             for (int i = 0; i < files.Length; i++)
             {

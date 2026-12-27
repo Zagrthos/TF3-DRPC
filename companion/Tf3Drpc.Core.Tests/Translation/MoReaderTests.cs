@@ -38,8 +38,8 @@ public sealed class MoReaderTests
     {
         int count = entries.Count;
         int tableBytes = count * 8;
-        const int originalTable = 28;
-        int translationTable = originalTable + tableBytes;
+        const int OriginalTable = 28;
+        int translationTable = OriginalTable + tableBytes;
         int position = translationTable + tableBytes;
         using MemoryStream strings = new();
         byte[] table = new byte[tableBytes * 2];
@@ -64,9 +64,9 @@ public sealed class MoReaderTests
         WriteUInt32(file.AsSpan(0), 0x950412de, bigEndian);
         WriteUInt32(file.AsSpan(4), 0, bigEndian);
         WriteUInt32(file.AsSpan(8), (uint)count, bigEndian);
-        WriteUInt32(file.AsSpan(12), originalTable, bigEndian);
+        WriteUInt32(file.AsSpan(12), OriginalTable, bigEndian);
         WriteUInt32(file.AsSpan(16), (uint)translationTable, bigEndian);
-        table.CopyTo(file, originalTable);
+        table.CopyTo(file, OriginalTable);
         strings.ToArray().CopyTo(file, position);
 
         return file;

@@ -62,18 +62,18 @@ internal static class PathUtils
 
     private static string HideSteamAccount(string path)
     {
-        const string folder = PathConstants.SteamUserDataFolderName;
+        const string Folder = PathConstants.SteamUserDataFolderName;
         int from = 0;
 
         while (from < path.Length)
         {
-            int index = path.IndexOf(folder, from, StringComparison.OrdinalIgnoreCase);
+            int index = path.IndexOf(Folder, from, StringComparison.OrdinalIgnoreCase);
 
             if (index < 0)
                 return path;
 
-            int accountStart = index + folder.Length + 1;
-            from = index + folder.Length;
+            int accountStart = index + Folder.Length + 1;
+            from = index + Folder.Length;
 
             if (((index > 0) && !IsSeparator(path[index - 1])) || (accountStart > path.Length) || !IsSeparator(path[from]))
                 continue;

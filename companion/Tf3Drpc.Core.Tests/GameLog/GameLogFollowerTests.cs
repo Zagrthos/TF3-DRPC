@@ -264,8 +264,8 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task ManyShortLinesAreReadInBatchesOfAtMostTheCapAsync()
     {
         string path = PathOf("log.txt");
-        const int lineCount = ((2 * GameLogConstants.MaxReadBytesPerPoll) + 1000) / 2;
-        Append(path, string.Concat(Enumerable.Repeat("x\n", lineCount)));
+        const int LineCount = ((2 * GameLogConstants.MaxReadBytesPerPoll) + 1000) / 2;
+        Append(path, string.Concat(Enumerable.Repeat("x\n", LineCount)));
         int total = 0;
 
         for (int i = 0; i < 3; i++)
@@ -277,7 +277,7 @@ public sealed class GameLogFollowerTests : IDisposable
             total += result.Lines.Count;
         }
 
-        Assert.Equal(lineCount, total);
+        Assert.Equal(LineCount, total);
         Assert.Empty((await PollAsync(path)).Lines);
     }
 
