@@ -2,7 +2,7 @@
 
 The scripts that drive Transport Fever 3 and the TF3-DRPC companion app in scripted test runs.
 They are tools for a developer's machine, not part of the app.
-How to run them, the order of a run, their limits and the values to replace are in [scripted test runs](../../docs/50-testing/scripted-runs.md); how to measure the click points and screen check boxes is in [calibrate the test-run scripts](../../docs/50-testing/calibration.md).
+How to run them, the order of a run, their limits and the values to replace are in [scripted test runs](../../docs/500-operations/065-scripted-runs.md); how to measure the click points and screen check boxes is in [calibrate the test-run scripts](../../docs/500-operations/055-calibration.md).
 
 ## Scripts
 

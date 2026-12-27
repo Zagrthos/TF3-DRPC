@@ -1,9 +1,10 @@
 ---
 title: How TF3-DRPC works
-type: explanation
-audience: [player, contributor, maintainer, agent]
-area: [mod, app, discord]
-last-reviewed: 2026-12-23
+type: architecture
+summary: How the mod and the companion app work together, why there are two parts, and the sources.
+audience: [agent, human]
+last_reviewed: 2026-12-23
+status: current
 ---
 
 # How TF3-DRPC works

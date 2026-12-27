@@ -1,17 +1,16 @@
 ---
 title: Game states
 type: reference
-audience: [contributor, agent]
-area: [app]
-covers:
-  - companion/Tf3Drpc.Core/State/**
-  - companion/Tf3Drpc.Core/Constants/GameStateConstants.cs
-last-reviewed: 2026-11-13
+summary: The states of the game that the app knows, and what Discord shows in each.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.Core/State/**, companion/Tf3Drpc.Core/Constants/GameStateConstants.cs]
+last_reviewed: 2026-11-13
+status: current
 ---
 
 # Game states
 
-The states of the [companion app](README.md) are built from the process check and the [log lines](../game-log.md#lines-that-matter):
+The states of the [companion app](005-overview.md) are built from the process check and the [log lines](../025-game-log.md#lines-that-matter):
 
 | State | Entered on | Discord |
 |---|---|---|
@@ -30,7 +29,7 @@ The states of the [companion app](README.md) are built from the process check an
   The next line with a speed ends the pause.
 - Without the game process the state is "Not running", whatever the log says.
 - A game process that replaces the old one between two checks (a different start time) counts as a new start: the state resets and the app finds the paths and reads the log from the start again.
-- Lines from before the game process started (more than 2 s) belong to the previous session and are ignored; see [reading the game log](../game-log.md#reading-it).
+- Lines from before the game process started (more than 2 s) belong to the previous session and are ignored; see [reading the game log](../025-game-log.md#reading-it).
   Once a line of the current session was accepted, the check ends for that process, so a clock set back later doesn't make the running session look old.
   A log dated more than a minute in the future isn't accepted as the running session's (and loses the account choice to a current log), so the monitor keeps resolving the paths until the right one turns up.
 - **Timer:** since `Game is ready` of the current game; in the main menu since the game start.

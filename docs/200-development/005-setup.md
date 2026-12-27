@@ -1,18 +1,17 @@
 ---
 title: Set up a development machine
 type: guide
-audience: [contributor, agent]
-area: [app, mod, tools]
-covers:
-  - companion/global.json
-  - companion/nuget.config
-last-reviewed: 2026-11-13
+summary: Set up a machine for work on the companion app and the mod.
+audience: [agent, human]
+covers: [companion/global.json, companion/nuget.config]
+last_reviewed: 2026-11-13
+status: current
 ---
 
 # Set up a development machine
 
 What to install before you build the app, work on the mod or run the scripts.
-A Mac needs the extra steps in [set up a Mac](setup-macos.md).
+A Mac needs the extra steps in [set up a Mac](015-setup-macos.md).
 
 ## Before you start
 
@@ -43,7 +42,7 @@ A Windows machine builds only the Windows app and a Mac only the macOS app, so a
 
    Visual Studio keeps its own older manifests, so its updates don't do this.
    `dotnet workload list` then shows the `maui` workloads.
-3. Build once to check the setup ([build and publish](build-and-publish.md)).
+3. Build once to check the setup ([build and publish](025-build-and-publish.md)).
 
 ## If it fails
 

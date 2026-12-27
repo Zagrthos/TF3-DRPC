@@ -1,18 +1,17 @@
 ---
 title: Portable app
 type: rules
-audience: [contributor, agent]
-area: [app, windows, macos]
-covers:
-  - companion/Tf3Drpc.App/Services/PathServiceBase.cs
-  - companion/Tf3Drpc.App/Platforms/*/*PathService.cs
-last-reviewed: 2026-11-30
+summary: Where the companion app may write, on Windows and on the Mac, and what it never touches.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.App/Services/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Portable app
 
 The companion app writes only into `DATA/` next to its own files.
-How that works, and what the operating system writes by itself, is in [portable operation](../40-reference/companion/portable.md).
+How that works, and what the operating system writes by itself, is in [portable operation](../400-reference/companion/045-portable-operation.md).
 
 - Settings and logs go to `DATA/` through `IPathService`.
 - The app keeps out of the registry and the user profile folders, and uses no MAUI `Preferences`, `SecureStorage` or `FileSystem.AppDataDirectory`.

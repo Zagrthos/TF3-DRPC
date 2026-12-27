@@ -1,14 +1,11 @@
 ---
 title: Documentation guide
 type: rules
-audience: [contributor, maintainer, agent]
-area: [docs]
-covers:
-  - tools/docs/**
-  - docs/00-meta/templates/**
-  - .github/workflows/docs.yml
-  - .github/PULL_REQUEST_TEMPLATE.md
-last-reviewed: 2026-11-30
+summary: What this project adds to the documentation standard, namely the placeholders for local paths, what a screenshot may show, the images, and the check of the project.
+audience: [agent, human]
+covers: [tools/docs/**, docs/00-meta/templates/**, .github/workflows/docs.yml, .github/PULL_REQUEST_TEMPLATE.md]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Documentation guide
@@ -29,7 +26,7 @@ The gate is done when the last step reports no errors.
    - **update** every statement the change makes wrong;
    - **delete** what can never apply again (a removed feature, a finished to-do, a workaround that is gone).
 3. Search all Markdown for every name the change adds, renames or removes (types, settings keys, commands, file paths, labels, log lines) with `git grep -n '<name>' -- '*.md'`, and fix each hit.
-4. Update [status.md](../10-overview/status.md): delete finished items, add new limits and to-dos.
+4. Update [status.md](../400-reference/015-status.md): delete finished items, add new limits and to-dos.
    A new decision gets a new [decision record](#decisions); a reversed one gets a new record that supersedes the old one.
 5. A change players notice gets a line in [CHANGELOG.md](../../CHANGELOG.md), and [README.md](../../README.md) follows when what players see or do changes.
 6. Set `last-reviewed` to today in every document you checked, also in those that needed no change: the date is the record that it was checked against this change _(checked; a date not older than the change counts: today while there are uncommitted edits, otherwise the date of its newest commit)_.
@@ -46,9 +43,9 @@ The gate is done when the last step reports no errors.
 | Why the project is shaped as it is, the big picture | `explanation` | `docs/10-overview/` |
 | What was decided and why | `decision` | `docs/70-decisions/` |
 | A maintainer procedure (release, dependency update) | `runbook` | `docs/60-runbooks/` |
-| What happened or was found on a date (a test run, a release, a review) | `record` | `docs/90-records/`, `reviews/` |
-| The project's state, limits, to-dos and plans | `explanation` | [status.md](../10-overview/status.md) |
-| A term used across documents | glossary entry | [glossary.md](glossary.md) |
+| What happened or was found on a date (a test run, a release, a review) | `record` | `docs/700-records/`, `reviews/` |
+| The project's state, limits, to-dos and plans | `explanation` | [status.md](../400-reference/015-status.md) |
+| A term used across documents | glossary entry | [glossary.md](../400-reference/005-glossary.md) |
 | What players need | — | [README.md](../../README.md) |
 | What a release brings | — | [CHANGELOG.md](../../CHANGELOG.md) |
 
@@ -68,7 +65,7 @@ Each document has exactly one type, and its folder accepts only the types in the
 | `record` | evidence and results from one date | — |
 | `index` | links with one line each | content |
 
-Plans, open work and the words that announce them (`planned`, `not yet`, `TODO`, `will be`, `for now`) belong in [status.md](../10-overview/status.md); `reference`, `rules`, `guide` and `explanation` documents other than `status.md` state what is true today _(checked)_.
+Plans, open work and the words that announce them (`planned`, `not yet`, `TODO`, `will be`, `for now`) belong in [status.md](../400-reference/015-status.md); `reference`, `rules`, `guide` and `explanation` documents other than `status.md` state what is true today _(checked)_.
 
 The date a behaviour was last confirmed in the game goes into the `verified` field, not into the text.
 
@@ -159,7 +156,7 @@ Everything in the repository is public.
 
 ## Decisions
 
-A decision record is one file per decision in `docs/70-decisions/`, from the [template](templates/decision.md), listed in [its index](../70-decisions/README.md) _(checked)_.
+A decision record is one file per decision in `docs/70-decisions/`, from the [template](../00-meta/templates/decision.md), listed in [its index](../70-decisions/README.md) _(checked)_.
 
 - Number it with the next free number.
 - After it is merged, only `status`, `superseded-by` and link targets change.
@@ -169,15 +166,15 @@ A decision record is one file per decision in `docs/70-decisions/`, from the [te
 
 Records are history: test runs, releases and reviews.
 
-- New records go into `docs/90-records/` from the [template](templates/record.md); reviews go into `reviews/<area>/<YYYY-MM-DD>/` from the [review template](templates/review/README.md).
+- New records go into `docs/700-records/` from the [template](../900-templates/record.md); reviews go into `reviews/<area>/<YYYY-MM-DD>/` from the [review template](../900-templates/review.md).
 - A record describes what happened on its date; a later change of the project goes into the current documents, not into the record.
 - A review whose fixes are merged can be removed together with its row in the index; git history keeps it.
-- A record is listed in its index: [docs/90-records/README.md](../90-records/README.md), or [reviews/README.md](../../reviews/README.md) for reviews _(checked)_.
+- A record is listed in its index: [docs/700-records/README.md](../700-records/README.md), or [reviews/README.md](../../reviews/README.md) for reviews _(checked)_.
 
 ## The validator
 
 `pwsh ./tools/docs/Test-Docs.ps1` checks the rules marked _(checked)_ for the whole repository; `-Base <ref>` adds the [docs gate](#docs-gate) checks against that commit; `-Json` prints the findings as JSON for tools and agents.
 Its settings (the allowed values, the folder rules, the exemptions) are in `tools/docs/docs-config.psd1`.
 The `Docs` workflow runs it on every pull request and push to `main`, and the `CI on main` ruleset requires it to pass.
-On a pull request it adds `-Base`, except on Dependabot's, whose version bumps change covered files without changing what the documents describe ([CI and releases](../40-reference/ci-and-release.md#workflows)).
+On a pull request it adds `-Base`, except on Dependabot's, whose version bumps change covered files without changing what the documents describe ([CI and releases](../500-operations/005-ci.md#workflows)).
 External links are checked once a week by the `Links` workflow, because a site that is down for a while must not fail a pull request.

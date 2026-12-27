@@ -81,7 +81,7 @@ Commands:
 Options: -OutFolder, -UserDataFolder, -Language, -SaveName, -StartTimeoutSeconds, -LoadTimeoutSeconds,
          -DownloadTimeoutSeconds, -NoMenuCheck, -Editor, -LoadGameTilePoint, -FilterPoint, -SaveCardPoint, -StartGamePoint,
          -MenuButtonPoint, -QuitPoint, -ToDesktopPoint, -ExitPoint
-See the header of this script and docs/50-testing/scripted-runs.md.
+See the header of this script and docs/500-operations/065-scripted-runs.md.
 "@
 
 if (-not $Command) { $usage; return }

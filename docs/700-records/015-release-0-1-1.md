@@ -1,9 +1,10 @@
 ---
 title: 2026-12-24 Release 0.1.1
-type: record
-audience: [contributor, maintainer, agent]
-area: [app, tools, docs]
-last-reviewed: 2026-12-24
+type: history
+summary: What was checked for release 0.1.1 of 2026-12-24 on Windows and the Mac, and the published files.
+audience: [agent, human]
+last_reviewed: 2026-12-24
+status: current
 ---
 
 # 2026-12-24 Release 0.1.1
@@ -18,7 +19,7 @@ last-reviewed: 2026-12-24
 ## What was done
 
 - **2026-12-23, Windows, a local publish:** the app found the game, connected to Discord, and showed the main menu, the loading, the rank and date of a savegame, both kinds of pause and the build label.
-- **Windows, the zip from CI:** the whole table of the [manual test](../50-testing/manual-test.md), by script and through UI Automation, and the start as administrator.
+- **Windows, the zip from CI:** the whole table of the [manual test](../500-operations/015-manual-test.md), by script and through UI Automation, and the start as administrator.
 - **macOS:** the unit tests, the live Discord test, and the app's window and menu bar menu by hand.
 - **Licence notices:** a check before the tag found packages without their own licence in `THIRD-PARTY-NOTICES.txt`; pull request #28 corrected it, and the notices in both zips from CI were read before the tag.
 - **Release:** the tag `v0.1.1` was pushed and the Release workflow published the app at 17:25 UTC, on its third attempt, because GitHub had no macOS runner for the first two.
@@ -40,4 +41,4 @@ last-reviewed: 2026-12-24
 
 ## Follow-ups
 
-- The [known limits](../10-overview/status.md#known-limits) and the [to-do list](../10-overview/status.md#to-do) hold what is left.
+- The [known limits](../400-reference/015-status.md#known-limits) and the [to-do list](../400-reference/015-status.md#to-do) hold what is left.

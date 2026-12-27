@@ -1,20 +1,18 @@
 ---
 title: The status line
 type: reference
-audience: [contributor, agent]
-area: [mod, app]
-covers:
-  - mod/zagrthos_drpc/content/drpc/drpc.script.lua
-  - companion/Tf3Drpc.Core/Status/**
-last-reviewed: 2026-12-23
-verified:
-  - windows 2026-12-23 build 40464
+summary: The line that the mod writes to the game log, which is the interface to the companion app.
+audience: [agent, human]
+covers: [mod/zagrthos_drpc/content/drpc/drpc.script.lua, companion/Tf3Drpc.Core/Status/**]
+last_reviewed: 2026-12-23
+status: current
 ---
 
 # The status line
 
-The interface between the [mod](mod.md) and the [companion app](../companion/README.md).
-Every ~10 s of real time the mod writes one line to the [game log](../game-log.md):
+The interface between the [mod](005-mod.md) and the [companion app](../companion/005-overview.md).
+Last checked on Windows on 2026-12-23 with build 40464 of the game.
+Every ~10 s of real time the mod writes one line to the [game log](../025-game-log.md):
 
 ```
 [2026-10-13 21:15:25Z - MESSAGE  - Main Thread      - Main           ]  [drpc-status] {"balance":14422756,"cargoTransported":9424,"climate":"::/climates/tropical/tropical.clima",...,"saveName":"Archipelago2","speedup":4,"timestamp":1791926125,"v":1,"year":1905}
@@ -62,5 +60,5 @@ Example values in brackets:
 - The mod sends everything; the companion decides what Discord shows, so the mod has no parameters.
 - The line proves nothing about its writer: every script mod in the game logs through the same `log.message`, so any mod can write a status line or one of the game's event texts.
   The companion reads `saveName` as one plain line: it drops control characters and the direction controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and turns runs of white space into one space; a name left empty counts as missing.
-- `rankName` and a "New Game" `saveName` are in the game's language; see [status values in the game's language](../presence/texts-and-languages.md#status-values-in-the-games-language).
+- `rankName` and a "New Game" `saveName` are in the game's language; see [status values in the game's language](../presence/015-texts-and-languages.md#status-values-in-the-games-language).
 - Real lines: [log-samples/session.log](../log-samples/session.log).

@@ -1,19 +1,17 @@
 ---
 title: Presets and templates
 type: reference
-audience: [contributor, agent]
-area: [app, discord]
-covers:
-  - companion/Tf3Drpc.Core/Presence/**
-  - companion/Tf3Drpc.Core/Constants/PresenceConstants.cs
-  - companion/Tf3Drpc.Core/Settings/PresenceTemplates.cs
-last-reviewed: 2026-11-30
+summary: What Discord shows, namely the presets, the templates with their placeholders and the store button.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.Core/Presence/**, companion/Tf3Drpc.Core/Constants/PresenceConstants.cs, companion/Tf3Drpc.Core/Settings/PresenceTemplates.cs]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Presets and templates
 
-How the [companion app](../companion/README.md) turns its state and the mod's [status](../mod/status-line.md) into the Discord presence.
-The texts and languages are in [texts and languages](texts-and-languages.md).
+How the [companion app](../companion/005-overview.md) turns its state and the mod's [status](../mod/015-status-line.md) into the Discord presence.
+The texts and languages are in [texts and languages](015-texts-and-languages.md).
 
 ## Design A "Career" (default)
 
@@ -45,7 +43,7 @@ Other situations:
 
 ## Presets
 
-The player picks the preset in the settings window ("Status appearance"); it is saved in the [settings file](../companion/settings-file.md).
+The player picks the preset in the settings window ("Status appearance"); it is saved in the [settings file](../companion/075-settings-file.md).
 Each preset is a pair of [templates](#templates).
 
 | Preset | Details | State |
@@ -87,7 +85,7 @@ A template is text with placeholders, split into parts by `·`:
 | `{passengers}`, `{cargo}` | passengers and cargo transported so far |
 | `{companyValue}` (private) | assets + balance − debt, as in the game's finance chart |
 | `{balance}` (private) | money; none with infinite money |
-| `{saveName}` (private) | savegame name; before the first save "New Game" in the chosen language (see [status values in the game's language](texts-and-languages.md#status-values-in-the-games-language)) |
+| `{saveName}` (private) | savegame name; before the first save "New Game" in the chosen language (see [status values in the game's language](015-texts-and-languages.md#status-values-in-the-games-language)) |
 
 ## Custom templates and preview
 
@@ -112,7 +110,7 @@ The preset "Custom" uses three templates the player writes in the settings windo
 
 An optional button below the status that leads to the game's Steam page, `https://store.steampowered.com/app/3493540`.
 
-- **Setting:** a check box in the settings window, "Show a button to the Steam store", saved as `"storeButton"` in the [settings file](../companion/settings-file.md).
+- **Setting:** a check box in the settings window, "Show a button to the Steam store", saved as `"storeButton"` in the [settings file](../companion/075-settings-file.md).
   It is off by default, because a button in the status is advertising that the player has to choose.
 - **Label:** "Get Transport Fever 3", in the chosen language (the own text `StoreButton`, in all 13 languages).
   Every presence carries it while the setting is on: starting, main menu, loading, mission and playing.

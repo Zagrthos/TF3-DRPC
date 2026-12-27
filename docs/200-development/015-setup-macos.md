@@ -1,20 +1,16 @@
 ---
 title: Set up a Mac
 type: guide
-audience: [contributor, agent]
-area: [macos, app, tools]
-covers:
-  - companion/global.json
-  - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
-  - .gitattributes
-  - tools/test-run/.swift-format
-  - tools/test-run/tf3mac.swift
-last-reviewed: 2026-12-24
+summary: The extra steps of the set-up on a Mac.
+audience: [agent, human]
+covers: [companion/global.json, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, .gitattributes, tools/test-run/.swift-format, tools/test-run/tf3mac.swift]
+last_reviewed: 2026-12-24
+status: current
 ---
 
 # Set up a Mac
 
-The steps a Mac needs on top of [setting up a development machine](setup.md).
+The steps a Mac needs on top of [setting up a development machine](005-setup.md).
 
 ## Steps
 

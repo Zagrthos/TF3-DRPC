@@ -1,27 +1,17 @@
 ---
 title: Projects and build setup
 type: reference
-audience: [contributor, agent]
-area: [app, tools]
-covers:
-  - companion/TF3-DRPC.slnx
-  - companion/global.json
-  - companion/.editorconfig
-  - companion/Analyzers.globalconfig
-  - companion/Directory.Build.props
-  - companion/Directory.Build.targets
-  - companion/Directory.Packages.props
-  - companion/nuget.config
-  - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
-  - companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj
-  - companion/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj
-last-reviewed: 2026-12-26
+summary: The projects, their folders, the build settings and the size of the published app.
+audience: [agent, human]
+covers: [companion/TF3-DRPC.slnx, companion/global.json, companion/.editorconfig, companion/Analyzers.globalconfig, companion/Directory.Build.props, companion/Directory.Build.targets, companion/Directory.Packages.props, companion/nuget.config, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, companion/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj]
+last_reviewed: 2026-12-26
+status: current
 ---
 
 # Projects and build setup
 
-The projects, folders and build settings of the [companion app](README.md).
-The commands are in [build and publish](../../20-development/build-and-publish.md), the traps in [build pitfalls](../../20-development/build-pitfalls.md).
+The projects, folders and build settings of the [companion app](005-overview.md).
+The commands are in [build and publish](../../200-development/025-build-and-publish.md), the traps in [build pitfalls](../../600-knowledge/005-build-pitfalls.md).
 
 ## Projects
 
@@ -29,7 +19,7 @@ The commands are in [build and publish](../../20-development/build-and-publish.m
 |---|---|
 | `Tf3Drpc.Core` (`net11.0`, `IsAotCompatible`) | log reader and parser, states, the monitor tick (`GameMonitor`), presence texts, `.mo` reader, settings file, Discord IPC client |
 | `Tf3Drpc.App` (MAUI; Windows and Mac Catalyst) | settings window, tray / menu bar icon, platform code (paths, `DATA` location, single instance) |
-| `Tf3Drpc.Core.Tests` (`net11.0`) | every Core part: parser and follower on `docs/40-reference/log-samples/`, state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord) |
+| `Tf3Drpc.Core.Tests` (`net11.0`) | every Core part: parser and follower on `docs/400-reference/log-samples/`, state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord) |
 
 `Tf3Drpc.Core` needs no UI, so it builds and tests anywhere without the MAUI workload.
 
@@ -55,7 +45,7 @@ In both projects, as far as they apply:
 
 ## Build setup
 
-The rules are in [C# style](../../30-conventions/csharp.md) and [Native AOT](../../30-conventions/native-aot.md).
+The rules are in [C# style](../../000-handbook/115-csharp.md) and [Native AOT](../../000-handbook/135-native-aot.md).
 
 - `global.json`: `sdk.version` `11.0.100` (`allowPrerelease: false`, `rollForward: latestPatch`), `sdk.workloadVersion` `11.0.100.1` (MAUI `11.0.0`, Mac Catalyst SDK `27.2.11039`), `test.runner` `Microsoft.Testing.Platform`.
 - All in `companion/`, where the commands run:
@@ -97,9 +87,9 @@ The Windows publish is about 83 MB, and `TF3-DRPC.exe` about 25 MB; without the 
 - The six excluded packages are pinned to the versions MAUI resolves.
   Raise them only together with MAUI.
 - Leaving out `Microsoft.Web.WebView2` makes the publish print 20 ILC messages "will always throw because: Failed to load assembly 'Microsoft.Web.WebView2.Core.Projection'", for the web view code in MAUI and WinUI.
-  The app has no web view, so that code never runs; the messages are expected (see [Native AOT](../../30-conventions/native-aot.md#warnings)).
+  The app has no web view, so that code never runs; the messages are expected (see [Native AOT](../../000-handbook/135-native-aot.md#warnings)).
 - The macOS `.app` is about 21 MB (10 MB zipped), nearly all of it the Native AOT executable: macOS brings AppKit and UIKit, so nothing like the Windows App SDK has to ship.
-  The publish runs the full build first (`UseOptimizedPublish` is `false`, the .NET 11 default), and from clean output folders the `.app` holds only the executable and its resources ([build pitfalls](../../20-development/build-pitfalls.md#if-it-fails)).
+  The publish runs the full build first (`UseOptimizedPublish` is `false`, the .NET 11 default), and from clean output folders the `.app` holds only the executable and its resources ([build pitfalls](../../600-knowledge/005-build-pitfalls.md#if-it-fails)).
   `NoDSymUtil` keeps the 44 MB `.dSYM` that a Native AOT build writes by default since .NET 11 out of `artifacts/`, because Release has no symbols.
 
 ## Extra app targets

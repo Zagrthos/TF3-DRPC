@@ -1,19 +1,16 @@
 ---
 title: Discord connection
 type: reference
-audience: [contributor, agent]
-area: [app, discord]
-covers:
-  - companion/Tf3Drpc.Core/Discord/**
-  - companion/Tf3Drpc.Core/Constants/Discord*.cs
-  - companion/Tf3Drpc.Core/Utilities/Discord*.cs
-  - companion/Tf3Drpc.App/Services/DiscordService.cs
-last-reviewed: 2026-11-30
+summary: The Discord application, the transport, the limits of an update and the reconnects.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.Core/Discord/**, companion/Tf3Drpc.Core/Constants/Discord*.cs, companion/Tf3Drpc.Core/Utilities/Discord*.cs, companion/Tf3Drpc.App/Services/DiscordService.cs]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Discord connection
 
-How the [companion app](README.md) talks to the Discord desktop client; what it sends is in [presets and templates](../presence/presets-and-templates.md).
+How the [companion app](005-overview.md) talks to the Discord desktop client; what it sends is in [presets and templates](../presence/005-presets-and-templates.md).
 The decision for the own client is [0010](../../70-decisions/0010-own-source-generated-discord-ipc-client.md).
 
 ## Application
@@ -27,7 +24,7 @@ The decision for the own client is [0010](../../70-decisions/0010-own-source-gen
 - **Endpoint:** Windows named pipe `\\.\pipe\discord-ipc-0` … `-9`; macOS Unix socket `discord-ipc-0` … `-9` in the first folder of `XDG_RUNTIME_DIR`, `TMPDIR`, `TMP` and `TEMP` that is set to an absolute path, otherwise `/tmp`, the order Discord uses.
 - **Owner check:** the app connects only to an endpoint that belongs to the current user (`PipeOptions.CurrentUserOnly`), and with `TokenImpersonationLevel.Identification`, so the owner of a pipe can't act with the user's rights.
   A pipe or socket that another account created first is skipped like a missing one.
-  On Windows the check compares the elevation too, so the app refuses to start through "Run as administrator" ([platform](platform.md#administrator-rights)); a Discord started that way is still skipped, and with UAC off both have full rights and match.
+  On Windows the check compares the elevation too, so the app refuses to start through "Run as administrator" ([platform](025-platform.md#administrator-rights)); a Discord started that way is still skipped, and with UAC off both have full rights and match.
 - **Endpoint order:** the app tries `0` to `9` and takes the first endpoint that completes the handshake; one that accepts the connection but fails the handshake, such as a hung client, doesn't hide Discord on a later number.
   A socket file that nothing listens on any more costs the connect timeout of 300 ms.
 - **Protocol:** frames of `opcode:uint32 LE, length:uint32 LE, JSON`.
@@ -40,7 +37,7 @@ The decision for the own client is [0010](../../70-decisions/0010-own-source-gen
 - **Rate:** Discord allows 5 updates per 20 s; the app sends only on change, at most every ~15 s.
 - **Text limits** (as Lachee's library enforces them): `details`, `state` and image texts up to 128 characters, button labels up to 31 UTF-8 bytes, URLs up to 512.
   The app shortens texts before sending.
-- **Store button:** `SET_ACTIVITY` carries `"buttons":[{"label":"…","url":"https://store.steampowered.com/app/3493540"}]` only while the [setting](settings-file.md) is on; without it the `buttons` key is absent.
+- **Store button:** `SET_ACTIVITY` carries `"buttons":[{"label":"…","url":"https://store.steampowered.com/app/3493540"}]` only while the [setting](075-settings-file.md) is on; without it the `buttons` key is absent.
   The label is cut to 31 UTF-8 bytes at a character boundary.
   Discord doesn't show the player their own button.
   A refused button comes back as an `ERROR` reply ([rejected presence](#reconnect-and-rejected-presence)); the live test checks that.

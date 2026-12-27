@@ -16,7 +16,7 @@ namespace Tf3Drpc.Core.Presence;
 /// </remarks>
 internal sealed class PresencePreview
 {
-    // The first status line of docs/40-reference/log-samples/session.log.
+    // The first status line of docs/400-reference/log-samples/session.log.
     private static readonly ModStatus ExampleStatus = new()
     {
         Version = 1,

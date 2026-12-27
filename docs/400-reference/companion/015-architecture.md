@@ -1,21 +1,17 @@
 ---
 title: Companion app architecture
 type: reference
-audience: [contributor, agent]
-area: [app]
-covers:
-  - companion/Tf3Drpc.App/MauiProgram.cs
-  - companion/Tf3Drpc.App/Extensions/ServiceCollectionExtensions.cs
-  - companion/Tf3Drpc.App/Services/**
-  - companion/Tf3Drpc.App/Messages/**
-  - companion/Tf3Drpc.Core/Monitor/**
-last-reviewed: 2026-11-30
+summary: The builder, the services, the messages and the source generators of the companion app.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.App/MauiProgram.cs, companion/Tf3Drpc.App/Extensions/ServiceCollectionExtensions.cs, companion/Tf3Drpc.App/Services/**, companion/Tf3Drpc.App/Messages/**, companion/Tf3Drpc.Core/Monitor/**]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Companion app architecture
 
-How the [companion app](README.md) is built: services do the work, and the UI only presents.
-The rules the parts follow are in [architecture patterns](../../30-conventions/architecture-patterns.md).
+How the [companion app](005-overview.md) is built: services do the work, and the UI only presents.
+The rules the parts follow are in [architecture patterns](../../000-handbook/105-architecture-patterns.md).
 
 ## Structure
 

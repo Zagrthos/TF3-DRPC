@@ -1,9 +1,10 @@
 ---
 title: <YYYY-MM-DD> <What happened>
-type: record
-audience: [contributor, maintainer, agent]
-area: [<area>]
-last-reviewed: <YYYY-MM-DD>
+type: history
+summary: The template for a record of a test run, a release or another event of one date.
+audience: [agent, human]
+last_reviewed: <YYYY-MM-DD>
+status: current
 ---
 
 # <YYYY-MM-DD> <What happened>

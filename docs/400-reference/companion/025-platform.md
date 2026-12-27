@@ -1,19 +1,17 @@
 ---
 title: Companion app platform
 type: reference
-audience: [contributor, agent]
-area: [app, windows, macos]
-covers:
-  - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
-  - companion/Tf3Drpc.App/Platforms/**
-  - companion/Tf3Drpc.App/Resources/Tray/**
-last-reviewed: 2026-12-24
+summary: The targets, the release zip, the icons, the project settings of the Mac and the check of the game process.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.App/Platforms/**, companion/Tf3Drpc.App/Resources/Tray/**]
+last_reviewed: 2026-12-24
+status: current
 ---
 
 # Companion app platform
 
-The targets, the platform features and the icons of the [companion app](README.md); the window is in [settings window](settings-window.md), the second start in [single instance](single-instance.md).
-What differs between Windows and macOS, and what is decided for each difference, is in [Windows and macOS parity](../platform-parity.md).
+The targets, the platform features and the icons of the [companion app](005-overview.md); the window is in [settings window](065-settings-window.md), the second start in [single instance](055-single-instance.md).
+What differs between Windows and macOS, and what is decided for each difference, is in [Windows and macOS parity](../035-platform-parity.md).
 
 ## Targets
 
@@ -22,19 +20,19 @@ What differs between Windows and macOS, and what is decided for each difference,
 | | Windows | macOS |
 |---|---|---|
 | Target | WinUI 3, `net11.0-windows10.0.19041.0` | Mac Catalyst, `net11.0-maccatalyst` |
-| Native AOT | `PublishAot` with `UseOptimizedPublish=false` (the optimised publish skips `PrepareForRun`, where the Windows App SDK's MSIX tooling writes the `.pri` of an unpackaged app, and fails with `MSB3030`; generating the `.pri` explicitly fills `bin/` again, so it saves nothing); works, one known MAUI trim warning and 20 informational ILC messages about the left-out WebView2 (see [Native AOT](../../30-conventions/native-aot.md)) | `PublishAot`, `RuntimeIdentifier` `maccatalyst-arm64`, `NoDSymUtil` (no `.dSYM`); works, one informational ILC message about `UIKit.NSLayoutAnchor`1` |
+| Native AOT | `PublishAot` with `UseOptimizedPublish=false` (the optimised publish skips `PrepareForRun`, where the Windows App SDK's MSIX tooling writes the `.pri` of an unpackaged app, and fails with `MSB3030`; generating the `.pri` explicitly fills `bin/` again, so it saves nothing); works, one known MAUI trim warning and 20 informational ILC messages about the left-out WebView2 (see [Native AOT](../../000-handbook/135-native-aot.md)) | `PublishAot`, `RuntimeIdentifier` `maccatalyst-arm64`, `NoDSymUtil` (no `.dSYM`); works, one informational ILC message about `UIKit.NSLayoutAnchor`1` |
 | Tray / menu bar | no MAUI API; WinUIEx's `TrayIcon` with a WinUI `MenuFlyout` (no AOT or trim warnings) | no MAUI or UIKit API; AppKit's `NSStatusItem` through the Objective-C runtime, as `Drastic.Tray` does |
 | Minimum OS | Windows 10 2004 (`SupportedOSPlatformVersion` 10.0.19041.0) | macOS 26 (`SupportedOSPlatformVersion` 26.0) |
 | Shipped as | portable zip: unpackaged, self-contained (`WindowsPackageType=None`, `WindowsAppSDKSelfContained=true`); not code-signed, so SmartScreen warns at the first start | portable zip with the `.app`, not signed or notarised, so Gatekeeper stops the first start; never through the Mac App Store |
 | Built on | Windows | a Mac with Xcode 27.2, the version the .NET 11 Mac Catalyst SDK requires |
 
-- **Native AOT rules:** see [Native AOT](../../30-conventions/native-aot.md).
-- **Window:** [settings window](settings-window.md).
-- **One instance:** [single instance](single-instance.md).
+- **Native AOT rules:** see [Native AOT](../../000-handbook/135-native-aot.md).
+- **Window:** [settings window](065-settings-window.md).
+- **One instance:** [single instance](055-single-instance.md).
 
 ## Administrator rights
 
-The app needs no administrator rights, and on Windows the owner check of the Discord pipe compares the elevation too, so an app elevated on its own would not reach a normal Discord ([Discord connection](discord-connection.md#transport)).
+The app needs no administrator rights, and on Windows the owner check of the Discord pipe compares the elevation too, so an app elevated on its own would not reach a normal Discord ([Discord connection](095-discord-connection.md#transport)).
 
 - **Windows:** `AdministratorUtils.ExitIfRunningAsAdministrator` runs first in the constructor of `WinUIApplication`.
   When the token's elevation type is `TokenElevationTypeFull`, the token of "Run as administrator" under UAC, it shows the text `RunningWithAdministratorRights` in the system's language in a `MessageBoxW` and ends the process.
@@ -43,7 +41,7 @@ The app needs no administrator rights, and on Windows the owner check of the Dis
 
 ## Release zip
 
-`tools/build-release.ps1` builds the zip of the platform it runs on ([build and publish](../../20-development/build-and-publish.md#steps)), and CI publishes both ([CI and releases](../ci-and-release.md#release)).
+`tools/build-release.ps1` builds the zip of the platform it runs on ([build and publish](../../200-development/025-build-and-publish.md#steps)), and CI publishes both ([CI and releases](../../500-operations/005-ci.md#release)).
 Each zip holds `LICENSE.txt` (the MIT licence of this project) and `THIRD-PARTY-NOTICES.txt` next to the exe or the `.app`.
 `tools/new-third-party-notices.ps1` generates the notices at build time from the publish's restore output (`project.assets.json`): the licence of every package and runtime pack of the target and the notices files they ship, so they follow the package versions.
 A package that only links to its licence has the text in `tools/licences/packages/`.
@@ -71,7 +69,7 @@ A process that cannot be read for its start time or path is still accepted when 
 ## Game folder
 
 Each path service (`WindowsPathService`, `MacPathService`) gives the shared `PathServiceBase` the Steam folder and the rule for comparing paths: `OrdinalIgnoreCase` on Windows, `Ordinal` on macOS.
-The base class finds the game folder from Steam's library list ([the game log](../game-log.md#finding-the-game-and-its-log)).
+The base class finds the game folder from Steam's library list ([the game log](../025-game-log.md#finding-the-game-and-its-log)).
 
 ## Menu bar (macOS)
 
@@ -81,7 +79,7 @@ The menu matches the Windows tray.
 ## macOS project settings
 
 - `LSUIElement=true` (no Dock icon) as an `AppManifestEntry` item in the project file.
-- No App Sandbox: the template's `Platforms/MacCatalyst/Entitlements.plist` enables it, so the entry is removed (see [the game log](../game-log.md#finding-the-game-and-its-log)).
+- No App Sandbox: the template's `Platforms/MacCatalyst/Entitlements.plist` enables it, so the entry is removed (see [the game log](../025-game-log.md#finding-the-game-and-its-log)).
 - The UIKit scene lifecycle, which the Xcode 27 SDKs require and the MAUI templates include.
 
 ## .NET 11 MAUI features we use

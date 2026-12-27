@@ -1,19 +1,17 @@
 ---
 title: Architecture patterns
 type: rules
-audience: [contributor, agent]
-area: [app]
-covers:
-  - companion/Tf3Drpc.App/Extensions/ServiceCollectionExtensions.cs
-  - companion/Tf3Drpc.App/PlatformServices.cs
-  - companion/Tf3Drpc.App/App.xaml
-last-reviewed: 2026-11-30
+summary: The patterns of the companion app, from the builder, the services and the messages to XAML first and the code of one system.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.App/Extensions/ServiceCollectionExtensions.cs, companion/Tf3Drpc.App/PlatformServices.cs, companion/Tf3Drpc.App/App.xaml]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Architecture patterns
 
 The patterns every part of the companion app follows.
-How the app is built from them is in [companion architecture](../40-reference/companion/architecture.md).
+How the app is built from them is in [companion architecture](../400-reference/companion/015-architecture.md).
 
 ## Services and dependency injection
 
@@ -24,7 +22,7 @@ How the app is built from them is in [companion architecture](../40-reference/co
 - Services return identifiers and values, and the presentation layer turns them into display strings.
 - Registration is `Extensions/ServiceCollectionExtensions.cs`, an `internal static` class with a C# 14 `extension(IServiceCollection services)` block: `AddAppServices()` and `AddAppViewModels()`.
   Its comments name the dependency tier ("These services do not depend on anything", "These services depend on the above services"), not the service.
-- Logic that can be tested lives in `Tf3Drpc.Core`, because the tests can't reference the MAUI app ([testing strategy](../50-testing/strategy.md)).
+- Logic that can be tested lives in `Tf3Drpc.Core`, because the tests can't reference the MAUI app ([testing strategy](../200-development/045-test-strategy.md)).
 
 ## Messages and results
 
@@ -46,4 +44,4 @@ How the app is built from them is in [companion architecture](../40-reference/co
 
 - The platform service types are named once in `PlatformServices.cs` (global using aliases); shared code uses those names.
 - Windows-only parts of `Tf3Drpc.App.csproj` carry the condition `'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'`.
-- The app is portable: see [portable app](portable-app.md).
+- The app is portable: see [portable app](145-portable-app.md).

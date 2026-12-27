@@ -1,13 +1,11 @@
 ---
 title: Repository layout
 type: reference
-audience: [contributor, maintainer, agent]
-area: [docs, tools]
-covers:
-  - .gitignore
-  - companion/*.slnx
-  - tools/*.ps1
-last-reviewed: 2026-12-24
+summary: What each folder of the repository holds, what to read before a change of a part, and where each fact of the project lives.
+audience: [agent, human]
+covers: [.gitignore, companion/*.slnx, tools/*.ps1]
+last_reviewed: 2026-12-24
+status: current
 ---
 
 # Repository layout
@@ -18,11 +16,11 @@ What each top-level folder and file is for.
 |---|---|
 | [companion/](../../companion/) | the companion app: `Tf3Drpc.Core` (logic, no UI), `Tf3Drpc.App` (the MAUI app), `Tf3Drpc.Core.Tests`; the solution `TF3-DRPC.slnx`, `global.json` and the shared build files |
 | [mod/zagrthos_drpc/](../../mod/zagrthos_drpc/) | the game mod (Lua); `_metadata/0.png` and the following images are its Mod Hub cover and gallery, 1920 × 1080 |
-| [docs/](../README.md) | the documentation, in numbered folders ([documentation guide](../00-meta/documentation-guide.md#files-and-folders)), and the game log samples in `docs/40-reference/log-samples/` |
+| [docs/](../README.md) | the documentation, in numbered folders ([documentation guide](035-documentation.md#files-and-folders)), and the game log samples in `docs/400-reference/log-samples/` |
 | [tools/](../../tools/) | `install-mod.ps1` (links the mod into the game), `build-release.ps1` (the release zip), `new-third-party-notices.ps1` with `licences/` (the zips' notices), `docs/` (the documentation validator) and `test-run/` (scripts that drive the game and the app in a test run) |
 | [reviews/](../../reviews/README.md) | dated code reviews with their reproduction scripts and recorded evidence |
 | [assets/discord/](../../assets/discord/) | the images of the Discord application; `cover.png` is also the source of the app icon |
-| [.github/](../../.github/) | the issue forms and chooser, the pull request template, the Dependabot and CodeQL configuration, and the workflows ([CI and releases](../40-reference/ci-and-release.md)) |
+| [.github/](../../.github/) | the issue forms and chooser, the pull request template, the Dependabot and CodeQL configuration, and the workflows ([CI and releases](../500-operations/005-ci.md)) |
 | [.claude/skills/tf3-modding/](../../.claude/skills/tf3-modding/) | an offline copy of the TF3 modding reference for coding agents |
 | [README.md](../../README.md) | the overview for players |
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | the entry point for contributors |

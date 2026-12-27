@@ -1,28 +1,29 @@
 ---
 title: The companion app
 type: index
-audience: [contributor, agent]
-area: [app]
-last-reviewed: 2026-11-30
+summary: What the companion app is, and the outside documentation that its parts rest on.
+audience: [agent, human]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # The companion app
 
-A portable .NET MAUI app for Windows and macOS that follows the [game log](../game-log.md) and shows the [presence](../presence/presets-and-templates.md) in Discord.
+A portable .NET MAUI app for Windows and macOS that follows the [game log](../025-game-log.md) and shows the [presence](../presence/005-presets-and-templates.md) in Discord.
 Name: `TF3-DRPC`.
-Decisions are in [70-decisions/](../../70-decisions/README.md), open work in [status.md](../../10-overview/status.md).
+Decisions are in [70-decisions/](../../70-decisions/README.md), open work in [status.md](../015-status.md).
 
 ## Documents
 
-- [platform.md](platform.md): the targets, the release zip, icons, the macOS project settings and the MAUI features in use.
-- [settings-window.md](settings-window.md): the settings window, its placement, layout, theme, pickers, accessibility and macOS look.
-- [single-instance.md](single-instance.md): how a second start hands over to the running app.
-- [portable.md](portable.md): the `DATA` folder, what the app never writes, translocation and the logs.
-- [projects-and-build.md](projects-and-build.md): the projects, the folders, the build setup and the publish size.
-- [architecture.md](architecture.md): the builder, the services, the messages and the source generators.
-- [discord-connection.md](discord-connection.md): the application, the transport, the update limits and the reconnects.
-- [states.md](states.md): the game states and what Discord shows in each.
-- [settings-file.md](settings-file.md): `DATA/settings.json`.
+- [platform.md](025-platform.md): the targets, the release zip, icons, the macOS project settings and the MAUI features in use.
+- [settings-window.md](065-settings-window.md): the settings window, its placement, layout, theme, pickers, accessibility and macOS look.
+- [single-instance.md](055-single-instance.md): how a second start hands over to the running app.
+- [portable.md](045-portable-operation.md): the `DATA` folder, what the app never writes, translocation and the logs.
+- [projects-and-build.md](035-projects-and-build.md): the projects, the folders, the build setup and the publish size.
+- [architecture.md](015-architecture.md): the builder, the services, the messages and the source generators.
+- [discord-connection.md](095-discord-connection.md): the application, the transport, the update limits and the reconnects.
+- [states.md](085-states.md): the game states and what Discord shows in each.
+- [settings-file.md](075-settings-file.md): `DATA/settings.json`.
 
 ## References
 

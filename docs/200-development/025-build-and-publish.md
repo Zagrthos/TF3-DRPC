@@ -1,14 +1,11 @@
 ---
 title: Build and publish
 type: guide
-audience: [contributor, agent]
-area: [app, tools]
-covers:
-  - companion/TF3-DRPC.slnx
-  - companion/Directory.Build.props
-  - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
-  - tools/build-release.ps1
-last-reviewed: 2026-11-30
+summary: Build, test and publish the companion app, and build the release zip.
+audience: [agent, human]
+covers: [companion/TF3-DRPC.slnx, companion/Directory.Build.props, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, tools/build-release.ps1]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Build and publish
@@ -18,7 +15,7 @@ Everything for the app runs from `companion/`, where `global.json` and the solut
 
 ## Before you start
 
-The machine is set up as in [set up a development machine](setup.md).
+The machine is set up as in [set up a development machine](005-setup.md).
 
 ## Steps
 
@@ -38,7 +35,7 @@ The machine is set up as in [set up a development machine](setup.md).
    dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r maccatalyst-arm64  # macOS
    ```
 
-   Only the publish shows every trim and AOT warning, each on its own; it adds none ([Native AOT](../30-conventions/native-aot.md#warnings)).
+   Only the publish shows every trim and AOT warning, each on its own; it adds none ([Native AOT](../000-handbook/135-native-aot.md#warnings)).
    The Windows output is in `artifacts/publish/Tf3Drpc.App/release_win-x64/`; the macOS `.app` is in `artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`, and a `.pkg` in `artifacts/publish/`.
 3. To start the published app, copy it outside the repository first, because the app writes its `DATA` folder next to itself.
 4. To build the release zip of the platform you are on (tests, Native AOT publish, zip into `artifacts/`), run from the repository root:
@@ -47,12 +44,12 @@ The machine is set up as in [set up a development machine](setup.md).
    pwsh ./tools/build-release.ps1              # -SkipTests right after a full test run
    ```
 
-   CI runs the same script ([CI and releases](../40-reference/ci-and-release.md)).
+   CI runs the same script ([CI and releases](../500-operations/005-ci.md)).
 
 ## Check
 
-A change to the app builds in Debug and Release, passes the tests and the analysers, and publishes without a new warning; what else it needs is in the [testing strategy](../50-testing/strategy.md).
+A change to the app builds in Debug and Release, passes the tests and the analysers, and publishes without a new warning; what else it needs is in the [testing strategy](045-test-strategy.md).
 
 ## If it fails
 
-The known traps of the build are in [build pitfalls](build-pitfalls.md).
+The known traps of the build are in [build pitfalls](../600-knowledge/005-build-pitfalls.md).

@@ -1,21 +1,17 @@
 ---
 title: Calibrate the test-run scripts
 type: guide
-audience: [contributor, agent]
-area: [tools, windows, macos]
-covers:
-  - tools/test-run/calibration.psd1
-  - tools/test-run/screen.ps1
-  - tools/test-run/tf3ctl.ps1
-last-reviewed: 2026-12-23
-verified:
-  - windows 2026-10-24 build 40425
-  - macos 2026-10-24 build 40425
+summary: Measure the click points and the screen areas that the test scripts use.
+audience: [agent, human]
+covers: [tools/test-run/calibration.psd1, tools/test-run/screen.ps1, tools/test-run/tf3ctl.ps1]
+last_reviewed: 2026-12-23
+status: current
 ---
 
 # Calibrate the test-run scripts
 
-How to measure the click points and screen check boxes of the [scripted test runs](scripted-runs.md) for another aspect ratio or UI scale, or after a game update moves the menus.
+How to measure the click points and screen check boxes of the [scripted test runs](065-scripted-runs.md) for another aspect ratio or UI scale, or after a game update moves the menus.
+Last checked on Windows on 2026-10-24 with build 40425 of the game and on the Mac on 2026-10-24 with build 40425 of the game.
 
 ## Before you start
 

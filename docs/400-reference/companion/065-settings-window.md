@@ -1,22 +1,11 @@
 ---
 title: Settings window
 type: reference
-audience: [contributor, agent]
-area: [app, windows, macos, accessibility]
-covers:
-  - companion/Tf3Drpc.App/Views/**
-  - companion/Tf3Drpc.App/App.xaml
-  - companion/Tf3Drpc.App/Constants/AppConstants.cs
-  - companion/Tf3Drpc.App/ViewModels/**
-  - companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs
-  - companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs
-  - companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs
-  - companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs
-  - companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs
-last-reviewed: 2026-11-30
-verified:
-  - windows 2026-10-22
-  - macos 2026-10-24 build 40425
+summary: The settings window, namely its placement, layout, theme, pickers, accessibility and its look on the Mac.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/App.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Settings window
@@ -24,7 +13,8 @@ verified:
 The window is only for the settings.
 The tray / menu bar icon has "Language", "Settings…" and "Exit"; closing the window keeps the app running.
 On macOS the app menu's "Quit TF3-DRPC" (Cmd+Q), which Mac Catalyst shows while the window is focused, is replaced by a command with the same title and shortcut that leaves through `IAppLifecycleService`, like Exit; the system's own Quit would end the process without the exit steps.
-The platform design is in [companion app platform](platform.md); what differs between Windows and macOS is decided in [Windows and macOS parity](../platform-parity.md).
+The platform design is in [companion app platform](025-platform.md); what differs between Windows and macOS is decided in [Windows and macOS parity](../035-platform-parity.md).
+Last checked on Windows on 2026-10-22 and on the Mac on 2026-10-24 with build 40425 of the game.
 
 ## Placement and size
 

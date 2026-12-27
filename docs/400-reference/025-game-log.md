@@ -1,20 +1,17 @@
 ---
 title: The game log
 type: reference
-audience: [contributor, agent]
-area: [app, windows, macos]
-covers:
-  - companion/Tf3Drpc.Core/GameLog/**
-  - docs/40-reference/log-samples/**
-last-reviewed: 2026-12-23
-verified:
-  - windows 2026-12-23 build 40464
-  - macos 2026-10-24 build 40425
+summary: Where the game log is, how the app reads it, the lines that matter, and the samples.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.Core/GameLog/**, docs/400-reference/log-samples/**]
+last_reviewed: 2026-12-23
+status: current
 ---
 
 # The game log
 
-The companion learns everything from the game's log: the mod's [status lines](mod/status-line.md) and the game's own lines for main menu, loading, missions and shutdown.
+The companion learns everything from the game's log: the mod's [status lines](mod/015-status-line.md) and the game's own lines for main menu, loading, missions and shutdown.
+Last checked on Windows on 2026-12-23 with build 40464 of the game and on the Mac on 2026-10-24 with build 40425 of the game.
 
 ## Finding the game and its log
 
@@ -28,7 +25,7 @@ The companion learns everything from the game's log: the mod's [status lines](mo
 
 - **Game process:** on both platforms the app searches for it by name (`Process.GetProcessesByName`, which works from the Mac Catalyst app as well) and takes the first process of that name that belongs to the current user; a process of another account with the same name is ignored ([decision 0029](../70-decisions/0029-game-process-belongs-to-the-user-and-the-folder-comes-from-steam.md)).
   Once found with its path and start time, the app looks the running game up by its process ID and checks the start time (`Process.TryGetProcessById`); the search by name runs again when that fails.
-  Which of the two is checked on which platform is in [Windows and macOS parity](platform-parity.md).
+  Which of the two is checked on which platform is in [Windows and macOS parity](035-platform-parity.md).
 - **Game folder:** the app reads `<Steam>/steamapps/libraryfolders.vdf` (at most 1 MiB; an unreadable file counts as empty) and adds the Steam folder itself when it isn't listed.
   A library holds the game when `steamapps/appmanifest_3493540.acf` and `steamapps/common/Transport Fever 3` both exist there.
   When the running executable lies in one of those game folders, that one is used, otherwise the first; the folder of the process is never used on its own, because a process can have any name and any place.
@@ -87,7 +84,7 @@ On build 40464 (Update 1, Windows) the lines of a normal session were seen again
 | `Loading game from file <name>` | a savegame is loading; `<name>` is `savegame` for a mission |
 | `Campaign/mission: urbangames_campaign::/info.campaign/urbangames_campaign_mission_01::/info.mission` | a campaign mission is loading; its mod id is before `::/info.mission` |
 | `Game is ready` | the game is running |
-| `[drpc-status] {...}` | the mod's [status](mod/status-line.md) |
+| `[drpc-status] {...}` | the mod's [status](mod/015-status-line.md) |
 | `Game is stopped` | the player left the game |
 | `Normal shutdown. Bye!` | the game is closing |
 | `Quit requested` | a close of the window was asked for; the game can stay open after it, so the app ignores it. A real quit logs `Normal shutdown. Bye!` a second later; quitting through the game menu logs `Game is stopped` and the shutdown without it |
@@ -99,7 +96,7 @@ The app shows the main menu until `Game is ready`.
 
 The log isn't a documented interface and may change with game updates; the app skips unknown lines.
 If the process has run for 2 minutes without one usable line (the format changed, or the log wasn't found), the app shows "Playing" until a usable line arrives.
-The states are in [game states](companion/states.md).
+The states are in [game states](companion/085-states.md).
 
 ## Samples
 

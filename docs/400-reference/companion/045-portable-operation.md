@@ -1,22 +1,18 @@
 ---
 title: Portable operation
 type: reference
-audience: [contributor, agent]
-area: [app, windows, macos]
-covers:
-  - companion/Tf3Drpc.App/Services/PathServiceBase.cs
-  - companion/Tf3Drpc.App/Platforms/*/*PathService.cs
-  - companion/Tf3Drpc.App/Utilities/LogFileUtils.cs
-  - companion/Tf3Drpc.App/Services/AppLifecycleService.cs
-last-reviewed: 2026-11-30
-verified:
-  - macos 2026-10-20
+summary: The data folder, what the app never writes, app translocation on the Mac, and the log files.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.App/Services/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, companion/Tf3Drpc.App/Utilities/LogFileUtils.cs, companion/Tf3Drpc.App/Services/AppLifecycleService.cs]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Portable operation
 
-The [companion app](README.md) has no installer: it runs from the extracted zip and writes only into a `DATA` folder next to its own files.
-The rule for contributors is in [portable app](../../30-conventions/portable-app.md); the decision is [0007](../../70-decisions/0007-portable-app-writing-only-to-data.md).
+The [companion app](005-overview.md) has no installer: it runs from the extracted zip and writes only into a `DATA` folder next to its own files.
+The rule for contributors is in [portable app](../../000-handbook/145-portable-app.md); the decision is [0007](../../70-decisions/0007-portable-app-writing-only-to-data.md).
+Last checked on the Mac on 2026-10-20.
 
 ```
 TF3-DRPC/                    ← extracted zip, anywhere the user likes
@@ -63,7 +59,7 @@ The app turns off window state restoration and further frame saves; stopping the
 
 ## Check
 
-- A bounded check on Windows found nothing outside `DATA/` (see [other checks](../../50-testing/manual-test.md#other-checks)).
+- A bounded check on Windows found nothing outside `DATA/` (see [other checks](../../500-operations/015-manual-test.md#other-checks)).
 - On macOS the only files seen outside `DATA/` are the two above, and the bounded check over a 45-minute game run found nothing written outside `DATA/` (both files were older than its marker).
 - A full trace with Process Monitor or `fs_usage` is not part of the check ([decision 0007](../../70-decisions/0007-portable-app-writing-only-to-data.md)).
 

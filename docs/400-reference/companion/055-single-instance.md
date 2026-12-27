@@ -1,20 +1,17 @@
 ---
 title: Single instance
 type: reference
-audience: [contributor, agent]
-area: [app, windows, macos]
-covers:
-  - companion/Tf3Drpc.App/Platforms/Windows/WindowsSingleInstanceService.cs
-  - companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSingleInstanceService.cs
-  - companion/Tf3Drpc.App/Services/Interfaces/ISingleInstanceService.cs
-last-reviewed: 2026-11-30
-verified:
-  - macos 2026-10-20
+summary: How a second start of the app hands over to the one that runs.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.App/Platforms/Windows/WindowsSingleInstanceService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSingleInstanceService.cs, companion/Tf3Drpc.App/Services/Interfaces/ISingleInstanceService.cs]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Single instance
 
-Only one copy of the [companion app](README.md) runs per user session; a second start hands over to the running app, which shows its [settings window](settings-window.md).
+Only one copy of the [companion app](005-overview.md) runs per user session; a second start hands over to the running app, which shows its [settings window](065-settings-window.md).
+Last checked on the Mac on 2026-10-20.
 
 ## Windows
 

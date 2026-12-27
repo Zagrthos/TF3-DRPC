@@ -1,30 +1,29 @@
 ---
 title: Test by hand on Windows
 type: guide
-audience: [contributor, agent]
-area: [app, mod, discord, windows]
-covers:
-  - tools/install-mod.ps1
-  - companion/Tf3Drpc.App/Tf3Drpc.App.csproj
-last-reviewed: 2026-11-30
+summary: Test the app by hand with the game and Discord on Windows, and where to look when something is wrong.
+audience: [agent, human]
+covers: [tools/install-mod.ps1, companion/Tf3Drpc.App/Tf3Drpc.App.csproj]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Test by hand on Windows
 
-How to check the mod and the companion app by hand, on Windows; what differs on macOS is in [test by hand on macOS](manual-test-macos.md).
+How to check the mod and the companion app by hand, on Windows; what differs on macOS is in [test by hand on macOS](045-manual-test-macos.md).
 The automated tests (`dotnet test` in `companion/`) cover the Core, including the monitor's tick (`GameMonitor`); they can't cover the game, Discord or the MAUI app (its timer loop and UI).
-The [testing strategy](strategy.md) says which change needs which test; the scripted version of these steps is in [scripted test runs](scripted-runs.md).
+The [testing strategy](../200-development/045-test-strategy.md) says which change needs which test; the scripted version of these steps is in [scripted test runs](065-scripted-runs.md).
 
 ## Before a run
 
 1. Link the mod into the game: `./tools/install-mod.ps1`.
-   The game then loads it from this repository, so the branch you have checked out is the mod you test ([work on the mod](../20-development/mod-development.md)).
+   The game then loads it from this repository, so the branch you have checked out is the mod you test ([work on the mod](../200-development/035-mod-development.md)).
 2. **Activate the mod in the savegame, and save once.**
    Load dialogue → gear button next to the savegame → tick "Discord Rich Presence" → load → save right away under the same name.
    - Without the save, the activation counts only for that one load.
      The mod list printed when a savegame loads (`Active mods:` in the game log) shows whether `zagrthos_drpc` is active.
    - Campaign missions always start with only their own mod, so the mod never runs there.
-3. Publish the app (`companion/`, see [build and publish](../20-development/build-and-publish.md#steps)): `dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64`.
+3. Publish the app (`companion/`, see [build and publish](../200-development/025-build-and-publish.md#steps)): `dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64`.
 4. Copy the publish folder somewhere outside the repository, delete any `DATA` folder in the copy, and start `TF3-DRPC.exe` from there.
    The app writes its `DATA` folder next to the exe.
 5. Discord desktop must be running and logged in.
@@ -115,5 +114,5 @@ grep -n -E "Game is ready|\[drpc|Game is stopped" "$L" | cut -c1-200  # status c
 - **Screen reader:** start Narrator (Ctrl+Win+Enter), bring the settings window to the front and press Tab through it; Narrator speaks each control's name ("Design", "Sprache", "Statusanzeige", "Erste Zeile", …, "Beenden").
   Only a person can listen to it.
 - **The image tooltip in Discord:** with a custom "Bild-Tooltip" template, open your own profile in Discord and hover the large image; it shows the template's text.
-  Check this yourself; never screenshot the Discord window (see [known traps](known-traps.md)).
+  Check this yourself; never screenshot the Discord window (see [known traps](../600-knowledge/015-known-traps.md)).
 - **Smoke test of a publish:** start the exe, check `TrayCreated` in the app log after a few seconds, start it a second time (it must exit), stop the first with `Stop-Process`, and delete the publish folder's `DATA` again.

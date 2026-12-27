@@ -1,12 +1,11 @@
 ---
 title: Commits and pull requests
 type: guide
-audience: [contributor, maintainer, agent]
-area: [docs, tools]
-covers:
-  - .github/PULL_REQUEST_TEMPLATE.md
-  - CHANGELOG.md
-last-reviewed: 2026-12-24
+summary: The checks that decide a merge, the labels, stacked pull requests, and how the skill for Transport Fever 3 modding is updated.
+audience: [agent, human]
+covers: [.github/PULL_REQUEST_TEMPLATE.md, CHANGELOG.md]
+last_reviewed: 2026-12-24
+status: current
 ---
 
 # Commits and pull requests
@@ -18,7 +17,7 @@ How a change gets from a branch into `main`.
 1. Commit with a short, imperative subject, for example `Fix the log truncation check`, one topic per commit.
    Dependency commits use bracketed scopes: `[NuGet]`, `[.NET SDK]`.
    Commits and pull requests carry no AI attribution: no `Co-Authored-By` trailer for an AI model and no "Generated with" line.
-2. Pass the [docs gate](../00-meta/documentation-guide.md#docs-gate) before each commit.
+2. Pass the [docs gate](035-documentation.md#docs-gate) before each commit.
 3. A change players notice gets a line in [CHANGELOG.md](../../CHANGELOG.md), in the section of the next release.
    Each paragraph and list item of a section stays on one line, because the GitHub release and the Mod Hub show every line break.
    A section that isn't released says "not released yet" in place of the date; `release.yml` refuses a tag until the heading ends with the date.

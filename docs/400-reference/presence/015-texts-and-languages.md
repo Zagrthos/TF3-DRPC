@@ -1,27 +1,24 @@
 ---
 title: Texts and languages
 type: reference
-audience: [contributor, agent]
-area: [app, translations, discord]
-covers:
-  - companion/Tf3Drpc.Core/Resources/**
-  - companion/Tf3Drpc.Core/Languages/**
-  - companion/Tf3Drpc.Core/Translation/**
-  - companion/Tf3Drpc.Core/Enums/OwnText.cs
-last-reviewed: 2026-11-30
+summary: The texts of the game and of the app in 13 languages, and how each is chosen.
+audience: [agent, human]
+covers: [companion/Tf3Drpc.Core/Resources/**, companion/Tf3Drpc.Core/Languages/**, companion/Tf3Drpc.Core/Translation/**, companion/Tf3Drpc.Core/Enums/OwnText.cs]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # Texts and languages
 
-Where the texts of the Discord presence and of the [companion app](../companion/README.md) come from, and the 13 languages they come in.
-The layouts that use them are in [presets and templates](presets-and-templates.md).
+Where the texts of the Discord presence and of the [companion app](../companion/005-overview.md) come from, and the 13 languages they come in.
+The layouts that use them are in [presets and templates](005-presets-and-templates.md).
 
 ## Languages
 
 The 13 game languages: `de`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `nl`, `pl`, `pt_BR`, `ru`, `zh_CN`, `zh_TW`.
 
 The player picks the language in the menu → "Language" or in the settings window: "Same as the game" (default; `profile.lua` → `language.code`, Lua comments ignored, English for unknown codes) or one of the 13, each in its own name (Deutsch, English, Español, Français, Italiano, 日本語, 한국어, Nederlands, Polski, Português (Brasil), Русский, 简体中文, 繁體中文).
-It applies to Discord and to the app's own texts from the next update and is saved in the [settings file](../companion/settings-file.md).
+It applies to Discord and to the app's own texts from the next update and is saved in the [settings file](../companion/075-settings-file.md).
 
 ## Status values in the game's language
 

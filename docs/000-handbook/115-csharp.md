@@ -1,20 +1,17 @@
 ---
 title: C# style
 type: rules
-audience: [contributor, agent]
-area: [app]
-covers:
-  - .editorconfig
-  - companion/.editorconfig
-  - companion/Analyzers.globalconfig
-  - companion/Directory.Build.props
-last-reviewed: 2026-11-30
+summary: The C# rules that only this project has, about analysers, layout, access and documentation comments.
+audience: [agent, human]
+covers: [.editorconfig, companion/.editorconfig, companion/Analyzers.globalconfig, companion/Directory.Build.props]
+last_reviewed: 2026-11-30
+status: current
 ---
 
 # C# style
 
 How C# in `companion/` is written.
-The structure of the app is in [architecture patterns](architecture-patterns.md), the Native AOT limits in [Native AOT](native-aot.md).
+The structure of the app is in [architecture patterns](105-architecture-patterns.md), the Native AOT limits in [Native AOT](135-native-aot.md).
 
 ## Tooling
 

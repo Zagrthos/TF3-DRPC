@@ -1,9 +1,10 @@
 ---
 title: Glossary
 type: reference
-audience: [contributor, maintainer, agent]
-area: [docs]
-last-reviewed: 2026-11-11
+summary: The terms that the documents use, in one sentence each.
+audience: [agent, human]
+last_reviewed: 2026-11-11
+status: current
 ---
 
 # Glossary
@@ -20,7 +21,7 @@ A document uses the term as it is written here.
 | custom template | the player's own text for the first line, the second line and the image tooltip, with placeholders |
 | `DATA` | the folder next to the app where it writes its settings and logs, and nothing else |
 | decision record | one file in `docs/70-decisions/` that states one decision and its reason |
-| docs gate | the steps of the [documentation guide](documentation-guide.md#docs-gate) that every change passes before it is committed |
+| docs gate | the steps of the [documentation guide](../000-handbook/035-documentation.md#docs-gate) that every change passes before it is committed |
 | game log | the game's `stdout.txt` in the user data, which the mod writes to and the app follows |
 | game script | the mod's Lua code that the game runs; its `guiUpdate` function writes the status line |
 | menu bar icon | the macOS counterpart of the tray icon |
