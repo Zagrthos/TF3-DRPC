@@ -3,7 +3,7 @@ title: Dependency review
 type: reference
 summary: The facts of this project for the review of a dependency release, namely what it covers, where versions are pinned, what the project lacks and the known workarounds.
 audience: [agent, human]
-covers: [companion/Directory.Packages.props, companion/global.json, scripts/tool-pins*.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
+covers: [Directory.Packages.props, global.json, scripts/tool-pins*.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -32,17 +32,17 @@ Read [AGENTS.md](../../AGENTS.md) first, then [Native AOT](../000-handbook/135-n
 
 | Kind | Where | Moves together with |
 |---|---|---|
-| A NuGet package | `companion/Directory.Packages.props` | The packages of the same release, such as the two of Roslynator |
-| The parts of the Windows App SDK that the app leaves out | `companion/Directory.Packages.props` | The Windows App SDK that MAUI brings. The app names them only to exclude their files |
-| The .NET SDK and its workloads | `companion/global.json`, with `version` and `workloadVersion` | Each other, and the version of Xcode that the Mac workload needs |
-| MAUI | The workload set in `companion/global.json`, through `$(MauiVersion)` | The .NET SDK |
+| A NuGet package | `Directory.Packages.props` | The packages of the same release, such as the two of Roslynator |
+| The parts of the Windows App SDK that the app leaves out | `Directory.Packages.props` | The Windows App SDK that MAUI brings. The app names them only to exclude their files |
+| The .NET SDK and its workloads | `global.json`, with `version` and `workloadVersion` | Each other, and the version of Xcode that the Mac workload needs |
+| MAUI | The workload set in `global.json`, through `$(MauiVersion)` | The .NET SDK |
 | Xcode | The runner image and the step that selects it in the workflows | The Mac workload |
 | The CodeQL packs | `.github/codeql/codeql-config.yml` | Nothing |
 | A tool of the checks | `scripts/tool-pins.json` and `scripts/tool-pins-project.json` | The hash of each platform, or of the package of a PowerShell module, which `Update-ToolPin.ps1` writes with the version |
 | An action | A full commit SHA in the workflow with its version in a comment | Nothing, or the tool that it brings |
 
 Dependabot opens grouped pull requests each week: one for the actions, and one each for the patch and the minor versions of the NuGet packages.
-It also opens one for the SDK in `companion/global.json`, which raises the workload set in the same file too.
+It also opens one for the SDK in `global.json`, which raises the workload set in the same file too.
 The workload set `11.0.101.2` needs Xcode 27.3, so a newer set waits until the workflows select that version.
 The CodeQL packs and the tools of the checks are raised by hand.
 A package with a known vulnerability fails each restore, because the audit of NuGet is an error here.

@@ -3,7 +3,7 @@ title: Projects and build setup
 type: reference
 summary: The projects, their folders, the build settings and the size of the published app.
 audience: [agent, human]
-covers: [companion/TF3-DRPC.slnx, companion/global.json, .editorconfig, companion/.editorconfig, companion/Analyzers.globalconfig, companion/Directory.Build.props, companion/Directory.Build.targets, companion/Directory.Packages.props, companion/nuget.config, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, companion/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj]
+covers: [TF3-DRPC.slnx, global.json, .editorconfig, companion/.editorconfig, Analyzers.globalconfig, Directory.Build.props, Directory.Build.targets, Directory.Packages.props, NuGet.config, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, tests/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -19,7 +19,7 @@ The commands are in [build and publish](../../200-development/025-build-and-publ
 |---|---|
 | [Tf3Drpc.Core](../../../companion/Tf3Drpc.Core/) (`net11.0`, `IsAotCompatible`) | log reader and parser, states, the monitor tick (`GameMonitor`), presence texts, `.mo` reader, settings file, Discord IPC client |
 | [Tf3Drpc.App](../../../companion/Tf3Drpc.App/) (MAUI; Windows and Mac Catalyst) | settings window, tray / menu bar icon, platform code (paths, `DATA` location, single instance) |
-| [Tf3Drpc.Core.Tests](../../../companion/Tf3Drpc.Core.Tests/) (`net11.0`) | every Core part: parser and follower on the [log samples](../log-samples/), state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord) |
+| [Tf3Drpc.Core.Tests](../../../tests/Tf3Drpc.Core.Tests/) (`net11.0`) | every Core part: parser and follower on the [log samples](../log-samples/), state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord) |
 
 `Tf3Drpc.Core` needs no UI, so it builds and tests anywhere without the MAUI workload.
 
@@ -47,18 +47,18 @@ In both projects, as far as they apply:
 
 The rules are in [C# rules of this project](../../000-handbook/115-csharp.md) and [Native AOT in this project](../../000-handbook/135-native-aot.md).
 
-- [global.json](../../../companion/global.json): `sdk.version` `11.0.101` (`allowPrerelease: false`, `rollForward: latestPatch`), `sdk.workloadVersion` `11.0.101.1` (MAUI `11.0.0`, Mac Catalyst SDK `27.2.11078`), `test.runner` `Microsoft.Testing.Platform`.
-- All in `companion/`, where the commands run:
-  - [TF3-DRPC.slnx](../../../companion/TF3-DRPC.slnx).
-  - [Directory.Build.props](../../../companion/Directory.Build.props): the build policy, Debug and Release settings, trim analysis, our 13 satellite languages, file properties, and `EnableWindowsTargeting` so the Windows projects restore on macOS.
+- [global.json](../../../global.json): `sdk.version` `11.0.101` (`allowPrerelease: false`, `rollForward: latestPatch`), `sdk.workloadVersion` `11.0.101.1` (MAUI `11.0.0`, Mac Catalyst SDK `27.2.11078`), `test.runner` `Microsoft.Testing.Platform`.
+- At the root of the repository, where the commands run:
+  - [TF3-DRPC.slnx](../../../TF3-DRPC.slnx).
+  - [Directory.Build.props](../../../Directory.Build.props): the build policy, Debug and Release settings, trim analysis, our 13 satellite languages, file properties, and `EnableWindowsTargeting` so the Windows projects restore on macOS.
   - [.editorconfig](../../../companion/.editorconfig): the local analyser entries on top of the [.editorconfig](../../../.editorconfig) at the repository root.
     They turn on again two rules of .NET that the root file turns off (CA1515, CS1591), because the .NET analysers ship with the framework and follow its guidance.
-  - [Analyzers.globalconfig](../../../companion/Analyzers.globalconfig): raises every analyser rule that is on by default and reports below a warning to a warning ([why](../../000-handbook/115-csharp.md#analysers)).
+  - [Analyzers.globalconfig](../../../Analyzers.globalconfig): raises every analyser rule that is on by default and reports below a warning to a warning ([why](../../000-handbook/115-csharp.md#analysers)).
     After an analyser update, add the new rules that are on and report below a warning, except those the root `.editorconfig` configures.
-  - [Directory.Build.targets](../../../companion/Directory.Build.targets): switches on [runtime async](#runtime-async) and keeps the `.xml` doc files out of the output.
-  - [Directory.Packages.props](../../../companion/Directory.Packages.props): central package versions.
+  - [Directory.Build.targets](../../../Directory.Build.targets): switches on [runtime async](#runtime-async) and keeps the `.xml` doc files out of the output.
+  - [Directory.Packages.props](../../../Directory.Packages.props): central package versions.
     The analysers Meziantou, Roslynator and Sonar and `ThisAssembly.AssemblyInfo` are `GlobalPackageReference`s.
-  - [nuget.config](../../../companion/nuget.config): nuget.org only.
+  - [NuGet.config](../../../NuGet.config): nuget.org only.
     Feeds from a user- or machine-wide NuGet configuration would otherwise cause NU1507.
   - [The app project](../../../companion/Tf3Drpc.App/Tf3Drpc.App.csproj): MAUI, Windows, Native AOT, size and security settings, and the build targets listed under [publish size](#publish-size) and [extra app targets](#extra-app-targets).
 - Every props and project file uses the same layout: topic groups with a comment header, alphabetical inside a group, a doc link after a non-obvious property.
@@ -75,7 +75,7 @@ The rules are in [C# rules of this project](../../000-handbook/115-csharp.md) an
 
 ## Runtime async
 
-[Directory.Build.targets](../../../companion/Directory.Build.targets) adds `runtime-async=on` to `Features`, so the runtime runs our async methods itself in place of state machines from the compiler.
+[Directory.Build.targets](../../../Directory.Build.targets) adds `runtime-async=on` to `Features`, so the runtime runs our async methods itself in place of state machines from the compiler.
 What that changes is in [Runtime Async](../../000-handbook/120-csharp-json-aot-and-analysers.md#runtime-async).
 
 - The .NET 11 libraries are built this way, and it works with CoreCLR, which runs Debug builds on both platforms, and with Native AOT, which runs the releases.

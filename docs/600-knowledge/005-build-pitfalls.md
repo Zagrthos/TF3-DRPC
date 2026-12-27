@@ -3,7 +3,7 @@ title: Build pitfalls
 type: knowledge
 summary: Traps of the build and the publish of the companion app, each with its cause and the way around it.
 audience: [agent, human]
-covers: [companion/Directory.Build.props, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.App/Platforms/MacCatalyst/Info.plist]
+covers: [Directory.Build.props, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.App/Platforms/MacCatalyst/Info.plist]
 last_reviewed: 2026-11-30
 status: current
 ---
@@ -28,7 +28,7 @@ The entry can go when the message no longer appears with the app running.
 
 **Symptom:** the `.app` of a publish holds `libcoreclr.dylib` and a 66 MB `TF3-DRPC.r2r.dylib` in `Contents/MonoBundle`.
 
-**Cause:** a `dotnet build -c Release` put the CoreCLR app into `companion/artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`, and the publish keeps those files.
+**Cause:** a `dotnet build -c Release` put the CoreCLR app into `artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`, and the publish keeps those files.
 
 **Avoid it:** delete `release_maccatalyst-arm64` under `artifacts/bin`, `artifacts/obj` and `artifacts/publish` for `Tf3Drpc.App` before publishing, as [build-release.ps1](../../tools/build-release.ps1) does.
 
@@ -67,17 +67,6 @@ The entry can go when an incremental build picks up a changed `Info.plist`.
 
 **Seen:** noted 2026-10-24, Native AOT on .NET 11.
 The entry can go when ILC takes the satellite assemblies of project references by itself.
-
-## A Windows project outside `companion/` does not restore on macOS
-
-**Symptom:** the restore of a Windows project outside `companion/` fails on macOS.
-
-**Cause:** `EnableWindowsTargeting` in [companion/Directory.Build.props](../../companion/Directory.Build.props) reaches only projects under `companion/`.
-
-**Avoid it:** set `EnableWindowsTargeting` in that project itself.
-
-**Seen:** noted 2026-10-24.
-The entry can go when no Windows project can lie outside `companion/`.
 
 ## Touched files have LF line endings
 

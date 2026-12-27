@@ -3,20 +3,20 @@ title: C# rules of this project
 type: rules
 summary: The C# rules that only this project has, about the access of types, the severity of the analysers and the layout of a class.
 audience: [agent, human]
-covers: [.editorconfig, companion/.editorconfig, companion/Analyzers.globalconfig]
+covers: [.editorconfig, companion/.editorconfig, Analyzers.globalconfig]
 last_reviewed: 2026-12-27
 status: current
 ---
 
 # C# rules of this project
 
-These rules complete the general C# pages for the code in `companion/`.
+These rules complete the general C# pages for the code in `companion/` and its tests.
 What Native AOT asks for is in [Native AOT in this project](135-native-aot.md).
 
 ## Analysers
 
 1. **Every rule of an analyser that is on reports at least a warning,** because one that reports less shows only in an editor, and neither a build on the command line nor GitHub sees it.
-   [companion/Analyzers.globalconfig](../../companion/Analyzers.globalconfig) lists them one by one, because `AnalysisLevel` with `latest-all` ignores an entry for all rules at once.
+   [Analyzers.globalconfig](../../Analyzers.globalconfig) lists them one by one, because `AnalysisLevel` with `latest-all` ignores an entry for all rules at once.
 2. **An advisory for a package fails every build,** as [the general rule](120-csharp-json-aot-and-analysers.md#analysers-and-warnings) says.
    So a pull request can fail without a change of its own, and it then waits for the update of the package.
 3. **Where a rule of .NET and one of another analyser ask for the opposite, the code follows the rule of .NET,** because the rules of .NET (`CA`, `IDE` and `CS`) ship with the framework and follow its guidance.

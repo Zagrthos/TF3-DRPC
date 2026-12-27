@@ -18,6 +18,13 @@ on:
     branches: [main]
     paths:
       - 'companion/**'
+      - 'tests/Tf3Drpc.Core.Tests/**'
+      - 'TF3-DRPC.slnx'
+      - 'Directory.*.props'
+      - 'Directory.Build.targets'
+      - 'Analyzers.globalconfig'
+      - 'NuGet.config'
+      - 'global.json'
       - 'docs/400-reference/log-samples/**'
       - 'assets/discord/cover.png'
       - 'Shared.Build.props'
@@ -66,11 +73,9 @@ jobs:
     defaults:
       run:
         shell: pwsh
-        working-directory: companion
     steps:
       # .editorconfig wants CRLF. Without this, macOS checks out LF and the analysers warn on every line.
       - name: Check out with CRLF line endings
-        working-directory: .
         run: git config --global core.autocrlf true
 
       # A pull request checks out its merge commit. Two commits deep, HEAD^1 is the base branch.
@@ -82,7 +87,6 @@ jobs:
       # Same paths as push.paths above. --no-renames lists both names of a moved file.
       - name: Check whether the build reads a changed file
         id: changes
-        working-directory: .
         shell: bash
         run: |
           build=true
@@ -91,7 +95,8 @@ jobs:
             changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
             while IFS= read -r file; do
               case "${file}" in
-                companion/*|docs/400-reference/log-samples/*|assets/discord/cover.png|\
+                companion/*|tests/Tf3Drpc.Core.Tests/*|TF3-DRPC.slnx|Directory.*.props|Directory.Build.targets|\
+                Analyzers.globalconfig|NuGet.config|global.json|docs/400-reference/log-samples/*|assets/discord/cover.png|\
                 Shared.Build.props|Shared.Build.targets|BannedSymbols*.txt|src/CodeRules.Analyzers/*|\
                 tools/build-release.ps1|scripts/New-ThirdPartyNotice.ps1|scripts/ThirdParty*.psm1|\
                 scripts/DotnetCommand.psm1|scripts/ProcessRunner.psm1|scripts/licences/*|\
@@ -113,9 +118,9 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         if: steps.changes.outputs.build == 'true'
         with:
-          global-json-file: companion/global.json
+          global-json-file: global.json
 
-      # Run in companion/, so the workload set pinned in global.json is the one installed.
+      # global.json pins the workload set that is installed.
       - name: Install the MAUI workload
         if: steps.changes.outputs.build == 'true'
         env:
@@ -139,7 +144,6 @@ jobs:
 
       - name: Build the release zip
         if: github.event_name == 'push'
-        working-directory: .
         run: ./tools/build-release.ps1 -SkipTests
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

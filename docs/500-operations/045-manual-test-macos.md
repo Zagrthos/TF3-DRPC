@@ -18,7 +18,7 @@ Last checked on the Mac on 2026-10-24 with build 40425 of the game.
 
 - [install-mod.ps1](../../tools/install-mod.ps1) runs under `pwsh` and makes a symbolic link.
   The game's user data and log are at the same place under `~/Library/Application Support/Steam` ([the game log](../400-reference/025-game-log.md#finding-the-game-and-its-log)).
-- Publish with `-r maccatalyst-arm64`; the bundle `TF3-DRPC.app` is in `companion/artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`.
+- Publish with `-r maccatalyst-arm64`; the bundle `TF3-DRPC.app` is in `artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`.
   Copy it outside the repository and start it there; `DATA` is created next to the `.app`.
 - A copy that carries the quarantine flag (a download) is started from a hidden read-only copy (App Translocation): the settings window opens at start and asks to move the app once with Finder.
   An unsigned or ad-hoc-signed download is first stopped by Gatekeeper ("Open Anyway" in Privacy & Security).

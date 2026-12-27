@@ -6,8 +6,8 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'LocalCheckCommon.psm1')
 Import-Module (Join-Path $PSScriptRoot 'LocalCheckDotnet.psm1')
 
-# What every .NET step takes. A step runs in the folder of the solution, so companion/global.json names the SDK and the test runner
-$script:Build = @{ Project = 'companion/TF3-DRPC.slnx' }
+# What every .NET step takes. The solution and global.json, which names the SDK and the test runner, stand at the root
+$script:Build = @{ Project = 'TF3-DRPC.slnx' }
 
 function Get-LocalCheckProject
 {
@@ -69,9 +69,16 @@ function Get-LocalCheckProject
 
         Path = @(
             # The settings of the tools and of a build can change the result of any step
-            @{ Pattern = '*.editorconfig', 'BannedSymbols*.txt', 'Shared.*.props', 'Shared.*.targets'; Part = 'all' }
+            @{
+                Pattern = '*.editorconfig', 'BannedSymbols*.txt', 'Shared.*.props', 'Shared.*.targets', 'Directory.*.props',
+                'Directory.*.targets', 'Analyzers.globalconfig', 'NuGet.config', 'global.json', 'TF3-DRPC.slnx'
+                Part = 'all'
+            }
             # The app, its tests, the lines of the game log that the tests read and the picture that the app holds
-            @{ Pattern = 'companion/*', 'docs/400-reference/log-samples/*', 'assets/*'; Part = $buildPart }
+            @{
+                Pattern = 'companion/*', 'tests/Tf3Drpc.Core.Tests/*', 'docs/400-reference/log-samples/*', 'assets/*'
+                Part = $buildPart
+            }
             # No project loads the analysers of src/ yet, so no step builds or tests them
             @{ Pattern = 'src/*', 'tests/CodeRules.Analyzers.Tests/*' }
             # The mod, the scripts beside scripts/ and files that no step reads. The general rules add the check of a PowerShell script

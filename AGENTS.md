@@ -2,7 +2,7 @@
 
 TF3-DRPC shows a Transport Fever 3 game in the Discord status of the player.
 It has two parts: a game mod in Lua that writes the state of the game to the game log (`mod/`), and a portable companion app with .NET MAUI and Native AOT for Windows and the Mac that reads the log and talks to Discord (`companion/`).
-The tests of the app are in `companion/` too, and the tools are in `tools/` and `scripts/`.
+The tests are in `tests/`, and the tools are in `tools/` and `scripts/`.
 
 ## Source of truth
 
@@ -11,13 +11,13 @@ When the code and a document disagree, trust the code and correct the document t
 
 ## Quick reference
 
-Run every command from the root of the repository, except the three for the app, which run from `companion/`, because its `global.json` names the SDK.
+Run every command from the root of the repository.
 
 - Before every push: `pwsh scripts/Invoke-LocalCheck.ps1 -Push` runs the checks that the change needs and pushes ([the gate](docs/000-handbook/045-git-workflow.md#the-gate)).
 - Once in each clone: `git config core.hooksPath .githooks`
 - Build the app: `dotnet build TF3-DRPC.slnx`
 - Test the app: `dotnet test TF3-DRPC.slnx`
-- Publish the app: `dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64`, on a Mac with `-r maccatalyst-arm64` ([build and publish](docs/200-development/025-build-and-publish.md)).
+- Publish the app: `dotnet publish companion/Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64`, on a Mac with `-r maccatalyst-arm64` ([build and publish](docs/200-development/025-build-and-publish.md)).
 - Link the mod into the game: `pwsh tools/install-mod.ps1` ([work on the mod](docs/200-development/035-mod-development.md)).
 - Build the zip of a release: `pwsh tools/build-release.ps1`
 - Check the documents: `pwsh scripts/Test-Documentation.ps1`, with `-WriteIndex` to generate the index ([rules](docs/000-handbook/030-documentation.md)), and `pwsh scripts/Test-ProjectText.ps1` ([what it finds](docs/000-handbook/035-documentation.md#the-check-of-this-project)).

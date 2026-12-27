@@ -14,7 +14,7 @@
 
   <!-- Shared Projects -->
   <ItemGroup>
-    <ProjectReference Include="..\Tf3Drpc.Core\Tf3Drpc.Core.csproj" />
+    <ProjectReference Include="..\..\companion\Tf3Drpc.Core\Tf3Drpc.Core.csproj" />
   </ItemGroup>
 
   <!-- NuGets -->

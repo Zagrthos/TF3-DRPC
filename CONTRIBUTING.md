@@ -43,7 +43,6 @@ Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 4. Build and test once, so you know that your machine is ready:
 
    ```bash
-   cd companion
    dotnet build TF3-DRPC.slnx
    dotnet test TF3-DRPC.slnx
    ```

@@ -3,7 +3,7 @@ title: Native AOT in this project
 type: rules
 summary: Where the generated code of the companion app lives, what the publish prints without a fault, and how the translations get into the program.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, companion/Directory.Build.props]
+covers: [companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, Directory.Build.props]
 last_reviewed: 2026-12-27
 status: current
 ---

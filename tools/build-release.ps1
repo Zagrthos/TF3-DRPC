@@ -6,7 +6,7 @@ Builds the release zip of the companion app for the platform it runs on.
 
 .DESCRIPTION
 Runs the tests, publishes the app with Native AOT and zips the result into artifacts/
-(ignored by git), named after the version in companion/Directory.Build.props:
+(ignored by git), named after the version in Directory.Build.props:
 
 - on Windows TF3-DRPC-<version>-windows-x64.zip, a TF3-DRPC folder with TF3-DRPC.exe and its files
 - on macOS TF3-DRPC-<version>-macos-arm64.zip with TF3-DRPC.app, copied and zipped with ditto so the
@@ -38,15 +38,15 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$companion = Join-Path $root 'companion'
+$project = Join-Path $root 'companion/Tf3Drpc.App/Tf3Drpc.App.csproj'
 $outFolder = Join-Path $root 'artifacts'
 
-$props = [xml](Get-Content -LiteralPath (Join-Path $companion 'Directory.Build.props') -Raw)
+$props = [xml](Get-Content -LiteralPath (Join-Path $root 'Directory.Build.props') -Raw)
 # XPath, because strict mode refuses the property access over several PropertyGroup elements
 $versionNode = $props.SelectSingleNode('/Project/PropertyGroup/VersionPrefix')
 if (-not $versionNode -or -not $versionNode.InnerText)
 {
-    throw 'No VersionPrefix in companion/Directory.Build.props'
+    throw 'No VersionPrefix in Directory.Build.props'
 }
 $version = $versionNode.InnerText
 
@@ -65,7 +65,7 @@ else
     throw 'Release builds run on Windows or macOS only.'
 }
 
-Push-Location -LiteralPath $companion
+Push-Location -LiteralPath $root
 try
 {
     if (-not $SkipTests)
@@ -77,14 +77,14 @@ try
     # build can also skip a step whose inputs it doesn't track, such as actool after an Info.plist change.
     foreach ($kind in 'bin', 'obj', 'publish')
     {
-        $output = Join-Path $companion "artifacts/$kind/Tf3Drpc.App/release_$rid"
+        $output = Join-Path $outFolder "$kind/Tf3Drpc.App/release_$rid"
         if (Test-Path -LiteralPath $output)
         {
             Remove-Item -LiteralPath $output -Recurse -Force
         }
     }
 
-    dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r $rid
+    dotnet publish $project -c Release -r $rid
 }
 finally
 {
@@ -100,7 +100,7 @@ if (Test-Path -LiteralPath $zip)
 
 # What scripts/New-ThirdPartyNotice.ps1 takes besides the output. The workload packs of the Mac are not in the restore output
 $notice = @{
-    Project = Join-Path $companion 'Tf3Drpc.App/Tf3Drpc.App.csproj'
+    Project = $project
     Runtime = $rid
     Product = 'TF3-DRPC'
     ProductLicence = 'TF3-DRPC itself is under the MIT Licence (see LICENSE.txt).'
@@ -116,7 +116,7 @@ if (Test-Path -LiteralPath $staging)
 
 if ($IsWindows)
 {
-    $published = Join-Path $companion "artifacts/publish/Tf3Drpc.App/release_$rid"
+    $published = Join-Path $outFolder "publish/Tf3Drpc.App/release_$rid"
     # Zip a clean copy in a TF3-DRPC folder. A DATA folder from a test start must not ship.
     $appFolder = Join-Path $staging 'TF3-DRPC'
     $null = New-Item -ItemType Directory -Force -Path $appFolder
@@ -132,7 +132,7 @@ if ($IsWindows)
 }
 else
 {
-    $bin = Join-Path $companion "artifacts/bin/Tf3Drpc.App/release_$rid"
+    $bin = Join-Path $outFolder "bin/Tf3Drpc.App/release_$rid"
     $app = Get-ChildItem -LiteralPath $bin -Directory -Recurse -Filter '*.app' | Select-Object -First 1
     if (-not $app)
     {
