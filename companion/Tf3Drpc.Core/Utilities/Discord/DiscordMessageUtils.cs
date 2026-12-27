@@ -15,7 +15,7 @@ internal static class DiscordMessageUtils
 {
     public static byte[] BuildHandshake()
     {
-        DiscordHandshake handshake = new(DiscordIpcConstants.ProtocolVersion, DiscordIpcConstants.ApplicationId);
+        DiscordHandshake handshake = new() { Version = DiscordIpcConstants.ProtocolVersion, ClientId = DiscordIpcConstants.ApplicationId };
 
         return JsonSerializer.SerializeToUtf8Bytes(handshake, JsonSourceGenContext.Default.DiscordHandshake);
     }
@@ -30,15 +30,15 @@ internal static class DiscordMessageUtils
         if (content is PresenceContent presence)
         {
             DiscordTimestamps? timestamps = (presence.StartTimestamp is DateTimeOffset start)
-                ? new DiscordTimestamps(start.ToUnixTimeMilliseconds())
+                ? new DiscordTimestamps() { Start = start.ToUnixTimeMilliseconds() }
                 : null;
-            DiscordAssets assets = new(DiscordConstants.LargeImageKey, presence.LargeImageText ?? DiscordConstants.LargeImageText);
-            DiscordButton[]? buttons = (presence.ButtonLabel is string label) ? [new DiscordButton(label, DiscordConstants.StoreUrl)] : null;
-            activity = new DiscordActivity(presence.Details, presence.State, timestamps, assets, Instance: false, buttons);
+            DiscordAssets assets = new() { LargeImage = DiscordConstants.LargeImageKey, LargeText = presence.LargeImageText ?? DiscordConstants.LargeImageText };
+            DiscordButton[]? buttons = (presence.ButtonLabel is string label) ? [new DiscordButton() { Label = label, Url = DiscordConstants.StoreUrl }] : null;
+            activity = new DiscordActivity() { Details = presence.Details, State = presence.State, Timestamps = timestamps, Assets = assets, Instance = false, Buttons = buttons };
         }
 
-        DiscordCommandArguments arguments = new(Environment.ProcessId, activity);
-        DiscordCommand command = new(DiscordIpcConstants.SetActivityCommand, nonce, arguments);
+        DiscordCommandArguments arguments = new() { ProcessId = Environment.ProcessId, Activity = activity };
+        DiscordCommand command = new() { Command = DiscordIpcConstants.SetActivityCommand, Nonce = nonce, Arguments = arguments };
 
         return JsonSerializer.SerializeToUtf8Bytes(command, JsonSourceGenContext.Default.DiscordCommand);
     }

@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace Tf3Drpc.Core.Structs.Game;
@@ -8,7 +7,7 @@ namespace Tf3Drpc.Core.Structs.Game;
 /// Whether the game process runs and, if known, where its executable is and when it started (UTC).
 /// </summary>
 [StructLayout(LayoutKind.Auto)]
-internal readonly struct GameProcessInfo : IEquatable<GameProcessInfo>
+internal readonly record struct GameProcessInfo
 {
     /// <summary>
     /// Whether the game process runs.
@@ -24,34 +23,4 @@ internal readonly struct GameProcessInfo : IEquatable<GameProcessInfo>
     /// The start time of the process, or null when unknown.
     /// </summary>
     public DateTimeOffset? StartTime { get; init; }
-
-    /// <inheritdoc/>
-    public bool Equals(GameProcessInfo other)
-        => (IsRunning == other.IsRunning) &&
-            string.Equals(ExecutablePath, other.ExecutablePath, StringComparison.Ordinal) &&
-            (StartTime == other.StartTime);
-
-    /// <inheritdoc/>
-    public override bool Equals([NotNullWhen(true)] object? obj)
-        => (obj is GameProcessInfo other) && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode()
-        => HashCode.Combine(IsRunning, ExecutablePath, StartTime);
-
-    /// <summary>
-    /// Tells whether two values are equal.
-    /// </summary>
-    /// <param name="left">The first value.</param>
-    /// <param name="right">The second value.</param>
-    public static bool operator ==(in GameProcessInfo left, in GameProcessInfo right)
-        => left.Equals(right);
-
-    /// <summary>
-    /// Tells whether two values differ.
-    /// </summary>
-    /// <param name="left">The first value.</param>
-    /// <param name="right">The second value.</param>
-    public static bool operator !=(in GameProcessInfo left, in GameProcessInfo right)
-        => !left.Equals(right);
 }

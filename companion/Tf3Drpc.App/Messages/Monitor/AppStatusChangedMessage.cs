@@ -5,5 +5,10 @@ namespace Tf3Drpc.App.Messages.Monitor;
 /// <summary>
 /// Message sent when the game state, the Discord connection, the resolved language or the presence changed.
 /// </summary>
-/// <param name="Status">The new status.</param>
-internal sealed record class AppStatusChangedMessage(AppStatus Status);
+internal sealed record class AppStatusChangedMessage
+{
+    /// <summary>
+    /// The new status.
+    /// </summary>
+    public required AppStatus Status { get; init; }
+}

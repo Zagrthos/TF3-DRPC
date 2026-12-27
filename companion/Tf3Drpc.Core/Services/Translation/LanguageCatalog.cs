@@ -17,19 +17,19 @@ internal static class LanguageCatalog
 {
     private static readonly LanguageInfo[] Languages =
     [
-        new("de", "Deutsch", CultureInfo.GetCultureInfo("de-DE")),
-        new("en", "English", CultureInfo.GetCultureInfo("en-US")),
-        new("es", "Español", CultureInfo.GetCultureInfo("es-ES")),
-        new("fr", "Français", CultureInfo.GetCultureInfo("fr-FR")),
-        new("it", "Italiano", CultureInfo.GetCultureInfo("it-IT")),
-        new("ja", "日本語", CultureInfo.GetCultureInfo("ja-JP")),
-        new("ko", "한국어", CultureInfo.GetCultureInfo("ko-KR")),
-        new("nl", "Nederlands", CultureInfo.GetCultureInfo("nl-NL")),
-        new("pl", "Polski", CultureInfo.GetCultureInfo("pl-PL")),
-        new("pt_BR", "Português (Brasil)", CultureInfo.GetCultureInfo("pt-BR")),
-        new("ru", "Русский", CultureInfo.GetCultureInfo("ru-RU")),
-        new("zh_CN", "简体中文", CultureInfo.GetCultureInfo("zh-CN")),
-        new("zh_TW", "繁體中文", CultureInfo.GetCultureInfo("zh-TW"))
+        new() { Code = "de", NativeName = "Deutsch", Culture = CultureInfo.GetCultureInfo("de-DE") },
+        new() { Code = "en", NativeName = "English", Culture = CultureInfo.GetCultureInfo("en-US") },
+        new() { Code = "es", NativeName = "Español", Culture = CultureInfo.GetCultureInfo("es-ES") },
+        new() { Code = "fr", NativeName = "Français", Culture = CultureInfo.GetCultureInfo("fr-FR") },
+        new() { Code = "it", NativeName = "Italiano", Culture = CultureInfo.GetCultureInfo("it-IT") },
+        new() { Code = "ja", NativeName = "日本語", Culture = CultureInfo.GetCultureInfo("ja-JP") },
+        new() { Code = "ko", NativeName = "한국어", Culture = CultureInfo.GetCultureInfo("ko-KR") },
+        new() { Code = "nl", NativeName = "Nederlands", Culture = CultureInfo.GetCultureInfo("nl-NL") },
+        new() { Code = "pl", NativeName = "Polski", Culture = CultureInfo.GetCultureInfo("pl-PL") },
+        new() { Code = "pt_BR", NativeName = "Português (Brasil)", Culture = CultureInfo.GetCultureInfo("pt-BR") },
+        new() { Code = "ru", NativeName = "Русский", Culture = CultureInfo.GetCultureInfo("ru-RU") },
+        new() { Code = "zh_CN", NativeName = "简体中文", Culture = CultureInfo.GetCultureInfo("zh-CN") },
+        new() { Code = "zh_TW", NativeName = "繁體中文", Culture = CultureInfo.GetCultureInfo("zh-TW") }
     ];
 
     /// <summary>

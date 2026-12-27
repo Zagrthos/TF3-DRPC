@@ -7,11 +7,23 @@ namespace Tf3Drpc.App.ViewModels.Settings;
 /// <summary>
 /// One entry of the preset picker: a preset with its display name and the description for its tooltip.
 /// </summary>
-/// <param name="Preset">The preset this entry selects.</param>
-/// <param name="DisplayName">The text shown in the picker.</param>
-/// <param name="Describe">Builds what the preset would show on Discord with the current values.</param>
-internal sealed record class PresetOption(PresencePreset Preset, string DisplayName, Func<string?> Describe) : IDescribedOption
+internal sealed record class PresetOption : IDescribedOption
 {
+    /// <summary>
+    /// The preset this entry selects.
+    /// </summary>
+    public required PresencePreset Preset { get; init; }
+
+    /// <summary>
+    /// The text shown in the picker.
+    /// </summary>
+    public required string DisplayName { get; init; }
+
+    /// <summary>
+    /// Builds what the preset would show on Discord with the current values.
+    /// </summary>
+    public required Func<string?> Describe { get; init; }
+
     public string? Description
         => Describe();
 }

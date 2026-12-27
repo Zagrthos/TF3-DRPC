@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 using Tf3Drpc.Core.Enums.Presence;
@@ -13,7 +10,7 @@ namespace Tf3Drpc.Core.Structs.Presence;
 /// What shapes the presence besides the game state: the layout while playing, the custom templates, the store button and the game language's texts.
 /// </summary>
 [StructLayout(LayoutKind.Auto)]
-internal readonly struct PresenceOptions : IEquatable<PresenceOptions>
+internal readonly record struct PresenceOptions
 {
     /// <summary>
     /// The layout while playing.
@@ -39,36 +36,4 @@ internal readonly struct PresenceOptions : IEquatable<PresenceOptions>
     /// The game's texts in the game's own language; <see langword="null"/> means unknown.
     /// </summary>
     public GameTexts? GameLanguageTexts { get; init; }
-
-    /// <inheritdoc/>
-    public bool Equals(PresenceOptions other)
-        => (Preset == other.Preset) &&
-            (RotationStep == other.RotationStep) &&
-            EqualityComparer<PresenceTemplates?>.Default.Equals(Templates, other.Templates) &&
-            (ShowStoreButton == other.ShowStoreButton) &&
-            ReferenceEquals(GameLanguageTexts, other.GameLanguageTexts);
-
-    /// <inheritdoc/>
-    public override bool Equals([NotNullWhen(true)] object? obj)
-        => (obj is PresenceOptions other) && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode()
-        => HashCode.Combine(Preset, RotationStep, Templates, ShowStoreButton, GameLanguageTexts);
-
-    /// <summary>
-    /// Tells whether two values are equal.
-    /// </summary>
-    /// <param name="left">The first value.</param>
-    /// <param name="right">The second value.</param>
-    public static bool operator ==(in PresenceOptions left, in PresenceOptions right)
-        => left.Equals(right);
-
-    /// <summary>
-    /// Tells whether two values differ.
-    /// </summary>
-    /// <param name="left">The first value.</param>
-    /// <param name="right">The second value.</param>
-    public static bool operator !=(in PresenceOptions left, in PresenceOptions right)
-        => !left.Equals(right);
 }

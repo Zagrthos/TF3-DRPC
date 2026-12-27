@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 using Tf3Drpc.Core.Enums.Game;
@@ -12,7 +10,7 @@ namespace Tf3Drpc.Core.Structs.Game;
 /// The game state at one moment; equal snapshots mean nothing changed.
 /// </summary>
 [StructLayout(LayoutKind.Auto)]
-internal readonly struct GameStateSnapshot : IEquatable<GameStateSnapshot>
+internal readonly record struct GameStateSnapshot
 {
     /// <summary>
     /// The state of the game.
@@ -45,38 +43,4 @@ internal readonly struct GameStateSnapshot : IEquatable<GameStateSnapshot>
     /// Tells whether the state is assumed because the game log gave no usable line.
     /// </summary>
     public bool UsesLogFallback { get; init; }
-
-    /// <inheritdoc/>
-    public bool Equals(GameStateSnapshot other)
-        => (State == other.State) &&
-            (MissionNumber == other.MissionNumber) &&
-            (TimerStart == other.TimerStart) &&
-            (GameBuild == other.GameBuild) &&
-            EqualityComparer<ModStatus?>.Default.Equals(Status, other.Status) &&
-            (IsPaused == other.IsPaused) &&
-            (UsesLogFallback == other.UsesLogFallback);
-
-    /// <inheritdoc/>
-    public override bool Equals([NotNullWhen(true)] object? obj)
-        => (obj is GameStateSnapshot other) && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode()
-        => HashCode.Combine(State, MissionNumber, TimerStart, GameBuild, Status, IsPaused, UsesLogFallback);
-
-    /// <summary>
-    /// Tells whether two values are equal.
-    /// </summary>
-    /// <param name="left">The first value.</param>
-    /// <param name="right">The second value.</param>
-    public static bool operator ==(in GameStateSnapshot left, in GameStateSnapshot right)
-        => left.Equals(right);
-
-    /// <summary>
-    /// Tells whether two values differ.
-    /// </summary>
-    /// <param name="left">The first value.</param>
-    /// <param name="right">The second value.</param>
-    public static bool operator !=(in GameStateSnapshot left, in GameStateSnapshot right)
-        => !left.Equals(right);
 }

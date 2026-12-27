@@ -45,11 +45,11 @@ internal static class GameLogEventClassifier
 
             // "Quit requested" isn't one: the game can stay open after it (seen 2026-10-17), and a real quit logs the shutdown a second later.
             case GameLogConstants.NormalShutdownMessage:
-                gameEvent = new ClosingEvent(IsCrash: false);
+                gameEvent = new ClosingEvent() { IsCrash = false };
                 return true;
 
             case GameLogConstants.UngracefulExitMessage:
-                gameEvent = new ClosingEvent(IsCrash: true);
+                gameEvent = new ClosingEvent() { IsCrash = true };
                 return true;
 
             default:
@@ -64,7 +64,7 @@ internal static class GameLogEventClassifier
         if (message.StartsWith(GameLogConstants.LoadingGamePrefix, StringComparison.Ordinal))
         {
             string saveName = message[GameLogConstants.LoadingGamePrefix.Length..];
-            gameEvent = new LoadingGameEvent(saveName);
+            gameEvent = new LoadingGameEvent() { SaveName = saveName };
 
             return true;
         }
@@ -76,7 +76,7 @@ internal static class GameLogEventClassifier
             if (build is null)
                 return false;
 
-            gameEvent = new GameBuildEvent(build.Value);
+            gameEvent = new GameBuildEvent() { GameBuild = build.Value };
 
             return true;
         }
@@ -84,7 +84,7 @@ internal static class GameLogEventClassifier
         if (message.StartsWith(GameLogConstants.MissionPrefix, StringComparison.Ordinal))
         {
             int? missionNumber = ParseMissionNumber(message);
-            gameEvent = new MissionLoadingEvent(missionNumber);
+            gameEvent = new MissionLoadingEvent() { MissionNumber = missionNumber };
 
             return true;
         }
@@ -97,7 +97,7 @@ internal static class GameLogEventClassifier
         if (status is null)
             return false;
 
-        gameEvent = new StatusEvent(status);
+        gameEvent = new StatusEvent() { Status = status };
 
         return true;
     }

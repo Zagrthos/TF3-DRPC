@@ -143,13 +143,13 @@ public sealed class GameStateMachineTests
     public void PendingMissionIsClearedByLeavingTheGame()
     {
         _machine.Apply(new MainMenuEvent(), At(10, 0, 0));
-        _machine.Apply(new MissionLoadingEvent(2), At(10, 1, 0));
+        _machine.Apply(new MissionLoadingEvent() { MissionNumber = 2 }, At(10, 1, 0));
         _machine.Apply(new GameReadyEvent(), At(10, 2, 0));
         Assert.Equal(GameState.Mission, _machine.GetSnapshot().State);
 
         _machine.Apply(new GameStoppedEvent(), At(10, 3, 0));
         _machine.Apply(new MainMenuEvent(), At(10, 3, 1));
-        _machine.Apply(new LoadingGameEvent("x"), At(10, 4, 0));
+        _machine.Apply(new LoadingGameEvent() { SaveName = "x" }, At(10, 4, 0));
         _machine.Apply(new GameReadyEvent(), At(10, 5, 0));
 
         GameStateSnapshot snapshot = _machine.GetSnapshot();
@@ -241,7 +241,7 @@ public sealed class GameStateMachineTests
     }
 
     private static StatusEvent CreateStatusEvent(long speedup)
-        => new(new ModStatus() { Version = 1, Speedup = speedup });
+        => new() { Status = new ModStatus() { Version = 1, Speedup = speedup } };
 
     /// <summary>
     /// A status counts as fresh until 20 seconds after it arrived, including at exactly 20 seconds, and as paused one second later, while the status itself is kept.
@@ -457,7 +457,7 @@ public sealed class GameStateMachineTests
     public void MapEditorIsNeverPaused()
     {
         _machine.Apply(new GameReadyEvent(), At(10, 0, 0));
-        _machine.Apply(new StatusEvent(new ModStatus() { Version = 1, Speedup = 0, IsMapEditor = true }), At(10, 0, 10));
+        _machine.Apply(new StatusEvent() { Status = new ModStatus() { Version = 1, Speedup = 0, IsMapEditor = true } }, At(10, 0, 10));
         _clock.Now = At(10, 0, 11);
 
         Assert.False(_machine.GetSnapshot().IsPaused);
@@ -529,7 +529,7 @@ public sealed class GameStateMachineTests
         _machine.Apply(new MainMenuEvent(), At(12, 0, 8));
         Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
 
-        _machine.Apply(new ClosingEvent(IsCrash: false), At(12, 0, 9));
+        _machine.Apply(new ClosingEvent() { IsCrash = false }, At(12, 0, 9));
         Assert.Equal(GameState.Closing, _machine.GetSnapshot().State);
     }
 
@@ -580,7 +580,7 @@ public sealed class GameStateMachineTests
         _machine.SetProcessRunning(running: true);
         Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
 
-        _machine.Apply(new ClosingEvent(IsCrash: false), At(11, 59, 0));
+        _machine.Apply(new ClosingEvent() { IsCrash = false }, At(11, 59, 0));
         Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
     }
 
@@ -606,10 +606,10 @@ public sealed class GameStateMachineTests
     {
         _machine.SetProcessRunning(running: true, At(12, 0, 0));
         _machine.Apply(new GameReadyEvent(), At(12, 1, 0));
-        _machine.Apply(new StatusEvent(new ModStatus() { Version = 1, Speedup = 1, Rank = 2 }), At(12, 1, 10));
+        _machine.Apply(new StatusEvent() { Status = new ModStatus() { Version = 1, Speedup = 1, Rank = 2 } }, At(12, 1, 10));
         Assert.Equal(2, _machine.GetSnapshot().Status?.Rank);
 
-        _machine.Apply(new StatusEvent(new ModStatus() { Version = 1, Speedup = 1, Rank = 3 }), At(11, 0, 0));
+        _machine.Apply(new StatusEvent() { Status = new ModStatus() { Version = 1, Speedup = 1, Rank = 3 } }, At(11, 0, 0));
         Assert.Equal(3, _machine.GetSnapshot().Status?.Rank);
 
         _machine.Apply(new MainMenuEvent(), At(11, 0, 20));
@@ -693,7 +693,7 @@ public sealed class GameStateMachineTests
     }
 
     private static GameBuildEvent BuildEvent(int build)
-        => new(build);
+        => new() { GameBuild = build };
 
     /// <summary>
     /// The game build from a build event is kept through the main menu, loading, ready and stopped events.
@@ -706,7 +706,7 @@ public sealed class GameStateMachineTests
 
         Assert.Equal(40420, _machine.GetSnapshot().GameBuild);
 
-        foreach (GameLogEvent gameEvent in (GameLogEvent[])[new MainMenuEvent(), new LoadingGameEvent("x"), new GameReadyEvent(), new GameStoppedEvent()])
+        foreach (GameLogEvent gameEvent in (GameLogEvent[])[new MainMenuEvent(), new LoadingGameEvent() { SaveName = "x" }, new GameReadyEvent(), new GameStoppedEvent()])
         {
             _machine.Apply(gameEvent, At(10, 1, 0));
             Assert.Equal(40420, _machine.GetSnapshot().GameBuild);

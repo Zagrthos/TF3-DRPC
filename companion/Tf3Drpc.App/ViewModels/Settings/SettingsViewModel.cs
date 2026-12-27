@@ -441,12 +441,12 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
     private void BuildLanguages(LanguageInfo language)
     {
         Languages.Clear();
-        Languages.Add(new LanguageOption(LanguageConstants.GameSetting, _translation.GetOwnText(OwnText.SameAsTheGame, language)));
+        Languages.Add(new LanguageOption() { Code = LanguageConstants.GameSetting, DisplayName = _translation.GetOwnText(OwnText.SameAsTheGame, language) });
 
         for (int i = 0; i < _translation.Languages.Count; i++)
         {
             LanguageInfo entry = _translation.Languages[i];
-            Languages.Add(new LanguageOption(entry.Code, entry.NativeName));
+            Languages.Add(new LanguageOption() { Code = entry.Code, DisplayName = entry.NativeName });
         }
     }
 
@@ -457,7 +457,7 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
         for (int i = 0; i < ThemeCatalog.All.Count; i++)
         {
             ThemeMode theme = ThemeCatalog.All[i];
-            Themes.Add(new ThemeOption(theme, _translation.GetOwnText(ThemeCatalog.GetDisplayText(theme), language)));
+            Themes.Add(new ThemeOption() { Theme = theme, DisplayName = _translation.GetOwnText(ThemeCatalog.GetDisplayText(theme), language) });
         }
     }
 
@@ -468,7 +468,7 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
         for (int i = 0; i < PresetCatalog.All.Count; i++)
         {
             PresencePreset preset = PresetCatalog.All[i];
-            Presets.Add(new PresetOption(preset, _translation.GetOwnText(PresetCatalog.GetDisplayText(preset), language), () => DescribePreset(preset)));
+            Presets.Add(new PresetOption() { Preset = preset, DisplayName = _translation.GetOwnText(PresetCatalog.GetDisplayText(preset), language), Describe = () => DescribePreset(preset) });
         }
     }
 
@@ -481,7 +481,7 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
             PlaceholderInfo placeholder = PlaceholderCatalog.All[i];
             string description = _translation.GetOwnText(placeholder.Description, language);
 
-            Placeholders.Add(new PlaceholderOption(placeholder.Name, description, placeholder.IsPrivate));
+            Placeholders.Add(new PlaceholderOption() { Name = placeholder.Name, Description = description, IsPrivate = placeholder.IsPrivate });
         }
     }
 

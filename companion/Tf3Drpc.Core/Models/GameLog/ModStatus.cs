@@ -5,7 +5,7 @@ namespace Tf3Drpc.Core.Models.GameLog;
 /// <summary>
 /// The mod's status line (docs/400-reference/mod/015-status-line.md), in which every key is optional.
 /// </summary>
-internal sealed record ModStatus
+internal sealed record class ModStatus
 {
     [JsonPropertyName("v")]
     public long? Version { get; init; }

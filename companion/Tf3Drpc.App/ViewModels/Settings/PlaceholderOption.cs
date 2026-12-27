@@ -3,7 +3,20 @@ namespace Tf3Drpc.App.ViewModels.Settings;
 /// <summary>
 /// One entry of the placeholder list: a placeholder with its explanation.
 /// </summary>
-/// <param name="Name">The placeholder as written in a template, without any marker.</param>
-/// <param name="Description">The explanation in the current language.</param>
-/// <param name="IsPrivate">Whether the placeholder is private; the page marks it then.</param>
-internal sealed record class PlaceholderOption(string Name, string Description, bool IsPrivate);
+internal sealed record class PlaceholderOption
+{
+    /// <summary>
+    /// The placeholder as written in a template, without any marker.
+    /// </summary>
+    public required string Name { get; init; }
+
+    /// <summary>
+    /// The explanation in the current language.
+    /// </summary>
+    public required string Description { get; init; }
+
+    /// <summary>
+    /// Whether the placeholder is private, which the page then marks.
+    /// </summary>
+    public required bool IsPrivate { get; init; }
+}

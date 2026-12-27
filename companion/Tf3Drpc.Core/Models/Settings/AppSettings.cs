@@ -8,7 +8,7 @@ namespace Tf3Drpc.Core.Models.Settings;
 /// <summary>
 /// The companion app's settings: the language (<c language="text">game</c> or a language code), the preset, the theme (<c language="text">system</c>, <c language="text">light</c> or <c language="text">dark</c>), the templates of the custom preset and whether the presence carries a store button.
 /// </summary>
-internal sealed record AppSettings
+internal sealed record class AppSettings
 {
     /// <summary>
     /// The language setting: the game setting or a language code.

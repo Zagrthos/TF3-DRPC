@@ -7,7 +7,7 @@ namespace Tf3Drpc.Core.Models.Settings;
 /// <summary>
 /// The templates of the custom preset: the first line, the second line and the hover text of the image.
 /// </summary>
-internal sealed record PresenceTemplates
+internal sealed record class PresenceTemplates
 {
     /// <summary>
     /// The template of the first line.

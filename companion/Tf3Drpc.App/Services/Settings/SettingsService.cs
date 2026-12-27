@@ -139,7 +139,7 @@ internal sealed class SettingsService(IPathService paths, IMessenger messenger, 
         if (!saved)
             _logger.SettingsNotSaved();
 
-        _messenger.Send(new SettingsChangedMessage(Current));
+        _messenger.Send(new SettingsChangedMessage() { Settings = Current });
 
         return saved;
     }

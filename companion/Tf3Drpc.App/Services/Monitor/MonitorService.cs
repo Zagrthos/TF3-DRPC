@@ -99,7 +99,7 @@ internal sealed class MonitorService(
     {
         try
         {
-            _messenger.Send(new AppStatusChangedMessage(status));
+            _messenger.Send(new AppStatusChangedMessage() { Status = status });
         }
         catch (Exception exception)
         {
