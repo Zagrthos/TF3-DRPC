@@ -38,7 +38,6 @@ The mod stays at revision 1 and needs no update.
 ## [0.1.0] - 2026-10-24
 
 The first release.
-It brings revision 1 of the mod.
 
 **The mod** writes your game's state (date, rank, mode, network and money) to the game's log every 10 seconds.
 It changes nothing in your game, keeps no data in your savegame, and achievements stay available.

@@ -1,4 +1,4 @@
-The first release. It brings revision 1 of the mod.
+The first release.
 
 **The mod** writes your game's state (date, rank, mode, network and money) to the game's log every 10 seconds. It changes nothing in your game, keeps no data in your savegame, and achievements stay available. Turn it on once per savegame. It is for PC only (Windows and macOS) and needs the companion app. On its own, or on PS5 and Xbox, it has no visible effect.
 
