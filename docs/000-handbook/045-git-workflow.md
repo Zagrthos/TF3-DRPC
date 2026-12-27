@@ -14,7 +14,7 @@ These rules complete the [working rules](010-working-rules.md) and the rules for
 
 ## The gate
 
-1. **GitHub Actions decides whether a pull request can be merged:** the checks `Windows`, `macOS` and `Docs` have to pass ([CI and the workflows](../500-operations/005-ci.md)).
+1. **GitHub Actions decides whether a pull request can be merged:** the checks `Windows`, `macOS`, `Docs`, `Pull request check` and `Pull request text` have to pass ([CI and the workflows](../500-operations/005-ci.md)).
    The [local check](../500-operations/030-local-check.md) finds a failure before the push, and a contributor without a Mac still gets the result for the Mac.
 2. **Read the result of each check before a merge,** because `gh pr checks` can end with exit code 0 although a check was cancelled.
 3. **A job for the Mac that has no runner after 3 minutes is started again later and not waited for,** because GitHub often has none and cancels the job after about 15 minutes without a log.
