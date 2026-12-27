@@ -1,5 +1,7 @@
 using System.Runtime.InteropServices;
 
+using CoreGraphics;
+
 using ObjCRuntime;
 
 namespace Tf3Drpc.App.Platforms.MacCatalyst;
@@ -38,16 +40,16 @@ internal static partial class ObjCRuntimeUtils
     public static void SendInteger(in nint receiver, string selector, in nint argument)
         => MsgVoid(receiver, Selector.GetHandle(selector), argument);
 
-    public static void SendSize(in nint receiver, string selector, in NativeSize argument)
+    public static void SendSize(in nint receiver, string selector, CGSize argument)
         => MsgVoid(receiver, Selector.GetHandle(selector), argument);
 
-    public static void SendPoint(in nint receiver, string selector, in NativePoint argument)
+    public static void SendPoint(in nint receiver, string selector, CGPoint argument)
         => MsgVoid(receiver, Selector.GetHandle(selector), argument);
 
     /// <summary>
     /// arm64 returns a struct of up to four doubles in registers, so objc_msgSend serves here too (only arm64 is built).
     /// </summary>
-    public static NativeRect GetRect(in nint receiver, string selector)
+    public static CGRect GetRect(in nint receiver, string selector)
         => MsgRect(receiver, Selector.GetHandle(selector));
 
     public static nint GetInteger(in nint receiver, string selector)
@@ -84,16 +86,16 @@ internal static partial class ObjCRuntimeUtils
     private static partial void MsgVoid(nint receiver, nint selector, nint argument);
 
     [LibraryImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
-    private static partial void MsgVoid(nint receiver, nint selector, NativeSize argument);
+    private static partial void MsgVoid(nint receiver, nint selector, CGSize argument);
 
     [LibraryImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
-    private static partial void MsgVoid(nint receiver, nint selector, NativePoint argument);
+    private static partial void MsgVoid(nint receiver, nint selector, CGPoint argument);
 
     [LibraryImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
     private static partial void MsgVoid(nint receiver, nint selector, [MarshalAs(UnmanagedType.U1)] bool argument);
 
     [LibraryImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
-    private static partial NativeRect MsgRect(nint receiver, nint selector);
+    private static partial CGRect MsgRect(nint receiver, nint selector);
 
     [LibraryImport(ObjCLibrary, EntryPoint = "objc_msgSend")]
     private static partial nint MsgInteger(nint receiver, nint selector);

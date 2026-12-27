@@ -40,7 +40,7 @@ In both projects, as far as they apply:
 | `Services/` | the work of the program, with each interface beside its implementation: in Core the reader of the log, the states, the monitor tick, the presence texts and the Discord client, in the app the services around them. The interfaces of the app services that the view model takes are in Core. `PathServiceBase` holds what the two path services share |
 | `Structs/` | small results with several values (Core) |
 | `Utilities/` | `…Utils` static helpers, such as `RegexUtils` (Core) |
-| `Platforms/Windows/`, `Platforms/MacCatalyst/` | the platform implementations of the path, single instance, tray and window services, the picker and check box handlers, the process owner check, the Windows administrator check and `ObjCRuntimeUtils` for the Mac (app). `GlobalUsings.cs` names them for the code of both platforms |
+| `Platforms/Windows/`, `Platforms/MacCatalyst/` | the platform implementations of the path, single instance, tray, window and contrast services, the picker handlers, the switch handler of the Mac, the process owner check, the Windows administrator check and `ObjCRuntimeUtils` for the Mac (app). `GlobalUsings.cs` names them for the code of both platforms |
 | `Views/` | the settings window and page in XAML (app) |
 | `ViewModels/` | the settings view model and the picker items (`LanguageOption`, `ThemeOption`, `PresetOption`, `PlaceholderOption`, `IDescribedOption`) (Core) |
 | `Resources/` | the own texts as `.resx` (Core); the tray and menu bar icons (app) |

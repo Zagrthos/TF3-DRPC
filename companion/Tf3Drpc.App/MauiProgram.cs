@@ -38,6 +38,7 @@ internal static class MauiProgram
         PlatformPathService pathService = new();
         PlatformSingleInstanceService singleInstanceService = new();
         PlatformWindowService windowService = new();
+        PlatformContrastService contrastService = new();
         MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<CompanionApplication>();
 
@@ -54,7 +55,7 @@ internal static class MauiProgram
         builder.ConfigureMauiHandlers(static handlers =>
         {
             handlers.AddHandler<Microsoft.Maui.Controls.Picker, MacPickerHandler>();
-            handlers.AddHandler<Microsoft.Maui.Controls.CheckBox, MacCheckBoxHandler>();
+            handlers.AddHandler<Microsoft.Maui.Controls.Switch, MacSwitchHandler>();
         });
 #endif
         builder.ConfigureLifecycleEvents(events =>
@@ -62,7 +63,11 @@ internal static class MauiProgram
 #if WINDOWS
             events.AddWindows(windows => windows
                 .OnAppInstanceActivated(singleInstanceService.HandleActivation)
-                .OnWindowCreated(windowService.Attach));
+                .OnWindowCreated(window =>
+                {
+                    windowService.Attach(window);
+                    contrastService.Attach(window);
+                }));
 #elif MACCATALYST
             events.AddiOS(ios => ios.SceneOnActivated(_ =>
             {
@@ -73,7 +78,7 @@ internal static class MauiProgram
         });
 
         ConfigureLogging(builder.Logging, pathService);
-        builder.Services.AddAppServices(pathService, singleInstanceService, windowService);
+        builder.Services.AddAppServices(pathService, singleInstanceService, windowService, contrastService);
         builder.Services.AddAppViewModels();
 
         return builder.Build();

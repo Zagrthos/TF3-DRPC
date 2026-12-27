@@ -4,77 +4,52 @@
     x:ClassModifier="Internal">
     <Application.Resources>
         <ResourceDictionary>
-            <x:String x:Key="PrivateMarker">🔒</x:String>
-            <Style x:Key="SecondaryLabel" TargetType="Label">
-                <Setter Property="TextColor" Value="{AppThemeBinding Light=#5C5C5C, Dark=#A6A6A6}" />
-            </Style>
-            <Style x:Key="Separator" TargetType="BoxView">
-                <Setter Property="HeightRequest" Value="1" />
-                <Setter Property="Opacity" Value="0.3" />
-                <Setter Property="Color" Value="Gray" />
-                <!-- macOS separates by the grouped boxes below instead. -->
-                <Setter Property="IsVisible">
-                    <Setter.Value>
-                        <OnPlatform x:TypeArguments="x:Boolean" Default="True">
-                            <On Platform="MacCatalyst" Value="False" />
-                        </OnPlatform>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-            <!-- Windows keeps its flat layout on the Mica backdrop. macOS groups the settings in boxes, like System Settings. -->
-            <Style x:Key="PlainPage" TargetType="ContentPage">
-                <Setter Property="BackgroundColor" Value="Transparent" />
-            </Style>
-            <Style x:Key="MacPage" TargetType="ContentPage">
-                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F2F2F7, Dark=#1C1C1E}" />
-            </Style>
-            <Style x:Key="PlainGroup" TargetType="Border">
-                <Setter Property="BackgroundColor" Value="Transparent" />
-                <Setter Property="StrokeThickness" Value="0" />
-            </Style>
-            <Style x:Key="MacGroup" TargetType="Border">
-                <Setter Property="Margin" Value="16,8" />
-                <Setter Property="VerticalOptions" Value="Start" />
-                <Setter Property="Padding" Value="16,12" />
-                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#2C2C2E}" />
-                <Setter Property="Stroke" Value="{AppThemeBinding Light=#E5E5EA, Dark=#3A3A3C}" />
-                <Setter Property="StrokeThickness" Value="1" />
-                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
-            </Style>
-            <!-- MAUI's text field draws no border in the Mac idiom. WinUI's text box has its own. -->
-            <Style x:Key="PlainField" TargetType="Border">
-                <Setter Property="BackgroundColor" Value="Transparent" />
-                <Setter Property="StrokeThickness" Value="0" />
-            </Style>
-            <Style x:Key="MacField" TargetType="Border">
-                <Setter Property="Padding" Value="4,0" />
-                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1C1C1E}" />
-                <Setter Property="Stroke" Value="{AppThemeBinding Light=#C7C7CC, Dark=#48484A}" />
-                <Setter Property="StrokeThickness" Value="1" />
-                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
-            </Style>
-            <!-- The typed OnPlatform<T>, because the OnPlatform markup extension isn't trim safe. -->
-            <OnPlatform x:Key="PageStyle" x:TypeArguments="Style">
-                <On Platform="WinUI" Value="{StaticResource PlainPage}" />
-                <On Platform="MacCatalyst" Value="{StaticResource MacPage}" />
-            </OnPlatform>
-            <OnPlatform x:Key="GroupStyle" x:TypeArguments="Style">
-                <On Platform="WinUI" Value="{StaticResource PlainGroup}" />
-                <On Platform="MacCatalyst" Value="{StaticResource MacGroup}" />
-            </OnPlatform>
-            <OnPlatform x:Key="FieldStyle" x:TypeArguments="Style">
-                <On Platform="WinUI" Value="{StaticResource PlainField}" />
-                <On Platform="MacCatalyst" Value="{StaticResource MacField}" />
-            </OnPlatform>
-            <OnPlatform x:Key="HeaderPadding" x:TypeArguments="Thickness" Default="24,16,24,12">
-                <On Platform="MacCatalyst" Value="0" />
-            </OnPlatform>
-            <OnPlatform x:Key="SettingsPadding" x:TypeArguments="Thickness" Default="24,16">
-                <On Platform="MacCatalyst" Value="0" />
-            </OnPlatform>
-            <OnPlatform x:Key="CheckBoxWidth" x:TypeArguments="x:Double" Default="-1">
-                <On Platform="WinUI" Value="32" />
-            </OnPlatform>
+            <!-- Each colour of the program: light, dark, and the set for more contrast, which only the Mac takes, because Windows has colours of its own for it.
+                 ColourService puts the one that applies under the name without a suffix, and the views take that as a DynamicResource. -->
+            <Color x:Key="WarningTextColourLight">#C42B1C</Color>
+            <Color x:Key="WarningTextColourDark">#FF99A4</Color>
+            <Color x:Key="WarningTextColourContrastLight">#8E0F08</Color>
+            <Color x:Key="WarningTextColourContrastDark">#FFB3BA</Color>
+
+            <Color x:Key="SecondaryTextColourLight">#5C5C5C</Color>
+            <Color x:Key="SecondaryTextColourDark">#A6A6A6</Color>
+            <Color x:Key="SecondaryTextColourContrastLight">#3C3C43</Color>
+            <Color x:Key="SecondaryTextColourContrastDark">#D6D6DB</Color>
+
+            <Color x:Key="SeparatorColourLight">#D1D1D1</Color>
+            <Color x:Key="SeparatorColourDark">#3D3D3D</Color>
+            <Color x:Key="SeparatorColourContrastLight">#3C3C43</Color>
+            <Color x:Key="SeparatorColourContrastDark">#D6D6DB</Color>
+
+            <Color x:Key="PreviewBorderColourLight">#808080</Color>
+            <Color x:Key="PreviewBorderColourDark">#808080</Color>
+            <Color x:Key="PreviewBorderColourContrastLight">#3C3C43</Color>
+            <Color x:Key="PreviewBorderColourContrastDark">#D6D6DB</Color>
+
+            <Color x:Key="PageBackgroundColourLight">#F2F2F7</Color>
+            <Color x:Key="PageBackgroundColourDark">#1C1C1E</Color>
+            <Color x:Key="PageBackgroundColourContrastLight">#FFFFFF</Color>
+            <Color x:Key="PageBackgroundColourContrastDark">#000000</Color>
+
+            <Color x:Key="GroupBackgroundColourLight">#FFFFFF</Color>
+            <Color x:Key="GroupBackgroundColourDark">#2C2C2E</Color>
+            <Color x:Key="GroupBackgroundColourContrastLight">#FFFFFF</Color>
+            <Color x:Key="GroupBackgroundColourContrastDark">#000000</Color>
+
+            <Color x:Key="GroupBorderColourLight">#E5E5EA</Color>
+            <Color x:Key="GroupBorderColourDark">#3A3A3C</Color>
+            <Color x:Key="GroupBorderColourContrastLight">#3C3C43</Color>
+            <Color x:Key="GroupBorderColourContrastDark">#D6D6DB</Color>
+
+            <Color x:Key="FieldBackgroundColourLight">#FFFFFF</Color>
+            <Color x:Key="FieldBackgroundColourDark">#1C1C1E</Color>
+            <Color x:Key="FieldBackgroundColourContrastLight">#FFFFFF</Color>
+            <Color x:Key="FieldBackgroundColourContrastDark">#000000</Color>
+
+            <Color x:Key="FieldBorderColourLight">#C7C7CC</Color>
+            <Color x:Key="FieldBorderColourDark">#48484A</Color>
+            <Color x:Key="FieldBorderColourContrastLight">#3C3C43</Color>
+            <Color x:Key="FieldBorderColourContrastDark">#D6D6DB</Color>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

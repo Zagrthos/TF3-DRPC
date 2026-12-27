@@ -32,7 +32,8 @@ internal static class ServiceCollectionExtensions
         (
             PlatformPathService pathService,
             PlatformSingleInstanceService singleInstanceService,
-            PlatformWindowService windowService
+            PlatformWindowService windowService,
+            PlatformContrastService contrastService
         )
         {
             // These services do not depend on anything.
@@ -41,6 +42,7 @@ internal static class ServiceCollectionExtensions
             services.AddSingleton<IPathService>(pathService);
             services.AddSingleton<ISingleInstanceService>(singleInstanceService);
             services.AddSingleton<IWindowService>(windowService);
+            services.AddSingleton<IContrastService>(contrastService);
             services.AddSingleton<ExceptionReporter>();
             services.AddTransient<IMainThreadService, MainThreadService>();
             services.AddTransient<ILinkService, LinkService>();
@@ -51,6 +53,8 @@ internal static class ServiceCollectionExtensions
             // These services depend on the above services.
             services.AddSingleton<ISettingsService, SettingsService>();
             services.AddSingleton<IThemeService, ThemeService>();
+            services.AddSingleton<IColourService, ColourService>();
+            services.AddSingleton<IScreenReaderService, ScreenReaderService>();
             services.AddSingleton<IPresenceService, PresenceService>();
 
             // IMonitorService depends on all of the above.

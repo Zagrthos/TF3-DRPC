@@ -113,7 +113,7 @@ The preset "Custom" uses three templates the player writes in the settings windo
 
 An optional button below the status that leads to the game's Steam page, `https://store.steampowered.com/app/3493540`.
 
-- **Setting:** a check box in the settings window, "Show a button to the Steam store", saved as `"storeButton"` in the [settings file](../companion/075-settings-file.md).
+- **Setting:** a switch in the settings window, "Show a button to the Steam store", saved as `"storeButton"` in the [settings file](../companion/075-settings-file.md).
   It is off by default, because a button in the status is advertising that the player has to choose.
 - **Label:** "Get Transport Fever 3", in the chosen language (the own text `StoreButton`, in all 13 languages).
   Every presence carries it while the setting is on: starting, main menu, loading, mission and playing.

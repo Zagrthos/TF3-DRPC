@@ -3,6 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 
 using CommunityToolkit.Mvvm.Messaging;
 
+using CoreGraphics;
+
 using Foundation;
 
 using Microsoft.Extensions.Logging;
@@ -172,8 +174,8 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
         if (image is not 0)
         {
-            NativeSize size = new() { Width = IconPoints, Height = IconPoints };
-            SendSize(in image, "setSize:", in size);
+            CGSize size = new(IconPoints, IconPoints);
+            SendSize(in image, "setSize:", size);
         }
 
         return image;

@@ -9,6 +9,90 @@
     x:DataType="vm:SettingsViewModel"
     Style="{StaticResource PageStyle}"
     Title="TF3-DRPC">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <x:String x:Key="PrivateMarker">🔒</x:String>
+            <Style x:Key="SecondaryLabel" TargetType="Label">
+                <Setter Property="TextColor" Value="{DynamicResource SecondaryTextColour}" />
+            </Style>
+            <!-- A view can only ask for bold or italic, so Windows gets its semibold by the name of the font. -->
+            <Style x:Key="Emphasis" TargetType="Label">
+                <Setter Property="FontFamily">
+                    <OnPlatform x:TypeArguments="x:String">
+                        <On Platform="WinUI" Value="Segoe UI Semibold" />
+                    </OnPlatform>
+                </Setter>
+                <Setter Property="FontAttributes">
+                    <OnPlatform x:TypeArguments="FontAttributes">
+                        <On Platform="MacCatalyst" Value="Bold" />
+                    </OnPlatform>
+                </Setter>
+            </Style>
+            <Style x:Key="Separator" TargetType="BoxView">
+                <Setter Property="HeightRequest" Value="1" />
+                <Setter Property="Color" Value="{DynamicResource SeparatorColour}" />
+                <!-- macOS separates by the grouped boxes below instead. -->
+                <Setter Property="IsVisible">
+                    <Setter.Value>
+                        <OnPlatform x:TypeArguments="x:Boolean" Default="True">
+                            <On Platform="MacCatalyst" Value="False" />
+                        </OnPlatform>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- Windows keeps its flat layout on the Mica backdrop. macOS groups the settings in boxes, like System Settings. -->
+            <Style x:Key="PlainPage" TargetType="ContentPage">
+                <Setter Property="BackgroundColor" Value="Transparent" />
+            </Style>
+            <Style x:Key="MacPage" TargetType="ContentPage">
+                <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColour}" />
+            </Style>
+            <Style x:Key="PlainGroup" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="StrokeThickness" Value="0" />
+            </Style>
+            <Style x:Key="MacGroup" TargetType="Border">
+                <Setter Property="Margin" Value="16,8" />
+                <Setter Property="VerticalOptions" Value="Start" />
+                <Setter Property="Padding" Value="16,12" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource GroupBackgroundColour}" />
+                <Setter Property="Stroke" Value="{DynamicResource GroupBorderColour}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+            </Style>
+            <!-- MAUI's text field draws no border in the Mac idiom. WinUI's text box has its own. -->
+            <Style x:Key="PlainField" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="StrokeThickness" Value="0" />
+            </Style>
+            <Style x:Key="MacField" TargetType="Border">
+                <Setter Property="Padding" Value="4,0" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource FieldBackgroundColour}" />
+                <Setter Property="Stroke" Value="{DynamicResource FieldBorderColour}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+            </Style>
+            <!-- The typed OnPlatform<T>, because the OnPlatform markup extension isn't trim safe. -->
+            <OnPlatform x:Key="PageStyle" x:TypeArguments="Style">
+                <On Platform="WinUI" Value="{StaticResource PlainPage}" />
+                <On Platform="MacCatalyst" Value="{StaticResource MacPage}" />
+            </OnPlatform>
+            <OnPlatform x:Key="GroupStyle" x:TypeArguments="Style">
+                <On Platform="WinUI" Value="{StaticResource PlainGroup}" />
+                <On Platform="MacCatalyst" Value="{StaticResource MacGroup}" />
+            </OnPlatform>
+            <OnPlatform x:Key="FieldStyle" x:TypeArguments="Style">
+                <On Platform="WinUI" Value="{StaticResource PlainField}" />
+                <On Platform="MacCatalyst" Value="{StaticResource MacField}" />
+            </OnPlatform>
+            <OnPlatform x:Key="HeaderPadding" x:TypeArguments="Thickness" Default="24,16,24,12">
+                <On Platform="MacCatalyst" Value="0" />
+            </OnPlatform>
+            <OnPlatform x:Key="SettingsPadding" x:TypeArguments="Thickness" Default="24,16">
+                <On Platform="MacCatalyst" Value="0" />
+            </OnPlatform>
+        </ResourceDictionary>
+    </ContentPage.Resources>
     <!-- Status and preview stay at the top and Exit at the bottom. The header has a height limit and scrolls beyond it, so Exit never leaves the window. -->
     <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
         <ScrollView MaximumHeightRequest="240">
@@ -17,11 +101,11 @@
                     <Label
                         IsVisible="{Binding IsNotWritableVisible}"
                         Text="{Binding NotWritableText}"
-                        TextColor="Red" />
+                        TextColor="{DynamicResource WarningTextColour}" />
                     <Label
                         IsVisible="{Binding IsLogNotWritableVisible}"
                         Text="{Binding LogNotWritableText}"
-                        TextColor="Red" />
+                        TextColor="{DynamicResource WarningTextColour}" />
                     <Label
                         LineBreakMode="TailTruncation"
                         MaxLines="2"
@@ -34,7 +118,8 @@
                     <Label Style="{StaticResource SecondaryLabel}" Text="{Binding DiscordStatus}" />
                     <Label
                         Margin="0,8,0,0"
-                        FontAttributes="Bold"
+                        SemanticProperties.HeadingLevel="Level1"
+                        Style="{StaticResource Emphasis}"
                         Text="{Binding PreviewLabel}" />
                     <Label
                         LineBreakMode="TailTruncation"
@@ -56,7 +141,7 @@
                     <Border
                         Padding="12,4"
                         HorizontalOptions="Start"
-                        Stroke="Gray"
+                        Stroke="{DynamicResource PreviewBorderColour}"
                         StrokeThickness="1">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="4" />
@@ -87,20 +172,32 @@
         <ScrollView Grid.Row="2">
             <Border Style="{StaticResource GroupStyle}">
                 <VerticalStackLayout Padding="{StaticResource SettingsPadding}" Spacing="16">
-                    <Label FontAttributes="Bold" Text="{Binding ThemeLabel}" />
+                    <Label
+                        SemanticProperties.HeadingLevel="Level1"
+                        Style="{StaticResource Emphasis}"
+                        Text="{Binding ThemeLabel}" />
                     <Picker
+                        AutomationId="ThemePicker"
                         ItemDisplayBinding="{Binding DisplayName, x:DataType=vm:ThemeOption}"
                         ItemsSource="{Binding Themes}"
                         SemanticProperties.Description="{Binding ThemeLabel}"
                         SelectedItem="{Binding SelectedTheme}" />
-                    <Label FontAttributes="Bold" Text="{Binding LanguageLabel}" />
+                    <Label
+                        SemanticProperties.HeadingLevel="Level1"
+                        Style="{StaticResource Emphasis}"
+                        Text="{Binding LanguageLabel}" />
                     <Picker
+                        AutomationId="LanguagePicker"
                         ItemDisplayBinding="{Binding DisplayName, x:DataType=vm:LanguageOption}"
                         ItemsSource="{Binding Languages}"
                         SemanticProperties.Description="{Binding LanguageLabel}"
                         SelectedItem="{Binding SelectedLanguage}" />
-                    <Label FontAttributes="Bold" Text="{Binding PresetLabel}" />
+                    <Label
+                        SemanticProperties.HeadingLevel="Level1"
+                        Style="{StaticResource Emphasis}"
+                        Text="{Binding PresetLabel}" />
                     <Picker
+                        AutomationId="PresetPicker"
                         ItemDisplayBinding="{Binding DisplayName, x:DataType=vm:PresetOption}"
                         ItemsSource="{Binding Presets}"
                         SemanticProperties.Description="{Binding PresetLabel}"
@@ -117,6 +214,7 @@
                         <Label Text="{Binding TemplateFirstLineLabel}" />
                         <Border Style="{StaticResource FieldStyle}">
                             <Entry
+                                AutomationId="DetailsEntry"
                                 MaxLength="{x:Static constants:PresenceConstants.MaxTemplateLength}"
                                 SemanticProperties.Description="{Binding TemplateFirstLineLabel}"
                                 Text="{Binding DetailsTemplate}" />
@@ -124,6 +222,7 @@
                         <Label Text="{Binding TemplateSecondLineLabel}" />
                         <Border Style="{StaticResource FieldStyle}">
                             <Entry
+                                AutomationId="StateEntry"
                                 MaxLength="{x:Static constants:PresenceConstants.MaxTemplateLength}"
                                 SemanticProperties.Description="{Binding TemplateSecondLineLabel}"
                                 Text="{Binding StateTemplate}" />
@@ -131,6 +230,7 @@
                         <Label Text="{Binding TemplateHoverLabel}" />
                         <Border Style="{StaticResource FieldStyle}">
                             <Entry
+                                AutomationId="HoverEntry"
                                 MaxLength="{x:Static constants:PresenceConstants.MaxTemplateLength}"
                                 SemanticProperties.Description="{Binding TemplateHoverLabel}"
                                 Text="{Binding HoverTemplate}" />
@@ -167,14 +267,12 @@
                         </Label>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="4">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                            <!-- WinUI gives a check box a minimum width of 120 for its own content, which MAUI doesn't use. -->
-                            <CheckBox
-                                IsChecked="{Binding ShowStoreButton}"
-                                MinimumWidthRequest="0"
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Switch
+                                AutomationId="StoreButtonSwitch"
+                                IsToggled="{Binding ShowStoreButton}"
                                 SemanticProperties.Description="{Binding ShowStoreButtonLabel}"
-                                VerticalOptions="Center"
-                                WidthRequest="{StaticResource CheckBoxWidth}" />
+                                VerticalOptions="Center" />
                             <Label
                                 Grid.Column="1"
                                 LineBreakMode="WordWrap"
@@ -193,24 +291,24 @@
             ColumnDefinitions="*,Auto">
             <HorizontalStackLayout Spacing="8">
                 <Button
+                    AutomationId="RepositoryButton"
                     Command="{Binding OpenUrlCommand}"
                     CommandParameter="{x:Static appconstants:AppConstants.RepositoryUrl}"
-                    SemanticProperties.Description="{x:Static appconstants:AppConstants.RepositoryButtonText}"
                     SemanticProperties.Hint="{x:Static appconstants:AppConstants.RepositoryUrl}"
                     Text="{x:Static appconstants:AppConstants.RepositoryButtonText}"
                     ToolTipProperties.Text="{x:Static appconstants:AppConstants.RepositoryUrl}" />
                 <Button
+                    AutomationId="ModIoButton"
                     Command="{Binding OpenUrlCommand}"
                     CommandParameter="{x:Static appconstants:AppConstants.ModIoUrl}"
-                    SemanticProperties.Description="{x:Static appconstants:AppConstants.ModIoButtonText}"
                     SemanticProperties.Hint="{x:Static appconstants:AppConstants.ModIoUrl}"
                     Text="{x:Static appconstants:AppConstants.ModIoButtonText}"
                     ToolTipProperties.Text="{x:Static appconstants:AppConstants.ModIoUrl}" />
             </HorizontalStackLayout>
             <Button
                 Grid.Column="1"
+                AutomationId="ExitButton"
                 Command="{Binding ExitCommand}"
-                SemanticProperties.Description="{Binding ExitText}"
                 Text="{Binding ExitText}" />
         </Grid>
     </Grid>

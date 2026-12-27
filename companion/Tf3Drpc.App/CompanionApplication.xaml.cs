@@ -41,12 +41,14 @@ internal sealed partial class CompanionApplication : Application
         IMonitorService monitor,
         IWindowService windows,
         IThemeService theme,
+        IColourService colours,
         ISingleInstanceService singleInstance,
         ExceptionReporter exceptions,
         ILogger<CompanionApplication> logger
     )
     {
         ArgumentNullException.ThrowIfNull(theme);
+        ArgumentNullException.ThrowIfNull(colours);
         ArgumentNullException.ThrowIfNull(singleInstance);
         ArgumentNullException.ThrowIfNull(exceptions);
         exceptions.Attach();
@@ -59,6 +61,7 @@ internal sealed partial class CompanionApplication : Application
         singleInstance.ActivationRequested += OnActivationRequested;
         InitializeComponent();
         theme.Attach();
+        colours.Attach();
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

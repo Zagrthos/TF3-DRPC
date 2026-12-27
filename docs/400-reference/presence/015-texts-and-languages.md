@@ -59,7 +59,7 @@ Shipped as `.resx` in all 13 languages ([Resources/](../../../companion/Tf3Drpc.
 - The settings window: "Transport Fever 3 isn't running", "Connected to Discord", "Not connected to Discord", "Theme" with "Same as the system", "Light mode" and "Dark mode", "Status appearance" and the preset names ("Career", "Network", "Era", "Alternating", "Minimal", "Custom").
 - The settings window's warnings: "can't write to its folder", with a text of its own for the folder in the Library of a Mac, "can't write its log file", and the notice that the app doesn't run with administrator rights.
 - The custom templates and the preview: "First line", "Second line", "Image tooltip", "Placeholders", an explanation for each placeholder, the note on personal data, "Preview", "Example values".
-- The store button: its label "Get Transport Fever 3", the check box "Show a button to the Steam store", and the hint that others see it below the status but the player doesn't.
+- The store button: its label "Get Transport Fever 3", the switch "Show a button to the Steam store", and the hint that others see it below the status but the player doesn't.
 
 They were translated by machine, most of them with DeepL.
 Some store button labels were shortened or corrected by hand to fit Discord's 31 bytes and to say "get" rather than "download"; a test checks the limit in every language.

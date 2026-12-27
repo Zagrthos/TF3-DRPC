@@ -54,13 +54,16 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
 | `IPathService` | [data folder](045-portable-operation.md#where-the-data-folder-is) (probed again on a save when it wasn't writable), the take-over of an old one on the Mac, Steam folder, user data (the account whose log isn't dated in the future), game log, game folder (from Steam's library list); whether the daily log file is written |
 | `ISettingsService` | `settings.json` in the data folder: language, theme, preset, templates, store button |
 | `IThemeService` | the theme of the settings window, at the start and after each change |
+| `IContrastService` | whether the system asks for more contrast, and on Windows the colours that the user chose for it |
+| `IColourService` | the program's own colours in the resources, for the theme and the contrast of the moment |
 | `IGameProcessService` | whether the game runs (the first process of that name that belongs to the current user), its executable path |
 | `ITranslationService` | game texts from the `.mo` files in the chosen language and in the game's language (for "New Game"), own texts, the chosen language |
 | `IPresenceService` | builds the presence from state, status, settings and texts, and the preview from the last status (also for the preset tooltips) |
 | `IDiscordService` | Discord connection, reconnect, rate limit; closes the connection when there is nothing to show |
 | `ITrayService` | tray icon (Windows) / menu bar icon (macOS) |
 | `ISingleInstanceService` | one running instance |
-| `IWindowService` | the settings window: starts hidden, closing hides it, shown centred on the primary display |
+| `IWindowService` | the settings window: starts hidden, closing hides it, shown centred on the primary display; tells when it has come on the screen |
+| `IScreenReaderService` | gives a message to the screen reader, and tells whether the window is there |
 | `IMainThreadService` | runs work on the thread of the window |
 | `ILinkService` | opens a link in the browser of the system |
 | `IAppLifecycleService` | exit: stops the loop, clears the presence, raises `Exiting` (the tray icon goes, a pending template edit is saved), quits |

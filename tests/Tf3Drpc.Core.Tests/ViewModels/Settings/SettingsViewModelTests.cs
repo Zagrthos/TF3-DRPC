@@ -43,7 +43,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     public SettingsViewModelTests()
     {
         _mockServices = new FakeAppServices(_messenger);
-        _viewModel = new SettingsViewModel(_mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _clock, _mockLogger, _messenger);
+        _viewModel = CreateViewModel(_mockServices);
     }
 
     /// <inheritdoc/>
@@ -273,6 +273,92 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// A warning is announced with its text when it appears, and not again by a new status.
+    /// </summary>
+    [Fact]
+    public void AWarningIsAnnouncedOnce()
+    {
+        _mockServices.IsDataWritable = false;
+
+        SendStatus(_mockServices.Status);
+        SendStatus(_mockServices.Status);
+
+        Assert.Equal([_viewModel.NotWritableText], _mockServices.Announcements);
+    }
+
+    /// <summary>
+    /// A warning that went away is announced again when it comes back, also the one about the log.
+    /// </summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void AWarningThatComesBackIsAnnouncedAgain(bool isDataWritable, bool isLogFileAvailable)
+    {
+        _mockServices.IsDataWritable = isDataWritable;
+        _mockServices.IsLogFileAvailable = isLogFileAvailable;
+        SendStatus(_mockServices.Status);
+        _mockServices.IsDataWritable = true;
+        _mockServices.IsLogFileAvailable = true;
+        SendStatus(_mockServices.Status);
+
+        _mockServices.IsDataWritable = isDataWritable;
+        _mockServices.IsLogFileAvailable = isLogFileAvailable;
+        SendStatus(_mockServices.Status);
+
+        Assert.Equal(2, _mockServices.Announcements.Count);
+        Assert.Equal(_mockServices.Announcements[0], _mockServices.Announcements[1]);
+    }
+
+    /// <summary>
+    /// Both warnings that appear together are one announcement, so the second one cannot cut off the first one.
+    /// </summary>
+    [Fact]
+    public void TwoWarningsAreOneAnnouncement()
+    {
+        _mockServices.IsDataWritable = false;
+        _mockServices.IsLogFileAvailable = false;
+
+        SendStatus(_mockServices.Status);
+
+        Assert.Equal([_viewModel.NotWritableText + " " + _viewModel.LogNotWritableText], _mockServices.Announcements);
+    }
+
+    /// <summary>
+    /// A warning of a hidden window waits until the window is shown, and is announced only at the first showing.
+    /// </summary>
+    [Fact]
+    public void AWarningWaitsForTheWindow()
+    {
+        _mockServices.IsWindowShown = false;
+        _mockServices.IsDataWritable = false;
+        using SettingsViewModel viewModel = CreateViewModel(_mockServices);
+        int announcedBefore = _mockServices.Announcements.Count;
+
+        _mockServices.ShowWindow();
+        _mockServices.ShowWindow();
+
+        Assert.Equal(0, announcedBefore);
+        Assert.Equal([viewModel.NotWritableText], _mockServices.Announcements);
+    }
+
+    /// <summary>
+    /// A warning that went away while the window was hidden is never announced.
+    /// </summary>
+    [Fact]
+    public void AWarningThatWentAwayIsNotAnnounced()
+    {
+        _mockServices.IsWindowShown = false;
+        _mockServices.IsLogFileAvailable = false;
+        SendStatus(_mockServices.Status);
+        _mockServices.IsLogFileAvailable = true;
+        SendStatus(_mockServices.Status);
+
+        _mockServices.ShowWindow();
+
+        Assert.Empty(_mockServices.Announcements);
+    }
+
+    /// <summary>
     /// The button Exit ends the app through the service.
     /// </summary>
     [Fact]
@@ -321,6 +407,9 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         Assert.Equal(LogLevel.Error, _mockLogger.LatestRecord.Level);
         Assert.Same(_mockServices.LinkException, _mockLogger.LatestRecord.Exception);
     }
+
+    private SettingsViewModel CreateViewModel(FakeAppServices services)
+        => new(services, services, services, services, services, services, services, services, services, _clock, _mockLogger, _messenger);
 
     private void Advance(in TimeSpan time)
     {

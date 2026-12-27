@@ -15,6 +15,13 @@ The section of a version is also the text of its GitHub release and of the Mod H
 - On the Mac, when you update, move the new app with Finder to where the old one was.
   At its first start it takes over the old `DATA` folder and deletes it afterwards.
 - On the Mac the menu bar menu has "Open Data Folder", which shows that folder in Finder.
+- "Show a button to the Steam store" is now a switch instead of a check box.
+- The title bar of the settings window on Windows is lower, and the section titles are semibold.
+- The settings window takes the colours of a Windows contrast theme, also when you switch the theme while the app runs.
+- On the Mac, the settings window uses stronger colours while "Increase contrast" is on.
+- The red of the warnings in the settings window is easier to read, in light and in dark mode.
+- A screen reader reads a warning of the settings window when it appears, and can jump between the section titles.
+- On the Mac the system's own menus and dialogues of the app are in your language.
 
 ## [0.1.1] - 2026-12-24
 

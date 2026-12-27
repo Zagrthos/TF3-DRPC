@@ -15,7 +15,7 @@
             <On Platform="WinUI">
                 <TitleBar
                     Title="{x:Static constants:AppConstants.ApplicationName}"
-                    HeightRequest="48"
+                    HeightRequest="32"
                     Icon="tray.ico"
                     Subtitle="{x:Static asm:ThisAssembly.Info.InformationalVersion}" />
             </On>

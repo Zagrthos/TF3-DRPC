@@ -1,16 +1,16 @@
 ---
 title: Settings window
 type: reference
-summary: The settings window, namely its placement, layout, theme, pickers, accessibility and its look on the Mac.
+summary: The settings window, namely its placement, layout, theme, colours, pickers, accessibility and its look on the Mac.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/Services/Settings/ThemeService.cs, companion/Tf3Drpc.Core/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
+covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/Services/Settings/ThemeService.cs, companion/Tf3Drpc.App/Services/General/ColourService.cs, companion/Tf3Drpc.App/Services/General/ScreenReaderService.cs, companion/Tf3Drpc.App/Constants/ColourConstants.cs, companion/Tf3Drpc.Core/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSwitchHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacContrastService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsContrastService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
 last_reviewed: 2026-12-27
 status: current
 ---
 
 # Settings window
 
-This page describes the settings window of the [companion app](005-overview.md): its placement, layout, theme, pickers, accessibility and look on the Mac.
+This page describes the settings window of the [companion app](005-overview.md): its placement, layout, theme, colours, pickers, accessibility and look on the Mac.
 The window is only for the settings.
 The tray / menu bar icon has "Language", "Settings…" and "Exit", and on the Mac "Open Data Folder"; closing the window keeps the app running.
 On macOS the app menu's "Quit TF3-DRPC" (Cmd+Q), which Mac Catalyst shows while the window is focused, is replaced by a command with the same title and shortcut that leaves through `IAppLifecycleService`, like Exit; the system's own Quit would end the process without the exit steps.
@@ -36,8 +36,8 @@ Last checked on Windows on 2026-10-22 and on the Mac on 2026-10-24 with build 40
 ## XAML
 
 The window, its size and its title bar are defined in [Views/SettingsWindow.xaml](../../../companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml), the content in [Views/SettingsPage.xaml](../../../companion/Tf3Drpc.App/Views/Settings/SettingsPage.xaml).
-C# is left only where XAML has no access (DI, the backdrop, the picker handler, centring and hiding).
-On Windows the title bar is MAUI's `TitleBar`, 48 high, with the tray icon, the app name and the version as subtitle.
+C# is left only where XAML has no access (DI, the backdrop, the handlers, the colours of the moment, the screen reader, centring and hiding).
+On Windows the title bar is MAUI's `TitleBar`, 32 high, with the tray icon, the app name and the version as subtitle.
 macOS keeps its native title bar with the app name and the version as subtitle (`MacWindowService` sets the subtitle).
 
 ## Layout
@@ -48,7 +48,7 @@ From the top:
 - The game status.
 - The [game build](#game-build), only while the log named it.
 - The Discord connection and the preview (with the store button as a button-like frame when it is on).
-- The settings: theme, language, preset, the custom templates with the placeholder list, the store button check box with its hint.
+- The settings: theme, language, preset, the custom templates with the placeholder list, the switch of the store button with its hint.
 - At the bottom the plain buttons "GitHub" and "mod.io" on the left (untranslated because they are names; the tooltip shows the URL; they open the default browser through one `OpenUrl` command) and Exit on the right.
 
 Further facts:
@@ -83,6 +83,17 @@ The game status and the preview's first line, second line and tooltip show at mo
   Without it "Light mode" on a dark system drew a white title on a light bar.
 - The tray and menu bar menus belong to the system and keep following it.
 
+## Colours
+
+- Each colour of the program's own stands in [CompanionApplication.xaml](../../../companion/Tf3Drpc.App/CompanionApplication.xaml) with a value for light and one for dark, and one of each for more contrast: the red of the warnings, the grey of the secondary text, the separator lines, the border of the preview button, and on the Mac the boxes and fields.
+- [ColourService](../../../companion/Tf3Drpc.App/Services/General/ColourService.cs) puts the value that applies into the resources under the name of the colour, and the page takes it as a `DynamicResource`, so it follows the theme and the contrast while the app runs.
+- While a contrast theme of Windows is on, text and lines take the text colour that the user chose and backgrounds the window colour ([WindowsContrastService](../../../companion/Tf3Drpc.App/Platforms/Windows/WindowsContrastService.cs)).
+  The controls follow the contrast theme without help.
+- While "Increase contrast" of macOS is on, the program's own set applies, with at least 7:1 ([MacContrastService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacContrastService.cs)).
+- Text and the border of the preview button keep their contrast against the backgrounds of both systems: 4.5:1 and 3:1.
+  The separator lines and the borders of the boxes only decorate.
+  The border of a template field on the Mac is below 3:1 unless "Increase contrast" is on.
+
 ## Pickers
 
 - The mouse wheel over a closed picker scrolls the settings instead of changing the theme, language or preset (a focused WinUI combo box would otherwise step through its items).
@@ -93,9 +104,18 @@ The game status and the preview's first line, second line and tooltip show at mo
 
 ## Accessibility
 
-- The pickers, the three template entries, the store check box and the Exit button have an accessible name (`SemanticProperties.Description`, bound to their translated labels).
-- The "GitHub" and "mod.io" buttons have their text as name and their URL as hint.
-- The secondary text (the Discord line, hints, placeholder descriptions) follows the theme: `#5C5C5C` in the light and `#A6A6A6` in the dark theme, at least 6:1 against the Mica backgrounds.
+- The pickers, the three template entries and the switch have no text of their own, so each has an accessible name (`SemanticProperties.Description`, bound to the translated text of its label).
+- The "GitHub", "mod.io" and Exit buttons are named by their text, and the first two have their URL as hint.
+- The titles of the preview, the theme, the language and the preset are headings (`SemanticProperties.HeadingLevel`).
+  They take the style `Emphasis`: semibold on Windows, bold on the Mac.
+- Every interactive control has an `AutomationId`, for scripts: `ThemePicker`, `LanguagePicker`, `PresetPicker`, `DetailsEntry`, `StateEntry`, `HoverEntry`, `StoreButtonSwitch`, `RepositoryButton`, `ModIoButton` and `ExitButton`.
+- A warning that appears is given to the screen reader once, and two that appear together as one message, because a second announcement would cut off the first.
+  It waits while the window is hidden.
+  A warning that went away and came back is announced again, and a refresh of the status announces nothing.
+  The settings view model decides this and calls [ScreenReaderService](../../../companion/Tf3Drpc.App/Services/General/ScreenReaderService.cs) through `IScreenReaderService`.
+- MAUI's `Announce` on Windows takes the first automation peer below the window's content and ends in a `NullReferenceException` without one, and WinUI creates a peer only when somebody asks for it.
+  So `WindowsWindowService` reports the window as shown only once its content is loaded and [AutomationPeerUtils](../../../companion/Tf3Drpc.App/Platforms/Windows/AutomationPeerUtils.cs) has created a peer.
+- On the Mac, MAUI announces only while VoiceOver runs.
 
 ## Backdrop
 
@@ -104,6 +124,7 @@ Mica on Windows 11 and Desktop Acrylic on Windows 10, in the light or dark varia
 ## macOS look
 
 - The app runs in the Mac idiom (`UIDeviceFamily` 6), so UIKit draws macOS controls instead of scaled iPad ones.
-- Two Mac-only handlers replace MAUI's iPad controls: `MacPickerHandler` (a `UIButton` whose menu changes the selection, which is AppKit's pop-up button) and [MacCheckBoxHandler](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs) (a `UISwitch` in the check box style).
+- `MacPickerHandler` replaces MAUI's iPad control with a `UIButton` whose menu changes the selection, which is AppKit's pop-up button.
+- [MacSwitchHandler](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSwitchHandler.cs) gives the switch its sliding style, because UIKit draws a `UISwitch` as a check box in the Mac idiom unless it is told otherwise.
 - The page groups its two areas in rounded boxes on a grey background, like System Settings, and the template fields get a rounded border, since MAUI's text field draws none in the Mac idiom; the separator lines are hidden.
-- The styles are in [CompanionApplication.xaml](../../../companion/Tf3Drpc.App/CompanionApplication.xaml) (`MacPage`, `MacGroup`, `MacField`), chosen per platform through typed `OnPlatform<T>` resources (`PageStyle`, `GroupStyle`, `FieldStyle`); on Windows the plain variants keep the layout unchanged.
+- The styles are in [SettingsPage.xaml](../../../companion/Tf3Drpc.App/Views/Settings/SettingsPage.xaml) (`MacPage`, `MacGroup`, `MacField`), chosen per platform through typed `OnPlatform<T>` resources (`PageStyle`, `GroupStyle`, `FieldStyle`); on Windows the plain variants keep the layout unchanged.

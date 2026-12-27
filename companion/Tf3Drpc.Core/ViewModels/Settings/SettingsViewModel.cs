@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
@@ -45,6 +46,7 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
     private readonly IPresenceService _presence;
     private readonly IMainThreadService _mainThread;
     private readonly ILinkService _links;
+    private readonly IScreenReaderService _screenReader;
     private readonly ILogger<SettingsViewModel> _logger;
     private readonly ITimer _saveTimer;
     private readonly ObservableCollection<LanguageOption> _languages = [];
@@ -55,6 +57,8 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
     private string? _builtForLanguage;
     private bool _updating;
     private bool _hasPendingEdit;
+    private bool _isNotWritableAnnounced;
+    private bool _isLogNotWritableAnnounced;
 
     public SettingsViewModel
     (
@@ -66,6 +70,7 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
         IPresenceService presence,
         IMainThreadService mainThread,
         ILinkService links,
+        IScreenReaderService screenReader,
         TimeProvider timeProvider,
         ILogger<SettingsViewModel> logger,
         IMessenger messenger
@@ -74,6 +79,7 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
     {
         ArgumentNullException.ThrowIfNull(lifecycle);
         ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentNullException.ThrowIfNull(screenReader);
         _settings = settings;
         _translation = translation;
         _paths = paths;
@@ -81,12 +87,14 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
         _presence = presence;
         _mainThread = mainThread;
         _links = links;
+        _screenReader = screenReader;
         _logger = logger;
         _saveTimer = timeProvider.CreateTimer(OnSaveTimerTick, state: null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         RecipientUtils.Activate(this);
 
         // Both Exit routes end here, so a template edit still waiting for its save timer is kept.
         lifecycle.Exiting += OnExiting;
+        screenReader.WindowShown += (_, _) => AnnounceWarnings();
         Refresh(monitor.Status);
     }
 
@@ -433,6 +441,37 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
         OwnText discord = (status.DiscordConnected) ? OwnText.DiscordConnected : OwnText.DiscordNotConnected;
         DiscordStatus = _translation.GetOwnText(discord, language);
         RefreshPreview();
+        AnnounceWarnings();
+    }
+
+    /// <summary>
+    /// Announces each warning once each time it appears, and only while the window is there to be read.
+    /// </summary>
+    private void AnnounceWarnings()
+    {
+        _isNotWritableAnnounced &= IsNotWritableVisible;
+        _isLogNotWritableAnnounced &= IsLogNotWritableVisible;
+
+        if (!_screenReader.IsWindowShown)
+            return;
+
+        List<string> warnings = [];
+
+        if (IsNotWritableVisible && !_isNotWritableAnnounced)
+        {
+            _isNotWritableAnnounced = true;
+            warnings.Add(NotWritableText);
+        }
+
+        if (IsLogNotWritableVisible && !_isLogNotWritableAnnounced)
+        {
+            _isLogNotWritableAnnounced = true;
+            warnings.Add(LogNotWritableText);
+        }
+
+        // One message for both, because a screen reader drops an announcement for the one that follows at once.
+        if (warnings.Count is > 0)
+            _screenReader.Announce(string.Join(' ', warnings));
     }
 
     private string BuildGameStatus(in AppStatus status, LanguageInfo language)

@@ -30,6 +30,14 @@ Last checked on the Mac on 2026-10-24 with build 40425 of the game.
 - The preset tooltips appear when the pointer rests on an entry of the open "Status appearance" menu, beside the menu.
   The menu is a window of its own, so capture the screen region; find the entry's frame through the Accessibility API (its `AXMenuItem`).
 - The theme follows the macOS appearance (System Settings → Appearance) with "Same as the system"; with "Light mode" or "Dark mode" the native title bar has to match the page.
+- The store button setting is a sliding switch, not a check box.
+- "Increase contrast" (System Settings → Accessibility → Display) takes the place of the contrast theme: turned on and off while the window is open, the page changes at once, in light and in dark mode, to black or white backgrounds with strong borders.
+  Start the app once with it on, and the window has these colours from the start.
+- The screen reader is VoiceOver (Cmd+F5): it reads each control's name, and each button's name once.
+  VO+Cmd+H jumps between the headings.
+  With the data folder unwritable (`chmod u-w` on it, and `chmod u+w` afterwards), it reads the warning once when the window opens.
+- The keyboard check needs "Keyboard navigation" on (System Settings → Keyboard), and then Tab reaches the pickers, the fields, the switch and the buttons.
+- The menu "Services", "Hide" and the system's other menu items are in the language of the Mac when the app has that language.
 - The game runs in a full-screen Space of its own.
   The settings window opens over it and stays in front until it is closed, so close it before you send input to the game by script (`tf3ctl.ps1` refuses input while another window is in front).
 - "Close the game window" is Cmd+Q in the game: it logs `Quit requested` and the game stays in its menu, as on Windows.
