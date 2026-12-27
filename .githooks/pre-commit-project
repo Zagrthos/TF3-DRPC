@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# The checks of this project before a commit: the texts that scripts/Test-ProjectText.ps1 reads.
+# .githooks/pre-commit runs this script last, and docs/500-operations/050-hooks.md#the-checks-of-a-project describes it.
+set -euo pipefail
+shopt -s inherit_errexit
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+status=0
+pwsh -NoProfile -NonInteractive -File "${root}/scripts/Test-ProjectText.ps1" >&2 || status=$?
+if ((status != 0)); then
+  printf 'pre-commit: the check of the project texts failed with exit code %s.\n' "${status}" >&2
+  exit "${status}"
+fi

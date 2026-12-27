@@ -1,0 +1,27 @@
+{
+  "$comment": "The settings of the checks that belong to this project. docs/500-operations/010-text-checks.md#the-configuration describes the keys.",
+  "$vendored": "The mod skill .claude/skills/tf3-modding is a vendored copy, so its words and its form stay as its author wrote them, and no text check reads it.",
+  "documentation": {
+    "$exclude": "CODE_OF_CONDUCT.md is the Contributor Covenant, whose words and lines stay as they were written.",
+    "exclude": [".claude/skills/tf3-modding/**", "CODE_OF_CONDUCT.md"]
+  },
+  "conventions": {
+    "exempt": { "*": [".claude/skills/tf3-modding/**"] }
+  },
+  "frameworkFirst": {
+    "$code": "The app is in companion/ and the mod in mod/, which the default does not name.",
+    "code": [
+      "companion/**",
+      "mod/**",
+      "src/**",
+      "tests/**",
+      "tools/**",
+      "scripts/**",
+      "Shared.*.props",
+      "Shared.*.targets"
+    ]
+  },
+  "spelling": {
+    "exclude": [".claude/skills/tf3-modding/**"]
+  }
+}

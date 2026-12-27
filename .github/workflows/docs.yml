@@ -1,12 +1,13 @@
-# Checks the Markdown documentation with tools/docs/Test-Docs.ps1 on every pull request and every push
-# to main: front matter, names, links and anchors, index files, privacy and the one-sentence-per-line
-# style. A pull request also runs the docs gate checks against its base branch, so a change to a file
-# that a document covers fails until that document's last-reviewed date is new. It reads text files
-# only and runs in a few seconds on the cheap ubuntu-slim runner.
+# Checks the documents and the texts of every pull request and of every push to main (docs/500-operations/005-ci.md#workflows).
+# A pull request also checks the lines that it changes and the documents that cover its files, each against its base.
+# It runs the scripts of the pull request, so it never gets a secret or a write permission and never starts on pull_request_target.
+# It reads text files only, so it takes the small ubuntu-slim runner.
 name: Docs
 
 on:
   pull_request:
+    # An edit of the text starts it again, because a line there can settle a document
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
   workflow_dispatch:
@@ -22,25 +23,38 @@ jobs:
   docs:
     name: Docs
     runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
-      # The docs gate compares with the merge base of the base branch, so it needs the whole history.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The checks compare the change with its base
           fetch-depth: 0
           persist-credentials: false
 
-      # The base branch name comes in through the environment, never inside the script text.
-      # Dependabot's version bumps change files that documents cover without changing what they
-      # describe, so its pull requests get the document checks without the docs gate.
-      - name: Check the documentation
+      - name: Check the documents and the texts
         shell: pwsh
         env:
+          # Environment variables, so that the text of the author never becomes part of the script text.
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          if ($env:EVENT_NAME -eq 'pull_request' -and $env:PR_AUTHOR -ne 'dependabot[bot]') {
-            ./tools/docs/Test-Docs.ps1 -Base "origin/$env:BASE_REF"
-          } else {
-            ./tools/docs/Test-Docs.ps1
+          $checks = [ordered]@{ 'Test-Documentation' = @(); 'Test-ProjectText' = @() }
+          if ($env:EVENT_NAME -eq 'pull_request')
+          {
+              $checks['Test-Conventions'] = @('-Base', "origin/$env:BASE_REF")
+              $checks['Test-BritishSpelling'] = @('-Base', "origin/$env:BASE_REF")
+              $checks['Test-DocumentationCoverage'] = @('--base', $env:PR_BASE, '--head', $env:PR_HEAD)
           }
+          [int]$failed = 0
+          foreach ($check in $checks.GetEnumerator())
+          {
+              [string[]]$arguments = $check.Value
+              pwsh -NoProfile -NonInteractive -File "scripts/$($check.Key).ps1" @arguments
+              if ($LASTEXITCODE -ne 0) { $failed = 1 }
+          }
+          exit $failed
