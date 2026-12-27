@@ -1,19 +1,20 @@
 ---
-title: Written content
+title: Texts and translations of this project
 type: rules
-summary: The languages of the app's own texts, and who checks a translation.
+summary: The languages of the app's own texts, where their files are, and who checks a translation.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.Core/Resources/Texts.resx]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-27
 status: current
 ---
 
-# Written content
+# Texts and translations of this project
 
-The language of everything people read: documents, commit messages, pull requests, and the app's own texts.
-How documents are structured is in the [documentation guide](035-documentation.md).
+These rules complete the general ones on [localisation](220-localisation.md) for the texts of the companion app.
+Which language the app chooses is in [texts and languages](../400-reference/presence/015-texts-and-languages.md).
 
-- British English in documentation, commit messages and prose (colour, behaviour, licence, dialogue).
-- Code identifiers, package IDs, framework members and JSON keys keep their spelling, and an identifier is never renamed only for the spelling.
-- The app's English texts in `companion/Tf3Drpc.Core/Resources/Texts.resx` follow the same British spelling.
-- The other 12 languages are in `Texts.<language>.resx`; a new English text gets an entry in every one of them, and the [translation checks](../400-reference/015-status.md#to-do) say which ones a native speaker has confirmed.
+1. **The app has the 13 languages of the game,** because a player reads the status in the language of the game.
+   English is the source in `companion/Tf3Drpc.Core/Resources/Texts.resx`, and each of the other 12 has a `Texts.<language>.resx` beside it.
+2. **A text that comes from the game is never translated by us,** such as a rank or the name of a month, because the app reads it from the files of the game and shows what the player sees there.
+3. **A translation is made by machine first and stays that way until a native speaker has checked it.**
+   [The status of the project](../400-reference/015-status.md) says which languages are checked, so that nobody takes the others for finished.
