@@ -40,6 +40,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 . (Join-Path $PSScriptRoot 'common.ps1')
+. (Join-Path $PSScriptRoot 'appwindow.ps1')
 Assert-WinApp
 Set-TestLanguage -Language $Language -AppFolder $AppFolder
 $Entry = Get-PresetText $Entry
@@ -80,9 +81,9 @@ if (-not $item) { throw "No list item '$Entry'" }
 $selector = $item.selector
 $job = Start-Job -ScriptBlock { winapp ui hover $using:selector --dwell-time 4000 -w $using:h 2>&1 }
 Start-Sleep -Seconds 3
-$r = New-Object HoverShot+RECT
+$r = [HoverShot+RECT]::new()
 $null = [HoverShot]::GetWindowRect([IntPtr][long]$h, [ref]$r)
-$b = New-Object System.Drawing.Bitmap ($r.R - $r.L + 400), ($r.B - $r.T)
+$b = [System.Drawing.Bitmap]::new($r.R - $r.L + 400, $r.B - $r.T)
 $g = [System.Drawing.Graphics]::FromImage($b)
 $g.CopyFromScreen($r.L, $r.T, 0, 0, $b.Size)
 $path = [IO.Path]::GetFullPath($Out, (Get-Location).ProviderPath)

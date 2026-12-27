@@ -38,6 +38,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 . (Join-Path $PSScriptRoot 'common.ps1')
+. (Join-Path $PSScriptRoot 'appwindow.ps1')
 Set-TestLanguage -Language $Language -AppFolder $AppFolder
 # The example date the preview shows without a game (1905-09), in the culture's own format.
 $sampleDate = Format-AppDate 1905 9

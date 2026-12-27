@@ -59,11 +59,11 @@ if ($Width -gt 0)
 }
 $null = [ShotNative]::SetForegroundWindow($hwnd)
 Start-Sleep -Milliseconds 800
-$rect = New-Object ShotNative+RECT
+$rect = [ShotNative+RECT]::new()
 # 9 = DWMWA_EXTENDED_FRAME_BOUNDS
 $null = [ShotNative]::DwmGetWindowAttribute($hwnd, 9, [ref]$rect, 16)
 $w = $rect.R - $rect.L; $h = $rect.B - $rect.T
-$bmp = New-Object System.Drawing.Bitmap $w, $h
+$bmp = [System.Drawing.Bitmap]::new($w, $h)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.CopyFromScreen($rect.L, $rect.T, 0, 0, $bmp.Size)
 $path = [IO.Path]::GetFullPath($Out, (Get-Location).ProviderPath)

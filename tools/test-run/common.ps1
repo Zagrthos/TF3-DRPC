@@ -211,26 +211,6 @@ function Get-MacHelper
     $binary
 }
 
-function Assert-WinApp
-{
-    if (-not (Get-Command winapp -ErrorAction SilentlyContinue))
-    {
-        throw 'winapp (WinApp CLI 0.7) is not on the PATH. It is needed to drive the settings window.'
-    }
-}
-
-# winapp with its arguments and its output. Some calls end with a code other than 0 where they find nothing, so
-# no code stops the script here, and the callers say in their own words what is missing.
-function Invoke-WinApp
-{
-    [CmdletBinding()]
-    [OutputType([string])]
-    param([Parameter(Mandatory)][string[]]$ArgumentList)
-
-    $PSNativeCommandUseErrorActionPreference = $false
-    & winapp @ArgumentList
-}
-
 # A property of an object read from JSON, or $null where the object has none, which strict mode would refuse to read.
 function Get-OptionalMember
 {
@@ -259,49 +239,6 @@ function Add-OptionalMember
             Add-Member -InputObject $InputObject -NotePropertyName $member -NotePropertyValue $null
         }
     }
-}
-
-# The elements of a UI tree and of their children, in tree order.
-function Get-UiElement
-{
-    [CmdletBinding()]
-    [OutputType([object])]
-    param([object[]]$UiNode)
-
-    foreach ($element in $UiNode)
-    {
-        if ($null -eq $element) { continue }
-        Add-OptionalMember -InputObject $element -Names 'type', 'name', 'selector', 'expandState', 'y', 'children'
-        $element
-        Get-UiElement -UiNode $element.children
-    }
-}
-
-# Every element of the tree that winapp ui inspect --json printed.
-function Get-UiTreeElement
-{
-    [CmdletBinding()]
-    [OutputType([object])]
-    param([object]$UiTree)
-
-    $top = @(foreach ($window in Get-OptionalMember -InputObject $UiTree -Name 'windows')
-        {
-            Get-OptionalMember -InputObject $window -Name 'elements'
-        })
-    Get-UiElement -UiNode $top
-}
-
-# The handle of the settings window in the windows that winapp ui list-windows --json printed, as winapp takes it
-# with -w, or an empty text.
-function Get-SettingsWindowHandle
-{
-    [CmdletBinding()]
-    [OutputType([string])]
-    param([object[]]$Window)
-
-    $found = $Window | Where-Object { (Get-OptionalMember -InputObject $_ -Name 'title') -eq 'TF3-DRPC' } |
-        Select-Object -First 1
-    return [string](Get-OptionalMember -InputObject $found -Name 'hwnd')
 }
 
 # The current time, for deadlines and elapsed times.

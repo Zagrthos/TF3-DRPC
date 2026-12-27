@@ -46,6 +46,6 @@ $hwnd = $proc.MainWindowHandle
 # SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
 $null = [Resizer]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $Width, $Height, 0x0002 -bor 0x0004 -bor 0x0010)
 Start-Sleep -Milliseconds 500
-$r = New-Object Resizer+RECT; $null = [Resizer]::GetWindowRect($hwnd, [ref]$r)
+$r = [Resizer+RECT]::new(); $null = [Resizer]::GetWindowRect($hwnd, [ref]$r)
 $scale = [Resizer]::GetDpiForWindow($hwnd) / 96.0
 "asked ${Width}x$Height px, got $($r.R - $r.L)x$($r.B - $r.T) px = $([int](($r.R - $r.L) / $scale))x$([int](($r.B - $r.T) / $scale)) DIP (scale $scale)"

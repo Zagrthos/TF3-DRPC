@@ -404,8 +404,8 @@ function Get-ClientArea
     [OutputType([pscustomobject])]
     param()
 
-    $r = New-Object Tf3Input+RECT; $null = [Tf3Input]::GetClientRect($hwnd, [ref]$r)
-    $p = New-Object Tf3Input+POINT; $null = [Tf3Input]::ClientToScreen($hwnd, [ref]$p)
+    $r = [Tf3Input+RECT]::new(); $null = [Tf3Input]::GetClientRect($hwnd, [ref]$r)
+    $p = [Tf3Input+POINT]::new(); $null = [Tf3Input]::ClientToScreen($hwnd, [ref]$p)
     [pscustomobject]@{ X = $p.X; Y = $p.Y; W = $r.R - $r.L; H = $r.B - $r.T }
 }
 
@@ -443,12 +443,12 @@ function Save-Screenshot
 
     Assert-LivePicture $UserDataFolder
     Set-Foreground
-    $bmp = New-Object System.Drawing.Bitmap $area.W, $area.H
+    $bmp = [System.Drawing.Bitmap]::new($area.W, $area.H)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     # PW_CLIENTONLY | PW_RENDERFULLCONTENT: asks DWM for the window's current content.
     $hdc = $g.GetHdc(); $null = [Tf3Input]::PrintWindow($hwnd, $hdc, 3); $g.ReleaseHdc($hdc)
     $h = [int]($area.H / $scale)
-    $small = New-Object System.Drawing.Bitmap $bmp, $scaleWidth, $h
+    $small = [System.Drawing.Bitmap]::new($bmp, $scaleWidth, $h)
     $path = [IO.Path]::GetFullPath($Target, (Get-Location).ProviderPath)
     $null = New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($path))
     $small.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
@@ -464,7 +464,7 @@ function Move-Mouse
     param([int]$X, [int]$Y)
 
     $null = [Tf3Input]::SetCursorPos($X, $Y); Start-Sleep -Milliseconds 120
-    $point = New-Object Tf3Input+POINT; $point.X = $X; $point.Y = $Y
+    $point = [Tf3Input+POINT]::new(); $point.X = $X; $point.Y = $Y
     $owner = [uint32]0; $null = [Tf3Input]::GetWindowThreadProcessId([Tf3Input]::WindowFromPoint($point), [ref]$owner)
     if ($owner -ne $proc.Id)
     {

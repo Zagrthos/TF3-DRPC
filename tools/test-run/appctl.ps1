@@ -100,9 +100,9 @@ function Get-ClientArea
     [OutputType([pscustomobject])]
     param()
 
-    $r = New-Object AppInput+RECT
+    $r = [AppInput+RECT]::new()
     $null = [AppInput]::GetClientRect($hwnd, [ref]$r)
-    $p = New-Object AppInput+POINT
+    $p = [AppInput+POINT]::new()
     $null = [AppInput]::ClientToScreen($hwnd, [ref]$p)
     [pscustomobject]@{ X = $p.X; Y = $p.Y; W = $r.R - $r.L; H = $r.B - $r.T }
 }
@@ -130,7 +130,7 @@ switch ($Cmd)
     'shot'
     {
         Set-Foreground
-        $bmp = New-Object System.Drawing.Bitmap $area.W, $area.H
+        $bmp = [System.Drawing.Bitmap]::new($area.W, $area.H)
         $g = [System.Drawing.Graphics]::FromImage($bmp)
         if ($A2 -eq 'gdi')
         {
@@ -144,7 +144,7 @@ switch ($Cmd)
             $g.ReleaseHdc($hdc)
         }
         $h = [int]($area.H / $scale)
-        $small = New-Object System.Drawing.Bitmap $bmp, $scaleWidth, $h
+        $small = [System.Drawing.Bitmap]::new($bmp, $scaleWidth, $h)
         $path = [IO.Path]::GetFullPath($A1, (Get-Location).ProviderPath)
         $null = New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($path))
         $small.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)

@@ -59,6 +59,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 . (Join-Path $PSScriptRoot 'common.ps1')
+. (Join-Path $PSScriptRoot 'appwindow.ps1')
 
 Assert-WinApp
 if (-not (Test-Path -LiteralPath $AppFolder -PathType Container)) { throw "-AppFolder '$AppFolder' doesn't exist." }

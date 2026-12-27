@@ -9,6 +9,7 @@ How to measure the click points and screen check boxes is in [calibrate the test
 ## Scripts
 
 - `common.ps1`: shared helpers (user data lookup, game log, calibration set, language helpers); dot-sourced by the others.
+- `appwindow.ps1`: helpers that read the settings window through the WinApp CLI (Windows only), dot-sourced by the scripts that need it.
 - `calibration.psd1`: every click point and screen check box, one set per platform and screenshot height.
 - `screen.ps1`: pixel checks on a screenshot (download bar, main menu, game menu, Quit flyout, photo mode).
 - `tf3mac.swift`: the macOS helper for clicks, keys, text and screenshot pixels.

@@ -73,14 +73,14 @@ if ($proc.Name -eq 'TransportFever3')
     . "$PSScriptRoot/common.ps1"
     Assert-LivePicture
 }
-$r = New-Object WinShot+RECT; $null = [WinShot]::GetClientRect($proc.MainWindowHandle, [ref]$r)
+$r = [WinShot+RECT]::new(); $null = [WinShot]::GetClientRect($proc.MainWindowHandle, [ref]$r)
 $w = $r.R - $r.L; $h = $r.B - $r.T
-$bmp = New-Object System.Drawing.Bitmap $w, $h
+$bmp = [System.Drawing.Bitmap]::new($w, $h)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $hdc = $g.GetHdc()
 $null = [WinShot]::PrintWindow($proc.MainWindowHandle, $hdc, 3)
 $g.ReleaseHdc($hdc)
-$small = New-Object System.Drawing.Bitmap $bmp, $Width, ([int]($h * $Width / $w))
+$small = [System.Drawing.Bitmap]::new($bmp, $Width, [int]($h * $Width / $w))
 $path = [IO.Path]::GetFullPath($Out, (Get-Location).ProviderPath)
 $null = New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($path))
 $small.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
