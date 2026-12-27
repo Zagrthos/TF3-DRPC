@@ -14,7 +14,7 @@ internal static class LogFileCleaner
     /// <summary>
     /// Deletes <c language="text">TF3-DRPC_*.log</c> files older than the retention time in <paramref name="logDirectory"/>.
     /// </summary>
-    public static void DeleteOldFiles(string logDirectory, in DateTime nowUtc)
+    public static void DeleteOldFiles(string logDirectory, in DateTimeOffset now)
     {
         try
         {
@@ -22,13 +22,13 @@ internal static class LogFileCleaner
                 return;
 
             const string Pattern = AppConstants.LogFilePrefix + "*" + AppConstants.LogFileExtension;
-            DateTime limit = nowUtc.AddDays(-AppConstants.LogRetentionDays);
+            DateTimeOffset limit = now.AddDays(-AppConstants.LogRetentionDays);
 
             string[] files = Directory.GetFiles(logDirectory, Pattern);
 
             for (int i = 0; i < files.Length; i++)
             {
-                DeleteIfOlder(files[i], limit);
+                DeleteIfOlder(files[i], in limit);
             }
         }
         catch (Exception exception) when (IsExpectedFailure(exception))
@@ -37,11 +37,13 @@ internal static class LogFileCleaner
         }
     }
 
-    private static void DeleteIfOlder(string file, in DateTime limit)
+    private static void DeleteIfOlder(string file, in DateTimeOffset limit)
     {
         try
         {
-            if (File.GetLastWriteTimeUtc(file) >= limit)
+            DateTimeOffset written = new(File.GetLastWriteTimeUtc(file));
+
+            if (written >= limit)
                 return;
 
             File.Delete(file);

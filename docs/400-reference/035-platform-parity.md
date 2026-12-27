@@ -3,7 +3,7 @@ title: Windows and macOS parity
 type: reference
 summary: What differs between Windows and the Mac, and what holds for each difference.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Platforms/**, companion/Tf3Drpc.App/App.xaml, companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml, companion/Tf3Drpc.Core/Services/Discord/DiscordConnector.cs]
+covers: [companion/Tf3Drpc.App/Platforms/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml, companion/Tf3Drpc.Core/Services/Discord/DiscordConnector.cs]
 last_reviewed: 2026-12-24
 status: current
 ---

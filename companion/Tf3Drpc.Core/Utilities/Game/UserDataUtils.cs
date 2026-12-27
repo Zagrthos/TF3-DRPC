@@ -14,20 +14,20 @@ internal static class UserDataUtils
     /// <summary>
     /// Returns the folder of the account whose game log was written last. Without any log it is the first account, and without accounts <see langword="null"/>.
     /// </summary>
-    public static string? ChooseFolder(IReadOnlyList<UserDataCandidate> candidates, in DateTime utcNow)
+    public static string? ChooseFolder(IReadOnlyList<UserDataCandidate> candidates, in DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(candidates);
 
-        DateTime latestPlausible = utcNow + GameStateConstants.FutureLogTolerance;
+        DateTimeOffset latestPlausible = now + GameStateConstants.FutureLogTolerance;
         string? best = null;
-        DateTime bestTime = DateTime.MinValue;
+        DateTimeOffset bestTime = DateTimeOffset.MinValue;
         string? bestFuture = null;
-        DateTime bestFutureTime = DateTime.MinValue;
+        DateTimeOffset bestFutureTime = DateTimeOffset.MinValue;
 
         for (int i = 0; i < candidates.Count; i++)
         {
             UserDataCandidate candidate = candidates[i];
-            DateTime written = candidate.LogWrittenUtc ?? DateTime.MinValue;
+            DateTimeOffset written = candidate.LogWritten ?? DateTimeOffset.MinValue;
 
             // Such a date comes from a clock that was set back, so this log wins only when every log is dated like that.
             if (written > latestPlausible)

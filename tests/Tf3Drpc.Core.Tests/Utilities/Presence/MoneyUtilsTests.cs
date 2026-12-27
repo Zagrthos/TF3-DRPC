@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 
 using Tf3Drpc.Core.Utilities.Presence;
@@ -75,7 +76,11 @@ public sealed class MoneyUtilsTests
     [InlineData("de-DE", 999, "$999")]
     [InlineData("de-DE", 999.4, "$999")]
     public void BelowOneThousandIsAWholeNumberWithoutAUnit(string culture, double amount, string expected)
-        => Assert.Equal(expected, MoneyUtils.FormatCompact(amount, (culture is "de-DE") ? German : English));
+    {
+        CultureInfo info = (string.Equals(culture, "de-DE", StringComparison.Ordinal)) ? German : English;
+
+        Assert.Equal(expected, MoneyUtils.FormatCompact(amount, info));
+    }
 
     /// <summary>
     /// NaN and both infinities have no representation, so the result is <see langword="null"/>.

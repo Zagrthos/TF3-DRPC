@@ -47,9 +47,11 @@ public sealed class PresenceDescriptionTests
     /// </summary>
     [Fact]
     public void AlternatingListsTheThreeLayoutsInRotationOrder()
-        => Assert.Equal(
+        => Assert.Equal
+        (
             "Career details\nCareer state\n\nNetwork details\nNetwork state\n\nEra details\nEra state",
-            PresenceDescription.Describe(PresencePreset.Alternating, Render));
+            PresenceDescription.Describe(PresencePreset.Alternating, Render)
+        );
 
     /// <summary>
     /// A custom preset is described by rendering the given templates through the preview, giving "1905" over "Mechanic".
@@ -63,7 +65,12 @@ public sealed class PresenceDescriptionTests
         string text = PresenceDescription.Describe
         (
             PresencePreset.Custom,
-            preset => preview.Build(CultureInfo.GetCultureInfo("en-US"), GameTexts.English, new PresenceOptions() { Preset = preset, Templates = templates }, out _)
+            preset =>
+            {
+                PresenceOptions options = new() { Preset = preset, Templates = templates };
+
+                return preview.Build(CultureInfo.GetCultureInfo("en-US"), GameTexts.English, in options, out _);
+            }
         );
 
         Assert.Equal("1905\nMechanic", text);

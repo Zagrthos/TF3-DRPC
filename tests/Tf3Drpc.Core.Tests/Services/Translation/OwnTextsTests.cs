@@ -16,7 +16,9 @@ namespace Tf3Drpc.Core.Tests.Services.Translation;
 /// </summary>
 public sealed class OwnTextsTests
 {
-    // Words that are written the same as in English in these languages.
+    /// <summary>
+    /// Words that are written the same as in English in these languages.
+    /// </summary>
     private static readonly (OwnText Text, string Code)[] IdenticalToEnglish =
     [
         (OwnText.PresetMinimal, "de"),
@@ -32,22 +34,13 @@ public sealed class OwnTextsTests
     [Fact]
     public void EveryKeyExistsInAllCulturesAndDiffersFromEnglish()
     {
-        foreach (OwnText text in Enum.GetValues<OwnText>())
+        Assert.All(Enum.GetValues<OwnText>(), static text =>
         {
             string english = OwnTexts.Get(text, CultureInfo.GetCultureInfo("en-US"));
 
             Assert.False(string.IsNullOrWhiteSpace(english));
-
-            foreach (LanguageInfo language in LanguageCatalog.All)
-            {
-                string translated = OwnTexts.Get(text, language.Culture);
-
-                Assert.False(string.IsNullOrWhiteSpace(translated), $"{text} in {language.Code}");
-
-                if (!string.Equals(language.Code, "en", StringComparison.Ordinal) && !IsIdenticalToEnglish(text, language.Code))
-                    Assert.NotEqual(english, translated, StringComparer.Ordinal);
-            }
-        }
+            Assert.All(LanguageCatalog.All, language => AssertTranslated(text, language, english));
+        });
     }
 
     /// <summary>
@@ -56,12 +49,12 @@ public sealed class OwnTextsTests
     [Fact]
     public void StoreButtonFitsIntoDiscordsLimitInEveryLanguage()
     {
-        foreach (LanguageInfo language in LanguageCatalog.All)
+        Assert.All(LanguageCatalog.All, static language =>
         {
             string label = OwnTexts.Get(OwnText.StoreButton, language.Culture);
 
-            Assert.True(Encoding.UTF8.GetByteCount(label) <= DiscordConstants.MaxButtonLabelBytes, $"{language.Code}: {label}");
-        }
+            Assert.True(Encoding.UTF8.GetByteCount(label) is <= DiscordConstants.MaxButtonLabelBytes, $"{language.Code}: {label}");
+        });
     }
 
     /// <summary>
@@ -70,12 +63,12 @@ public sealed class OwnTextsTests
     [Fact]
     public void IdenticalTranslationsAreReallyIdentical()
     {
-        for (int i = 0; i < IdenticalToEnglish.Length; i++)
+        Assert.All(IdenticalToEnglish, static entry =>
         {
-            LanguageCatalog.TryGet(IdenticalToEnglish[i].Code, out LanguageInfo language);
+            LanguageCatalog.TryGet(entry.Code, out LanguageInfo language);
 
-            Assert.Equal(OwnTexts.Get(IdenticalToEnglish[i].Text, CultureInfo.GetCultureInfo("en-US")), OwnTexts.Get(IdenticalToEnglish[i].Text, language.Culture));
-        }
+            Assert.Equal(OwnTexts.Get(entry.Text, CultureInfo.GetCultureInfo("en-US")), OwnTexts.Get(entry.Text, language.Culture));
+        });
     }
 
     /// <summary>
@@ -125,6 +118,16 @@ public sealed class OwnTextsTests
     [InlineData("ru-RU", OwnText.StoreButtonHint, "Другие видят эту кнопку под твоим статусом; Discord тебе её не показывает.")]
     internal void SpotChecks(string culture, OwnText text, string expected)
         => Assert.Equal(expected, OwnTexts.Get(text, CultureInfo.GetCultureInfo(culture)));
+
+    private static void AssertTranslated(OwnText text, LanguageInfo language, string english)
+    {
+        string translated = OwnTexts.Get(text, language.Culture);
+
+        Assert.False(string.IsNullOrWhiteSpace(translated), $"{text} in {language.Code}");
+
+        if (!string.Equals(language.Code, "en", StringComparison.Ordinal) && !IsIdenticalToEnglish(text, language.Code))
+            Assert.NotEqual(english, translated, StringComparer.Ordinal);
+    }
 
     private static bool IsIdenticalToEnglish(OwnText text, string code)
     {

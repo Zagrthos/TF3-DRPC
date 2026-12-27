@@ -3,7 +3,7 @@ title: Projects and build setup
 type: reference
 summary: The projects, their folders, the build settings and the size of the published app.
 audience: [agent, human]
-covers: [TF3-DRPC.slnx, global.json, .editorconfig, companion/.editorconfig, Analyzers.globalconfig, Directory.Build.props, Directory.Build.targets, Directory.Packages.props, NuGet.config, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, tests/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj]
+covers: [TF3-DRPC.slnx, global.json, .editorconfig, Directory.Build.props, Directory.Build.targets, Directory.Packages.props, NuGet.config, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, tests/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -51,24 +51,26 @@ The rules are in [C# rules of this project](../../000-handbook/115-csharp.md) an
 - [global.json](../../../global.json): `sdk.version` `11.0.101` (`allowPrerelease: false`, `rollForward: latestPatch`), `sdk.workloadVersion` `11.0.101.1` (MAUI `11.0.0`, Mac Catalyst SDK `27.2.11078`), `test.runner` `Microsoft.Testing.Platform`.
 - At the root of the repository, where the commands run:
   - [TF3-DRPC.slnx](../../../TF3-DRPC.slnx).
-  - [Directory.Build.props](../../../Directory.Build.props): the build policy, Debug and Release settings, trim analysis, our 13 satellite languages, file properties, and `EnableWindowsTargeting` so the Windows projects restore on macOS.
-  - [.editorconfig](../../../companion/.editorconfig): the local analyser entries on top of the [.editorconfig](../../../.editorconfig) at the repository root.
-    They turn on again two rules of .NET that the root file turns off (CA1515, CS1591), because the .NET analysers ship with the framework and follow its guidance.
-  - [Analyzers.globalconfig](../../../Analyzers.globalconfig): raises every analyser rule that is on by default and reports below a warning to a warning ([why](../../000-handbook/115-csharp.md#analysers)).
-    After an analyser update, add the new rules that are on and report below a warning, except those the root `.editorconfig` configures.
-  - [Directory.Build.targets](../../../Directory.Build.targets): switches on [runtime async](#runtime-async) and keeps the `.xml` doc files out of the output.
+  - [Shared.Build.props](../../../Shared.Build.props) and [Shared.Build.targets](../../../Shared.Build.targets): the general build policy, the severity of the trim and Native AOT warnings, reproducible builds, the banned symbols and [runtime async](#runtime-async).
+    Each setting has its reason beside it.
+  - [Directory.Build.props](../../../Directory.Build.props): imports the first of the two and adds what only this project has, such as our 13 satellite languages, the file properties, the version, and `EnableWindowsTargeting` so the Windows projects restore on macOS.
+  - [Directory.Build.targets](../../../Directory.Build.targets): imports the second one.
+  - [.editorconfig](../../../.editorconfig): the severity of every analyser rule, with [our own entries](../../000-handbook/115-csharp.md#analysers) at the end.
+  - [src/CodeRules.Analyzers](../../../src/CodeRules.Analyzers/): the analysers of the rules `RUL0001` and up, which run in every other project ([what they check](../../000-handbook/240-rul-analysers.md)).
+    Their tests are in [tests/CodeRules.Analyzers.Tests](../../../tests/CodeRules.Analyzers.Tests/).
+  - [BannedSymbols.txt](../../../BannedSymbols.txt) and [BannedSymbols.Aot.txt](../../../BannedSymbols.Aot.txt): what our code must not call, with the reason.
   - [Directory.Packages.props](../../../Directory.Packages.props): central package versions.
-    The analysers Meziantou, Roslynator and Sonar and `ThisAssembly.AssemblyInfo` are `GlobalPackageReference`s.
+    The analysers and `ThisAssembly.AssemblyInfo` are `GlobalPackageReference`s.
   - [NuGet.config](../../../NuGet.config): nuget.org only.
     Feeds from a user- or machine-wide NuGet configuration would otherwise cause NU1507.
   - [The app project](../../../companion/Tf3Drpc.App/Tf3Drpc.App.csproj): MAUI, Windows, Native AOT, size and security settings, and the build targets listed under [publish size](#publish-size) and [extra app targets](#extra-app-targets).
 - Every props and project file uses the same layout: topic groups with a comment header, alphabetical inside a group, a doc link after a non-obvious property.
-- Build policy: `LangVersion` latest (C# 15), `Nullable` enable, `ImplicitUsings` disable, `Features` Strict and [runtime async](#runtime-async), `CheckForOverflowUnderflow`, `CheckSdkVulnerabilities` (NETSDK1238 and NETSDK1239 warn about a vulnerable or unsupported SDK).
-  `AnalysisLevel` is latest-all, with `EnforceCodeStyleInBuild`, `GenerateDocumentationFile` and nullable warnings as errors.
 - Configurations Debug and Release only, no `Testing`.
   The solution names the platforms `x64` and `ARM64` (`x64` is the default) so the configuration picker shows them.
   It maps every project to `AnyCPU` under both, and the CPU comes from the `RuntimeIdentifier` (`maccatalyst-arm64`, or `-r` at publish).
-  Release has no symbols (`DebugType none`); Debug embeds them.
+  Both embed the symbols in the assemblies.
+  The publish reads them there and writes the names of the files and the lines of the code into the program (`StackTraceLineNumberSupport`), so an exception in the log of a player names its line.
+  No symbol file ships or is kept anywhere.
   `UseArtifactsOutput` puts all output in `artifacts/`.
 - Tests: xunit v3 on Microsoft.Testing.Platform.
 - `Tf3Drpc.Core` and the app set `ThisAssemblyNamespace`: `InternalsVisibleTo` makes the generated `ThisAssembly` class of Core visible to the app and the tests, and without a namespace the two global classes collide (CS0436).
@@ -76,7 +78,7 @@ The rules are in [C# rules of this project](../../000-handbook/115-csharp.md) an
 
 ## Runtime async
 
-[Directory.Build.targets](../../../Directory.Build.targets) adds `runtime-async=on` to `Features`, so the runtime runs our async methods itself in place of state machines from the compiler.
+[Shared.Build.targets](../../../Shared.Build.targets) adds `runtime-async=on` to `Features`, so the runtime runs our async methods itself in place of state machines from the compiler.
 What that changes is in [Runtime Async](../../000-handbook/120-csharp-json-aot-and-analysers.md#runtime-async).
 
 - The .NET 11 libraries are built this way, and it works with CoreCLR, which runs Debug builds on both platforms, and with Native AOT, which runs the releases.
@@ -86,9 +88,7 @@ What that changes is in [Runtime Async](../../000-handbook/120-csharp-json-aot-a
 - `async void` event handlers and async iterators keep the state machine of the compiler.
 - As a preview it may change in a .NET 11 servicing update or in .NET 12.
   A problem in it would show up first in the async code paths, the Discord connection and the monitor loop.
-- A project opts out with `<UseRuntimeAsync>false</UseRuntimeAsync>` in its project file.
-  The SDK does not know that property: `Directory.Build.targets` reads it, as the dotnet/runtime repository does.
-  The switch is in the targets file and not in the props file, because the props file is imported before the project file sets anything.
+- The switch is in the targets file and not in the props file, because the props file is imported before the project file sets its framework.
 
 ## Publish size
 
@@ -100,7 +100,7 @@ The Windows publish is about 83 MB, and `TF3-DRPC.exe` about 25 MB; without the 
 | `ExcludeAssets="all"` for parts of the Windows App SDK that MAUI pulls in but the app doesn't use: `Microsoft.WindowsAppSDK.AI`, `.ML`, `.Search` (since MAUI 11.0.0, 3.5 MB), `.Widgets`, `Microsoft.Windows.AI.MachineLearning` (`onnxruntime.dll`, `DirectML.dll`) and `Microsoft.Web.WebView2` | ~43 MB |
 | Target `RemoveUnusedMuiFromPublish`: WinUI `.mui` resources only for our 13 languages, not 119 | ~3.5 MB |
 | Target `RemoveWindowsTileImages`: no MAUI tile and logo images; the unpackaged app uses the `.ico` | a few MB |
-| AOT switches in the app project: `OptimizationPreference Size`, `TrimMode Full`, unused runtime features off, C#/WinRT size options | ~7 MB of the exe |
+| AOT switches in the app project: `OptimizationPreference Size`, unused runtime features off, C#/WinRT size options | ~7 MB of the exe |
 
 - The rest is mostly the self-contained Windows App SDK, which a portable app has to carry.
   Going much lower would mean pure WinUI 3 without MAUI.

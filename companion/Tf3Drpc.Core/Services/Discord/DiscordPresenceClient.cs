@@ -20,7 +20,8 @@ namespace Tf3Drpc.Core.Services.Discord;
 /// <param name="logger">The log of the client.</param>
 /// <param name="readyTimeout">How long to wait for Discord's ready message, or <see langword="null"/> for the default.</param>
 /// <param name="writeTimeout">How long a write may take, or <see langword="null"/> for the default.</param>
-internal sealed class DiscordPresenceClient(
+internal sealed class DiscordPresenceClient
+(
     IDiscordConnector connector,
     TimeProvider timeProvider,
     ILogger<DiscordPresenceClient> logger,
@@ -137,7 +138,9 @@ internal sealed class DiscordPresenceClient(
         _logger.DiscordConnected();
     }
 
-    // An endpoint that accepts the connection but fails the handshake (a hung client) must not hide Discord on a later one.
+    /// <summary>
+    /// An endpoint that accepts the connection but fails the handshake (a hung client) must not hide Discord on a later one.
+    /// </summary>
     private async Task<DiscordIpcConnection?> OpenFirstEndpointAsync(CancellationToken cancellationToken)
     {
         bool found = false;
@@ -221,7 +224,8 @@ internal sealed class DiscordPresenceClient(
             _rejections++;
             _rejectedInterval = (_rejections is 1)
                 ? DiscordIpcConstants.UpdateInterval
-                : Min(_rejectedInterval * 2, DiscordIpcConstants.MaxRejectedRetryInterval);
+                : Min(_rejectedInterval * 2, in DiscordIpcConstants.MaxRejectedRetryInterval);
+
             _logger.DiscordActivityRejected(_rejectedInterval.TotalSeconds);
 
             return;

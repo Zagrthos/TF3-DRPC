@@ -25,11 +25,17 @@ public sealed class PresenceStoreButtonTests
     private static readonly DateTimeOffset Timer = new(2026, 10, 13, 21, 15, 24, TimeSpan.Zero);
 
     private static GameTexts Texts(string newGame)
-        => new(new Dictionary<string, string>(StringComparer.Ordinal) { ["New Game"] = newGame });
+    {
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["New Game"] = newGame };
+
+        return new(translations);
+    }
 
     private static GameStateSnapshot Snapshot(GameState state, string? saveName = "Archipelago2")
     {
-        ModStatus? status = (state is GameState.Playing) ? new ModStatus() { Version = 1, SaveName = saveName, Rank = 2, Speedup = 1 } : null;
+        ModStatus? status = (state is GameState.Playing)
+            ? new ModStatus() { Version = 1, SaveName = saveName, Rank = 2, Speedup = 1 }
+            : null;
 
         return new GameStateSnapshot() { State = state, TimerStart = Timer, Status = status };
     }
@@ -38,7 +44,7 @@ public sealed class PresenceStoreButtonTests
     {
         PresenceOptions options = new() { Preset = PresencePreset.Career, ShowStoreButton = showButton };
 
-        Assert.True(PresenceBuilder.TryBuild(Snapshot(state), culture, GameTexts.English, options, out PresenceContent content));
+        Assert.True(PresenceBuilder.TryBuild(Snapshot(state), culture, GameTexts.English, in options, out PresenceContent content));
 
         return content;
     }
@@ -47,7 +53,7 @@ public sealed class PresenceStoreButtonTests
     {
         PresenceOptions options = new() { Preset = preset, Templates = new PresenceTemplates() { Details = "{saveName}" }, GameLanguageTexts = gameLanguage };
 
-        Assert.True(PresenceBuilder.TryBuild(Snapshot(GameState.Playing, saveName), culture, chosen, options, out PresenceContent content));
+        Assert.True(PresenceBuilder.TryBuild(Snapshot(GameState.Playing, saveName), culture, chosen, in options, out PresenceContent content));
 
         return content.Details;
     }
@@ -99,8 +105,11 @@ public sealed class PresenceStoreButtonTests
     {
         PresencePreview preview = new();
 
-        PresenceContent on = preview.Build(English, GameTexts.English, new PresenceOptions() { Preset = PresencePreset.Career, ShowStoreButton = true }, out _);
-        PresenceContent off = preview.Build(English, GameTexts.English, new PresenceOptions() { Preset = PresencePreset.Career }, out _);
+        PresenceOptions withButton = new() { Preset = PresencePreset.Career, ShowStoreButton = true };
+        PresenceOptions withoutButton = new() { Preset = PresencePreset.Career };
+
+        PresenceContent on = preview.Build(English, GameTexts.English, in withButton, out _);
+        PresenceContent off = preview.Build(English, GameTexts.English, in withoutButton, out _);
 
         Assert.Equal("Get Transport Fever 3", on.ButtonLabel);
         Assert.Null(off.ButtonLabel);

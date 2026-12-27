@@ -8,6 +8,5 @@ namespace Tf3Drpc.Core.Constants;
 internal static class MonitorConstants
 {
     public static readonly TimeSpan PathRetryInterval = TimeSpan.FromSeconds(15);
-
     public static readonly TimeSpan ProfileReadInterval = TimeSpan.FromSeconds(30);
 }

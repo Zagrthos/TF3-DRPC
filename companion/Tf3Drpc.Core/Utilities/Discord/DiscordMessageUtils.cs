@@ -32,8 +32,16 @@ internal static class DiscordMessageUtils
             DiscordTimestamps? timestamps = (presence.StartTimestamp is DateTimeOffset start)
                 ? new DiscordTimestamps() { Start = start.ToUnixTimeMilliseconds() }
                 : null;
+
             DiscordAssets assets = new() { LargeImage = DiscordConstants.LargeImageKey, LargeText = presence.LargeImageText ?? DiscordConstants.LargeImageText };
-            DiscordButton[]? buttons = (presence.ButtonLabel is string label) ? [new DiscordButton() { Label = label, Url = DiscordConstants.StoreUrl }] : null;
+            DiscordButton[]? buttons = null;
+
+            if (presence.ButtonLabel is string label)
+            {
+                DiscordButton button = new() { Label = label, Url = DiscordConstants.StoreUrl };
+                buttons = [button];
+            }
+
             activity = new DiscordActivity() { Details = presence.Details, State = presence.State, Timestamps = timestamps, Assets = assets, Instance = false, Buttons = buttons };
         }
 

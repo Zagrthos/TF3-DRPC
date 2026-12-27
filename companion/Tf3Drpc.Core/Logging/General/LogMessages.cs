@@ -65,13 +65,13 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Warning, "Discord reported an error: code {Code}, message {ErrorMessage}.")]
     public static partial void DiscordError(this ILogger<DiscordPresenceClient> logger, int? code, string? errorMessage);
 
-    [LoggerMessage(LogLevel.Warning, "Discord rejected the presence; trying again in {Seconds:F0} s.")]
+    [LoggerMessage(LogLevel.Warning, "Discord rejected the presence. The next try is in {Seconds:F0} s.")]
     public static partial void DiscordActivityRejected(this ILogger<DiscordPresenceClient> logger, double seconds);
 
     [LoggerMessage(LogLevel.Warning, "The game's files were not found yet (Steam folder, user data or game folder).")]
     public static partial void GamePathsNotFound(this ILogger<GameMonitor> logger);
 
-    [LoggerMessage(LogLevel.Warning, "The game log {LogPath} gave no usable lines for 2 minutes; showing Playing.")]
+    [LoggerMessage(LogLevel.Warning, "The game log {LogPath} gave no usable lines for 2 minutes, so Discord shows Playing.")]
     public static partial void GameLogUnusable(this ILogger<GameMonitor> logger, string? logPath);
 
     #endregion Warning

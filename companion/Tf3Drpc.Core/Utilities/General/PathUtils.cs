@@ -69,13 +69,13 @@ internal static class PathUtils
         {
             int index = path.IndexOf(Folder, from, StringComparison.OrdinalIgnoreCase);
 
-            if (index < 0)
+            if (index is < 0)
                 return path;
 
             int accountStart = index + Folder.Length + 1;
             from = index + Folder.Length;
 
-            if (((index > 0) && !IsSeparator(path[index - 1])) || (accountStart > path.Length) || !IsSeparator(path[from]))
+            if (((index is > 0) && !IsSeparator(path[index - 1])) || (accountStart > path.Length) || !IsSeparator(path[from]))
                 continue;
 
             int accountEnd = accountStart;

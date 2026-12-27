@@ -8,6 +8,9 @@ The section of a version is also the text of its GitHub release and of the Mod H
 
 ## [Unreleased]
 
+- On Windows the app keeps running when something in its window or its tray menu fails, and writes the error to its log.
+- The app's log names the place in the code where an error happened, which makes a report easier to follow.
+
 ## [0.1.1] - 2026-12-24
 
 An update of the companion app.

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Tf3Drpc.Core.Models.Discord;
@@ -20,5 +21,5 @@ internal sealed record class DiscordActivity
     public required bool Instance { get; init; }
 
     [JsonPropertyName("buttons")]
-    public DiscordButton[]? Buttons { get; init; }
+    public IReadOnlyList<DiscordButton>? Buttons { get; init; }
 }

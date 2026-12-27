@@ -12,6 +12,8 @@ namespace Tf3Drpc.Core.Serialization.General;
     GenerationMode = JsonSourceGenerationMode.Default,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     WriteIndented = false,
+    RespectNullableAnnotations = true,
+    RespectRequiredConstructorParameters = true,
     Converters = [typeof(LenientInt64Converter)]
 )]
 [JsonSerializable(typeof(AppSettings))]

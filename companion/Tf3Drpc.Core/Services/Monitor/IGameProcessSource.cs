@@ -10,5 +10,5 @@ internal interface IGameProcessSource
     /// <summary>
     /// Looks for the game process.
     /// </summary>
-    GameProcessInfo Check();
+    public GameProcessInfo Check();
 }

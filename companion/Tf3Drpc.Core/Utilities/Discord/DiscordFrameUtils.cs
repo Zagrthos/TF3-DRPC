@@ -18,8 +18,10 @@ internal static class DiscordFrameUtils
     public static byte[] Encode(DiscordOpcode opcode, ReadOnlySpan<byte> payload)
     {
         byte[] buffer = new byte[DiscordIpcConstants.HeaderBytes + payload.Length];
-        BinaryPrimitives.WriteUInt32LittleEndian(buffer, (uint)opcode);
-        BinaryPrimitives.WriteUInt32LittleEndian(buffer.AsSpan(4), (uint)payload.Length);
+#pragma warning disable MA0181 // An enum and its number convert only with a cast (2026-12-27)
+        BinaryPrimitives.WriteInt32LittleEndian(buffer, (int)opcode);
+#pragma warning restore MA0181
+        BinaryPrimitives.WriteInt32LittleEndian(buffer.AsSpan(4), payload.Length);
         payload.CopyTo(buffer.AsSpan(DiscordIpcConstants.HeaderBytes));
 
         return buffer;
@@ -36,16 +38,18 @@ internal static class DiscordFrameUtils
         {
             await stream.ReadExactlyAsync(header, cancellationToken);
 
-            uint opcode = BinaryPrimitives.ReadUInt32LittleEndian(header);
+#pragma warning disable MA0181 // An enum and its number convert only with a cast (2026-12-27)
+            DiscordOpcode opcode = (DiscordOpcode)BinaryPrimitives.ReadInt32LittleEndian(header);
+#pragma warning restore MA0181
             uint length = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(4));
 
-            if ((opcode is > (uint)DiscordOpcode.Pong) || (length is > DiscordIpcConstants.MaxFrameBytes))
+            if (!Enum.IsDefined(opcode) || (length is > DiscordIpcConstants.MaxFrameBytes))
                 return null;
 
             byte[] payload = new byte[length];
             await stream.ReadExactlyAsync(payload, cancellationToken);
 
-            return new DiscordFrame() { Opcode = (DiscordOpcode)opcode, Payload = payload };
+            return new DiscordFrame() { Opcode = opcode, Payload = payload };
         }
         catch (EndOfStreamException)
         {

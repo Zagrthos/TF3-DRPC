@@ -8,5 +8,5 @@ internal interface IDescribedOption
     /// <summary>
     /// The text of the tooltip, built when it is read. <see langword="null"/> or empty means no tooltip.
     /// </summary>
-    string? Description { get; }
+    public string? Description { get; }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Tf3Drpc.Core.Enums.GameLog;
 using Tf3Drpc.Core.Services.GameLog;
@@ -23,13 +24,8 @@ public sealed class GameLogParserTests
     public void SessionLogParsesHeaderLinesAndSkipsContinuationLines()
     {
         string[] lines = SampleFiles.ReadLines("session.log");
-        List<int> parsedIndexes = [];
 
-        for (int i = 0; i < lines.Length; i++)
-        {
-            if (GameLogParser.TryParse(lines[i], out GameLogEntry _))
-                parsedIndexes.Add(i);
-        }
+        List<int> parsedIndexes = [.. lines.Index().Where(static line => GameLogParser.TryParse(line.Item, out GameLogEntry _)).Select(static line => line.Index)];
 
         Assert.Equal(23, lines.Length);
         Assert.Equal(18, parsedIndexes.Count);
@@ -140,13 +136,8 @@ public sealed class GameLogParserTests
     public void MissionLogAllHeaderLinesParse()
     {
         string[] lines = SampleFiles.ReadLines("mission.log");
-        int parsedCount = 0;
 
-        foreach (string line in lines)
-        {
-            if (GameLogParser.TryParse(line, out GameLogEntry _))
-                parsedCount++;
-        }
+        int parsedCount = lines.Count(static line => GameLogParser.TryParse(line, out GameLogEntry _));
 
         Assert.Equal(8, parsedCount);
     }

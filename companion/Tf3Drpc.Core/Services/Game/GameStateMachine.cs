@@ -123,7 +123,7 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
 
             case StatusEvent status:
                 _status = status.Status;
-                _statusInitialAge = Max(_timeProvider.GetUtcNow() - entryTimestamp, TimeSpan.Zero);
+                _statusInitialAge = Max(_timeProvider.GetUtcNow() - entryTimestamp, in TimeSpan.Zero);
                 _statusAppliedAt = _timeProvider.GetTimestamp();
                 break;
 
@@ -155,15 +155,13 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
             return new GameStateSnapshot() { State = GameState.NotRunning };
 
         if (!_eventSeen && (_timeProvider.GetElapsedTime(_processSeenAt) >= GameStateConstants.LogFallbackAfter))
-        {
             return new GameStateSnapshot() { State = GameState.Playing, TimerStart = _process.StartedAt, UsesLogFallback = true };
-        }
 
         ModStatus? status = (_state is GameState.Playing) ? _status : null;
 
         // Time doesn't run in the map editor, which always reports speedup 0.
-        bool paused = (status is { IsMapEditor: not true }) &&
-            ((status.Speedup is 0) || ((_statusInitialAge + _timeProvider.GetElapsedTime(_statusAppliedAt)) > GameStateConstants.PauseAfter));
+        bool paused = (status is { IsMapEditor: not true })
+            && ((status.Speedup is 0) || ((_statusInitialAge + _timeProvider.GetElapsedTime(_statusAppliedAt)) > GameStateConstants.PauseAfter));
 
         return new GameStateSnapshot() { State = _state, MissionNumber = _missionNumber, TimerStart = _timerStart, GameBuild = _gameBuild, Status = status, IsPaused = paused };
     }

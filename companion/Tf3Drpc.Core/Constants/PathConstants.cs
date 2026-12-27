@@ -6,8 +6,6 @@ namespace Tf3Drpc.Core.Constants;
 internal static class PathConstants
 {
     public const string HomeReplacement = "~";
-
     public const string SteamUserDataFolderName = "userdata";
-
     public const string SteamAccountReplacement = "<steam-account>";
 }

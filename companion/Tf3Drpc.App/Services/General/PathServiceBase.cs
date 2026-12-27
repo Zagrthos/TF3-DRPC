@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Security;
 using System.Text;
@@ -22,18 +23,16 @@ internal abstract class PathServiceBase : IPathService
 
     protected PathServiceBase(string portableDirectory)
     {
-        DataDirectory = Path.Combine(portableDirectory, AppConstants.DataFolderName);
-        LogDirectory = Path.Combine(DataDirectory, AppConstants.LogFolderName);
-        SettingsFilePath = Path.Combine(DataDirectory, AppConstants.SettingsFileName);
+        DataDirectory = Path.Join(portableDirectory, AppConstants.DataFolderName);
+        LogDirectory = Path.Join(DataDirectory, AppConstants.LogFolderName);
+        SettingsFilePath = Path.Join(DataDirectory, AppConstants.SettingsFileName);
         _isDataWritable = ProbeDirectory(DataDirectory);
         IsLogDirectoryWritable = _isDataWritable && ProbeDirectory(LogDirectory);
         _logFileFailed = !IsLogDirectoryWritable;
     }
 
     public string DataDirectory { get; }
-
     public string LogDirectory { get; }
-
     public string SettingsFilePath { get; }
 
     public virtual bool IsTranslocated
@@ -60,9 +59,9 @@ internal abstract class PathServiceBase : IPathService
     public GamePaths ResolveGamePaths(string? runningExecutablePath)
     {
         string? steam = FindSteamDirectory();
-        string? userData = (steam is null) ? null : FindUserDataDirectory(steam, TimeProvider.System.GetUtcNow().UtcDateTime);
-        string? logPath = (userData is null) ? null : Path.Combine(userData, "crash_dump", "stdout.txt");
-        string? profilePath = (userData is null) ? null : Path.Combine(userData, "profile.lua");
+        string? userData = (steam is null) ? null : FindUserDataDirectory(steam, TimeProvider.System.GetUtcNow());
+        string? logPath = (userData is null) ? null : Path.Join(userData, "crash_dump", "stdout.txt");
+        string? profilePath = (userData is null) ? null : Path.Join(userData, "profile.lua");
 
         return new GamePaths() { LogPath = logPath, ProfilePath = profilePath, GameDirectory = FindGameDirectory(steam, runningExecutablePath) };
     }
@@ -77,8 +76,9 @@ internal abstract class PathServiceBase : IPathService
     /// </summary>
     protected abstract StringComparison PathComparison { get; }
 
-    // The game folder comes from Steam's library list, never from the path of the process: the name of a process proves nothing about its folder.
-    // The running executable only chooses between several installed copies.
+    /// <summary>
+    /// The game folder comes from Steam's library list, never from the path of the process: the name of a process proves nothing about its folder. The running executable only chooses between several installed copies.
+    /// </summary>
     private string? FindGameDirectory(string? steam, string? runningExecutablePath)
     {
         if (steam is null)
@@ -101,7 +101,9 @@ internal abstract class PathServiceBase : IPathService
         return candidates[0];
     }
 
-    // The game folders of the libraries in which Steam has installed the game: the manifest of the app and its folder both exist.
+    /// <summary>
+    /// The game folders of the libraries in which Steam has installed the game: the manifest of the app and its folder both exist.
+    /// </summary>
     private List<string> FindGameDirectories(string steam)
     {
         List<string> libraries = ReadLibraryPaths(steam);
@@ -134,7 +136,10 @@ internal abstract class PathServiceBase : IPathService
         return candidates;
     }
 
-    // The folders of Steam's library list as full paths. A file that is missing, too large or unreadable gives no library.
+    /// <summary>
+    /// The folders of Steam's library list as full paths. A file that is missing, too large or unreadable gives no library.
+    /// </summary>
+    [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "The file is small and local, and the loop of the monitor reads it on a thread of its own (2026-12-27).")]
     private static List<string> ReadLibraryPaths(string steam)
     {
         string file = Path.Join(steam, AppConstants.SteamAppsFolderName, AppConstants.SteamLibraryFoldersFileName);
@@ -144,11 +149,11 @@ internal abstract class PathServiceBase : IPathService
         {
             using FileStream stream = new(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
-            if (stream.Length > AppConstants.MaxLibraryFoldersBytes)
+            if (stream.Length is > AppConstants.MaxLibraryFoldersBytes)
                 return libraries;
 
             using StreamReader reader = new(stream, Encoding.UTF8);
-            List<string> values = KeyValuesUtils.CollectValues(reader.ReadToEnd(), AppConstants.SteamLibraryPathKey);
+            IReadOnlyList<string> values = KeyValuesUtils.CollectValues(reader.ReadToEnd(), AppConstants.SteamLibraryPathKey);
 
             for (int i = 0; i < values.Count; i++)
             {
@@ -166,7 +171,9 @@ internal abstract class PathServiceBase : IPathService
         return libraries;
     }
 
-    // Only an absolute path counts: a relative one would depend on the working directory.
+    /// <summary>
+    /// Only an absolute path counts: a relative one would depend on the working directory.
+    /// </summary>
     private static string? NormalizePath(string path)
     {
         try
@@ -191,7 +198,7 @@ internal abstract class PathServiceBase : IPathService
         }
     }
 
-    private static string? FindUserDataDirectory(string steam, in DateTime utcNow)
+    private static string? FindUserDataDirectory(string steam, in DateTimeOffset now)
     {
         string root = Path.Join(steam, AppConstants.SteamUserDataFolderName);
         List<UserDataCandidate> candidates = [];
@@ -200,14 +207,15 @@ internal abstract class PathServiceBase : IPathService
         {
             foreach (string account in Directory.EnumerateDirectories(root))
             {
-                string local = Path.Combine(account, AppConstants.GameSteamAppId, "local");
+                string local = Path.Join(account, AppConstants.GameSteamAppId, "local");
 
                 if (!Directory.Exists(local))
                     continue;
 
-                string log = Path.Combine(local, "crash_dump", "stdout.txt");
-                DateTime? written = (File.Exists(log)) ? File.GetLastWriteTimeUtc(log) : null;
-                candidates.Add(new UserDataCandidate() { Folder = local, LogWrittenUtc = written });
+                string log = Path.Join(local, "crash_dump", "stdout.txt");
+                DateTimeOffset? written = (File.Exists(log)) ? new DateTimeOffset(File.GetLastWriteTimeUtc(log)) : null;
+                UserDataCandidate candidate = new() { Folder = local, LogWritten = written };
+                candidates.Add(candidate);
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException)
@@ -215,12 +223,12 @@ internal abstract class PathServiceBase : IPathService
             return null;
         }
 
-        return UserDataUtils.ChooseFolder(candidates, utcNow);
+        return UserDataUtils.ChooseFolder(candidates, in now);
     }
 
     private static bool ProbeDirectory(string directory)
     {
-        string probe = Path.Combine(directory, AppConstants.WriteProbePrefix + Guid.NewGuid().ToString("N"));
+        string probe = Path.Join(directory, AppConstants.WriteProbePrefix + Guid.NewGuid().ToString("N"));
 
         try
         {

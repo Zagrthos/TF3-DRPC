@@ -22,7 +22,6 @@ on:
       - 'TF3-DRPC.slnx'
       - 'Directory.*.props'
       - 'Directory.Build.targets'
-      - 'Analyzers.globalconfig'
       - 'NuGet.config'
       - 'global.json'
       - 'docs/400-reference/log-samples/**'
@@ -31,6 +30,7 @@ on:
       - 'Shared.Build.targets'
       - 'BannedSymbols*.txt'
       - 'src/CodeRules.Analyzers/**'
+      - 'tests/CodeRules.Analyzers.Tests/**'
       - 'tools/build-release.ps1'
       - 'scripts/New-ThirdPartyNotice.ps1'
       - 'scripts/ThirdParty*.psm1'
@@ -96,8 +96,8 @@ jobs:
             while IFS= read -r file; do
               case "${file}" in
                 companion/*|tests/Tf3Drpc.Core.Tests/*|TF3-DRPC.slnx|Directory.*.props|Directory.Build.targets|\
-                Analyzers.globalconfig|NuGet.config|global.json|docs/400-reference/log-samples/*|assets/discord/cover.png|\
-                Shared.Build.props|Shared.Build.targets|BannedSymbols*.txt|src/CodeRules.Analyzers/*|\
+                NuGet.config|global.json|docs/400-reference/log-samples/*|assets/discord/cover.png|\
+                Shared.Build.props|Shared.Build.targets|BannedSymbols*.txt|src/CodeRules.Analyzers/*|tests/CodeRules.Analyzers.Tests/*|\
                 tools/build-release.ps1|scripts/New-ThirdPartyNotice.ps1|scripts/ThirdParty*.psm1|\
                 scripts/DotnetCommand.psm1|scripts/ProcessRunner.psm1|scripts/licences/*|\
                 LICENSE|.editorconfig|.gitattributes|.github/workflows/ci.yml)

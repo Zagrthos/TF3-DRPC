@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.IO;
+using System.Security;
 
 using CommunityToolkit.Mvvm.Messaging;
 
@@ -68,8 +70,7 @@ internal static class MauiProgram
         return builder.Build();
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing log file must never keep the app from starting.")]
-    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The service provider owns the file logger provider.")]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The service provider owns the file logger provider (2026-10-24).")]
     private static void ConfigureLogging(ILoggingBuilder logging, PlatformPathService pathService)
     {
 #if DEBUG
@@ -83,15 +84,15 @@ internal static class MauiProgram
         if (!pathService.IsLogDirectoryWritable)
             return;
 
-        LogFileCleaner.DeleteOldFiles(pathService.LogDirectory, DateTime.UtcNow);
-        string template = System.IO.Path.Combine(pathService.LogDirectory, AppConstants.LogFilePrefix + "{0:yyyy-MM-dd}" + AppConstants.LogFileExtension);
+        LogFileCleaner.DeleteOldFiles(pathService.LogDirectory, TimeProvider.System.GetUtcNow());
+        string template = Path.Join(pathService.LogDirectory, AppConstants.LogFilePrefix + "{0:yyyy-MM-dd}" + AppConstants.LogFileExtension);
 
         // The provider is created here, not lazily by the container, so that a failure cannot escape the start of the app.
         try
         {
             FileLoggerOptions options = new()
             {
-                FormatLogFileName = static name => string.Format(CultureInfo.InvariantCulture, name, DateTime.Now),
+                FormatLogFileName = static name => string.Format(CultureInfo.InvariantCulture, name, TimeProvider.System.GetLocalNow()),
 
                 // A day's log rolls over between two files of 5 MiB, so nothing written to the log can fill the disk.
                 FileSizeLimitBytes = AppConstants.LogFileSizeLimitBytes,
@@ -101,14 +102,16 @@ internal static class MauiProgram
             FileLoggerProvider provider = new(template, options);
             logging.Services.AddSingleton<ILoggerProvider>(_ => provider);
         }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException or FormatException)
         {
             // The app runs without a log file. The settings window shows the storage problem.
             ReportLogFileFailure(pathService);
         }
     }
 
-    // Runs on the logger's thread and for every failed write. Only the first report reaches the window.
+    /// <summary>
+    /// Runs on the logger's thread and for every failed write. Only the first report reaches the window.
+    /// </summary>
     private static void ReportLogFileFailure(PlatformPathService pathService)
     {
         if (pathService.ReportLogFileFailure())

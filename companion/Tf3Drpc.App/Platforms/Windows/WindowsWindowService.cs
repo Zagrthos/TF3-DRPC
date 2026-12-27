@@ -38,7 +38,9 @@ internal sealed class WindowsWindowService : IWindowService
     public void ShowSettings()
         => MainThread.BeginInvokeOnMainThread(ShowOnUiThread);
 
-    // Mica needs Windows 11. Desktop Acrylic also works on Windows 10.
+    /// <summary>
+    /// Mica needs Windows 11. Desktop Acrylic also works on Windows 10.
+    /// </summary>
     private static SystemBackdrop CreateBackdrop()
         => (MicaController.IsSupported()) ? new MicaBackdrop() : new DesktopAcrylicBackdrop();
 
@@ -49,7 +51,9 @@ internal sealed class WindowsWindowService : IWindowService
         sender.Hide();
     }
 
-    // The primary display, not the nearest one: the window waits off-screen, so "nearest" depends on the display layout.
+    /// <summary>
+    /// The primary display, not the nearest one: the window waits off-screen, so "nearest" depends on the display layout.
+    /// </summary>
     private static void CenterOnPrimaryDisplay(AppWindow appWindow)
     {
         RectInt32 area = DisplayArea.Primary.WorkArea;

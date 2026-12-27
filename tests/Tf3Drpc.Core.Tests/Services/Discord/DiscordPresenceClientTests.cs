@@ -1,13 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Microsoft.Extensions.Logging.Testing;
+
 using Tf3Drpc.Core.Enums.Discord;
 using Tf3Drpc.Core.Services.Discord;
 using Tf3Drpc.Core.Structs.Presence;
 using Tf3Drpc.Core.Utilities.Discord;
+
 using Xunit;
 
 namespace Tf3Drpc.Core.Tests.Services.Discord;
@@ -20,11 +25,9 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     private static readonly DateTimeOffset Start = new(2026, 10, 13, 21, 15, 24, TimeSpan.Zero);
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
     private readonly CancellationTokenSource _cancellation;
-
-    private readonly SettableTimeProvider _clock = new() { Now = new DateTimeOffset(2026, 10, 14, 12, 0, 0, TimeSpan.Zero) };
-
-    private readonly FakeConnector _connector;
-    private readonly ListLogger _logger = new();
+    private readonly FakeClock _stubClock = new(new DateTimeOffset(2026, 10, 14, 12, 0, 0, TimeSpan.Zero));
+    private readonly FakeConnector _mockConnector;
+    private readonly FakeLogger<DiscordPresenceClient> _mockLogger = new();
     private readonly DiscordPresenceClient _client;
 
     /// <summary>
@@ -34,14 +37,16 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     {
         _cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         _cancellation.CancelAfter(TimeSpan.FromSeconds(20));
-        _connector = new FakeConnector(_cancellation.Token);
-        _client = new DiscordPresenceClient(_connector, _clock, _logger, TimeSpan.FromMilliseconds(300));
+        _mockConnector = new FakeConnector(_cancellation.Token);
+        _client = new DiscordPresenceClient(_mockConnector, _stubClock, _mockLogger, TimeSpan.FromMilliseconds(300));
     }
 
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
         await _client.DisposeAsync();
+        await _cancellation.CancelAsync();
+        await _mockConnector.DisposeAsync();
         _cancellation.Dispose();
     }
 
@@ -51,8 +56,8 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     private static PresenceContent Content(string details, string? state = "State", DateTimeOffset? start = null)
         => new() { Details = details, State = state, StartTimestamp = start ?? Start };
 
-    private Task UpdateAsync(PresenceContent? desired)
-        => _client.UpdateAsync(desired, Token);
+    private async Task UpdateAsync(PresenceContent? desired)
+        => await _client.UpdateAsync(desired, Token);
 
     private async Task WaitUntilAsync(Func<bool> condition)
     {
@@ -63,7 +68,45 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     private void Advance(in TimeSpan amount)
-        => _clock.Now += amount;
+        => _stubClock.Advance(amount);
+
+    private async Task SendRepeatedlyAsync(DiscordOpcode opcode, string json, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            await _mockConnector.Current.SendAsync(opcode, json);
+        }
+    }
+
+    private async Task UpdateAfterEachIntervalAsync(string details, int intervals)
+    {
+        for (int i = 0; i < intervals; i++)
+        {
+            Advance(in Interval);
+            await UpdateAsync(Content(details));
+        }
+    }
+
+    private async Task<int> UpdateForTwoMinutesCountingSendsAsync()
+    {
+        int sends = 0;
+
+        for (int second = 0; second is <= 120; second += 15)
+        {
+            int deferred = DeferredCount();
+            await UpdateAsync(Content("A"));
+
+            if (DeferredCount() == deferred)
+            {
+                sends++;
+                await WaitUntilAsync(() => ErrorCount() >= sends);
+            }
+
+            Advance(in Interval);
+        }
+
+        return sends;
+    }
 
     /// <summary>
     /// Connecting sends the handshake frame with the handshake opcode and the JSON of the protocol version and client id.
@@ -73,11 +116,11 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     {
         await UpdateAsync(Content("A"));
 
-        byte[] expectedJson = Encoding.UTF8.GetBytes("{\"v\":1,\"client_id\":\"1559680023458484244\"}");
+        byte[] expectedJson = Encoding.UTF8.GetBytes("""{"v":1,"client_id":"1559680023458484244"}""");
         byte[] expected = DiscordFrameUtils.Encode(DiscordOpcode.Handshake, expectedJson);
         Assert.True(_client.IsConnected);
-        Assert.Equal(expected, _connector.Current.HandshakeBytes);
-        Assert.Equal(new byte[] { 0, 0, 0, 0, (byte)expectedJson.Length, 0, 0, 0 }, _connector.Current.HandshakeBytes![..8]);
+        Assert.Equal(expected, _mockConnector.Current.HandshakeBytes);
+        Assert.Equal(new byte[] { 0, 0, 0, 0, byte.CreateChecked(expectedJson.Length), 0, 0, 0 }, _mockConnector.Current.HandshakeBytes![..8]);
     }
 
     /// <summary>
@@ -88,7 +131,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     {
         await UpdateAsync(Content("Mechanic", "September 1905"));
 
-        ReceivedFrame frame = await _connector.Current.ReadFrameAsync(Token);
+        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
         using JsonDocument document = JsonDocument.Parse(frame.Payload);
         JsonElement root = document.RootElement;
         JsonElement activity = root.GetProperty("args").GetProperty("activity");
@@ -114,7 +157,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         PresenceContent content = new() { Details = "Only details" };
 
         await UpdateAsync(content);
-        ReceivedFrame frame = await _connector.Current.ReadFrameAsync(Token);
+        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
         using JsonDocument document = JsonDocument.Parse(frame.Payload);
         JsonElement activity = document.RootElement.GetProperty("args").GetProperty("activity");
 
@@ -129,12 +172,12 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task ReadyIsRequiredAsync()
     {
-        _connector.Reply = HandshakeReply.Error;
+        _mockConnector.Reply = HandshakeReply.Error;
 
         await UpdateAsync(Content("A"));
 
         Assert.False(_client.IsConnected);
-        Assert.Equal(1, _connector.Calls);
+        Assert.Equal(1, _mockConnector.Calls);
     }
 
     /// <summary>
@@ -143,12 +186,12 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task MissingReadyTimesOutAsync()
     {
-        _connector.Reply = HandshakeReply.Silent;
+        _mockConnector.Reply = HandshakeReply.Silent;
 
         await UpdateAsync(Content("A"));
 
         Assert.False(_client.IsConnected);
-        Assert.Contains(_logger.Messages, static message => message.Contains("handshake failed", StringComparison.Ordinal));
+        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static record => record.Message.Contains("handshake failed", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -158,13 +201,13 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task PingIsAnsweredWithPongCarryingTheSamePayloadAsync()
     {
         await UpdateAsync(Content("A"));
-        _ = await _connector.Current.ReadFrameAsync(Token);
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
 
-        await _connector.Current.SendAsync(DiscordOpcode.Ping, "{\"n\":42}");
-        ReceivedFrame pong = await _connector.Current.ReadFrameAsync(Token);
+        await _mockConnector.Current.SendAsync(DiscordOpcode.Ping, """{"n":42}""");
+        ReceivedFrame pong = await _mockConnector.Current.ReadFrameAsync(Token);
 
         Assert.Equal(DiscordOpcode.Pong, pong.Opcode);
-        Assert.Equal("{\"n\":42}", pong.Json);
+        Assert.Equal("""{"n":42}""", pong.Json);
         Assert.True(_client.IsConnected);
     }
 
@@ -175,19 +218,19 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task ServerCloseIsFollowedByAReconnectAfterTheIntervalAsync()
     {
         await UpdateAsync(Content("A"));
-        await _connector.Current.SendAsync(DiscordOpcode.Close, "{\"code\":1000}");
+        await _mockConnector.Current.SendAsync(DiscordOpcode.Close, """{"code":1000}""");
         await WaitUntilAsync(() => !_client.IsConnected);
 
         Advance(TimeSpan.FromSeconds(14));
         await UpdateAsync(Content("A"));
-        Assert.Equal(1, _connector.Calls);
+        Assert.Equal(1, _mockConnector.Calls);
 
         Advance(TimeSpan.FromSeconds(1));
         await UpdateAsync(Content("A"));
 
-        Assert.Equal(2, _connector.Calls);
+        Assert.Equal(2, _mockConnector.Calls);
         Assert.True(_client.IsConnected);
-        ReceivedFrame frame = await _connector.Current.ReadFrameAsync(Token);
+        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
         Assert.Contains("\"details\":\"A\"", frame.Json, StringComparison.Ordinal);
     }
 
@@ -198,7 +241,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task RateLimitDefersChangesAndKeepsTheNewestAsync()
     {
         await UpdateAsync(Content("A"));
-        Assert.Equal("A", ParseDetails(await _connector.Current.ReadFrameAsync(Token)));
+        Assert.Equal("A", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
 
         Advance(TimeSpan.FromSeconds(1));
         await UpdateAsync(Content("B"));
@@ -206,13 +249,13 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         await UpdateAsync(Content("C"));
         Advance(TimeSpan.FromSeconds(12));
         await UpdateAsync(Content("C"));
-        Assert.False(_connector.Current.HasPendingInput);
+        Assert.False(_mockConnector.Current.HasPendingInput);
 
         Advance(TimeSpan.FromSeconds(1));
         await UpdateAsync(Content("C"));
 
-        Assert.Equal("C", ParseDetails(await _connector.Current.ReadFrameAsync(Token)));
-        Assert.False(_connector.Current.HasPendingInput);
+        Assert.Equal("C", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
+        Assert.False(_mockConnector.Current.HasPendingInput);
     }
 
     /// <summary>
@@ -222,19 +265,19 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task RateLimitAppliesFromThePreviousSendAsync()
     {
         await UpdateAsync(Content("A"));
-        _ = await _connector.Current.ReadFrameAsync(Token);
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
 
-        Advance(Interval);
+        Advance(in Interval);
         await UpdateAsync(Content("B"));
-        Assert.Equal("B", ParseDetails(await _connector.Current.ReadFrameAsync(Token)));
+        Assert.Equal("B", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
 
         Advance(TimeSpan.FromSeconds(14));
         await UpdateAsync(Content("C"));
-        Assert.False(_connector.Current.HasPendingInput);
+        Assert.False(_mockConnector.Current.HasPendingInput);
 
         Advance(TimeSpan.FromSeconds(1));
         await UpdateAsync(Content("C"));
-        Assert.Equal("C", ParseDetails(await _connector.Current.ReadFrameAsync(Token)));
+        Assert.Equal("C", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
     }
 
     /// <summary>
@@ -244,14 +287,14 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task UnchangedValueIsNotResentAsync()
     {
         await UpdateAsync(Content("A"));
-        _ = await _connector.Current.ReadFrameAsync(Token);
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
 
         Advance(TimeSpan.FromMinutes(5));
         await UpdateAsync(Content("A"));
         Advance(TimeSpan.FromMinutes(5));
         await UpdateAsync(Content("A"));
 
-        Assert.False(_connector.Current.HasPendingInput);
+        Assert.False(_mockConnector.Current.HasPendingInput);
         Assert.True(_client.IsConnected);
     }
 
@@ -265,7 +308,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         Advance(TimeSpan.FromMinutes(1));
         await UpdateAsync(desired: null);
 
-        Assert.Equal(0, _connector.Calls);
+        Assert.Equal(0, _mockConnector.Calls);
         Assert.False(_client.IsConnected);
     }
 
@@ -275,22 +318,22 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task ConnectorWithoutDiscordIsRetriedOnlyAfterTheIntervalAsync()
     {
-        _connector.Available = false;
+        _mockConnector.Available = false;
 
         await UpdateAsync(Content("A"));
         Advance(TimeSpan.FromSeconds(14));
         await UpdateAsync(Content("A"));
-        Assert.Equal(1, _connector.Calls);
+        Assert.Equal(1, _mockConnector.Calls);
 
         Advance(TimeSpan.FromSeconds(1));
         await UpdateAsync(Content("A"));
-        Assert.Equal(2, _connector.Calls);
+        Assert.Equal(2, _mockConnector.Calls);
 
-        _connector.Available = true;
-        Advance(Interval);
+        _mockConnector.Available = true;
+        Advance(in Interval);
         await UpdateAsync(Content("A"));
 
-        Assert.Equal(3, _connector.Calls);
+        Assert.Equal(3, _mockConnector.Calls);
         Assert.True(_client.IsConnected);
     }
 
@@ -304,8 +347,8 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         await UpdateAsync(desired: null);
 
         Assert.False(_client.IsConnected);
-        Assert.Equal("A", ParseDetails(await _connector.Current.ReadFrameAsync(Token)));
-        Assert.Equal(DiscordOpcode.Close, (await _connector.Current.ReadFrameAsync(Token)).Opcode);
+        Assert.Equal("A", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
+        Assert.Equal(DiscordOpcode.Close, (await _mockConnector.Current.ReadFrameAsync(Token)).Opcode);
     }
 
     /// <summary>
@@ -321,19 +364,19 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         BitConverter.TryWriteBytes(header.AsSpan(0, 4), opcode);
         BitConverter.TryWriteBytes(header.AsSpan(4, 4), length);
 
-        await _connector.Current.SendRawAsync(header);
+        await _mockConnector.Current.SendRawAsync(header);
         await WaitUntilAsync(() => !_client.IsConnected);
         await UpdateAsync(Content("A"));
 
         Assert.False(_client.IsConnected);
-        Assert.Equal(1, _connector.Calls);
+        Assert.Equal(1, _mockConnector.Calls);
 
         Advance(TimeSpan.FromSeconds(15));
         await UpdateAsync(Content("A"));
 
-        Assert.Equal(2, _connector.Calls);
+        Assert.Equal(2, _mockConnector.Calls);
         Assert.True(_client.IsConnected);
-        ReceivedFrame frame = await _connector.Current.ReadFrameAsync(Token);
+        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
         Assert.Contains("\"details\":\"A\"", frame.Json, StringComparison.Ordinal);
     }
 
@@ -345,11 +388,11 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     {
         await UpdateAsync(Content("A"));
 
-        await _connector.Current.SendAsync(DiscordOpcode.Frame, "this is not json {{{");
-        await _connector.Current.SendAsync(DiscordOpcode.Frame, "[1,2,3]");
-        await _connector.Current.SendAsync(DiscordOpcode.Ping, "x");
-        ReceivedFrame frame = await _connector.Current.ReadFrameAsync(Token);
-        ReceivedFrame pong = await _connector.Current.ReadFrameAsync(Token);
+        await _mockConnector.Current.SendAsync(DiscordOpcode.Frame, "this is not json {{{");
+        await _mockConnector.Current.SendAsync(DiscordOpcode.Frame, "[1,2,3]");
+        await _mockConnector.Current.SendAsync(DiscordOpcode.Ping, "x");
+        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
+        ReceivedFrame pong = await _mockConnector.Current.ReadFrameAsync(Token);
 
         Assert.Equal(DiscordOpcode.Frame, frame.Opcode);
         Assert.Equal(DiscordOpcode.Pong, pong.Opcode);
@@ -364,14 +407,14 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     {
         await UpdateAsync(Content("A"));
 
-        await _connector.Current.SendAsync
+        await _mockConnector.Current.SendAsync
         (
             DiscordOpcode.Frame,
-            "{\"cmd\":\"SET_ACTIVITY\",\"evt\":\"ERROR\",\"data\":{\"code\":4000,\"message\":\"Bad activity\"}}"
+            """{"cmd":"SET_ACTIVITY","evt":"ERROR","data":{"code":4000,"message":"Bad activity"}}"""
         );
-        await WaitUntilAsync(() => _logger.Messages.Exists(static message => message.Contains("4000", StringComparison.Ordinal)));
+        await WaitUntilAsync(() => HasMessage("4000"));
 
-        Assert.Contains(_logger.Messages, static message => message.Contains("Bad activity", StringComparison.Ordinal));
+        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static record => record.Message.Contains("Bad activity", StringComparison.Ordinal));
         Assert.True(_client.IsConnected);
     }
 
@@ -382,26 +425,19 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task ErrorResponsesAreLoggedShortSingleLineAndFewAsync()
     {
         await UpdateAsync(Content("A"));
-        string message = "Line one\\nLine two\\u0007" + new string('x', 1000);
+        string message = """Line one\nLine two\u0007""" + new string('x', 1000);
 
-        for (int i = 0; i < 20; i++)
-        {
-            await _connector.Current.SendAsync
-            (
-                DiscordOpcode.Frame,
-                "{\"cmd\":\"SET_ACTIVITY\",\"evt\":\"ERROR\",\"data\":{\"code\":4000,\"message\":\"" + message + "\"}}"
-            );
-        }
+        await SendRepeatedlyAsync(DiscordOpcode.Frame, "{\"cmd\":\"SET_ACTIVITY\",\"evt\":\"ERROR\",\"data\":{\"code\":4000,\"message\":\"" + message + "\"}}", 20);
 
-        await _connector.Current.SendAsync(DiscordOpcode.Ping, "{\"last\":true}");
-        _ = await _connector.Current.ReadFrameAsync(Token);
-        _ = await _connector.Current.ReadFrameAsync(Token);
-        List<string> errors = _logger.Messages.FindAll(static logged => logged.Contains("4000", StringComparison.Ordinal));
+        await _mockConnector.Current.SendAsync(DiscordOpcode.Ping, """{"last":true}""");
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
+        List<FakeLogRecord> errors = FindMessages("4000");
 
         Assert.Equal(5, errors.Count);
-        Assert.Contains("Line one Line two" + new string('x', 239) + ".", errors[0], StringComparison.Ordinal);
-        Assert.DoesNotContain("xxx" + new string('x', 239), errors[0], StringComparison.Ordinal);
-        Assert.DoesNotContain('\n', errors[0]);
+        Assert.Contains("Line one Line two" + new string('x', 239) + ".", errors[0].Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("xxx" + new string('x', 239), errors[0].Message, StringComparison.Ordinal);
+        Assert.DoesNotContain('\n', errors[0].Message);
         Assert.True(_client.IsConnected);
     }
 
@@ -411,14 +447,14 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task ASilentFirstEndpointDoesNotHideDiscordOnTheNextAsync()
     {
-        _connector.EndpointCount = 3;
-        _connector.SilentEndpoints.Add(0);
+        _mockConnector.EndpointCount = 3;
+        _mockConnector.SilentEndpoints.Add(0);
 
         await UpdateAsync(Content("A"));
 
         Assert.True(_client.IsConnected);
-        Assert.Equal([0, 1], _connector.Endpoints);
-        Assert.Contains(_logger.Messages, static message => message.Contains("handshake failed", StringComparison.Ordinal));
+        Assert.Equal([0, 1], _mockConnector.Endpoints);
+        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static record => record.Message.Contains("handshake failed", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -427,13 +463,13 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task StalledWriteTimesOutDisconnectsAndRecoversAsync()
     {
-        _connector.UseStallableStreams = true;
-        await using DiscordPresenceClient client = new(_connector, _clock, _logger, TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(200));
+        _mockConnector.UseStallableStreams = true;
+        await using DiscordPresenceClient client = new(_mockConnector, _stubClock, _mockLogger, TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(200));
 
         await client.UpdateAsync(Content("A"), Token);
         Assert.True(client.IsConnected);
-        _connector.Streams[0].StallWrites = true;
-        Advance(Interval);
+        _mockConnector.Streams[0].StallWrites = true;
+        Advance(in Interval);
 
         Task update = client.UpdateAsync(Content("B"), Token);
         Task finished = await Task.WhenAny(update, Task.Delay(TimeSpan.FromSeconds(10), TimeProvider.System, Token));
@@ -442,11 +478,11 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         Assert.Same(update, finished);
         Assert.False(client.IsConnected);
 
-        Advance(Interval);
+        Advance(in Interval);
         await client.UpdateAsync(Content("B"), Token);
 
         Assert.True(client.IsConnected);
-        Assert.Equal(2, _connector.Calls);
+        Assert.Equal(2, _mockConnector.Calls);
     }
 
     /// <summary>
@@ -455,17 +491,17 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task CallerCancellationIsStillPropagatedFromAStalledWriteAsync()
     {
-        _connector.UseStallableStreams = true;
-        await using DiscordPresenceClient client = new(_connector, _clock, _logger, TimeSpan.FromMilliseconds(300), TimeSpan.FromSeconds(30));
+        _mockConnector.UseStallableStreams = true;
+        await using DiscordPresenceClient client = new(_mockConnector, _stubClock, _mockLogger, TimeSpan.FromMilliseconds(300), TimeSpan.FromSeconds(30));
 
         await client.UpdateAsync(Content("A"), Token);
-        _connector.Streams[0].StallWrites = true;
-        Advance(Interval);
+        _mockConnector.Streams[0].StallWrites = true;
+        Advance(in Interval);
         using CancellationTokenSource caller = CancellationTokenSource.CreateLinkedTokenSource(Token);
         Task update = client.UpdateAsync(Content("B"), caller.Token);
         await caller.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => update);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await update);
     }
 
     /// <summary>
@@ -475,13 +511,13 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task WallClockMovedBackDoesNotFreezeSendsAsync()
     {
         await UpdateAsync(Content("A"));
-        _ = await _connector.Current.ReadFrameAsync(Token);
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
 
-        _clock.JumpWallClock(_clock.Now - TimeSpan.FromHours(1));
-        Advance(Interval);
+        _stubClock.CorrectTime(_stubClock.GetUtcNow() - TimeSpan.FromHours(1));
+        Advance(in Interval);
         await UpdateAsync(Content("B"));
 
-        Assert.Equal("B", ParseDetails(await _connector.Current.ReadFrameAsync(Token)));
+        Assert.Equal("B", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
     }
 
     /// <summary>
@@ -491,44 +527,32 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task WallClockMovedBackDoesNotFreezeReconnectsAsync()
     {
         await UpdateAsync(Content("A"));
-        await _connector.Current.SendAsync(DiscordOpcode.Close, "{\"code\":1000}");
+        await _mockConnector.Current.SendAsync(DiscordOpcode.Close, """{"code":1000}""");
         await WaitUntilAsync(() => !_client.IsConnected);
 
-        _clock.JumpWallClock(_clock.Now - TimeSpan.FromHours(1));
+        _stubClock.CorrectTime(_stubClock.GetUtcNow() - TimeSpan.FromHours(1));
         Advance(TimeSpan.FromSeconds(14));
         await UpdateAsync(Content("A"));
-        Assert.Equal(1, _connector.Calls);
+        Assert.Equal(1, _mockConnector.Calls);
 
         Advance(TimeSpan.FromSeconds(1));
         await UpdateAsync(Content("A"));
 
-        Assert.Equal(2, _connector.Calls);
+        Assert.Equal(2, _mockConnector.Calls);
         Assert.True(_client.IsConnected);
     }
 
+    private List<FakeLogRecord> FindMessages(string text)
+        => [.. _mockLogger.Collector.GetSnapshot().Where(record => record.Message.Contains(text, StringComparison.Ordinal))];
+
     private int ErrorCount()
-    {
-        lock (_logger.Messages)
-        {
-            return _logger.Messages.FindAll(static message => message.Contains("Rejected", StringComparison.Ordinal)).Count;
-        }
-    }
+        => FindMessages("Rejected").Count;
 
     private bool HasMessage(string text)
-    {
-        lock (_logger.Messages)
-        {
-            return _logger.Messages.Exists(message => message.Contains(text, StringComparison.Ordinal));
-        }
-    }
+        => FindMessages(text).Count is > 0;
 
     private int DeferredCount()
-    {
-        lock (_logger.Messages)
-        {
-            return _logger.Messages.FindAll(static message => message.Contains("deferred", StringComparison.Ordinal)).Count;
-        }
-    }
+        => FindMessages("deferred").Count;
 
     /// <summary>
     /// A presence that Discord rejected is sent again after the interval even though its content is unchanged, and the retry is logged.
@@ -536,18 +560,18 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task RejectedStablePresenceIsSentAgainAfterTheIntervalAsync()
     {
-        _connector.RejectActivities = true;
+        _mockConnector.RejectActivities = true;
 
         await UpdateAsync(Content("A"));
         await WaitUntilAsync(() => ErrorCount() is 1);
         await UpdateAsync(Content("A"));
-        Assert.Equal(1, _connector.ActivityCount);
+        Assert.Equal(1, _mockConnector.ActivityCount);
 
-        Advance(Interval);
+        Advance(in Interval);
         await UpdateAsync(Content("A"));
-        await WaitUntilAsync(() => _connector.ActivityCount is 2);
+        await WaitUntilAsync(() => _mockConnector.ActivityCount is 2);
 
-        Assert.True(HasMessage("trying again in 15 s"));
+        Assert.True(HasMessage("The next try is in 15 s"));
     }
 
     /// <summary>
@@ -556,25 +580,12 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task RepeatedRejectionsBackOffAsync()
     {
-        _connector.RejectActivities = true;
-        int sends = 0;
+        _mockConnector.RejectActivities = true;
 
-        for (int second = 0; second <= 120; second += 15)
-        {
-            int deferred = DeferredCount();
-            await UpdateAsync(Content("A"));
-
-            if (DeferredCount() == deferred)
-            {
-                sends++;
-                await WaitUntilAsync(() => ErrorCount() >= sends);
-            }
-
-            Advance(Interval);
-        }
+        int sends = await UpdateForTwoMinutesCountingSendsAsync();
 
         Assert.InRange(sends, 2, 5);
-        await WaitUntilAsync(() => _connector.ActivityCount == sends);
+        await WaitUntilAsync(() => _mockConnector.ActivityCount == sends);
         Assert.True(_client.IsConnected);
     }
 
@@ -584,18 +595,18 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     [Fact]
     public async Task RejectedPresenceChangedContentIsSentAtTheNormalIntervalAsync()
     {
-        _connector.RejectActivities = true;
+        _mockConnector.RejectActivities = true;
 
         await UpdateAsync(Content("A"));
         await WaitUntilAsync(() => ErrorCount() is 1);
-        Advance(Interval);
+        Advance(in Interval);
         await UpdateAsync(Content("A"));
         await WaitUntilAsync(() => ErrorCount() is 2);
-        Advance(Interval);
+        Advance(in Interval);
         await UpdateAsync(Content("B"));
-        await WaitUntilAsync(() => _connector.ActivityCount is 3);
+        await WaitUntilAsync(() => _mockConnector.ActivityCount is 3);
 
-        Assert.Equal(3, _connector.ActivityCount);
+        Assert.Equal(3, _mockConnector.ActivityCount);
     }
 
     /// <summary>
@@ -605,15 +616,11 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task AcceptedPresenceIsNotSentAgainAsync()
     {
         await UpdateAsync(Content("A"));
-        _ = await _connector.Current.ReadFrameAsync(Token);
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
 
-        for (int i = 0; i < 8; i++)
-        {
-            Advance(Interval);
-            await UpdateAsync(Content("A"));
-        }
+        await UpdateAfterEachIntervalAsync("A", 8);
 
-        Assert.False(_connector.Current.HasPendingInput);
+        Assert.False(_mockConnector.Current.HasPendingInput);
     }
 
     /// <summary>
@@ -623,13 +630,13 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task WriteFailureDoesNotThrowAndDisconnectsAsync()
     {
         await UpdateAsync(Content("A"));
-        _connector.Current.CloseInput();
-        Advance(Interval);
+        _mockConnector.Current.CloseInput();
+        Advance(in Interval);
 
         await UpdateAsync(Content("B"));
 
         Assert.False(_client.IsConnected);
-        Assert.Equal(1, _connector.Calls);
+        Assert.Equal(1, _mockConnector.Calls);
     }
 
     /// <summary>
@@ -639,11 +646,11 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     public async Task DisposeSendsACloseFrameAsync()
     {
         await UpdateAsync(Content("A"));
-        _ = await _connector.Current.ReadFrameAsync(Token);
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
 
         await _client.DisposeAsync();
 
-        ReceivedFrame frame = await _connector.Current.ReadFrameAsync(Token);
+        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
         Assert.Equal(DiscordOpcode.Close, frame.Opcode);
         Assert.False(_client.IsConnected);
     }
@@ -657,7 +664,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         using CancellationTokenSource cancelled = new();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _client.UpdateAsync(Content("A"), cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await _client.UpdateAsync(Content("A"), cancelled.Token));
     }
 
     /// <summary>
@@ -672,7 +679,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
             "Set TF3DRPC_DISCORD_LIVE=1 to talk to the real Discord client."
         );
 
-        await using DiscordPresenceClient live = new(new DiscordConnector(), TimeProvider.System, _logger);
+        await using DiscordPresenceClient live = new(new DiscordConnector(), TimeProvider.System, _mockLogger);
 
         PresenceContent content = new() { Details = "Test", State = "Test", StartTimestamp = DateTimeOffset.UtcNow, ButtonLabel = "Get Transport Fever 3" };
 
@@ -682,7 +689,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
 
         // The client notices an ERROR reply of Discord (such as a refused button) only on its next call.
         await live.UpdateAsync(content, TestContext.Current.CancellationToken);
-        Assert.DoesNotContain(_logger.Messages, static message => message.Contains("reported an error", StringComparison.Ordinal) || message.Contains("rejected the presence", StringComparison.Ordinal));
+        Assert.DoesNotContain(_mockLogger.Collector.GetSnapshot(), static record => record.Message.Contains("reported an error", StringComparison.Ordinal) || record.Message.Contains("rejected the presence", StringComparison.Ordinal));
 
         await live.UpdateAsync(desired: null, TestContext.Current.CancellationToken);
         Assert.False(live.IsConnected);

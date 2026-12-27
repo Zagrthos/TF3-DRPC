@@ -9,7 +9,7 @@
     x:DataType="vm:SettingsViewModel"
     Style="{StaticResource PageStyle}"
     Title="TF3-DRPC">
-    <!-- Status and preview stay at the top and Exit at the bottom; the header has a height limit and scrolls beyond it, so Exit never leaves the window. -->
+    <!-- Status and preview stay at the top and Exit at the bottom. The header has a height limit and scrolls beyond it, so Exit never leaves the window. -->
     <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
         <ScrollView MaximumHeightRequest="240">
             <Border Style="{StaticResource GroupStyle}">

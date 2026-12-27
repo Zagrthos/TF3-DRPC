@@ -5,20 +5,16 @@ using System.Threading.Tasks;
 
 namespace Tf3Drpc.Core.Tests.Services.Discord;
 
-internal sealed class StallableStream(Stream inner) : Stream
+internal sealed class FakePipeStream(ByteQueue incoming, ByteQueue outgoing) : Stream
 {
-    private readonly Stream _inner = inner;
-
-    public bool StallWrites { get; set; }
-
     public override bool CanRead
-        => _inner.CanRead;
+        => true;
 
     public override bool CanSeek
         => false;
 
     public override bool CanWrite
-        => _inner.CanWrite;
+        => true;
 
     public override long Length
         => throw new NotSupportedException();
@@ -30,10 +26,10 @@ internal sealed class StallableStream(Stream inner) : Stream
     }
 
     public override void Flush()
-        => _inner.Flush();
+    { }
 
     public override Task FlushAsync(CancellationToken cancellationToken)
-        => (StallWrites) ? Task.Delay(Timeout.Infinite, cancellationToken) : _inner.FlushAsync(cancellationToken);
+        => Task.CompletedTask;
 
     public override int Read(byte[] buffer, int offset, int count)
         => throw new NotSupportedException();
@@ -45,27 +41,25 @@ internal sealed class StallableStream(Stream inner) : Stream
         => throw new NotSupportedException();
 
     public override void Write(byte[] buffer, int offset, int count)
-        => throw new NotSupportedException();
+        => outgoing.Write(buffer.AsSpan(offset, count));
 
-    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-        => _inner.ReadAsync(buffer, cancellationToken);
+    public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        => await incoming.ReadAsync(buffer, cancellationToken);
 
-    public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+    public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
     {
-        if (StallWrites)
-        {
-            await Task.Delay(Timeout.Infinite, cancellationToken);
+        outgoing.Write(buffer.Span);
 
-            return;
-        }
-
-        await _inner.WriteAsync(buffer, cancellationToken);
+        return ValueTask.CompletedTask;
     }
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
-            _inner.Dispose();
+        {
+            outgoing.Close();
+            incoming.Close();
+        }
 
         base.Dispose(disposing);
     }

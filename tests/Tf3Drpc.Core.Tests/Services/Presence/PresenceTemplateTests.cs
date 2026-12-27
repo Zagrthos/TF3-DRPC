@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 
 using Tf3Drpc.Core.Models.GameLog;
@@ -237,7 +239,8 @@ public sealed class PresenceTemplateTests
     [Fact]
     public void RankUsesTheGameTexts()
     {
-        GameTexts german = new(new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal) { ["Mechanic"] = "Mechaniker" });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = "Mechaniker" };
+        GameTexts german = new(translations);
 
         Assert.Equal("Mechaniker", Render("{rank}", texts: german));
         Assert.Null(Render("{rank}", Full() with { Rank = 0 }));
@@ -302,7 +305,8 @@ public sealed class PresenceTemplateTests
     [Fact]
     public void ClimateUsesTheGameTexts()
     {
-        GameTexts german = new(new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal) { ["Tropical"] = "Tropisch" });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Tropical"] = "Tropisch" };
+        GameTexts german = new(translations);
 
         Assert.Equal("Tropical", Render("{climate}"));
         Assert.Equal("Tropisch", Render("{climate}", texts: german));
@@ -347,10 +351,14 @@ public sealed class PresenceTemplateTests
     [Fact]
     public void VehiclesSumsAllFiveKinds()
     {
+        ModStatus railOnly = new() { CompanyRailVehicles = 7 };
+        ModStatus noShips = new() { CompanyShips = 0 };
+        ModStatus roadAndTrams = new() { CompanyRoadVehicles = 1000, CompanyTrams = 500 };
+
         Assert.Equal("42", Render("{vehicles}"));
-        Assert.Equal("7", Render("{vehicles}", new ModStatus() { CompanyRailVehicles = 7 }));
-        Assert.Equal("0", Render("{vehicles}", new ModStatus() { CompanyShips = 0 }));
-        Assert.Equal("1,500", Render("{vehicles}", new ModStatus() { CompanyRoadVehicles = 1000, CompanyTrams = 500 }));
+        Assert.Equal("7", Render("{vehicles}", railOnly));
+        Assert.Equal("0", Render("{vehicles}", noShips));
+        Assert.Equal("1,500", Render("{vehicles}", roadAndTrams));
     }
 
     /// <summary>
@@ -359,12 +367,18 @@ public sealed class PresenceTemplateTests
     [Fact]
     public void CompanyValueIsAssetsPlusBalanceMinusDebt()
     {
+        ModStatus assetsOnly = new() { CompanyTotalAssets = 10_000_000 };
+        ModStatus withBalance = new() { CompanyTotalAssets = 10_000_000, Balance = 2_000_000 };
+        ModStatus withDebt = new() { CompanyTotalAssets = 10_000_000, CompanyDebt = 2_000_000 };
+        ModStatus inDebt = new() { CompanyTotalAssets = 1_000_000, CompanyDebt = 2_200_000 };
+        ModStatus noAssets = new() { Balance = 5, CompanyDebt = 1 };
+
         Assert.Equal("$15.6M", Render("{companyValue}"));
-        Assert.Equal("$10M", Render("{companyValue}", new ModStatus() { CompanyTotalAssets = 10_000_000 }));
-        Assert.Equal("$12M", Render("{companyValue}", new ModStatus() { CompanyTotalAssets = 10_000_000, Balance = 2_000_000 }));
-        Assert.Equal("$8M", Render("{companyValue}", new ModStatus() { CompanyTotalAssets = 10_000_000, CompanyDebt = 2_000_000 }));
-        Assert.Equal("-$1.2M", Render("{companyValue}", new ModStatus() { CompanyTotalAssets = 1_000_000, CompanyDebt = 2_200_000 }));
-        Assert.Null(Render("{companyValue}", new ModStatus() { Balance = 5, CompanyDebt = 1 }));
+        Assert.Equal("$10M", Render("{companyValue}", assetsOnly));
+        Assert.Equal("$12M", Render("{companyValue}", withBalance));
+        Assert.Equal("$8M", Render("{companyValue}", withDebt));
+        Assert.Equal("-$1.2M", Render("{companyValue}", inDebt));
+        Assert.Null(Render("{companyValue}", noAssets));
     }
 
     /// <summary>

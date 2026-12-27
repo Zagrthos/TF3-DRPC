@@ -13,7 +13,6 @@ public sealed class GameProcessTrackerTests
 {
     private static readonly DateTimeOffset First = new(2026, 10, 14, 12, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Second = First.AddMinutes(1);
-
     private readonly GameProcessTracker _tracker = new();
 
     /// <summary>

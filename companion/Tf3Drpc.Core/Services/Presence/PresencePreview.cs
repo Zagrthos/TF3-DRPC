@@ -14,7 +14,9 @@ namespace Tf3Drpc.Core.Services.Presence;
 /// </summary>
 internal sealed class PresencePreview
 {
-    // The first status line of docs/400-reference/log-samples/session.log.
+    /// <summary>
+    /// The first status line of docs/400-reference/log-samples/session.log.
+    /// </summary>
     private static readonly ModStatus ExampleStatus = new()
     {
         Version = 1,
@@ -46,7 +48,9 @@ internal sealed class PresencePreview
         Economy = "::/economy/tropic.eco"
     };
 
-    // The monitor loop writes it and the UI thread reads it.
+    /// <summary>
+    /// The monitor loop writes it and the UI thread reads it.
+    /// </summary>
     private ModStatus? _status;
 
     /// <summary>
@@ -73,7 +77,7 @@ internal sealed class PresencePreview
         usesExample = remembered is null;
         GameStateSnapshot snapshot = new() { State = GameState.Playing, Status = remembered ?? ExampleStatus };
 
-        _ = PresenceBuilder.TryBuild(snapshot, culture, gameTexts, options, out PresenceContent content);
+        _ = PresenceBuilder.TryBuild(in snapshot, culture, gameTexts, in options, out PresenceContent content);
 
         return content;
     }

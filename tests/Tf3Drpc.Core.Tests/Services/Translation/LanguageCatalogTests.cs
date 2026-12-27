@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 using Tf3Drpc.Core.Models.Translation;
 using Tf3Drpc.Core.Services.Translation;
@@ -33,12 +35,9 @@ public sealed class LanguageCatalogTests
 
         Assert.Equal(13, all.Count);
 
-        for (int i = 0; i < all.Count; i++)
-        {
-            Assert.Equal(codes[i], all[i].Code);
-            Assert.Equal(names[i], all[i].NativeName);
-            Assert.Equal(cultures[i], all[i].Culture.Name);
-        }
+        Assert.Equal<string>(codes, all.Select(static language => language.Code), StringComparer.Ordinal);
+        Assert.Equal<string>(names, all.Select(static language => language.NativeName), StringComparer.Ordinal);
+        Assert.Equal<string>(cultures, all.Select(static language => language.Culture.Name), StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -87,11 +86,11 @@ public sealed class LanguageCatalogTests
     /// </summary>
     [Theory]
     [InlineData(RealProfile, "de")]
-    [InlineData("language={code=\"fr\"}", "fr")]
+    [InlineData("""language={code="fr"}""", "fr")]
     [InlineData("language = {\n    mod = { \"abc\", },\n    code = \"pt_BR\",\n}", "pt_BR")]
     [InlineData("language\t=\t{\r\n\t\tcode\t=\t\"zh_CN\"\r\n}", "zh_CN")]
-    [InlineData("other = { code = \"xx\" }, language = { code = \"ja\" }", "ja")]
-    [InlineData("language = { mod = { code = \"nested\" }, code = \"ko\" }", "ko")]
+    [InlineData("""other = { code = "xx" }, language = { code = "ja" }""", "ja")]
+    [InlineData("""language = { mod = { code = "nested" }, code = "ko" }""", "ko")]
     [InlineData("language = { code = \"de\"", "de")]
     public void ProfileTextWithLanguageCode(string text, string expected)
     {
@@ -108,10 +107,10 @@ public sealed class LanguageCatalogTests
     [InlineData("")]
     [InlineData("garbage \0 {{{{ ]]]")]
     [InlineData("language = \"de\"")]
-    [InlineData("languages = { code = \"de\" }")]
-    [InlineData("language = { mod = { \"\" } }")]
+    [InlineData("""languages = { code = "de" }""")]
+    [InlineData("""language = { mod = { "" } }""")]
     [InlineData("language = { code = 5 }")]
-    [InlineData("other = { code = \"de\" }")]
+    [InlineData("""other = { code = "de" }""")]
     public void ProfileTextWithoutLanguageCode(string text)
     {
         Assert.False(LanguageCatalog.TryReadLanguageCode(text, out string code));
@@ -126,10 +125,10 @@ public sealed class LanguageCatalogTests
     [InlineData("--[[ language = { code = \"fr\" } ]]\nlanguage = { code = \"de\" }")]
     [InlineData("--[==[\nlanguage = { code = \"fr\" }\n]] still comment\n]==] language = { code = \"de\" }")]
     [InlineData("language = { --[[ x ]] code = \"de\" -- \"fr\"\n}")]
-    [InlineData("name = \"a--b\" language = { code = \"de\" }")]
-    [InlineData("name = 'it\\'s -- x' language = { code = \"de\" }")]
+    [InlineData("""name = "a--b" language = { code = "de" }""")]
+    [InlineData("""name = 'it\'s -- x' language = { code = "de" }""")]
     [InlineData("--[ not long\nlanguage = { code = \"de\" }")]
-    [InlineData("x = [[ -- kept ]] language = { code = \"de\" }")]
+    [InlineData("""x = [[ -- kept ]] language = { code = "de" }""")]
     public void ProfileTextIgnoresLuaComments(string text)
     {
         Assert.True(LanguageCatalog.TryReadLanguageCode(text, out string code));
@@ -140,9 +139,9 @@ public sealed class LanguageCatalogTests
     /// A language block that is only inside a line comment or a block comment, closed or unterminated, gives no code.
     /// </summary>
     [Theory]
-    [InlineData("-- language = { code = \"fr\" }")]
-    [InlineData("--[[ language = { code = \"fr\" } ]]")]
-    [InlineData("--[[ language = { code = \"fr\" }")]
+    [InlineData("""-- language = { code = "fr" }""")]
+    [InlineData("""--[[ language = { code = "fr" } ]]""")]
+    [InlineData("""--[[ language = { code = "fr" }""")]
     public void ProfileTextWithOnlyCommentedLanguageHasNoCode(string text)
         => Assert.False(LanguageCatalog.TryReadLanguageCode(text, out string _));
 

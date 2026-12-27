@@ -15,7 +15,6 @@ internal readonly record struct GameLogEntry
     /// The time of the log line.
     /// </summary>
     public DateTimeOffset Timestamp { get; init; }
-
     internal GameLogLevel Level { get; init; }
 
     /// <summary>

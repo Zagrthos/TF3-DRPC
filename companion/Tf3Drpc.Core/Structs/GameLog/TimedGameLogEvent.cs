@@ -12,6 +12,5 @@ namespace Tf3Drpc.Core.Structs.GameLog;
 internal readonly record struct TimedGameLogEvent
 {
     public DateTimeOffset Timestamp { get; init; }
-
     public required GameLogEvent GameEvent { get; init; }
 }

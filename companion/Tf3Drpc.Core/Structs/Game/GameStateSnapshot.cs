@@ -31,7 +31,6 @@ internal readonly record struct GameStateSnapshot
     /// The build number of the running game, once the log named it.
     /// </summary>
     public int? GameBuild { get; init; }
-
     internal ModStatus? Status { get; init; }
 
     /// <summary>

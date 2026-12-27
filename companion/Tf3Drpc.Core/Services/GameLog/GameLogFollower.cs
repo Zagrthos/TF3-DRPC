@@ -15,8 +15,8 @@ namespace Tf3Drpc.Core.Services.GameLog;
 /// </summary>
 internal sealed class GameLogFollower
 {
-    private const byte LineFeed = (byte)'\n';
-    private const byte CarriageReturn = (byte)'\r';
+    private const byte LineFeed = 0x0A;
+    private const byte CarriageReturn = 0x0D;
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
     private string? _path;
     private long _position;
@@ -68,7 +68,7 @@ internal sealed class GameLogFollower
             }
 
             long available = length - _position;
-            int count = (int)Math.Min(available, GameLogConstants.MaxReadBytesPerPoll);
+            int count = int.CreateChecked(long.Min(available, GameLogConstants.MaxReadBytesPerPoll));
 
             if (count is 0)
                 return new GameLogReadResult() { Lines = [], Restarted = restarted };
@@ -114,10 +114,10 @@ internal sealed class GameLogFollower
     {
         int missing = GameLogConstants.HeadFingerprintBytes - _head.Length;
 
-        if (missing <= 0)
+        if (missing is <= 0)
             return;
 
-        int take = Math.Min(missing, bytes.Length);
+        int take = int.Min(missing, bytes.Length);
         byte[] extended = new byte[_head.Length + take];
         _head.CopyTo(extended, 0);
         bytes[..take].CopyTo(extended.AsSpan(_head.Length));
@@ -175,7 +175,7 @@ internal sealed class GameLogFollower
             ReadOnlySpan<byte> line = complete[..end];
             complete = complete[(end + 1)..];
 
-            if (line.Length > GameLogConstants.MaxLineBytes)
+            if (line.Length is > GameLogConstants.MaxLineBytes)
                 continue;
 
             if (!line.IsEmpty && (line[^1] is CarriageReturn))
@@ -197,7 +197,7 @@ internal sealed class GameLogFollower
 
     private static void KeepPending(ReadOnlySpan<byte> unfinished, out byte[] pending, out bool skippingLine)
     {
-        if (unfinished.Length > GameLogConstants.MaxLineBytes)
+        if (unfinished.Length is > GameLogConstants.MaxLineBytes)
         {
             pending = [];
             skippingLine = true;

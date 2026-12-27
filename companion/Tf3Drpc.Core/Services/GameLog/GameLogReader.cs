@@ -75,10 +75,11 @@ internal sealed class GameLogReader(TimeProvider timeProvider)
 
         for (int i = 0; i < read.Lines.Count; i++)
         {
-            if (GameLogParser.TryParse(read.Lines[i], out GameLogEntry entry) &&
-                GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent))
+            if (GameLogParser.TryParse(read.Lines[i], out GameLogEntry entry)
+                && GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent))
             {
-                events.Add(new TimedGameLogEvent() { Timestamp = entry.Timestamp, GameEvent = gameEvent });
+                TimedGameLogEvent timedEvent = new() { Timestamp = entry.Timestamp, GameEvent = gameEvent };
+                events.Add(timedEvent);
             }
         }
 

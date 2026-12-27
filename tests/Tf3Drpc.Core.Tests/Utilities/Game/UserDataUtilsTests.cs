@@ -12,25 +12,25 @@ namespace Tf3Drpc.Core.Tests.Utilities.Game;
 /// </summary>
 public sealed class UserDataUtilsTests
 {
-    private static readonly DateTime Noon = new(2026, 10, 13, 12, 0, 0, DateTimeKind.Utc);
-    private static readonly DateTime Now = Noon.AddDays(1);
+    private static readonly DateTimeOffset Noon = new(2026, 10, 13, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = Noon.AddDays(1);
 
-    private static UserDataCandidate Candidate(string folder, DateTime? written)
-        => new() { Folder = folder, LogWrittenUtc = written };
+    private static UserDataCandidate Candidate(string folder, DateTimeOffset? written)
+        => new() { Folder = folder, LogWritten = written };
 
     /// <summary>
     /// With no accounts there is no folder to choose, so the result is <see langword="null"/>.
     /// </summary>
     [Fact]
     public void NoAccountsGiveNull()
-        => Assert.Null(UserDataUtils.ChooseFolder([], Now));
+        => Assert.Null(UserDataUtils.ChooseFolder([], in Now));
 
     /// <summary>
     /// A single account is chosen even when it has no log.
     /// </summary>
     [Fact]
     public void SingleAccountWithoutLogIsChosen()
-        => Assert.Equal("a", UserDataUtils.ChooseFolder([Candidate("a", written: null)], Now));
+        => Assert.Equal("a", UserDataUtils.ChooseFolder([Candidate("a", written: null)], in Now));
 
     /// <summary>
     /// With several accounts the one with the newest log is chosen.
@@ -38,7 +38,7 @@ public sealed class UserDataUtilsTests
     [Fact]
     public void SeveralAccountsNewestLogWins()
     {
-        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Noon), Candidate("b", Noon.AddHours(2)), Candidate("c", Noon.AddHours(1))], Now);
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Noon), Candidate("b", Noon.AddHours(2)), Candidate("c", Noon.AddHours(1))], in Now);
 
         Assert.Equal("b", chosen);
     }
@@ -49,7 +49,7 @@ public sealed class UserDataUtilsTests
     [Fact]
     public void AccountWithLogBeatsAccountsWithout()
     {
-        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", written: null), Candidate("b", Noon), Candidate("c", written: null)], Now);
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", written: null), Candidate("b", Noon), Candidate("c", written: null)], in Now);
 
         Assert.Equal("b", chosen);
     }
@@ -60,7 +60,7 @@ public sealed class UserDataUtilsTests
     [Fact]
     public void NoAccountHasALogFirstAccountIsChosen()
     {
-        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", written: null), Candidate("b", written: null)], Now);
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", written: null), Candidate("b", written: null)], in Now);
 
         Assert.Equal("a", chosen);
     }
@@ -71,7 +71,7 @@ public sealed class UserDataUtilsTests
     [Fact]
     public void EqualLogTimesFirstAccountIsChosen()
     {
-        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Noon), Candidate("b", Noon)], Now);
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Noon), Candidate("b", Noon)], in Now);
 
         Assert.Equal("a", chosen);
     }
@@ -82,7 +82,7 @@ public sealed class UserDataUtilsTests
     [Fact]
     public void FutureDatedLogLosesAgainstACurrentOne()
     {
-        string? chosen = UserDataUtils.ChooseFolder([Candidate("old", Now.AddHours(1)), Candidate("active", Now.AddMinutes(-5))], Now);
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("old", Now.AddHours(1)), Candidate("active", Now.AddMinutes(-5))], in Now);
 
         Assert.Equal("active", chosen);
     }
@@ -93,7 +93,7 @@ public sealed class UserDataUtilsTests
     [Fact]
     public void FutureDatedLogLosesAgainstAnAccountWithoutLog()
     {
-        string? chosen = UserDataUtils.ChooseFolder([Candidate("old", Now.AddHours(1)), Candidate("empty", written: null)], Now);
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("old", Now.AddHours(1)), Candidate("empty", written: null)], in Now);
 
         Assert.Equal("empty", chosen);
     }
@@ -104,7 +104,7 @@ public sealed class UserDataUtilsTests
     [Fact]
     public void LogJustAheadOfTheClockIsStillCurrent()
     {
-        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Now.AddMinutes(-5)), Candidate("b", Now.AddSeconds(30))], Now);
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Now.AddMinutes(-5)), Candidate("b", Now.AddSeconds(30))], in Now);
 
         Assert.Equal("b", chosen);
     }
@@ -115,7 +115,7 @@ public sealed class UserDataUtilsTests
     [Fact]
     public void AllLogsInTheFutureNewestWins()
     {
-        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Now.AddHours(1)), Candidate("b", Now.AddHours(3)), Candidate("c", Now.AddHours(2))], Now);
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Now.AddHours(1)), Candidate("b", Now.AddHours(3)), Candidate("c", Now.AddHours(2))], in Now);
 
         Assert.Equal("b", chosen);
     }

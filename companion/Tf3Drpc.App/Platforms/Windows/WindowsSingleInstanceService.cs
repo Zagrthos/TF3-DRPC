@@ -1,5 +1,5 @@
 using System;
-using System.Threading.Tasks;
+using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Windows.AppLifecycle;
@@ -28,7 +28,7 @@ internal sealed class WindowsSingleInstanceService : ISingleInstanceService
 
         if (!keyInstance.IsCurrent)
         {
-            _ = RedirectAndExitAsync(application, keyInstance, arguments);
+            RedirectAndExit(application, keyInstance, arguments);
 
             return true;
         }
@@ -41,11 +41,20 @@ internal sealed class WindowsSingleInstanceService : ISingleInstanceService
         return false;
     }
 
-    private static async Task RedirectAndExitAsync(Microsoft.UI.Xaml.Application application, AppInstance keyInstance, AppActivationArguments arguments)
+    [SuppressMessage("Naming", "RCS1046:Asynchronous method name should end with 'Async'", Justification = "The suffix promises a task, and this method has none (2026-12-27).")]
+    [SuppressMessage("Major Code Smell", "S3168:\"async\" methods should not return \"void\"", Justification = "The hook has to answer at once, and this process ends right after the redirection (2026-12-27).")]
+    [SuppressMessage("Usage", "MA0155:Do not use async void methods", Justification = "The hook has to answer at once, and this process ends right after the redirection (2026-12-27).")]
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "This process has no log and no window yet, and it ends in any case (2026-12-27).")]
+    [SuppressMessage("Roslynator", "RCS1075:Avoid empty catch clause that catches System.Exception", Justification = "This process has no log and no window yet, and it ends in any case (2026-12-27).")]
+    private static async void RedirectAndExit(Microsoft.UI.Xaml.Application application, AppInstance keyInstance, AppActivationArguments arguments)
     {
         try
         {
-            await keyInstance.RedirectActivationToAsync(arguments).AsTask();
+            await keyInstance.RedirectActivationToAsync(arguments);
+        }
+        catch (Exception)
+        {
+            // The running app stays as it is, and the user can start it again.
         }
         finally
         {

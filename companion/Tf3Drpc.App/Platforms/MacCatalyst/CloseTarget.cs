@@ -8,7 +8,9 @@ namespace Tf3Drpc.App.Platforms.MacCatalyst;
 [Register("Tf3DrpcCloseTarget")]
 internal sealed class CloseTarget(MacWindowService owner) : NSObject
 {
-    // AppKit also calls an action method that takes no sender.
+    /// <summary>
+    /// The name of the action method, which takes no sender because AppKit does not ask for one.
+    /// </summary>
     public const string CloseAction = "hideWindow";
 
     [Export(CloseAction)]

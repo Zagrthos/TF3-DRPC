@@ -10,7 +10,7 @@
     MinimumWidth="{x:Static constants:AppConstants.SettingsWindowMinimumWidth}"
     MinimumHeight="{x:Static constants:AppConstants.SettingsWindowMinimumHeight}">
     <Window.TitleBar>
-        <!-- macOS keeps its native title bar; MacWindowService adds the version as its subtitle. -->
+        <!-- macOS keeps its native title bar. MacWindowService adds the version as its subtitle. -->
         <OnPlatform x:TypeArguments="TitleBar">
             <On Platform="WinUI">
                 <TitleBar

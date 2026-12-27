@@ -10,5 +10,5 @@ internal interface ISingleInstanceService
     /// <summary>
     /// Raised in the running instance when another start was redirected to it.
     /// </summary>
-    event EventHandler? ActivationRequested;
+    public event EventHandler? ActivationRequested;
 }

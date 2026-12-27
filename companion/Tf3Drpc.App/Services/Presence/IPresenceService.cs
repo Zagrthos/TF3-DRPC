@@ -18,5 +18,5 @@ internal interface IPresenceService : IPresenceBuilder
     /// <param name="preset">The preset to preview.</param>
     /// <param name="templates">The templates of the custom preset.</param>
     /// <param name="usesExample">Tells whether example values were used because no status was seen yet.</param>
-    PresenceContent BuildPreview(LanguageInfo language, PresencePreset preset, PresenceTemplates templates, out bool usesExample);
+    public PresenceContent BuildPreview(LanguageInfo language, PresencePreset preset, PresenceTemplates templates, out bool usesExample);
 }

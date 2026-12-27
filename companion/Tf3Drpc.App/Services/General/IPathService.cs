@@ -10,45 +10,45 @@ internal interface IPathService : IGamePathResolver
     /// <summary>
     /// The folder next to the executable that holds everything the app writes.
     /// </summary>
-    string DataDirectory { get; }
+    public string DataDirectory { get; }
 
     /// <summary>
     /// The folder of the daily log files.
     /// </summary>
-    string LogDirectory { get; }
+    public string LogDirectory { get; }
 
     /// <summary>
     /// The path of the settings file.
     /// </summary>
-    string SettingsFilePath { get; }
+    public string SettingsFilePath { get; }
 
     /// <summary>
     /// Tells whether the OS started the app from a hidden read-only copy (macOS App Translocation), so the data folder is not next to the real app.
     /// </summary>
-    bool IsTranslocated { get; }
+    public bool IsTranslocated { get; }
 
     /// <summary>
     /// Tells whether the data folder exists and can be written to.
     /// </summary>
-    bool IsDataWritable { get; }
+    public bool IsDataWritable { get; }
 
     /// <summary>
     /// Tells whether the log folder exists (or can be created) and can be written to.
     /// </summary>
-    bool IsLogDirectoryWritable { get; }
+    public bool IsLogDirectoryWritable { get; }
 
     /// <summary>
     /// Tells whether the daily log file is being written. It turns false for good at the first failure.
     /// </summary>
-    bool IsLogFileAvailable { get; }
+    public bool IsLogFileAvailable { get; }
 
     /// <summary>
     /// Probes the data folder again and returns whether it can be written to now.
     /// </summary>
-    bool RefreshDataWritable();
+    public bool RefreshDataWritable();
 
     /// <summary>
     /// Records that the daily log file cannot be written. Returns true only for the first report.
     /// </summary>
-    bool ReportLogFileFailure();
+    public bool ReportLogFileFailure();
 }

@@ -12,5 +12,5 @@ internal interface IPresenceBuilder
     /// <summary>
     /// Builds the presence, or returns <see langword="false"/> when it is cleared.
     /// </summary>
-    bool TryBuild(in GameStateSnapshot snapshot, LanguageInfo language, out PresenceContent content);
+    public bool TryBuild(in GameStateSnapshot snapshot, LanguageInfo language, out PresenceContent content);
 }

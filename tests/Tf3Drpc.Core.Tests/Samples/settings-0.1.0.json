@@ -1,0 +1,11 @@
+{
+  "language": "fr",
+  "preset": "custom",
+  "theme": "dark",
+  "templates": {
+    "details": "{saveName} \u00B7 {lines}",
+    "state": "{balance} \u0022net\u0022",
+    "hover": "{climate}"
+  },
+  "storeButton": true
+}

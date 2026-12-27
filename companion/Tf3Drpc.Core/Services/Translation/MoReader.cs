@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Security;
 using System.Text;
+using System.Text.Unicode;
 
 using Tf3Drpc.Core.Constants;
 
@@ -35,30 +36,34 @@ internal static class MoReader
         uint count = ReadUInt32(data, 8, littleEndian);
         uint originalTable = ReadUInt32(data, 12, littleEndian);
         uint translationTable = ReadUInt32(data, 16, littleEndian);
-        long tableBytes = (long)count * TranslationConstants.MoTableEntryBytes;
+        long rows = count;
+        long tableBytes = rows * TranslationConstants.MoTableEntryBytes;
 
-        bool tablesFit = (originalTable + tableBytes <= data.Length) &&
-            (translationTable + tableBytes <= data.Length);
+        bool tablesFit = (originalTable + tableBytes <= data.Length)
+            && (translationTable + tableBytes <= data.Length);
 
         if (((revision >> 16) is not 0) || !tablesFit)
             return false;
 
         long decodedBytes = 0;
-        Dictionary<string, string> result = [with((int)Math.Min(count, TranslationConstants.MaxInitialEntryCapacity), StringComparer.Ordinal)];
+        Dictionary<string, string> result = [with(int.CreateChecked(uint.Min(count, TranslationConstants.MaxInitialEntryCapacity)), StringComparer.Ordinal)];
 
-        for (uint i = 0; i < count; i++)
+        for (long row = 0; row < rows; row++)
         {
-            long entryOffset = i * (long)TranslationConstants.MoTableEntryBytes;
+            long entryOffset = row * TranslationConstants.MoTableEntryBytes;
 
-            if (!TryReadString(data, originalTable + entryOffset, littleEndian, out ReadOnlySpan<byte> original) ||
-                !TryReadString(data, translationTable + entryOffset, littleEndian, out ReadOnlySpan<byte> translation))
+            if (!TryReadString(data, originalTable + entryOffset, littleEndian, out ReadOnlySpan<byte> original)
+                || !TryReadString(data, translationTable + entryOffset, littleEndian, out ReadOnlySpan<byte> translation))
             {
                 return false;
             }
 
-            bool skip = original.IsEmpty ||
-                translation.IsEmpty ||
-                (original.IndexOfAny(TranslationConstants.NulByte, TranslationConstants.ContextSeparatorByte) is >= 0);
+            // A text with a wrong byte would show a replacement character, so its entry counts as missing.
+            bool skip = original.IsEmpty
+                || translation.IsEmpty
+                || !Utf8.IsValid(original)
+                || !Utf8.IsValid(translation)
+                || (original.IndexOfAny(TranslationConstants.NulByte, TranslationConstants.ContextSeparatorByte) is >= 0);
 
             if (skip)
                 continue;
@@ -89,6 +94,7 @@ internal static class MoReader
     /// <summary>
     /// Reads a .mo file. A missing, unreadable, oversized or corrupt file gives <see langword="false"/>.
     /// </summary>
+    [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "The file is local, and the loop of the monitor reads it on a thread of its own (2026-12-27).")]
     public static bool TryReadFile(string path, [NotNullWhen(true)] out IReadOnlyDictionary<string, string>? entries)
     {
         entries = null;
@@ -118,14 +124,17 @@ internal static class MoReader
     private static bool TryReadString(ReadOnlySpan<byte> data, long tableEntry, bool littleEndian, out ReadOnlySpan<byte> text)
     {
         text = default;
-        int entry = (int)tableEntry;
+        int entry = int.CreateChecked(tableEntry);
         uint length = ReadUInt32(data, entry, littleEndian);
         uint offset = ReadUInt32(data, entry + 4, littleEndian);
 
-        if (((long)offset + length) > data.Length)
+        long end = offset;
+        end += length;
+
+        if (end > data.Length)
             return false;
 
-        text = data.Slice((int)offset, (int)length);
+        text = data.Slice(int.CreateChecked(offset), int.CreateChecked(length));
 
         return true;
     }

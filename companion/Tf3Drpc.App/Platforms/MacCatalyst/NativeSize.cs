@@ -9,6 +9,5 @@ namespace Tf3Drpc.App.Platforms.MacCatalyst;
 internal readonly record struct NativeSize
 {
     public double Width { get; init; }
-
     public double Height { get; init; }
 }

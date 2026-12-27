@@ -26,7 +26,7 @@ public sealed class GameLogEventClassifierTests
     [Fact]
     public void SessionLogProducesTheExpectedEventSequence()
     {
-        List<TimedEvent> events = SampleFiles.ReadEvents("session.log");
+        List<TimedGameLogEvent> events = SampleFiles.ReadEvents("session.log");
 
         Assert.Equal
         (
@@ -42,10 +42,10 @@ public sealed class GameLogEventClassifierTests
                 typeof(MainMenuEvent),
                 typeof(ClosingEvent)
             ],
-            events.ConvertAll(static timed => timed.Event.GetType())
+            events.ConvertAll(static timed => timed.GameEvent.GetType())
         );
-        Assert.Equal("Archipelago2", Assert.IsType<LoadingGameEvent>(events[2].Event).SaveName);
-        Assert.False(Assert.IsType<ClosingEvent>(events[9].Event).IsCrash);
+        Assert.Equal("Archipelago2", Assert.IsType<LoadingGameEvent>(events[2].GameEvent).SaveName);
+        Assert.False(Assert.IsType<ClosingEvent>(events[9].GameEvent).IsCrash);
     }
 
     /// <summary>
@@ -54,9 +54,9 @@ public sealed class GameLogEventClassifierTests
     [Fact]
     public void SessionLogStatusLineIsDeserialised()
     {
-        List<TimedEvent> events = SampleFiles.ReadEvents("session.log");
+        List<TimedGameLogEvent> events = SampleFiles.ReadEvents("session.log");
 
-        ModStatus status = Assert.IsType<StatusEvent>(events[4].Event).Status;
+        ModStatus status = Assert.IsType<StatusEvent>(events[4].GameEvent).Status;
 
         Assert.Equal(1, status.Version);
         Assert.Equal(1905, status.Year);
@@ -85,7 +85,7 @@ public sealed class GameLogEventClassifierTests
     [Fact]
     public void MissionLogProducesMissionEventWithNumber()
     {
-        List<TimedEvent> events = SampleFiles.ReadEvents("mission.log");
+        List<TimedGameLogEvent> events = SampleFiles.ReadEvents("mission.log");
 
         Assert.Equal
         (
@@ -95,10 +95,10 @@ public sealed class GameLogEventClassifierTests
                 typeof(LoadingGameEvent),
                 typeof(GameReadyEvent)
             ],
-            events.ConvertAll(static timed => timed.Event.GetType())
+            events.ConvertAll(static timed => timed.GameEvent.GetType())
         );
-        Assert.Equal(1, Assert.IsType<MissionLoadingEvent>(events[1].Event).MissionNumber);
-        Assert.Equal("savegame", Assert.IsType<LoadingGameEvent>(events[2].Event).SaveName);
+        Assert.Equal(1, Assert.IsType<MissionLoadingEvent>(events[1].GameEvent).MissionNumber);
+        Assert.Equal("savegame", Assert.IsType<LoadingGameEvent>(events[2].GameEvent).SaveName);
     }
 
     /// <summary>
@@ -107,10 +107,10 @@ public sealed class GameLogEventClassifierTests
     [Fact]
     public void CrashLogProducesCrashClosing()
     {
-        List<TimedEvent> events = SampleFiles.ReadEvents("crash.log");
+        List<TimedGameLogEvent> events = SampleFiles.ReadEvents("crash.log");
 
-        TimedEvent timed = Assert.Single(events);
-        ClosingEvent closing = Assert.IsType<ClosingEvent>(timed.Event);
+        TimedGameLogEvent timed = Assert.Single(events);
+        ClosingEvent closing = Assert.IsType<ClosingEvent>(timed.GameEvent);
         Assert.True(closing.IsCrash);
     }
 
@@ -125,7 +125,7 @@ public sealed class GameLogEventClassifierTests
     {
         GameLogEntry entry = Entry(message);
 
-        bool classified = GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent);
+        bool classified = GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent);
 
         Assert.True(classified);
         MissionLoadingEvent mission = Assert.IsType<MissionLoadingEvent>(gameEvent);
@@ -143,19 +143,19 @@ public sealed class GameLogEventClassifierTests
     [InlineData("Shutting down PDX SDK")]
     [InlineData("Quit requested")]
     [InlineData("[drpc] reading year failed")]
-    [InlineData("[drpc-status] {\"v\":1,\"year\":1900")]
-    [InlineData("[drpc-status] {\"v\":1,\"balance\":inf}")]
-    [InlineData("[drpc-status] {\"v\":1,\"timeOfDaySec\":nan}")]
-    [InlineData("[drpc-status] {\"v\":2,\"year\":1900}")]
-    [InlineData("[drpc-status] {\"year\":1900}")]
-    [InlineData("[drpc-status] {\"v\":1,\"year\":\"text\"}")]
+    [InlineData("""[drpc-status] {"v":1,"year":1900""")]
+    [InlineData("""[drpc-status] {"v":1,"balance":inf}""")]
+    [InlineData("""[drpc-status] {"v":1,"timeOfDaySec":nan}""")]
+    [InlineData("""[drpc-status] {"v":2,"year":1900}""")]
+    [InlineData("""[drpc-status] {"year":1900}""")]
+    [InlineData("""[drpc-status] {"v":1,"year":"text"}""")]
     [InlineData("[drpc-status] null")]
     [InlineData("[drpc-status] ")]
     public void UnknownOrBrokenMessagesGiveNoEvent(string message)
     {
         GameLogEntry entry = Entry(message);
 
-        Assert.False(GameLogEventClassifier.TryClassify(entry, out GameLogEvent? _));
+        Assert.False(GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? _));
     }
 
     /// <summary>
@@ -164,9 +164,9 @@ public sealed class GameLogEventClassifierTests
     [Fact]
     public void StatusWithUnknownKeysAndFractionalNumbersIsAccepted()
     {
-        GameLogEntry entry = Entry("[drpc-status] {\"v\":1,\"future\":{\"a\":[1,2]},\"company_numberOfLines\":3,\"company_debt\":1.5e+06}");
+        GameLogEntry entry = Entry("""[drpc-status] {"v":1,"future":{"a":[1,2]},"company_numberOfLines":3,"company_debt":1.5e+06}""");
 
-        bool classified = GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent);
+        bool classified = GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent);
 
         Assert.True(classified);
         ModStatus status = Assert.IsType<StatusEvent>(gameEvent).Status;
@@ -179,14 +179,14 @@ public sealed class GameLogEventClassifierTests
     /// The save name, which any mod can write, is read as one plain line: control and direction characters are dropped and line breaks become a space.
     /// </summary>
     [Theory]
-    [InlineData("\\u202Egpj.evas\\u202C\\nJoin discord.gg/example\\u0007", "gpj.evas Join discord.gg/example")]
+    [InlineData("""\u202Egpj.evas\u202C\nJoin discord.gg/example\u0007""", "gpj.evas Join discord.gg/example")]
     [InlineData("Archipelago2", "Archipelago2")]
-    [InlineData("\\n\\u0007 ", null)]
+    [InlineData("""\n\u0007 """, null)]
     public void StatusSaveNameIsReadAsOnePlainLine(string json, string? expected)
     {
         GameLogEntry entry = Entry("[drpc-status] {\"v\":1,\"saveName\":\"" + json + "\"}");
 
-        bool classified = GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent);
+        bool classified = GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent);
 
         Assert.True(classified);
         Assert.Equal(expected, Assert.IsType<StatusEvent>(gameEvent).Status.SaveName);
@@ -198,9 +198,9 @@ public sealed class GameLogEventClassifierTests
     [Fact]
     public void StatusWithFractionalIntegerKeyIsRoundedTowardZero()
     {
-        GameLogEntry entry = Entry("[drpc-status] {\"v\":1,\"balance\":1.5,\"loan\":-2.9,\"year\":1900}");
+        GameLogEntry entry = Entry("""[drpc-status] {"v":1,"balance":1.5,"loan":-2.9,"year":1900}""");
 
-        bool classified = GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent);
+        bool classified = GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent);
 
         Assert.True(classified);
         ModStatus status = Assert.IsType<StatusEvent>(gameEvent).Status;
@@ -215,9 +215,9 @@ public sealed class GameLogEventClassifierTests
     [Fact]
     public void StatusWithExponentIntegerKeyIsExpanded()
     {
-        GameLogEntry entry = Entry("[drpc-status] {\"v\":1,\"balance\":1.44228e+07}");
+        GameLogEntry entry = Entry("""[drpc-status] {"v":1,"balance":1.44228e+07}""");
 
-        bool classified = GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent);
+        bool classified = GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent);
 
         Assert.True(classified);
         ModStatus status = Assert.IsType<StatusEvent>(gameEvent).Status;
@@ -234,9 +234,9 @@ public sealed class GameLogEventClassifierTests
     [InlineData("9223372036854775808")]
     public void StatusWithOutOfRangeIntegerKeyGivesNullForThatKeyOnly(string number)
     {
-        GameLogEntry entry = Entry("[drpc-status] {\"v\":1,\"balance\":" + number + ",\"year\":1900}");
+        GameLogEntry entry = Entry("""[drpc-status] {"v":1,"balance":""" + number + ""","year":1900}""");
 
-        bool classified = GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent);
+        bool classified = GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent);
 
         Assert.True(classified);
         ModStatus status = Assert.IsType<StatusEvent>(gameEvent).Status;
@@ -250,10 +250,10 @@ public sealed class GameLogEventClassifierTests
     [Fact]
     public void StartupLogProducesStartupThenTheGameBuild()
     {
-        List<TimedEvent> events = SampleFiles.ReadEvents("startup.log");
+        List<TimedGameLogEvent> events = SampleFiles.ReadEvents("startup.log");
 
-        Assert.Equal([typeof(StartupEvent), typeof(GameBuildEvent)], events.ConvertAll(static timed => timed.Event.GetType()));
-        Assert.Equal(40420, Assert.IsType<GameBuildEvent>(events[1].Event).GameBuild);
+        Assert.Equal([typeof(StartupEvent), typeof(GameBuildEvent)], events.ConvertAll(static timed => timed.GameEvent.GetType()));
+        Assert.Equal(40420, Assert.IsType<GameBuildEvent>(events[1].GameEvent).GameBuild);
     }
 
     /// <summary>

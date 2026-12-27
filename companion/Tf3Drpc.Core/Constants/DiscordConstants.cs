@@ -38,14 +38,14 @@ internal static class DiscordConstants
     /// <summary>
     /// The character that pads a text that is too short.
     /// </summary>
-    public const char PaddingCharacter = ' ';
+    public const char PaddingCharacter = '\u00A0';
 
     /// <summary>
     /// The most UTF-8 bytes Discord accepts in a button label.
     /// </summary>
     public const int MaxButtonLabelBytes = 31;
 
-#pragma warning disable S1075 // The store page of the game is a fixed address
+#pragma warning disable S1075 // The store page of the game is a fixed address (2026-10-24)
     /// <summary>
     /// The store page of the game, which the button opens.
     /// </summary>

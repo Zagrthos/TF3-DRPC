@@ -48,7 +48,7 @@ public sealed class PresenceCustomTests
         GameStateSnapshot snapshot = new() { State = state, TimerStart = Timer, Status = status, IsPaused = speedup is 0 };
         PresenceOptions options = new() { Preset = preset, Templates = templates };
 
-        Assert.True(PresenceBuilder.TryBuild(snapshot, English, GameTexts.English, options, out PresenceContent content));
+        Assert.True(PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, in options, out PresenceContent content));
 
         return content;
     }
@@ -89,7 +89,11 @@ public sealed class PresenceCustomTests
     [InlineData("   ")]
     [InlineData("{unknown}")]
     public void CustomEmptyDetailsFallBackToPlaying(string details)
-        => Assert.Equal("Playing", Build(new PresenceTemplates() { Details = details }).Details);
+    {
+        PresenceTemplates templates = new() { Details = details };
+
+        Assert.Equal("Playing", Build(templates).Details);
+    }
 
     /// <summary>
     /// A custom state template longer than the limit is cut before the paused suffix is added, so the paused state still ends with "… · Paused" and is exactly 128 characters long.
@@ -115,14 +119,22 @@ public sealed class PresenceCustomTests
     /// </summary>
     [Fact]
     public void CustomShortStateWithPausedIsUnchanged()
-        => Assert.Equal("September 1905 · Paused", Build(new PresenceTemplates() { State = "{date}" }, speedup: 0).State);
+    {
+        PresenceTemplates templates = new() { State = "{date}" };
+
+        Assert.Equal("September 1905 · Paused", Build(templates, speedup: 0).State);
+    }
 
     /// <summary>
     /// An empty custom state template renders no state line.
     /// </summary>
     [Fact]
     public void CustomEmptyStateRendersNothing()
-        => Assert.Null(Build(new PresenceTemplates() { State = string.Empty }).State);
+    {
+        PresenceTemplates templates = new() { State = string.Empty };
+
+        Assert.Null(Build(templates).State);
+    }
 
     /// <summary>
     /// The paused suffix is appended to a custom state template, and stands alone as "Paused" when the template is empty.
@@ -131,9 +143,10 @@ public sealed class PresenceCustomTests
     public void CustomPauseSuffixIsAppendedToTheStateTemplate()
     {
         PresenceTemplates templates = new() { State = "Year {year}" };
+        PresenceTemplates empty = new() { State = string.Empty };
 
         Assert.Equal("Year 1905 · Paused", Build(templates, speedup: 0).State);
-        Assert.Equal("Paused", Build(new PresenceTemplates() { State = string.Empty }, speedup: 0).State);
+        Assert.Equal("Paused", Build(empty, speedup: 0).State);
     }
 
     /// <summary>
@@ -188,7 +201,11 @@ public sealed class PresenceCustomTests
     [InlineData(PresencePreset.Alternating)]
     [InlineData(PresencePreset.Minimal)]
     internal void HoverIsNullForOtherPresets(PresencePreset preset)
-        => Assert.Null(Build(new PresenceTemplates() { Hover = "Hover text" }, preset).LargeImageText);
+    {
+        PresenceTemplates templates = new() { Hover = "Hover text" };
+
+        Assert.Null(Build(templates, preset).LargeImageText);
+    }
 
     /// <summary>
     /// A hover template longer than the Discord text limit is cut to exactly that length and ends with an ellipsis.
@@ -198,7 +215,9 @@ public sealed class PresenceCustomTests
     {
         string hover = new('x', 200);
 
-        string? text = Build(new PresenceTemplates() { Hover = hover }).LargeImageText;
+        PresenceTemplates templates = new() { Hover = hover };
+
+        string? text = Build(templates).LargeImageText;
 
         Assert.NotNull(text);
         Assert.Equal(DiscordConstants.MaxTextLength, text.Length);
@@ -215,7 +234,9 @@ public sealed class PresenceCustomTests
     [InlineData("{unknown}")]
     public void HoverBlankOrShortSetsNoHoverText(string hover)
     {
-        PresenceContent content = Build(new PresenceTemplates() { Hover = hover });
+        PresenceTemplates templates = new() { Hover = hover };
+
+        PresenceContent content = Build(templates);
 
         byte[] payload = DiscordMessageUtils.BuildSetActivity(content, "nonce");
         using JsonDocument document = JsonDocument.Parse(payload);
@@ -230,7 +251,11 @@ public sealed class PresenceCustomTests
     /// </summary>
     [Fact]
     public void HoverGetsNoPauseSuffix()
-        => Assert.Equal("Hover text", Build(new PresenceTemplates() { Hover = "Hover text" }, speedup: 0).LargeImageText);
+    {
+        PresenceTemplates templates = new() { Hover = "Hover text" };
+
+        Assert.Equal("Hover text", Build(templates, speedup: 0).LargeImageText);
+    }
 
     /// <summary>
     /// Presence contents are compared including their hover text, so contents that differ in or lack a hover are unequal, and equal contents share a hash code.
@@ -258,8 +283,9 @@ public sealed class PresenceCustomTests
     {
         GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = Status() };
 
-        PresenceBuilder.TryBuild(snapshot, English, GameTexts.English, PresencePreset.Network, 0, out PresenceContent overload);
-        PresenceBuilder.TryBuild(snapshot, English, GameTexts.English, new PresenceOptions() { Preset = PresencePreset.Network }, out PresenceContent options);
+        PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, PresencePreset.Network, 0, out PresenceContent overload);
+        PresenceOptions network = new() { Preset = PresencePreset.Network };
+        PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, in network, out PresenceContent options);
 
         Assert.Equal(options, overload);
     }

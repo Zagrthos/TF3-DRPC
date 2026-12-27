@@ -28,7 +28,9 @@ public sealed class DiscordMessageUtilsTests
     [Fact]
     public void WithALabelTheFrameCarriesTheStoreButton()
     {
-        JsonElement activity = Activity(new PresenceContent() { Details = "Test", ButtonLabel = "Hol dir Transport Fever 3" }, out string json);
+        PresenceContent content = new() { Details = "Test", ButtonLabel = "Hol dir Transport Fever 3" };
+
+        JsonElement activity = Activity(in content, out string json);
 
         Assert.Contains("\"buttons\":[{\"label\":\"Hol dir Transport Fever 3\",\"url\":\"https://store.steampowered.com/app/3493540\"}]", json, StringComparison.Ordinal);
         Assert.Equal(1, activity.GetProperty("buttons").GetArrayLength());
@@ -40,7 +42,9 @@ public sealed class DiscordMessageUtilsTests
     [Fact]
     public void WithoutALabelTheFrameHasNoButtonsKey()
     {
-        JsonElement activity = Activity(new PresenceContent() { Details = "Test" }, out string json);
+        PresenceContent content = new() { Details = "Test" };
+
+        JsonElement activity = Activity(in content, out string json);
 
         Assert.DoesNotContain("buttons", json, StringComparison.Ordinal);
         Assert.False(activity.TryGetProperty("buttons", out _));
@@ -52,7 +56,9 @@ public sealed class DiscordMessageUtilsTests
     [Fact]
     public void TheLabelIsWrittenAsUtf8()
     {
-        JsonElement activity = Activity(new PresenceContent() { Details = "Test", ButtonLabel = "Transport Fever 3を入手" }, out _);
+        PresenceContent content = new() { Details = "Test", ButtonLabel = "Transport Fever 3を入手" };
+
+        JsonElement activity = Activity(in content, out _);
 
         Assert.Equal("Transport Fever 3を入手", activity.GetProperty("buttons")[0].GetProperty("label").GetString());
     }

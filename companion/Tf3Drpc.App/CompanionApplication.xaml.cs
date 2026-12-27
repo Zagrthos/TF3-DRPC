@@ -23,7 +23,7 @@ namespace Tf3Drpc.App;
 /// <summary>
 /// The MAUI application: one hidden settings window, the tray icon and the monitor loop.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // MAUI creates it (2026-10-24)
 internal sealed partial class CompanionApplication : Application, IRecipient<SettingsChangedMessage>
 #pragma warning restore CA1812
 {
@@ -45,12 +45,15 @@ internal sealed partial class CompanionApplication : Application, IRecipient<Set
         ISettingsService settings,
         IMessenger messenger,
         ISingleInstanceService singleInstance,
+        ExceptionReporter exceptions,
         ILogger<CompanionApplication> logger
     )
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(messenger);
         ArgumentNullException.ThrowIfNull(singleInstance);
+        ArgumentNullException.ThrowIfNull(exceptions);
+        exceptions.Attach();
         _services = services;
         _paths = paths;
         _tray = tray;

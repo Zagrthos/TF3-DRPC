@@ -12,7 +12,9 @@ internal static class MoneyUtils
 {
     private const string Units = "KMBT";
 
-    // Beyond this a decimal overflows. The display is clamped, nobody plays with more.
+    /// <summary>
+    /// Beyond this a decimal overflows. The display is clamped, nobody plays with more.
+    /// </summary>
     private const double MaxAmount = 1e27;
 
     /// <summary>
@@ -25,11 +27,13 @@ internal static class MoneyUtils
         if (!double.IsFinite(amount))
             return null;
 
-        decimal magnitude = (decimal)Math.Min(Math.Abs(amount), MaxAmount);
-        decimal whole = Math.Round(magnitude, MidpointRounding.AwayFromZero);
-        string sign = ((amount < 0) && (whole is not 0m)) ? culture.NumberFormat.NegativeSign : string.Empty;
+#pragma warning disable MA0245 // The exact value is wanted, because the text shows one decimal at most (2026-12-27)
+        decimal magnitude = decimal.CreateChecked(double.Min(double.Abs(amount), MaxAmount));
+#pragma warning restore MA0245
+        decimal whole = decimal.Round(magnitude, MidpointRounding.AwayFromZero);
+        string sign = ((amount is < 0) && (whole is not 0m)) ? culture.NumberFormat.NegativeSign : string.Empty;
 
-        if (whole < PresenceConstants.MoneyScaleStep)
+        if (whole is < PresenceConstants.MoneyScaleStep)
             return sign + PresenceConstants.CurrencySymbol + whole.ToString(PresenceConstants.NumberFormat, culture);
 
         int unit = 0;
@@ -41,14 +45,14 @@ internal static class MoneyUtils
             unit++;
         }
 
-        decimal scaled = Math.Round(magnitude / divisor, 1, MidpointRounding.AwayFromZero);
+        decimal scaled = decimal.Round(magnitude / divisor, 1, MidpointRounding.AwayFromZero);
 
         // The rounding can reach the next unit: 999,950 is $1M and not $1000K.
-        if (((unit + 1) < Units.Length) && (scaled >= PresenceConstants.MoneyScaleStep))
+        if (((unit + 1) < Units.Length) && (scaled is >= PresenceConstants.MoneyScaleStep))
         {
             divisor *= PresenceConstants.MoneyScaleStep;
             unit++;
-            scaled = Math.Round(magnitude / divisor, 1, MidpointRounding.AwayFromZero);
+            scaled = decimal.Round(magnitude / divisor, 1, MidpointRounding.AwayFromZero);
         }
 
         return sign + PresenceConstants.CurrencySymbol + scaled.ToString(PresenceConstants.MoneyDecimalFormat, culture) + Units[unit];

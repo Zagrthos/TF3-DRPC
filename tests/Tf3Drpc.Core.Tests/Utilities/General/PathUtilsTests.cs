@@ -15,9 +15,9 @@ public sealed class PathUtilsTests
     /// A path in the user's home folder starts with <c language="text">~</c> instead, with Windows and Unix separators alike and whether or not the home folder ends in a separator.
     /// </summary>
     [Theory]
-    [InlineData(@"C:\Users\Anna\Games\TF3\DATA", @"C:\Users\Anna", @"~\Games\TF3\DATA")]
-    [InlineData(@"C:\Users\Anna\Games\TF3\DATA", @"C:\Users\Anna\", @"~\Games\TF3\DATA")]
-    [InlineData(@"c:\users\anna\DATA", @"C:\Users\Anna", @"~\DATA")]
+    [InlineData("""C:\Users\Anna\Games\TF3\DATA""", """C:\Users\Anna""", """~\Games\TF3\DATA""")]
+    [InlineData("""C:\Users\Anna\Games\TF3\DATA""", """C:\Users\Anna\""", """~\Games\TF3\DATA""")]
+    [InlineData("""c:\users\anna\DATA""", """C:\Users\Anna""", """~\DATA""")]
     [InlineData("/Users/anna/Library/Application Support/Steam", "/Users/anna", "~/Library/Application Support/Steam")]
     [InlineData("/Users/anna", "/Users/anna", "~")]
     public void ForLogReplacesTheHomeFolder(string path, string home, string expected)
@@ -44,7 +44,7 @@ public sealed class PathUtilsTests
     /// The all-digit folder under <c language="text">userdata</c>, the Steam account, becomes <c language="text">&lt;steam-account&gt;</c>, in Windows and Unix paths.
     /// </summary>
     [Theory]
-    [InlineData(@"C:\Program Files (x86)\Steam\userdata\123456789\3493540\local\crash_dump\stdout.txt", @"C:\Program Files (x86)\Steam\userdata\<steam-account>\3493540\local\crash_dump\stdout.txt")]
+    [InlineData("""C:\Program Files (x86)\Steam\userdata\123456789\3493540\local\crash_dump\stdout.txt""", """C:\Program Files (x86)\Steam\userdata\<steam-account>\3493540\local\crash_dump\stdout.txt""")]
     [InlineData("/Volumes/Games/Steam/userdata/123456789/3493540/local", "/Volumes/Games/Steam/userdata/<steam-account>/3493540/local")]
     [InlineData("/Steam/userdata/123456789", "/Steam/userdata/<steam-account>")]
     [InlineData("/Steam/UserData/123456789/x", "/Steam/UserData/<steam-account>/x")]
@@ -68,9 +68,11 @@ public sealed class PathUtilsTests
     /// </summary>
     [Fact]
     public void ForLogReplacesBothInOnePath()
-        => Assert.Equal(
+        => Assert.Equal
+        (
             "~/Library/Application Support/Steam/userdata/<steam-account>/3493540/local/crash_dump/stdout.txt",
-            PathUtils.ForLog("/Users/anna/Library/Application Support/Steam/userdata/123456789/3493540/local/crash_dump/stdout.txt", "/Users/anna"));
+            PathUtils.ForLog("/Users/anna/Library/Application Support/Steam/userdata/123456789/3493540/local/crash_dump/stdout.txt", "/Users/anna")
+        );
 
     /// <summary>
     /// A missing path stays <see langword="null"/> and an empty one stays empty.

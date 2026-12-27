@@ -13,7 +13,7 @@ namespace Tf3Drpc.App.Platforms.MacCatalyst;
 /// <summary>
 /// Shows a picker as the native macOS pop-up button instead of MAUI's iPad text field with a wheel, with a tooltip on each entry whose item describes itself.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // MAUI creates it (2026-10-24)
 internal sealed class MacPickerHandler : ViewHandler<IPicker, UIButton>
 #pragma warning restore CA1812
 {
@@ -84,7 +84,7 @@ internal sealed class MacPickerHandler : ViewHandler<IPicker, UIButton>
         }
 
         UIMenu menu = UIMenu.Create(VirtualView.Title ?? string.Empty, actions);
-        bool hasSelection = VirtualView.SelectedIndex >= 0 && VirtualView.SelectedIndex < count;
+        bool hasSelection = (VirtualView.SelectedIndex is >= 0) && (VirtualView.SelectedIndex < count);
 
         // UIKit throws when a selecting pop-up gets a menu without a selected element, which happens while the
         // items source is rebuilt. Until there is one, the button only shows the menu.

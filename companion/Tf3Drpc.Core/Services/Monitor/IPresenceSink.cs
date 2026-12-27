@@ -13,10 +13,10 @@ internal interface IPresenceSink
     /// <summary>
     /// Tells whether Discord is connected.
     /// </summary>
-    bool IsConnected { get; }
+    public bool IsConnected { get; }
 
     /// <summary>
     /// Brings the presence in line with the desired content. <see langword="null"/> clears it.
     /// </summary>
-    Task UpdateAsync(PresenceContent? desired, CancellationToken cancellationToken);
+    public Task UpdateAsync(PresenceContent? desired, CancellationToken cancellationToken);
 }

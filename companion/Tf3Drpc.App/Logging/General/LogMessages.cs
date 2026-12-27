@@ -45,16 +45,16 @@ internal static partial class LogMessages
 
     #region Warning
 
-    [LoggerMessage(LogLevel.Warning, "macOS started the app from a hidden read-only copy (App Translocation); the data folder {DataDirectory} cannot be written. Move the app once with Finder.")]
+    [LoggerMessage(LogLevel.Warning, "macOS started the app from a hidden read-only copy (App Translocation), so the data folder {DataDirectory} cannot be written. Move the app once with Finder.")]
     public static partial void AppTranslocated(this ILogger<CompanionApplication> logger, string dataDirectory);
 
-    [LoggerMessage(LogLevel.Warning, "The data folder {DataDirectory} is not writable; settings are not saved and no log file is written.")]
+    [LoggerMessage(LogLevel.Warning, "The data folder {DataDirectory} is not writable, so settings are not saved and no log file is written.")]
     public static partial void DataNotWritable(this ILogger<CompanionApplication> logger, string dataDirectory);
 
-    [LoggerMessage(LogLevel.Warning, "The log folder {LogDirectory} is not writable; no log file is written.")]
+    [LoggerMessage(LogLevel.Warning, "The log folder {LogDirectory} is not writable, so no log file is written.")]
     public static partial void LogDirectoryNotWritable(this ILogger<CompanionApplication> logger, string logDirectory);
 
-    [LoggerMessage(LogLevel.Warning, "No usable game texts for {Language} (looked in {GameDirectory}); using English.")]
+    [LoggerMessage(LogLevel.Warning, "No usable game texts for {Language} (looked in {GameDirectory}), so they are in English.")]
     public static partial void GameTextsNotFound(this ILogger<TranslationService> logger, string language, string? gameDirectory);
 
     [LoggerMessage(LogLevel.Warning, "The settings could not be saved.")]
@@ -67,6 +67,12 @@ internal static partial class LogMessages
 
     #region Error
 
+    [LoggerMessage(LogLevel.Error, "An operation failed, and the app keeps running.")]
+    public static partial void OperationFailed(this ILogger<ExceptionReporter> logger, Exception exception);
+
+    [LoggerMessage(LogLevel.Error, "The app could not stop cleanly.")]
+    public static partial void ExitFailed(this ILogger<PlatformTrayService> logger, Exception exception);
+
     [LoggerMessage(LogLevel.Error, "The tray icon could not be created.")]
     public static partial void TrayFailed(this ILogger<PlatformTrayService> logger, Exception exception);
 
@@ -77,4 +83,11 @@ internal static partial class LogMessages
     public static partial void UrlOpenFailed(this ILogger<SettingsViewModel> logger, string url, Exception exception);
 
     #endregion Error
+
+    #region Critical
+
+    [LoggerMessage(LogLevel.Critical, "The app ends because of an exception that nobody caught.")]
+    public static partial void UnhandledException(this ILogger<ExceptionReporter> logger, Exception exception);
+
+    #endregion Critical
 }

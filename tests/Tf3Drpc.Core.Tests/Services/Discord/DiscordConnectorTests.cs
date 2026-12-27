@@ -15,7 +15,7 @@ namespace Tf3Drpc.Core.Tests.Services.Discord;
 /// </summary>
 public sealed class DiscordConnectorTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "drpc-" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _directory = Path.Join(Path.GetTempPath(), "drpc-" + Guid.NewGuid().ToString("N")[..8]);
 
     /// <summary>
     /// Creates the scratch folder of the sockets.
@@ -39,15 +39,19 @@ public sealed class DiscordConnectorTests : IDisposable
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows uses named pipes, not Unix sockets.");
 
         using Socket listener = Listen("discord-ipc-0");
-        Task<byte> server = Task.Run(async () =>
-        {
-            using Socket accepted = await listener.AcceptAsync(Token);
-            byte[] received = new byte[1];
-            _ = await accepted.ReceiveAsync(received, Token);
-            _ = await accepted.SendAsync("*"u8.ToArray(), Token);
+        Task<byte> server = Task.Run
+        (
+            async () =>
+            {
+                using Socket accepted = await listener.AcceptAsync(Token);
+                byte[] received = new byte[1];
+                _ = await accepted.ReceiveAsync(received, Token);
+                _ = await accepted.SendAsync("*"u8.ToArray(), Token);
 
-            return received[0];
-        }, Token);
+                return received[0];
+            },
+            Token
+        );
 
         await using Stream? stream = await new DiscordConnector(_directory).ConnectAsync(0, Token);
 
@@ -56,7 +60,7 @@ public sealed class DiscordConnectorTests : IDisposable
         byte[] reply = new byte[1];
         await stream.ReadExactlyAsync(reply, Token);
         Assert.Equal(7, await server);
-        Assert.Equal((byte)'*', reply[0]);
+        Assert.Equal("*"u8[0], reply[0]);
     }
 
     /// <summary>
@@ -90,7 +94,7 @@ public sealed class DiscordConnectorTests : IDisposable
     private Socket Listen(string name)
     {
         Socket listener = new(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-        listener.Bind(new UnixDomainSocketEndPoint(Path.Combine(_directory, name)));
+        listener.Bind(new UnixDomainSocketEndPoint(Path.Join(_directory, name)));
         listener.Listen(1);
 
         return listener;

@@ -14,7 +14,7 @@ namespace Tf3Drpc.Core.Tests.Services.Settings;
 /// </summary>
 public sealed class SettingsStoreTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "tf3drpc-settings-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory = Path.Join(Path.GetTempPath(), "tf3drpc-settings-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>
     /// Creates a unique temporary folder named with the prefix "tf3drpc-settings-" under the system temporary path for the settings files of the test.
@@ -44,9 +44,10 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void RoundTripKeepsTheLanguage()
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        bool saved = SettingsStore.TrySave(path, new AppSettings() { Language = "pt_BR" });
+        AppSettings settings = new() { Language = "pt_BR" };
+        bool saved = SettingsStore.TrySave(path, settings);
         AppSettings loaded = SettingsStore.Load(path);
 
         Assert.True(saved);
@@ -65,9 +66,10 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("custom")]
     public void RoundTripKeepsThePreset(string preset)
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        bool saved = SettingsStore.TrySave(path, new AppSettings() { Language = "de", Preset = preset });
+        AppSettings settings = new() { Language = "de", Preset = preset };
+        bool saved = SettingsStore.TrySave(path, settings);
         AppSettings loaded = SettingsStore.Load(path);
 
         Assert.True(saved);
@@ -81,9 +83,10 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void SaveWritesIndentedJsonWithTheLowerCaseKey()
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        SettingsStore.TrySave(path, new AppSettings() { Language = "de" });
+        AppSettings settings = new() { Language = "de" };
+        SettingsStore.TrySave(path, settings);
         string text = File.ReadAllText(path);
 
         Assert.Contains("\"language\": \"de\"", text, StringComparison.Ordinal);
@@ -97,10 +100,13 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void SaveLeavesNoTemporaryFileAndReplacesAnExistingFile()
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        SettingsStore.TrySave(path, new AppSettings() { Language = "de" });
-        SettingsStore.TrySave(path, new AppSettings() { Language = "fr" });
+        AppSettings german = new() { Language = "de" };
+        AppSettings french = new() { Language = "fr" };
+
+        SettingsStore.TrySave(path, german);
+        SettingsStore.TrySave(path, french);
 
         Assert.False(File.Exists(path + ".tmp"));
         Assert.Equal("fr", SettingsStore.Load(path).Language);
@@ -113,7 +119,7 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void SaveCreatesAMissingFolder()
     {
-        string path = Path.Combine(_directory, "DATA", "settings.json");
+        string path = Path.Join(_directory, "DATA", "settings.json");
 
         Assert.True(SettingsStore.TrySave(path, new AppSettings()));
         Assert.True(File.Exists(path));
@@ -125,10 +131,10 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void SaveInAnUnwritableLocationFailsWithoutThrowing()
     {
-        string blocker = Path.Combine(_directory, "blocker");
+        string blocker = Path.Join(_directory, "blocker");
         File.WriteAllText(blocker, "a file, not a folder");
 
-        bool saved = SettingsStore.TrySave(Path.Combine(blocker, "settings.json"), new AppSettings());
+        bool saved = SettingsStore.TrySave(Path.Join(blocker, "settings.json"), new AppSettings());
 
         Assert.False(saved);
     }
@@ -140,11 +146,13 @@ public sealed class SettingsStoreTests : IDisposable
     public void SaveOverALockedFileFailsWithoutThrowing()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows enforces FileShare; elsewhere the save replaces the open file.");
-        string path = Path.Combine(_directory, "settings.json");
-        SettingsStore.TrySave(path, new AppSettings() { Language = "de" });
+        string path = Path.Join(_directory, "settings.json");
+        AppSettings german = new() { Language = "de" };
+        AppSettings french = new() { Language = "fr" };
+        SettingsStore.TrySave(path, german);
         using FileStream held = new(path, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-        bool saved = SettingsStore.TrySave(path, new AppSettings() { Language = "fr" });
+        bool saved = SettingsStore.TrySave(path, french);
 
         Assert.False(saved);
         Assert.False(File.Exists(path + ".tmp"));
@@ -155,7 +163,7 @@ public sealed class SettingsStoreTests : IDisposable
     /// </summary>
     [Fact]
     public void MissingFileGivesDefaults()
-        => Assert.Equal("game", SettingsStore.Load(Path.Combine(_directory, "nothing.json")).Language);
+        => Assert.Equal("game", SettingsStore.Load(Path.Join(_directory, "nothing.json")).Language);
 
     /// <summary>
     /// Loading content that is empty, blank, truncated, not JSON, JSON null or an array, or that has a non-string, null, unknown or wrong-case language gives the default settings.
@@ -167,14 +175,14 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("not json at all")]
     [InlineData("null")]
     [InlineData("[]")]
-    [InlineData("{\"language\": 5}")]
-    [InlineData("{\"language\": null}")]
-    [InlineData("{\"language\": \"klingon\"}")]
-    [InlineData("{\"language\": \"DE\"}")]
+    [InlineData("""{"language": 5}""")]
+    [InlineData("""{"language": null}""")]
+    [InlineData("""{"language": "klingon"}""")]
+    [InlineData("""{"language": "DE"}""")]
     [InlineData("{}")]
     public async Task BrokenOrUnknownContentGivesDefaultsAsync(string content)
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
         await File.WriteAllTextAsync(path, content, TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
@@ -183,13 +191,32 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
+    /// A settings file as the released version 0.1.0 wrote it loads with every value that it holds.
+    /// </summary>
+    [Fact]
+    public void ASettingsFileOfTheFirstReleaseLoadsEveryValue()
+    {
+        string path = Path.Join(AppContext.BaseDirectory, "Samples", "settings-0.1.0.json");
+
+        AppSettings loaded = SettingsStore.Load(path);
+
+        Assert.Equal("fr", loaded.Language);
+        Assert.Equal("custom", loaded.Preset);
+        Assert.Equal("dark", loaded.Theme);
+        Assert.Equal("{saveName} · {lines}", loaded.Templates.Details);
+        Assert.Equal("{balance} \"net\"", loaded.Templates.State);
+        Assert.Equal("{climate}", loaded.Templates.Hover);
+        Assert.True(loaded.StoreButton);
+    }
+
+    /// <summary>
     /// Keys that the store does not know, such as "theme" in an old file, are ignored while the known keys are still read.
     /// </summary>
     [Fact]
     public async Task UnknownKeysAreIgnoredAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"language\": \"ko\", \"theme\": \"dark\"}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"language": "ko", "theme": "dark"}""", TestContext.Current.CancellationToken);
 
         Assert.Equal("ko", SettingsStore.Load(path).Language);
     }
@@ -198,14 +225,14 @@ public sealed class SettingsStoreTests : IDisposable
     /// A preset that is unknown, wrong-case, empty, null or absent becomes career, while the language of the file is kept.
     /// </summary>
     [Theory]
-    [InlineData("{\"language\": \"ko\", \"preset\": \"B\"}")]
-    [InlineData("{\"language\": \"ko\", \"preset\": \"Network\"}")]
-    [InlineData("{\"language\": \"ko\", \"preset\": \"\"}")]
-    [InlineData("{\"language\": \"ko\", \"preset\": null}")]
-    [InlineData("{\"language\": \"ko\"}")]
+    [InlineData("""{"language": "ko", "preset": "B"}""")]
+    [InlineData("""{"language": "ko", "preset": "Network"}""")]
+    [InlineData("""{"language": "ko", "preset": ""}""")]
+    [InlineData("""{"language": "ko", "preset": null}""")]
+    [InlineData("""{"language": "ko"}""")]
     public async Task UnknownOrMissingPresetBecomesCareerAndKeepsTheLanguageAsync(string content)
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
         await File.WriteAllTextAsync(path, content, TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
@@ -220,8 +247,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task InvalidLanguageBecomesTheDefaultAndKeepsTheValidPresetAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"language\": \"klingon\", \"preset\": \"era\"}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"language": "klingon", "preset": "era"}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -235,9 +262,10 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void SaveNormalisesAnUnknownPresetAndKeepsTheLanguage()
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        SettingsStore.TrySave(path, new AppSettings() { Language = "fr", Preset = "xx" });
+        AppSettings settings = new() { Language = "fr", Preset = "xx" };
+        SettingsStore.TrySave(path, settings);
         AppSettings loaded = SettingsStore.Load(path);
 
         Assert.Equal("fr", loaded.Language);
@@ -250,9 +278,10 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void SaveNormalisesAnUnknownLanguage()
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        SettingsStore.TrySave(path, new AppSettings() { Language = "xx" });
+        AppSettings settings = new() { Language = "xx" };
+        SettingsStore.TrySave(path, settings);
 
         Assert.Equal("game", SettingsStore.Load(path).Language);
     }
@@ -276,10 +305,11 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void RoundTripKeepsTheTemplates()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        PresenceTemplates templates = new() { Details = "{saveName} \"quoted\" 🚂", State = "{balance}", Hover = "Hover" };
+        string path = Path.Join(_directory, "settings.json");
+        PresenceTemplates templates = new() { Details = """{saveName} "quoted" 🚂""", State = "{balance}", Hover = "Hover" };
 
-        SettingsStore.TrySave(path, new AppSettings() { Preset = "custom", Templates = templates });
+        AppSettings settings = new() { Preset = "custom", Templates = templates };
+        SettingsStore.TrySave(path, settings);
         AppSettings loaded = SettingsStore.Load(path);
 
         Assert.Equal(templates, loaded.Templates);
@@ -291,12 +321,12 @@ public sealed class SettingsStoreTests : IDisposable
     /// Templates that are absent, null or an empty object give the default templates, while the language is kept.
     /// </summary>
     [Theory]
-    [InlineData("{\"language\": \"ko\"}")]
-    [InlineData("{\"language\": \"ko\", \"templates\": null}")]
-    [InlineData("{\"language\": \"ko\", \"templates\": {}}")]
+    [InlineData("""{"language": "ko"}""")]
+    [InlineData("""{"language": "ko", "templates": null}""")]
+    [InlineData("""{"language": "ko", "templates": {}}""")]
     public async Task MissingTemplatesGiveTheDefaultsAsync(string content)
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
         await File.WriteAllTextAsync(path, content, TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
@@ -311,8 +341,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task MissingOrNullFieldsKeepTheirDefaultAndEmptyStringsAreKeptAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"templates\": {\"details\": \"\", \"state\": null}}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"templates": {"details": "", "state": null}}""", TestContext.Current.CancellationToken);
 
         PresenceTemplates loaded = SettingsStore.Load(path).Templates;
 
@@ -327,10 +357,11 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void LongTemplatesAreCutAt512()
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
         string longText = new('a', 600);
 
-        SettingsStore.TrySave(path, new AppSettings() { Templates = new PresenceTemplates() { Details = longText, State = new string('b', 512), Hover = "short" } });
+        AppSettings settings = new() { Templates = new PresenceTemplates() { Details = longText, State = new string('b', 512), Hover = "short" } };
+        SettingsStore.TrySave(path, settings);
         PresenceTemplates loaded = SettingsStore.Load(path).Templates;
 
         Assert.Equal(new string('a', 512), loaded.Details);
@@ -344,10 +375,10 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task LongTemplatesInTheFileAreCutWithoutSplittingASurrogatePairAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
         string split = new string('a', 511) + "😀tail";
         string whole = new string('a', 510) + "😀tail";
-        await File.WriteAllTextAsync(path, $"{{\"templates\": {{\"details\": \"{split}\", \"state\": \"{whole}\"}}}}", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path, $$$"""{"templates": {"details": "{{{split}}}", "state": "{{{whole}}}"}}""", TestContext.Current.CancellationToken);
 
         PresenceTemplates loaded = SettingsStore.Load(path).Templates;
 
@@ -361,12 +392,12 @@ public sealed class SettingsStoreTests : IDisposable
     [Theory]
     [InlineData("5")]
     [InlineData("\"text\"")]
-    [InlineData("[1, {\"details\": \"x\"}]")]
+    [InlineData("""[1, {"details": "x"}]""")]
     [InlineData("true")]
     public async Task InvalidTemplatesKeepTheLanguageAndPresetAsync(string templates)
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, $"{{\"language\": \"ko\", \"preset\": \"era\", \"templates\": {templates}}}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, $$"""{"language": "ko", "preset": "era", "templates": {{templates}}}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -381,8 +412,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task InvalidTemplateFieldKeepsTheOtherFieldsAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"language\": \"ko\", \"templates\": {\"details\": 5, \"state\": \"S1\", \"hover\": {\"a\": [1]}}}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"language": "ko", "templates": {"details": 5, "state": "S1", "hover": {"a": [1]}}}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -405,8 +436,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task MissingStoreButtonIsOffAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"language\": \"ko\"}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"language": "ko"}""", TestContext.Current.CancellationToken);
 
         Assert.False(SettingsStore.Load(path).StoreButton);
     }
@@ -419,14 +450,16 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData(false)]
     public void StoreButtonRoundTrips(bool enabled)
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        SettingsStore.TrySave(path, new AppSettings() { Language = "de", StoreButton = enabled });
+        AppSettings settings = new() { Language = "de", StoreButton = enabled };
+        SettingsStore.TrySave(path, settings);
         AppSettings loaded = SettingsStore.Load(path);
 
         Assert.Equal(enabled, loaded.StoreButton);
         Assert.Equal("de", loaded.Language);
-        Assert.Contains("\"storeButton\": " + ((enabled) ? "true" : "false"), File.ReadAllText(path), StringComparison.Ordinal);
+        string written = (enabled) ? "true" : "false";
+        Assert.Contains($"\"storeButton\": {written}", File.ReadAllText(path), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -438,12 +471,12 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("1")]
     [InlineData("0")]
     [InlineData("null")]
-    [InlineData("{\"on\": true}")]
+    [InlineData("""{"on": true}""")]
     [InlineData("[true]")]
     public async Task WrongStoreButtonTypeIsOffAndKeepsTheOtherSettingsAsync(string value)
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, $"{{\"language\": \"ko\", \"storeButton\": {value}, \"preset\": \"custom\", \"templates\": {{\"details\": \"x\"}}}}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, $$$"""{"language": "ko", "storeButton": {{{value}}}, "preset": "custom", "templates": {"details": "x"}}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -459,8 +492,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task WrongPresetTypeCostsOnlyThePresetAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"language\":\"fr\",\"preset\":0,\"templates\":{\"details\":\"KEEP ME\"},\"storeButton\":true}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"language":"fr","preset":0,"templates":{"details":"KEEP ME"},"storeButton":true}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -476,8 +509,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task WrongLanguageTypeCostsOnlyTheLanguageAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"language\":{\"code\":\"fr\"},\"preset\":\"era\",\"templates\":{\"details\":\"KEEP ME\"},\"storeButton\":true}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"language":{"code":"fr"},"preset":"era","templates":{"details":"KEEP ME"},"storeButton":true}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -496,12 +529,12 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("true")]
     [InlineData("false")]
     [InlineData("null")]
-    [InlineData("[\"fr\"]")]
-    [InlineData("{\"a\":[1,{\"b\":2}]}")]
+    [InlineData("""["fr"]""")]
+    [InlineData("""{"a":[1,{"b":2}]}""")]
     public async Task WrongLanguageAndPresetTypesGiveTheDefaultsAndKeepTheOtherSettingsAsync(string value)
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, $"{{\"language\":{value},\"preset\":{value},\"templates\":{{\"state\":\"KEEP ME\"}},\"storeButton\":true}}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, $$"""{"language":{{value}},"preset":{{value}},"templates":{"state":"KEEP ME"},"storeButton":true}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -517,8 +550,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task StoreButtonTrueInTheFileIsReadAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"storeButton\": true, \"preset\": \"era\"}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"storeButton": true, "preset": "era"}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -542,9 +575,10 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("dark")]
     public void RoundTripKeepsTheTheme(string theme)
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        bool saved = SettingsStore.TrySave(path, new AppSettings() { Theme = theme });
+        AppSettings settings = new() { Theme = theme };
+        bool saved = SettingsStore.TrySave(path, settings);
         AppSettings loaded = SettingsStore.Load(path);
 
         Assert.True(saved);
@@ -557,9 +591,10 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void SaveWritesTheThemeKey()
     {
-        string path = Path.Combine(_directory, "settings.json");
+        string path = Path.Join(_directory, "settings.json");
 
-        SettingsStore.TrySave(path, new AppSettings() { Theme = "dark" });
+        AppSettings settings = new() { Theme = "dark" };
+        SettingsStore.TrySave(path, settings);
 
         Assert.Contains("\"theme\": \"dark\"", File.ReadAllText(path), StringComparison.Ordinal);
     }
@@ -575,8 +610,8 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("null")]
     public async Task UnknownOrWrongTypeThemeBecomesSystemAndKeepsTheOtherSettingsAsync(string value)
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, $"{{\"language\":\"fr\",\"preset\":\"era\",\"theme\":{value},\"storeButton\":true}}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, $$"""{"language":"fr","preset":"era","theme":{{value}},"storeButton":true}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -592,8 +627,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task MissingThemeBecomesSystemAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"language\": \"ko\", \"preset\": \"era\"}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"language": "ko", "preset": "era"}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -607,8 +642,8 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public async Task ValidThemeNextToAnInvalidLanguageIsKeptAsync()
     {
-        string path = Path.Combine(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, "{\"language\": \"klingon\", \"theme\": \"light\"}", TestContext.Current.CancellationToken);
+        string path = Path.Join(_directory, "settings.json");
+        await File.WriteAllTextAsync(path, """{"language": "klingon", "theme": "light"}""", TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 

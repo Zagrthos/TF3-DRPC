@@ -9,6 +9,7 @@ using Tf3Drpc.Core.Models.GameLog;
 using Tf3Drpc.Core.Services.Presence;
 using Tf3Drpc.Core.Services.Translation;
 using Tf3Drpc.Core.Structs.Game;
+using Tf3Drpc.Core.Structs.GameLog;
 using Tf3Drpc.Core.Structs.Presence;
 
 using Xunit;
@@ -54,7 +55,7 @@ public sealed class PresencePresetTests
     private static PresenceContent Build(ModStatus status, PresencePreset preset, CultureInfo? culture = null, GameTexts? texts = null, long step = 0)
     {
         GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = status, IsPaused = status.Speedup is 0 };
-        bool built = PresenceBuilder.TryBuild(snapshot, culture ?? English, texts ?? GameTexts.English, preset, step, out PresenceContent content);
+        bool built = PresenceBuilder.TryBuild(in snapshot, culture ?? English, texts ?? GameTexts.English, preset, step, out PresenceContent content);
 
         Assert.True(built);
 
@@ -69,7 +70,7 @@ public sealed class PresencePresetTests
     {
         GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = Status() };
 
-        PresenceBuilder.TryBuild(snapshot, English, GameTexts.English, out PresenceContent shortOverload);
+        PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, out PresenceContent shortOverload);
 
         Assert.Equal(Build(Status(), PresencePreset.Career), shortOverload);
         Assert.Equal("Mechanic · Tycoon", shortOverload.Details);
@@ -84,7 +85,7 @@ public sealed class PresencePresetTests
     [InlineData("de-DE", "Linien 44 · Fahrzeuge 118", "Stationen 74 · 1905")]
     public void NetworkShowsLinesVehiclesStationsAndYear(string culture, string details, string state)
     {
-        GameTexts texts = (culture is "de-DE") ? GermanTexts : GameTexts.English;
+        GameTexts texts = (string.Equals(culture, "de-DE", StringComparison.Ordinal)) ? GermanTexts : GameTexts.English;
 
         PresenceContent content = Build(Status(), PresencePreset.Network, CultureInfo.GetCultureInfo(culture), texts);
 
@@ -101,7 +102,7 @@ public sealed class PresencePresetTests
     [InlineData("de-DE", "Jahr 1905 · Tropisch", "Mechaniker")]
     public void EraShowsYearClimateAndRank(string culture, string details, string state)
     {
-        GameTexts texts = (culture is "de-DE") ? GermanTexts : GameTexts.English;
+        GameTexts texts = (string.Equals(culture, "de-DE", StringComparison.Ordinal)) ? GermanTexts : GameTexts.English;
 
         PresenceContent content = Build(Status(), PresencePreset.Era, CultureInfo.GetCultureInfo(culture), texts);
 
@@ -191,7 +192,8 @@ public sealed class PresencePresetTests
     [Fact]
     public void ALabelWithAPlaceholderGetsNoBracesInTheTemplate()
     {
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Lines"] = "{saveName}Lines", ["Vehicles"] = "{Vehicles", ["Stations"] = "Stations}" });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Lines"] = "{saveName}Lines", ["Vehicles"] = "{Vehicles", ["Stations"] = "Stations}" };
+        GameTexts texts = new(translations);
 
         Assert.Equal("saveNameLines {lines} · Vehicles {vehicles}", PresencePresets.GetDetails(PresencePreset.Network, English, texts));
         Assert.Equal("Stations {stations} · {year}", PresencePresets.GetState(PresencePreset.Network, texts));
@@ -228,7 +230,11 @@ public sealed class PresencePresetTests
     /// </summary>
     [Fact]
     public void MinimalWithoutAnyDataStillShowsInGame()
-        => Assert.Equal("In game", Build(new ModStatus() { Version = 1 }, PresencePreset.Minimal).Details);
+    {
+        ModStatus empty = new() { Version = 1 };
+
+        Assert.Equal("In game", Build(empty, PresencePreset.Minimal).Details);
+    }
 
     /// <summary>
     /// The network preset with only some company figures shows just those parts, here "Lines 3" and the year "1900", and omits the rest.
@@ -286,13 +292,11 @@ public sealed class PresencePresetTests
     [Fact]
     public void PresetsHaveSettingValuesThatParseBack()
     {
-        for (int i = 0; i < PresetCatalog.All.Count; i++)
+        Assert.All(PresetCatalog.All, static preset =>
         {
-            PresencePreset preset = PresetCatalog.All[i];
-
             Assert.True(PresetCatalog.TryParse(PresetCatalog.ToSetting(preset), out PresencePreset parsed));
             Assert.Equal(preset, parsed);
-        }
+        });
 
         Assert.Equal(6, PresetCatalog.All.Count);
         Assert.Equal("career", PresetCatalog.ToSetting(PresencePreset.Career));
@@ -325,8 +329,8 @@ public sealed class PresencePresetTests
     [InlineData(PresencePreset.Minimal, "In game · 1905", null)]
     internal void RealStatusLineGivesTheDocumentedExamples(PresencePreset preset, string details, string? state)
     {
-        List<TimedEvent> events = SampleFiles.ReadEvents("session.log");
-        ModStatus? status = (events.Find(static timed => timed.Event is StatusEvent)?.Event as StatusEvent)?.Status;
+        List<TimedGameLogEvent> events = SampleFiles.ReadEvents("session.log");
+        ModStatus? status = (events.Find(static timed => timed.GameEvent is StatusEvent).GameEvent as StatusEvent)?.Status;
         Assert.NotNull(status);
 
         PresenceContent content = Build(status, preset);

@@ -1,16 +1,19 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui;
 using Microsoft.Maui.Hosting;
+
+using Tf3Drpc.App.Services.General;
 
 namespace Tf3Drpc.App.Platforms.Windows;
 
 /// <summary>
 /// The WinUI application that hosts the MAUI app.
 /// </summary>
-// CA1812: Avoid uninstantiated internal classes
-// CA1515: Consider making public types internal. WinUI's generated XamlTypeInfo.g.cs declares the application class public, and WinUI XAML has no x:ClassModifier (CS0262, WMC0011)
-#pragma warning disable CA1812, CA1515
+#pragma warning disable CA1515 // The generated XamlTypeInfo.g.cs declares the class public, and the XAML of WinUI has no x:ClassModifier (CS0262, WMC0011) (2026-11-15)
+#pragma warning disable CA1812 // The generated Program.g.i.cs creates it (2026-11-15)
+#pragma warning disable MA0048 // MAUI takes only a file with the name App.xaml as the application of WinUI (2026-12-27)
 public sealed partial class WinUIApplication : MauiWinUIApplication
-#pragma warning restore CA1812, CA1515
+#pragma warning restore CA1515, CA1812, MA0048
 {
     /// <summary>
     /// Creates the application and loads its XAML.
@@ -19,6 +22,15 @@ public sealed partial class WinUIApplication : MauiWinUIApplication
     {
         AdministratorUtils.ExitIfRunningAsAdministrator();
         InitializeComponent();
+        UnhandledException += (_, e) =>
+        {
+            // Before the services exist there is no window yet, so the app ends instead of running unseen.
+            if (Services?.GetService<ExceptionReporter>() is not ExceptionReporter exceptions)
+                return;
+
+            exceptions.Report(e.Exception);
+            e.Handled = true;
+        };
     }
 
     /// <inheritdoc/>

@@ -70,7 +70,9 @@ internal static class PresenceTemplate
         while (position < part.Length)
         {
             int open = part.IndexOf(PresenceConstants.PlaceholderStart, position, StringComparison.Ordinal);
-            int close = (open is >= 0) ? part.IndexOf(PresenceConstants.PlaceholderEnd, open + 1, StringComparison.Ordinal) : -1;
+            int close = (open is >= 0)
+                ? part.IndexOf(PresenceConstants.PlaceholderEnd, open + 1, StringComparison.Ordinal)
+                : -1;
 
             if (close is < 0)
             {

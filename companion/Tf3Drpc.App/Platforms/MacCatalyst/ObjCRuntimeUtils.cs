@@ -44,7 +44,9 @@ internal static partial class ObjCRuntimeUtils
     public static void SendPoint(in nint receiver, string selector, in NativePoint argument)
         => MsgVoid(receiver, Selector.GetHandle(selector), argument);
 
-    // arm64 returns a struct of up to four doubles in registers, so objc_msgSend serves here too (only arm64 is built).
+    /// <summary>
+    /// arm64 returns a struct of up to four doubles in registers, so objc_msgSend serves here too (only arm64 is built).
+    /// </summary>
     public static NativeRect GetRect(in nint receiver, string selector)
         => MsgRect(receiver, Selector.GetHandle(selector));
 

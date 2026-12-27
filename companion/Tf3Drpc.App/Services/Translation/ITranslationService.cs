@@ -15,20 +15,20 @@ internal interface ITranslationService : ILanguageResolver
     /// <summary>
     /// The 13 languages.
     /// </summary>
-    IReadOnlyList<LanguageInfo> Languages { get; }
+    public IReadOnlyList<LanguageInfo> Languages { get; }
 
     /// <summary>
     /// The game's texts for the chosen language, as last loaded.
     /// </summary>
-    GameTexts GameTexts { get; }
+    public GameTexts GameTexts { get; }
 
     /// <summary>
     /// The game's texts in the game's own language, as last loaded. They are the same instance as <see cref="GameTexts"/> when both languages are the same.
     /// </summary>
-    GameTexts GameLanguageTexts { get; }
+    public GameTexts GameLanguageTexts { get; }
 
     /// <summary>
     /// Returns an own text in a language.
     /// </summary>
-    string GetOwnText(OwnText text, LanguageInfo language);
+    public string GetOwnText(OwnText text, LanguageInfo language);
 }

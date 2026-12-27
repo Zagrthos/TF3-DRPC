@@ -10,7 +10,7 @@ namespace Tf3Drpc.App.Services.Game;
 /// <summary>
 /// Looks for the game process. Call it from one loop only.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class GameProcessService : IGameProcessService
 #pragma warning restore CA1812
 {

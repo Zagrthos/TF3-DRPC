@@ -69,7 +69,10 @@ internal static class LanguageCatalog
     /// </summary>
     public static LanguageInfo Resolve(string? setting, string? gameLanguageCode)
     {
-        string? code = (string.Equals(setting, LanguageConstants.GameSetting, StringComparison.Ordinal)) ? gameLanguageCode : setting;
+        string? code = (string.Equals(setting, LanguageConstants.GameSetting, StringComparison.Ordinal))
+            ? gameLanguageCode
+            : setting;
+
         _ = TryGet(code, out LanguageInfo language);
 
         return language;

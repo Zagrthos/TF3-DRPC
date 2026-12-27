@@ -18,7 +18,7 @@ namespace Tf3Drpc.App.Services.Translation;
 /// <summary>
 /// Loads the game's texts from its <c language="text">.mo</c> files, for the chosen language and for the game's own language, and serves the app's own texts.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class TranslationService(TimeProvider timeProvider, ILogger<TranslationService> logger) : ITranslationService
 #pragma warning restore CA1812
 {
@@ -31,7 +31,6 @@ internal sealed class TranslationService(TimeProvider timeProvider, ILogger<Tran
         => LanguageCatalog.All;
 
     public GameTexts GameTexts { get; private set; } = GameTexts.English;
-
     public GameTexts GameLanguageTexts { get; private set; } = GameTexts.English;
 
     public LanguageInfo Resolve(string setting, string? gameLanguageCode)
@@ -65,7 +64,9 @@ internal sealed class TranslationService(TimeProvider timeProvider, ILogger<Tran
         ArgumentNullException.ThrowIfNull(gameLanguage);
 
         GameTexts = Load(_chosenCache, gameDirectory, language);
-        GameLanguageTexts = (Equals(gameLanguage, language)) ? GameTexts : Load(_gameCache, gameDirectory, gameLanguage);
+        GameLanguageTexts = (Equals(gameLanguage, language))
+            ? GameTexts
+            : Load(_gameCache, gameDirectory, gameLanguage);
     }
 
     private GameTexts Load(TextsCache cache, string? gameDirectory, LanguageInfo language)
@@ -91,7 +92,7 @@ internal sealed class TranslationService(TimeProvider timeProvider, ILogger<Tran
             return cache.Texts;
         }
 
-        string path = Path.Combine(gameDirectory, "base", "strings", language.Code, "LC_MESSAGES", "base.mo");
+        string path = Path.Join(gameDirectory, "base", "strings", language.Code, "LC_MESSAGES", "base.mo");
 
         if (MoReader.TryReadFile(path, out IReadOnlyDictionary<string, string>? entries))
         {

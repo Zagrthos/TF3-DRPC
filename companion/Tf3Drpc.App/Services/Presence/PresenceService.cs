@@ -15,7 +15,7 @@ namespace Tf3Drpc.App.Services.Presence;
 /// <summary>
 /// Builds the presence and its preview with the game's current texts and the settings (preset, templates, store button).
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class PresenceService(ITranslationService translation, ISettingsService settings, TimeProvider timeProvider) : IPresenceService
 #pragma warning restore CA1812
 {
@@ -30,7 +30,10 @@ internal sealed class PresenceService(ITranslationService translation, ISettings
         ArgumentNullException.ThrowIfNull(language);
 
         AppSettings current = _settings.Current;
-        PresencePreset preset = (PresetCatalog.TryParse(current.Preset, out PresencePreset parsed)) ? parsed : PresencePreset.Career;
+        PresencePreset preset = (PresetCatalog.TryParse(current.Preset, out PresencePreset parsed))
+            ? parsed
+            : PresencePreset.Career;
+
         PresenceOptions options = new()
         {
             Preset = preset,
@@ -40,9 +43,9 @@ internal sealed class PresenceService(ITranslationService translation, ISettings
             GameLanguageTexts = _translation.GameLanguageTexts
         };
 
-        _preview.Remember(snapshot);
+        _preview.Remember(in snapshot);
 
-        return PresenceBuilder.TryBuild(snapshot, language.Culture, _translation.GameTexts, options, out content);
+        return PresenceBuilder.TryBuild(in snapshot, language.Culture, _translation.GameTexts, in options, out content);
     }
 
     public PresenceContent BuildPreview(LanguageInfo language, PresencePreset preset, PresenceTemplates templates, out bool usesExample)
@@ -59,7 +62,7 @@ internal sealed class PresenceService(ITranslationService translation, ISettings
             GameLanguageTexts = _translation.GameLanguageTexts
         };
 
-        return _preview.Build(language.Culture, _translation.GameTexts, options, out usesExample);
+        return _preview.Build(language.Culture, _translation.GameTexts, in options, out usesExample);
     }
 
     private long GetRotationStep()

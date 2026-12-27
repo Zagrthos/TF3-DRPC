@@ -12,10 +12,10 @@ internal interface IDiscordConnector
     /// <summary>
     /// Gets the number of endpoints, tried from 0 upwards.
     /// </summary>
-    int EndpointCount { get; }
+    public int EndpointCount { get; }
 
     /// <summary>
     /// Returns a connected stream to the endpoint, or <see langword="null"/> if nothing of the current user listens there.
     /// </summary>
-    ValueTask<Stream?> ConnectAsync(int endpoint, CancellationToken cancellationToken);
+    public ValueTask<Stream?> ConnectAsync(int endpoint, CancellationToken cancellationToken);
 }

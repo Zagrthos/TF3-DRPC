@@ -11,10 +11,10 @@ internal interface IAppLifecycleService
     /// <summary>
     /// Raised on the UI thread after the presence was cleared, just before the app quits.
     /// </summary>
-    event EventHandler? Exiting;
+    public event EventHandler? Exiting;
 
     /// <summary>
     /// Stops the loop, clears the presence, removes the tray icon and quits.
     /// </summary>
-    Task ExitAsync();
+    public Task ExitAsync();
 }

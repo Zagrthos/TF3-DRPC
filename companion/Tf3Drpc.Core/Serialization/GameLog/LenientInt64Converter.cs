@@ -9,7 +9,9 @@ namespace Tf3Drpc.Core.Serialization.GameLog;
 /// </summary>
 internal sealed class LenientInt64Converter : JsonConverter<long?>
 {
-    // 2^63 is exactly representable as a double, and long.MaxValue is not.
+    /// <summary>
+    /// 2^63 is exactly representable as a double, and long.MaxValue is not.
+    /// </summary>
     private const double LongRangeLimit = 9223372036854775808.0;
 
     public override long? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -23,10 +25,8 @@ internal sealed class LenientInt64Converter : JsonConverter<long?>
         if (!reader.TryGetDouble(out double number) || double.IsNaN(number))
             return null;
 
-        // Rounded towards zero, and a number outside the range of a long is no value.
-        number = Math.Truncate(number);
-
-        return (number is >= -LongRangeLimit and < LongRangeLimit) ? (long)number : null;
+        // The conversion rounds towards zero, and a number outside the range of a long is no value.
+        return (number is >= -LongRangeLimit and < LongRangeLimit) ? long.CreateChecked(number) : null;
     }
 
     public override void Write(Utf8JsonWriter writer, long? value, JsonSerializerOptions options)

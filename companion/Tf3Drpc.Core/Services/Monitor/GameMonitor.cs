@@ -75,7 +75,7 @@ internal sealed class GameMonitor
     /// <summary>
     /// Runs one tick. Returns the new status if it changed, otherwise <see langword="null"/>. A failing tick is logged and returns <see langword="null"/>. Only cancellation is thrown.
     /// </summary>
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing tick must never end the loop.")]
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing tick must never end the loop (2026-10-24).")]
     public async Task<AppStatus?> TickAsync(CancellationToken cancellationToken)
     {
         try
@@ -98,8 +98,8 @@ internal sealed class GameMonitor
     {
         GameProcessInfo process = _processSource.Check();
         _stateMachine.SetProcessRunning(process.IsRunning, process.StartTime);
-        HandleProcessChange(process);
-        EnsurePaths(process);
+        HandleProcessChange(in process);
+        EnsurePaths(in process);
 
         if (process.IsRunning)
             await PollLogAsync(process.StartTime, cancellationToken);
@@ -114,10 +114,13 @@ internal sealed class GameMonitor
             _logger.GameLogUnusable(PathUtils.ForLog(_paths.LogPath));
         }
 
-        PresenceContent? desired = (_presenceBuilder.TryBuild(snapshot, _language, out PresenceContent content)) ? content : null;
+        PresenceContent? desired = (_presenceBuilder.TryBuild(in snapshot, _language, out PresenceContent content))
+            ? content
+            : null;
+
         await _presenceSink.UpdateAsync(desired, cancellationToken);
 
-        return Publish(snapshot, desired);
+        return Publish(in snapshot, desired);
     }
 
     private void HandleProcessChange(in GameProcessInfo process)
@@ -145,7 +148,7 @@ internal sealed class GameMonitor
 
     private void EnsurePaths(in GameProcessInfo process)
     {
-        if (!IsDue(_pathAttemptTimestamp, MonitorConstants.PathRetryInterval))
+        if (!IsDue(_pathAttemptTimestamp, in MonitorConstants.PathRetryInterval))
             return;
 
         // A log older than the process is another account's. Look again until the right one shows up.
@@ -162,7 +165,9 @@ internal sealed class GameMonitor
         LogPaths(changed);
     }
 
-    // The not-found warning comes once per lost log path, not on every retry. A found log path re-arms it.
+    /// <summary>
+    /// The not-found warning comes once per lost log path, not on every retry. A found log path re-arms it.
+    /// </summary>
     private void LogPaths(bool isChange)
     {
         if (_paths.LogPath is null)
@@ -210,7 +215,7 @@ internal sealed class GameMonitor
 
     private void UpdateLanguage(bool running)
     {
-        bool profileDue = IsDue(_profileReadTimestamp, MonitorConstants.ProfileReadInterval) && (running || (_gameLanguageCode is null));
+        bool profileDue = IsDue(_profileReadTimestamp, in MonitorConstants.ProfileReadInterval) && (running || (_gameLanguageCode is null));
 
         if (profileDue && (_paths.ProfilePath is not null))
         {

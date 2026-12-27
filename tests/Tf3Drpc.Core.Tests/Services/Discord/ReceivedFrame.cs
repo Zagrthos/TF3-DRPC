@@ -7,7 +7,6 @@ namespace Tf3Drpc.Core.Tests.Services.Discord;
 internal sealed record class ReceivedFrame
 {
     public required DiscordOpcode Opcode { get; init; }
-
     public required byte[] Payload { get; init; }
 
     public string Json

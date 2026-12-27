@@ -11,7 +11,9 @@ internal static partial class ProcessOwnerUtils
 {
     private const string SystemLibrary = "/usr/lib/libSystem.dylib";
 
-    // PROC_PIDTBSDINFO of <sys/proc_info.h>
+    /// <summary>
+    /// The value of PROC_PIDTBSDINFO in <c language="text">sys/proc_info.h</c>.
+    /// </summary>
     private const int ProcessBsdInfoFlavor = 3;
 
     /// <summary>

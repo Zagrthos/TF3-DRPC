@@ -37,7 +37,7 @@ namespace Tf3Drpc.App.ViewModels.Settings;
 /// <summary>
 /// The state of the settings window: language, theme and preset choice, the custom templates, the store button, a preview and a read-only status.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<AppStatusChangedMessage>, IRecipient<SettingsChangedMessage>, IRecipient<LogFileUnavailableMessage>
 #pragma warning restore CA1812
 {
@@ -47,6 +47,10 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
     private readonly IAppLifecycleService _lifecycle;
     private readonly IPresenceService _presence;
     private readonly ILogger<SettingsViewModel> _logger;
+    private readonly ObservableCollection<LanguageOption> _languages = [];
+    private readonly ObservableCollection<ThemeOption> _themes = [];
+    private readonly ObservableCollection<PresetOption> _presets = [];
+    private readonly ObservableCollection<PlaceholderOption> _placeholders = [];
     private AppStatus _status;
     private IDispatcherTimer? _saveTimer;
     private string? _builtForLanguage;
@@ -79,22 +83,25 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
 
         // Both Exit routes end here, so a template edit still waiting for its save timer is kept.
         lifecycle.Exiting += OnExiting;
-        Refresh(_status);
+        Refresh(in _status);
     }
 
     #region Properties
 
-    public ObservableCollection<LanguageOption> Languages { get; } = [];
+    public ReadOnlyObservableCollection<LanguageOption> Languages
+        => field ??= new ReadOnlyObservableCollection<LanguageOption>(_languages);
 
     [ObservableProperty]
     public partial LanguageOption? SelectedLanguage { get; set; }
 
-    public ObservableCollection<ThemeOption> Themes { get; } = [];
+    public ReadOnlyObservableCollection<ThemeOption> Themes
+        => field ??= new ReadOnlyObservableCollection<ThemeOption>(_themes);
 
     [ObservableProperty]
     public partial ThemeOption? SelectedTheme { get; set; }
 
-    public ObservableCollection<PresetOption> Presets { get; } = [];
+    public ReadOnlyObservableCollection<PresetOption> Presets
+        => field ??= new ReadOnlyObservableCollection<PresetOption>(_presets);
 
     [ObservableProperty]
     public partial PresetOption? SelectedPreset { get; set; }
@@ -120,7 +127,8 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
     [ObservableProperty]
     public partial string PlaceholdersLabel { get; set; } = string.Empty;
 
-    public ObservableCollection<PlaceholderOption> Placeholders { get; } = [];
+    public ReadOnlyObservableCollection<PlaceholderOption> Placeholders
+        => field ??= new ReadOnlyObservableCollection<PlaceholderOption>(_placeholders);
 
     [ObservableProperty]
     public partial string PrivateHint { get; set; } = string.Empty;
@@ -196,22 +204,24 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
         => MainThread.BeginInvokeOnMainThread(() => Refresh(message.Status));
 
     public void Receive(SettingsChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => Refresh(_status));
+        => MainThread.BeginInvokeOnMainThread(() => Refresh(in _status));
 
     public void Receive(LogFileUnavailableMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => Refresh(_status));
+        => MainThread.BeginInvokeOnMainThread(() => Refresh(in _status));
 
     #endregion Message handling
 
     #region Commands
 
     [RelayCommand]
-    private Task ExitAsync()
-        => _lifecycle.ExitAsync();
+    private async Task ExitAsync()
+        => await _lifecycle.ExitAsync();
 
-    // Concurrent runs stay allowed: a disabled button would make WinUI move the keyboard focus away, to Exit.
+    /// <summary>
+    /// Concurrent runs stay allowed: a disabled button would make WinUI move the keyboard focus away, to Exit.
+    /// </summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing link must never throw out of the command.")]
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing link must never throw out of the command (2026-10-24).")]
     private async Task OpenUrlAsync(string url)
     {
         try
@@ -406,7 +416,8 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
         }
 
         IsNotWritableVisible = _paths.IsTranslocated || !_paths.IsDataWritable || _settings.LastSaveFailed;
-        NotWritableText = _translation.GetOwnText((_paths.IsTranslocated) ? OwnText.Translocated : OwnText.NotWritable, language);
+        OwnText notWritable = (_paths.IsTranslocated) ? OwnText.Translocated : OwnText.NotWritable;
+        NotWritableText = _translation.GetOwnText(notWritable, language);
         IsLogNotWritableVisible = !_paths.IsLogFileAvailable;
         LogNotWritableText = _translation.GetOwnText(OwnText.LogNotWritable, language);
         LanguageLabel = _translation.GetOwnText(OwnText.Language, language);
@@ -422,9 +433,10 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
         PreviewLabel = _translation.GetOwnText(OwnText.Preview, language);
         PreviewExampleText = _translation.GetOwnText(OwnText.PreviewExample, language);
         ExitText = _translation.GetOwnText(OwnText.Exit, language);
-        GameStatus = BuildGameStatus(status, language);
+        GameStatus = BuildGameStatus(in status, language);
         GameBuild = status.Game.GameBuild;
-        DiscordStatus = _translation.GetOwnText((status.DiscordConnected) ? OwnText.DiscordConnected : OwnText.DiscordNotConnected, language);
+        OwnText discord = (status.DiscordConnected) ? OwnText.DiscordConnected : OwnText.DiscordNotConnected;
+        DiscordStatus = _translation.GetOwnText(discord, language);
         RefreshPreview();
     }
 
@@ -440,48 +452,52 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
 
     private void BuildLanguages(LanguageInfo language)
     {
-        Languages.Clear();
-        Languages.Add(new LanguageOption() { Code = LanguageConstants.GameSetting, DisplayName = _translation.GetOwnText(OwnText.SameAsTheGame, language) });
+        _languages.Clear();
+        LanguageOption gameOption = new() { Code = LanguageConstants.GameSetting, DisplayName = _translation.GetOwnText(OwnText.SameAsTheGame, language) };
+        _languages.Add(gameOption);
 
         for (int i = 0; i < _translation.Languages.Count; i++)
         {
             LanguageInfo entry = _translation.Languages[i];
-            Languages.Add(new LanguageOption() { Code = entry.Code, DisplayName = entry.NativeName });
+            LanguageOption option = new() { Code = entry.Code, DisplayName = entry.NativeName };
+            _languages.Add(option);
         }
     }
 
     private void BuildThemes(LanguageInfo language)
     {
-        Themes.Clear();
+        _themes.Clear();
 
         for (int i = 0; i < ThemeCatalog.All.Count; i++)
         {
             ThemeMode theme = ThemeCatalog.All[i];
-            Themes.Add(new ThemeOption() { Theme = theme, DisplayName = _translation.GetOwnText(ThemeCatalog.GetDisplayText(theme), language) });
+            ThemeOption option = new() { Theme = theme, DisplayName = _translation.GetOwnText(ThemeCatalog.GetDisplayText(theme), language) };
+            _themes.Add(option);
         }
     }
 
     private void BuildPresets(LanguageInfo language)
     {
-        Presets.Clear();
+        _presets.Clear();
 
         for (int i = 0; i < PresetCatalog.All.Count; i++)
         {
             PresencePreset preset = PresetCatalog.All[i];
-            Presets.Add(new PresetOption() { Preset = preset, DisplayName = _translation.GetOwnText(PresetCatalog.GetDisplayText(preset), language), Describe = () => DescribePreset(preset) });
+            PresetOption option = new() { Preset = preset, DisplayName = _translation.GetOwnText(PresetCatalog.GetDisplayText(preset), language), Describe = () => DescribePreset(preset) };
+            _presets.Add(option);
         }
     }
 
     private void BuildPlaceholders(LanguageInfo language)
     {
-        Placeholders.Clear();
+        _placeholders.Clear();
 
         for (int i = 0; i < PlaceholderCatalog.All.Count; i++)
         {
             PlaceholderInfo placeholder = PlaceholderCatalog.All[i];
             string description = _translation.GetOwnText(placeholder.Description, language);
-
-            Placeholders.Add(new PlaceholderOption() { Name = placeholder.Name, Description = description, IsPrivate = placeholder.IsPrivate });
+            PlaceholderOption option = new() { Name = placeholder.Name, Description = description, IsPrivate = placeholder.IsPrivate };
+            _placeholders.Add(option);
         }
     }
 
@@ -500,7 +516,9 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
 
     private PresetOption? FindPresetOption(string setting)
     {
-        PresencePreset wanted = (PresetCatalog.TryParse(setting, out PresencePreset parsed)) ? parsed : PresencePreset.Career;
+        PresencePreset wanted = (PresetCatalog.TryParse(setting, out PresencePreset parsed))
+            ? parsed
+            : PresencePreset.Career;
 
         for (int i = 0; i < Presets.Count; i++)
         {

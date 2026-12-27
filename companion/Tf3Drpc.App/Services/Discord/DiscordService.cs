@@ -12,7 +12,7 @@ namespace Tf3Drpc.App.Services.Discord;
 /// <summary>
 /// Wraps the Discord presence client of the core library.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class DiscordService(TimeProvider timeProvider, ILoggerFactory loggerFactory) : IDiscordService
 #pragma warning restore CA1812
 {
@@ -21,9 +21,9 @@ internal sealed class DiscordService(TimeProvider timeProvider, ILoggerFactory l
     public bool IsConnected
         => _client.IsConnected;
 
-    public Task UpdateAsync(PresenceContent? desired, CancellationToken cancellationToken)
-        => _client.UpdateAsync(desired, cancellationToken);
+    public async Task UpdateAsync(PresenceContent? desired, CancellationToken cancellationToken)
+        => await _client.UpdateAsync(desired, cancellationToken);
 
-    public ValueTask DisposeAsync()
-        => _client.DisposeAsync();
+    public async ValueTask DisposeAsync()
+        => await _client.DisposeAsync();
 }

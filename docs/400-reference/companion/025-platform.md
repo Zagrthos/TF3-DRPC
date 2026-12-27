@@ -75,12 +75,12 @@ Three other rules would not do as well:
 
 Each system asks for the owner in its own way:
 
-- **Windows** ([ProcessOwnerUtils.cs](../../../companion/Tf3Drpc.App/Platforms/Windows/ProcessOwnerUtils.cs)): `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION` and `OpenProcessToken` with `TOKEN_QUERY` through `[LibraryImport]`, then the token's user as `WindowsIdentity.User` against the user of `WindowsIdentity.GetCurrent()`.
+- **Windows** ([ProcessOwnerUtils.cs](../../../companion/Tf3Drpc.App/Platforms/Windows/ProcessOwnerUtils.cs)): `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION` and `OpenProcessToken` with `TOKEN_QUERY` through CsWin32, then the token's user as `WindowsIdentity.User` against the user of `WindowsIdentity.GetCurrent()`.
   A process of another account normally fails at `OpenProcess` or `OpenProcessToken`.
 - **macOS** ([ProcessOwnerUtils.cs](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/ProcessOwnerUtils.cs)): `proc_pidinfo` with `PROC_PIDTBSDINFO` from libSystem, whose `pbi_uid` (the effective user ID) is compared with `geteuid()`.
   The effective ID is the one the process acts with, so a process with the user's real ID but another effective ID does not count.
 
-`AllowUnsafeBlocks` is on in both platform groups of the project file, because `[LibraryImport]` needs it.
+`AllowUnsafeBlocks` is on in both platform groups of the project file, because the code of CsWin32 and of `[LibraryImport]` needs it.
 
 ## Game folder
 
@@ -110,7 +110,7 @@ The menu matches the Windows tray.
 | Feature | Use |
 |---|---|
 | Native AOT as opt-in for publishing (CoreCLR otherwise) | `PublishAot` for releases |
-| XAML source generation (`MauiXamlInflator=SourceGen`) | AOT-safe XAML with lazy resource dictionaries; every binding is compiled (`XC0022` to `XC0025` are errors) |
+| XAML source generation (`MauiXamlInflator=SourceGen`) | AOT-safe XAML with lazy resource dictionaries; every binding is compiled (`MAUIG2024`, `MAUIG2045` and `IL2026` are errors) |
 | Implicit XAML namespaces | the root elements leave out the default `xmlns` and `xmlns:x` declarations |
 | `OnAppInstanceActivated` / `AppInstance` | single instance on Windows |
 | `AppManifestEntry` items | `LSUIElement` |

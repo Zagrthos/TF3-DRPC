@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-using Microsoft.Extensions.Logging;
-
 using Tf3Drpc.Core.Enums.Game;
 using Tf3Drpc.Core.Models.Settings;
 using Tf3Drpc.Core.Models.Translation;
@@ -15,42 +13,28 @@ using Tf3Drpc.Core.Structs.Presence;
 
 namespace Tf3Drpc.Core.Tests.Services.Monitor;
 
-internal sealed record LoggedEntry(LogLevel Level, string Message, Exception? Exception);
-
 /// <summary>
 /// Stands in for the six sources and sinks of the monitor. Records every call and is configured through its properties.
 /// </summary>
 internal sealed class FakeMonitorServices : IGameProcessSource, IGamePathResolver, ISettingsSource, ILanguageResolver, IPresenceBuilder, IPresenceSink
 {
     public GameProcessInfo Process { get; set; }
-
     public Exception? CheckException { get; set; }
-
     public int CheckCount { get; private set; }
-
     public GamePaths Paths { get; set; }
-
     public List<string?> ResolvedExecutables { get; } = [];
-
     public AppSettings Settings { get; set; } = new();
 
     public AppSettings Current
         => Settings;
 
     public string? GameLanguageCode { get; set; }
-
     public List<string?> ProfileReads { get; } = [];
-
     public List<LoadedTexts> LoadedGameTexts { get; } = [];
-
     public bool BuildsPresence { get; set; } = true;
-
     public List<GameStateSnapshot> BuiltSnapshots { get; } = [];
-
     public bool IsConnected { get; set; }
-
     public Exception? UpdateException { get; set; }
-
     public List<PresenceContent?> Updates { get; } = [];
 
     public GameProcessInfo Check()
@@ -81,7 +65,10 @@ internal sealed class FakeMonitorServices : IGameProcessSource, IGamePathResolve
     }
 
     public void LoadGameTexts(string? gameDirectory, LanguageInfo language, LanguageInfo gameLanguage)
-        => LoadedGameTexts.Add(new LoadedTexts() { GameDirectory = gameDirectory, LanguageCode = language.Code, GameLanguageCode = gameLanguage.Code });
+    {
+        LoadedTexts texts = new() { GameDirectory = gameDirectory, LanguageCode = language.Code, GameLanguageCode = gameLanguage.Code };
+        LoadedGameTexts.Add(texts);
+    }
 
     public bool TryBuild(in GameStateSnapshot snapshot, LanguageInfo language, out PresenceContent content)
     {
@@ -97,33 +84,5 @@ internal sealed class FakeMonitorServices : IGameProcessSource, IGamePathResolve
         Updates.Add(desired);
 
         return (UpdateException is null) ? Task.CompletedTask : Task.FromException(UpdateException);
-    }
-}
-
-internal sealed class RecordingMonitorLogger : ILogger<GameMonitor>
-{
-    public List<LoggedEntry> Entries { get; } = [];
-
-    public IDisposable? BeginScope<TState>(TState state)
-        where TState : notnull
-        => null;
-
-    public bool IsEnabled(LogLevel logLevel)
-        => true;
-
-    public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-        => Entries.Add(new LoggedEntry(logLevel, formatter(state, exception), exception));
-
-    public int Count(string messageStart)
-    {
-        int count = 0;
-
-        foreach (LoggedEntry entry in Entries)
-        {
-            if (entry.Message.StartsWith(messageStart, StringComparison.Ordinal))
-                count++;
-        }
-
-        return count;
     }
 }

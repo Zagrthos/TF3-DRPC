@@ -16,7 +16,7 @@ namespace Tf3Drpc.Core.Services.Discord;
 /// <param name="socketDirectory">The folder of the Unix sockets, or <see langword="null"/> for the one Discord uses.</param>
 internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscordConnector
 {
-    private const string PipeDirectoryPrefix = @"\\.\pipe\";
+    private const string PipeDirectoryPrefix = """\\.\pipe\""";
     private readonly string? _socketDirectory = socketDirectory;
 
     /// <inheritdoc/>
@@ -31,7 +31,9 @@ internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscor
         string name = DiscordIpcConstants.EndpointPrefix + endpoint.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         // An absolute path makes the pipe client connect to that Unix socket.
-        string pipeName = (OperatingSystem.IsWindows()) ? name : Path.Join(_socketDirectory ?? GetSocketDirectory(), name);
+        string pipeName = (OperatingSystem.IsWindows())
+            ? name
+            : Path.Join(_socketDirectory ?? GetSocketDirectory(), name);
 
         // Connecting to an endpoint that does not exist waits for the whole timeout, so skip it.
         string existencePath = (OperatingSystem.IsWindows()) ? (PipeDirectoryPrefix + name) : pipeName;
@@ -41,7 +43,8 @@ internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscor
 
         // CurrentUserOnly refuses an endpoint that another account owns, and Identification keeps its owner from
         // impersonating the user.
-        NamedPipeClientStream pipe = new(
+        NamedPipeClientStream pipe = new
+        (
             ".",
             pipeName,
             PipeDirection.InOut,
@@ -70,7 +73,9 @@ internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscor
         }
     }
 
-    // A variable counts only with an absolute path. A relative one would depend on the working directory.
+    /// <summary>
+    /// A variable counts only with an absolute path. A relative one would depend on the working directory.
+    /// </summary>
     private static string GetSocketDirectory()
     {
         string[] variables = ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"];

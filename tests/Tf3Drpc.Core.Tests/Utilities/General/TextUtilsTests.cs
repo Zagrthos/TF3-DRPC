@@ -81,7 +81,7 @@ public sealed class TextUtilsTests
         string cut = TextUtils.CutToUtf8Bytes(text, 31);
 
         Assert.Equal(31 / bytes, cut.Length / character.Length);
-        Assert.True(Encoding.UTF8.GetByteCount(cut) <= 31);
+        Assert.True(Encoding.UTF8.GetByteCount(cut) is <= 31);
         Assert.Equal(new StringBuilder().Insert(0, character, 31 / bytes).ToString(), cut);
     }
 

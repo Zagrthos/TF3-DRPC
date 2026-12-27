@@ -34,7 +34,11 @@ internal static class PresenceBuilder
         GameTexts gameTexts,
         out PresenceContent content
     )
-        => TryBuild(snapshot, culture, gameTexts, new PresenceOptions() { Preset = PresencePreset.Career }, out content);
+    {
+        PresenceOptions options = new() { Preset = PresencePreset.Career };
+
+        return TryBuild(in snapshot, culture, gameTexts, in options, out content);
+    }
 
     /// <summary>
     /// Builds the presence with a preset. <see langword="false"/> means the presence is cleared.
@@ -54,7 +58,11 @@ internal static class PresenceBuilder
         long rotationStep,
         out PresenceContent content
     )
-        => TryBuild(snapshot, culture, gameTexts, new PresenceOptions() { Preset = preset, RotationStep = rotationStep }, out content);
+    {
+        PresenceOptions options = new() { Preset = preset, RotationStep = rotationStep };
+
+        return TryBuild(in snapshot, culture, gameTexts, in options, out content);
+    }
 
     /// <summary>
     /// Builds the presence with options. <see langword="false"/> means the presence is cleared.
@@ -109,7 +117,10 @@ internal static class PresenceBuilder
                     PresencePreset shown = PresencePresets.Resolve(options.Preset, options.RotationStep);
                     PresenceTemplates templates = options.Templates ?? DefaultTemplates;
                     bool isCustom = shown is PresencePreset.Custom;
-                    string detailsTemplate = (isCustom) ? templates.Details : PresencePresets.GetDetails(shown, culture, gameTexts);
+                    string detailsTemplate = (isCustom)
+                        ? templates.Details
+                        : PresencePresets.GetDetails(shown, culture, gameTexts);
+
                     string? stateTemplate = (isCustom) ? templates.State : PresencePresets.GetState(shown, gameTexts);
 
                     details = PresenceTemplate.Render(detailsTemplate, status, culture, gameTexts) ?? details;
@@ -183,19 +194,25 @@ internal static class PresenceBuilder
         string suffix = DiscordConstants.Separator + paused;
 
         // A label too long for the limit leaves no room for the text. The final truncation then shortens the whole.
-        return (suffix.Length >= DiscordConstants.MaxTextLength) ? (state + suffix) : (Truncate(state, DiscordConstants.MaxTextLength - suffix.Length) + suffix);
+        return (suffix.Length is >= DiscordConstants.MaxTextLength)
+            ? (state + suffix)
+            : (Truncate(state, DiscordConstants.MaxTextLength - suffix.Length) + suffix);
     }
 
     #endregion Playing
 
     #region Text limits
 
-    // Discord rejects a text below the minimum length, so the first line is padded and every other one is left out.
+    /// <summary>
+    /// Discord rejects a text below the minimum length, so the first line is padded and every other one is left out.
+    /// </summary>
     private static string FixDetails(string details)
     {
         string text = Truncate(details);
 
-        return (text.Length is < DiscordConstants.MinTextLength) ? text.PadRight(DiscordConstants.MinTextLength, DiscordConstants.PaddingCharacter) : text;
+        return (text.Length is < DiscordConstants.MinTextLength)
+            ? text.PadRight(DiscordConstants.MinTextLength, DiscordConstants.PaddingCharacter)
+            : text;
     }
 
     private static string? FixState(string? state)
@@ -235,7 +252,7 @@ internal static class PresenceBuilder
 
         while (!rest.IsEmpty)
         {
-            int element = System.Globalization.StringInfo.GetNextTextElementLength(rest);
+            int element = StringInfo.GetNextTextElementLength(rest);
 
             if ((length + element) > budget)
                 break;

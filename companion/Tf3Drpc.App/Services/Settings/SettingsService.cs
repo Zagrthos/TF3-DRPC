@@ -19,7 +19,7 @@ namespace Tf3Drpc.App.Services.Settings;
 /// <summary>
 /// Keeps the settings in memory and saves them to <c language="text">DATA/settings.json</c> when they change.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class SettingsService(IPathService paths, IMessenger messenger, ILogger<SettingsService> logger) : ISettingsService
 #pragma warning restore CA1812
 {
@@ -139,7 +139,8 @@ internal sealed class SettingsService(IPathService paths, IMessenger messenger, 
         if (!saved)
             _logger.SettingsNotSaved();
 
-        _messenger.Send(new SettingsChangedMessage() { Settings = Current });
+        SettingsChangedMessage message = new() { Settings = Current };
+        _messenger.Send(message);
 
         return saved;
     }

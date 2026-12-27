@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 using CommunityToolkit.Mvvm.Messaging;
 
@@ -27,7 +28,7 @@ namespace Tf3Drpc.App.Platforms.MacCatalyst;
 /// <summary>
 /// The menu bar icon on macOS with its Language, Settings and Exit menu: AppKit's <c language="text">NSStatusItem</c> through the Objective-C runtime.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChangedMessage>, IRecipient<SettingsChangedMessage>
 #pragma warning restore CA1812
 {
@@ -78,7 +79,9 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         lifecycle.Exiting += OnExiting;
     }
 
-    // The system-wide status bar. AppKit returns the same object every time.
+    /// <summary>
+    /// The system-wide status bar. AppKit returns the same object every time.
+    /// </summary>
     private static nint SystemStatusBar
         => Send(GetClass("NSStatusBar"), "systemStatusBar");
 
@@ -90,12 +93,12 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         {
             // The status bar returns an autoreleased item. It is kept until Dispose.
             nint statusItem = Send(SystemStatusBar, "statusItemWithLength:", VariableLength);
-            _statusItem = Send(statusItem, "retain");
+            _statusItem = Send(in statusItem, "retain");
 
-            nint button = Send(_statusItem, "button");
+            nint button = Send(in _statusItem, "button");
             nint image = CreateIcon();
 
-            if (button == 0 || image == 0)
+            if ((button is 0) || (image is 0))
             {
                 _logger.TrayCreated(created: false);
                 RemoveStatusItem();
@@ -103,12 +106,12 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
                 return false;
             }
 
-            Send(button, "setImage:", image);
-            Send(image, "release");
+            Send(in button, "setImage:", in image);
+            Send(in image, "release");
             using NSString toolTip = new(AppConstants.ApplicationName);
-            Send(button, "setToolTip:", toolTip.Handle);
-            Send(_statusItem, "setMenu:", BuildMenu());
-            RefreshTexts(_status);
+            Send(in button, "setToolTip:", toolTip.Handle);
+            Send(in _statusItem, "setMenu:", BuildMenu());
+            RefreshTexts(in _status);
             _logger.TrayCreated(created: true);
 
             return true;
@@ -126,7 +129,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(message.Status));
 
     public void Receive(SettingsChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(_status));
+        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(in _status));
 
     public void Dispose()
     {
@@ -136,11 +139,11 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
     private void RemoveStatusItem()
     {
-        if (_statusItem == 0)
+        if (_statusItem is 0)
             return;
 
-        Send(SystemStatusBar, "removeStatusItem:", _statusItem);
-        Send(_statusItem, "release");
+        Send(SystemStatusBar, "removeStatusItem:", in _statusItem);
+        Send(in _statusItem, "release");
         _statusItem = 0;
     }
 
@@ -148,7 +151,9 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
     #region Menu
 
-    // The bundle's icon at 18 points, the menu bar's icon size, with 36 pixels for Retina displays.
+    /// <summary>
+    /// The bundle's icon at 18 points, the menu bar's icon size, with 36 pixels for Retina displays.
+    /// </summary>
     private static nint CreateIcon()
     {
         string? path = NSBundle.MainBundle.PathForResource(IconName, IconType);
@@ -158,10 +163,13 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
         using NSString nativePath = new(path);
         nint allocated = Send(GetClass("NSImage"), "alloc");
-        nint image = Send(allocated, "initWithContentsOfFile:", nativePath.Handle);
+        nint image = Send(in allocated, "initWithContentsOfFile:", nativePath.Handle);
 
-        if (image != 0)
-            SendSize(image, "setSize:", new NativeSize() { Width = IconPoints, Height = IconPoints });
+        if (image is not 0)
+        {
+            NativeSize size = new() { Width = IconPoints, Height = IconPoints };
+            SendSize(in image, "setSize:", in size);
+        }
 
         return image;
     }
@@ -172,38 +180,42 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
         nint allocated = Send(GetClass("NSMenu"), "alloc");
 
-        return Send(allocated, "initWithTitle:", title.Handle);
+        return Send(in allocated, "initWithTitle:", title.Handle);
     }
 
-    // Adds the item to the menu, which then owns it.
+    /// <summary>
+    /// Adds the item to the menu, which then owns it.
+    /// </summary>
     private static void Add(in nint menu, in nint item)
     {
-        Send(menu, "addItem:", item);
-        Send(item, "release");
+        Send(in menu, "addItem:", in item);
+        Send(in item, "release");
     }
 
     private static void SetTitle(in nint item, string text)
     {
         using NSString title = new(text);
-        Send(item, "setTitle:", title.Handle);
+        Send(in item, "setTitle:", title.Handle);
     }
 
     private static void SetChecked(in nint item, bool isChecked)
-        => SendInteger(item, "setState:", (isChecked) ? StateOn : StateOff);
+        => SendInteger(in item, "setState:", (isChecked) ? StateOn : StateOff);
 
-    // An item without an action is for a submenu, which AppKit keeps enabled on its own.
+    /// <summary>
+    /// An item without an action is for a submenu, which AppKit keeps enabled on its own.
+    /// </summary>
     private nint CreateItem(string? action, in nint tag)
     {
         using NSString title = new(string.Empty);
         using NSString keyEquivalent = new(string.Empty);
         nint selector = (action is null) ? 0 : ObjCRuntime.Selector.GetHandle(action);
         nint allocated = Send(GetClass("NSMenuItem"), "alloc");
-        nint item = Send(allocated, "initWithTitle:action:keyEquivalent:", title.Handle, selector, keyEquivalent.Handle);
+        nint item = Send(in allocated, "initWithTitle:action:keyEquivalent:", title.Handle, in selector, keyEquivalent.Handle);
 
         if (action is not null)
-            Send(item, "setTarget:", _target.Handle);
+            Send(in item, "setTarget:", _target.Handle);
 
-        SendInteger(item, "setTag:", tag);
+        SendInteger(in item, "setTag:", in tag);
 
         return item;
     }
@@ -212,28 +224,28 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     {
         nint languageMenu = CreateMenu();
         _sameAsGameItem = CreateItem(MenuTarget.LanguageAction, SameAsGameTag);
-        Add(languageMenu, _sameAsGameItem);
+        Add(in languageMenu, in _sameAsGameItem);
 
         for (int i = 0; i < _languageItems.Length; i++)
         {
             _languageItems[i] = CreateItem(MenuTarget.LanguageAction, i);
-            Add(languageMenu, _languageItems[i]);
+            Add(in languageMenu, in _languageItems[i]);
         }
 
         nint menu = CreateMenu();
         _languageMenuItem = CreateItem(action: null, 0);
-        Send(_languageMenuItem, "setSubmenu:", languageMenu);
-        Send(languageMenu, "release");
-        Add(menu, _languageMenuItem);
+        Send(in _languageMenuItem, "setSubmenu:", in languageMenu);
+        Send(in languageMenu, "release");
+        Add(in menu, in _languageMenuItem);
         _settingsItem = CreateItem(MenuTarget.SettingsAction, 0);
-        Add(menu, _settingsItem);
+        Add(in menu, in _settingsItem);
         nint separator = Send(GetClass("NSMenuItem"), "separatorItem");
-        Send(menu, "addItem:", separator);
+        Send(in menu, "addItem:", in separator);
         _exitItem = CreateItem(MenuTarget.ExitAction, 0);
-        Add(menu, _exitItem);
+        Add(in menu, in _exitItem);
 
         // The status item keeps the menu.
-        Send(menu, "autorelease");
+        Send(in menu, "autorelease");
 
         return menu;
     }
@@ -242,21 +254,21 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     {
         _status = status;
 
-        if (_statusItem == 0)
+        if (_statusItem is 0)
             return;
 
         LanguageInfo language = status.Language;
         string setting = _settings.Current.Language;
-        SetTitle(_languageMenuItem, _translation.GetOwnText(OwnText.Language, language));
-        SetTitle(_settingsItem, _translation.GetOwnText(OwnText.Settings, language));
-        SetTitle(_exitItem, _translation.GetOwnText(OwnText.Exit, language));
-        SetTitle(_sameAsGameItem, _translation.GetOwnText(OwnText.SameAsTheGame, language));
-        SetChecked(_sameAsGameItem, string.Equals(setting, LanguageConstants.GameSetting, StringComparison.Ordinal));
+        SetTitle(in _languageMenuItem, _translation.GetOwnText(OwnText.Language, language));
+        SetTitle(in _settingsItem, _translation.GetOwnText(OwnText.Settings, language));
+        SetTitle(in _exitItem, _translation.GetOwnText(OwnText.Exit, language));
+        SetTitle(in _sameAsGameItem, _translation.GetOwnText(OwnText.SameAsTheGame, language));
+        SetChecked(in _sameAsGameItem, string.Equals(setting, LanguageConstants.GameSetting, StringComparison.Ordinal));
 
         for (int i = 0; i < _languageItems.Length; i++)
         {
-            SetTitle(_languageItems[i], _translation.Languages[i].NativeName);
-            SetChecked(_languageItems[i], string.Equals(setting, _translation.Languages[i].Code, StringComparison.Ordinal));
+            SetTitle(in _languageItems[i], _translation.Languages[i].NativeName);
+            SetChecked(in _languageItems[i], string.Equals(setting, _translation.Languages[i].Code, StringComparison.Ordinal));
         }
     }
 
@@ -266,16 +278,31 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
     internal void OnLanguageClicked(in nint tag)
     {
-        string code = (tag == SameAsGameTag) ? LanguageConstants.GameSetting : _translation.Languages[(int)tag].Code;
+        string code = (tag == SameAsGameTag)
+            ? LanguageConstants.GameSetting
+            : _translation.Languages[int.CreateChecked(tag)].Code;
+
         _ = _settings.SetLanguage(code);
-        RefreshTexts(_status);
+        RefreshTexts(in _status);
     }
 
     internal void OnSettingsClicked()
         => _windows.ShowSettings();
 
-    internal async void OnExitClickedAsync()
-        => await _lifecycle.ExitAsync();
+    [SuppressMessage("Naming", "RCS1046:Asynchronous method name should end with 'Async'", Justification = "The suffix promises a task, and this handler has none (2026-12-27).")]
+    [SuppressMessage("Usage", "MA0155:Do not use async void methods", Justification = "The event of the menu item takes no task (2026-12-27).")]
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "An exception that leaves the handler would end the process without a line in the log (2026-12-27).")]
+    internal async void OnExitClicked()
+    {
+        try
+        {
+            await _lifecycle.ExitAsync();
+        }
+        catch (Exception exception)
+        {
+            _logger.ExitFailed(exception);
+        }
+    }
 
     private void OnExiting(object? sender, EventArgs e)
         => Dispose();

@@ -13,7 +13,7 @@ status: current
 Use this runbook for the commands of the skill [review-dependency-release](../../.agents/skills/review-dependency-release/SKILL.md), whenever a dependency has a new release or Dependabot opens a pull request for one.
 Follow it from the top and skip no check.
 
-**Last run:** Not tried yet (2026-12-27).
+**Last run:** 2026-12-27 for the .NET SDK 11.0.101 with its workload set ([pull request](https://github.com/Zagrthos/TF3-DRPC/pull/41)).
 
 ## Before you start
 

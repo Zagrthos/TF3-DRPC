@@ -44,11 +44,11 @@ public sealed class ThemeCatalogTests
     [Fact]
     public void EveryThemeRoundTripsThroughItsSetting()
     {
-        foreach (ThemeMode theme in ThemeCatalog.All)
+        Assert.All(ThemeCatalog.All, static theme =>
         {
             Assert.True(ThemeCatalog.TryParse(ThemeCatalog.ToSetting(theme), out ThemeMode parsed));
             Assert.Equal(theme, parsed);
-        }
+        });
     }
 
     /// <summary>
@@ -74,9 +74,7 @@ public sealed class ThemeCatalogTests
     {
         HashSet<OwnText> texts = [];
 
-        foreach (ThemeMode theme in ThemeCatalog.All)
-            Assert.True(texts.Add(ThemeCatalog.GetDisplayText(theme)));
-
+        Assert.All(ThemeCatalog.All, theme => Assert.True(texts.Add(ThemeCatalog.GetDisplayText(theme))));
         Assert.Equal(ThemeCatalog.All.Count, texts.Count);
     }
 }

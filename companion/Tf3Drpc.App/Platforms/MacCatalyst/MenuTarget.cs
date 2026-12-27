@@ -12,7 +12,9 @@ internal sealed class MenuTarget(MacTrayService owner) : NSObject
 {
     public const string LanguageAction = "languageClicked:";
 
-    // AppKit also calls an action method that takes no sender.
+    /// <summary>
+    /// The name of the action method, which takes no sender because AppKit does not ask for one.
+    /// </summary>
     public const string SettingsAction = "settingsClicked";
     public const string ExitAction = "exitClicked";
 
@@ -26,5 +28,5 @@ internal sealed class MenuTarget(MacTrayService owner) : NSObject
 
     [Export(ExitAction)]
     public void ExitClicked()
-        => owner.OnExitClickedAsync();
+        => owner.OnExitClicked();
 }

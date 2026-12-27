@@ -58,7 +58,7 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
-        DiscordIpcConnection connection = new(stream, onError, writeTimeout);
+        DiscordIpcConnection connection = new(stream, onError, in writeTimeout);
         bool ready;
 
         try
@@ -79,7 +79,7 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
             return null;
         }
 
-        connection._readLoop = Task.Run(() => connection.ReadLoopAsync(connection._readCancellation.Token), CancellationToken.None);
+        connection._readLoop = connection.ReadLoopAsync(connection._readCancellation.Token);
 
         return connection;
     }
@@ -223,7 +223,8 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
 
                 DiscordMessage? message = DiscordMessageUtils.ParseMessage(frame.Value.Payload.Span);
 
-                return message is { Command: DiscordIpcConstants.DispatchCommand, Event: DiscordIpcConstants.ReadyEvent };
+                return string.Equals(message?.Command, DiscordIpcConstants.DispatchCommand, StringComparison.Ordinal)
+                    && string.Equals(message?.Event, DiscordIpcConstants.ReadyEvent, StringComparison.Ordinal);
             }
         }
         catch (Exception exception) when (IsConnectionFailure(exception) && !cancellationToken.IsCancellationRequested)
@@ -272,20 +273,21 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
     {
         DiscordMessage? message = DiscordMessageUtils.ParseMessage(payload.Span);
 
-        if (message is not { Event: DiscordIpcConstants.ErrorEvent })
+        if ((message is null) || !string.Equals(message.Event, DiscordIpcConstants.ErrorEvent, StringComparison.Ordinal))
             return;
 
         if ((message.Nonce is string nonce) && string.Equals(nonce, Volatile.Read(ref _activityNonce), StringComparison.Ordinal))
             Volatile.Write(ref _rejectedNonce, nonce);
 
         // The peer chooses the text and how often it sends it, so the log takes a short, single-line excerpt of a few only.
-        if (_loggedErrors >= DiscordIpcConstants.MaxLoggedErrorsPerConnection)
+        if (_loggedErrors is >= DiscordIpcConstants.MaxLoggedErrorsPerConnection)
             return;
 
         _loggedErrors++;
         string? text = (message.Data?.Message is string raw)
             ? TextUtils.CutToLength(TextUtils.ToPlainLine(raw), DiscordIpcConstants.MaxLoggedErrorLength)
             : null;
+
         _onError(message.Data?.Code, text);
     }
 

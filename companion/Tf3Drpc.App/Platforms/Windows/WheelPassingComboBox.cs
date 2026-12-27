@@ -67,7 +67,7 @@ internal sealed partial class WheelPassingComboBox : ComboBox
         // The combo box holds only the display texts of MAUI, so the described item comes from the source of the picker.
         int index = IndexFromContainer(element);
 
-        if (Picker?.ItemsSource is not { } items || index < 0 || index >= items.Count)
+        if (Picker?.ItemsSource is not { } items || (index is < 0) || (index >= items.Count))
             return null;
 
         return items[index] as IDescribedOption;

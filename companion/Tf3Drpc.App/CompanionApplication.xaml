@@ -21,7 +21,7 @@
                     </Setter.Value>
                 </Setter>
             </Style>
-            <!-- Windows keeps its flat layout on the Mica backdrop; macOS groups the settings in boxes, like System Settings. -->
+            <!-- Windows keeps its flat layout on the Mica backdrop. macOS groups the settings in boxes, like System Settings. -->
             <Style x:Key="PlainPage" TargetType="ContentPage">
                 <Setter Property="BackgroundColor" Value="Transparent" />
             </Style>
@@ -41,7 +41,7 @@
                 <Setter Property="StrokeThickness" Value="1" />
                 <Setter Property="StrokeShape" Value="RoundRectangle 10" />
             </Style>
-            <!-- MAUI's text field draws no border in the Mac idiom; WinUI's text box has its own. -->
+            <!-- MAUI's text field draws no border in the Mac idiom. WinUI's text box has its own. -->
             <Style x:Key="PlainField" TargetType="Border">
                 <Setter Property="BackgroundColor" Value="Transparent" />
                 <Setter Property="StrokeThickness" Value="0" />
@@ -53,7 +53,7 @@
                 <Setter Property="StrokeThickness" Value="1" />
                 <Setter Property="StrokeShape" Value="RoundRectangle 6" />
             </Style>
-            <!-- The typed OnPlatform<T>; the OnPlatform markup extension isn't trim safe. -->
+            <!-- The typed OnPlatform<T>, because the OnPlatform markup extension isn't trim safe. -->
             <OnPlatform x:Key="PageStyle" x:TypeArguments="Style">
                 <On Platform="WinUI" Value="{StaticResource PlainPage}" />
                 <On Platform="MacCatalyst" Value="{StaticResource MacPage}" />

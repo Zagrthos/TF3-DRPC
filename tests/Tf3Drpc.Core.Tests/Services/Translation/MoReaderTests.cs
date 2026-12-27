@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 using Tf3Drpc.Core.Constants;
@@ -18,8 +19,9 @@ namespace Tf3Drpc.Core.Tests.Services.Translation;
 public sealed class MoReaderTests
 {
     private static readonly string RealGermanFile = (OperatingSystem.IsWindows())
-        ? @"C:\Program Files (x86)\Steam\steamapps\common\Transport Fever 3\base\strings\de\LC_MESSAGES\base.mo"
-        : Path.Combine(
+        ? """C:\Program Files (x86)\Steam\steamapps\common\Transport Fever 3\base\strings\de\LC_MESSAGES\base.mo"""
+        : Path.Join
+        (
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "Library/Application Support/Steam/steamapps/common/Transport Fever 3/base/strings/de/LC_MESSAGES/base.mo"
         );
@@ -49,23 +51,23 @@ public sealed class MoReaderTests
             byte[] original = Encoding.UTF8.GetBytes(entries[i].Original);
             byte[] translation = Encoding.UTF8.GetBytes(entries[i].Translation);
 
-            WriteUInt32(table.AsSpan(i * 8), (uint)original.Length, bigEndian);
-            WriteUInt32(table.AsSpan((i * 8) + 4), (uint)(position + strings.Length), bigEndian);
+            WriteUInt32(table.AsSpan(i * 8), uint.CreateChecked(original.Length), bigEndian);
+            WriteUInt32(table.AsSpan((i * 8) + 4), uint.CreateChecked(position + strings.Length), bigEndian);
             strings.Write(original);
             strings.WriteByte(0);
 
-            WriteUInt32(table.AsSpan(tableBytes + (i * 8)), (uint)translation.Length, bigEndian);
-            WriteUInt32(table.AsSpan(tableBytes + (i * 8) + 4), (uint)(position + strings.Length), bigEndian);
+            WriteUInt32(table.AsSpan(tableBytes + (i * 8)), uint.CreateChecked(translation.Length), bigEndian);
+            WriteUInt32(table.AsSpan(tableBytes + (i * 8) + 4), uint.CreateChecked(position + strings.Length), bigEndian);
             strings.Write(translation);
             strings.WriteByte(0);
         }
 
-        byte[] file = new byte[position + (int)strings.Length];
+        byte[] file = new byte[position + int.CreateChecked(strings.Length)];
         WriteUInt32(file.AsSpan(0), 0x950412de, bigEndian);
         WriteUInt32(file.AsSpan(4), 0, bigEndian);
-        WriteUInt32(file.AsSpan(8), (uint)count, bigEndian);
+        WriteUInt32(file.AsSpan(8), uint.CreateChecked(count), bigEndian);
         WriteUInt32(file.AsSpan(12), OriginalTable, bigEndian);
-        WriteUInt32(file.AsSpan(16), (uint)translationTable, bigEndian);
+        WriteUInt32(file.AsSpan(16), uint.CreateChecked(translationTable), bigEndian);
         table.CopyTo(file, OriginalTable);
         strings.ToArray().CopyTo(file, position);
 
@@ -132,7 +134,17 @@ public sealed class MoReaderTests
         // The parser reads the header, both tables and every string the tables point to, but never the NUL after a string.
         int needed = TranslationConstants.MoHeaderBytes + (SampleEntries.Length * TranslationConstants.MoTableEntryBytes * 2);
 
-        for (int table = 0; table < 2; table++)
+        needed = int.Max(needed, EndOfLastString(file));
+
+        Assert.True(needed < file.Length);
+        Assert.All(Enumerable.Range(0, file.Length), length => AssertTruncation(file, length, needed, expected));
+    }
+
+    private static int EndOfLastString(byte[] file)
+    {
+        int end = 0;
+
+        for (int table = 0; table is < 2; table++)
         {
             int tableStart = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(12 + (table * 4)));
 
@@ -140,26 +152,26 @@ public sealed class MoReaderTests
             {
                 int length = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(tableStart + (i * TranslationConstants.MoTableEntryBytes)));
                 int offset = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(tableStart + (i * TranslationConstants.MoTableEntryBytes) + 4));
-                needed = Math.Max(needed, offset + length);
+                end = int.Max(end, offset + length);
             }
         }
 
-        Assert.True(needed < file.Length);
+        return end;
+    }
 
-        for (int length = 0; length < file.Length; length++)
+    private static void AssertTruncation(byte[] file, int length, int needed, IReadOnlyDictionary<string, string> expected)
+    {
+        bool parsed = MoReader.TryParse(file.AsSpan(0, length), out IReadOnlyDictionary<string, string>? entries);
+
+        if (length < needed)
         {
-            bool parsed = MoReader.TryParse(file.AsSpan(0, length), out IReadOnlyDictionary<string, string>? entries);
-
-            if (length < needed)
-            {
-                Assert.False(parsed);
-                Assert.Null(entries);
-            }
-            else
-            {
-                Assert.True(parsed);
-                Assert.Equal(expected, entries);
-            }
+            Assert.False(parsed);
+            Assert.Null(entries);
+        }
+        else
+        {
+            Assert.True(parsed);
+            Assert.Equal(expected, entries);
         }
     }
 
@@ -206,7 +218,7 @@ public sealed class MoReaderTests
     public void TableOffsetPastTheEndFails()
     {
         byte[] file = Build(SampleEntries, bigEndian: false);
-        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(12), (uint)file.Length);
+        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(12), uint.CreateChecked(file.Length));
 
         Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));
     }
@@ -218,7 +230,7 @@ public sealed class MoReaderTests
     public void StringOffsetPastTheEndFails()
     {
         byte[] file = Build(SampleEntries, bigEndian: false);
-        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(28 + 8 + 4), (uint)file.Length);
+        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(28 + 8 + 4), uint.CreateChecked(file.Length));
 
         Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));
     }
@@ -256,27 +268,28 @@ public sealed class MoReaderTests
         int translationTable = OriginalTable + tableBytes;
         int strings = translationTable + tableBytes;
         byte[] translation = new byte[64 * 1024];
-        Array.Fill(translation, (byte)'t');
+        Array.Fill(translation, "t"u8[0]);
         byte[] originals = new byte[count * 8];
         byte[] file = new byte[strings + originals.Length + translation.Length + 1];
         int translationOffset = strings + originals.Length;
 
         WriteUInt32(file.AsSpan(0), 0x950412de, bigEndian: false);
-        WriteUInt32(file.AsSpan(8), (uint)count, bigEndian: false);
+        WriteUInt32(file.AsSpan(8), uint.CreateChecked(count), bigEndian: false);
         WriteUInt32(file.AsSpan(12), OriginalTable, bigEndian: false);
-        WriteUInt32(file.AsSpan(16), (uint)translationTable, bigEndian: false);
+        WriteUInt32(file.AsSpan(16), uint.CreateChecked(translationTable), bigEndian: false);
         translation.CopyTo(file, translationOffset);
 
         for (int i = 0; i < count; i++)
         {
-            byte[] name = Encoding.ASCII.GetBytes((distinctOriginals) ? i.ToString("D7", System.Globalization.CultureInfo.InvariantCulture) : "same");
+            string original = (distinctOriginals) ? i.ToString("D7", CultureInfo.InvariantCulture) : "same";
+            byte[] name = Encoding.ASCII.GetBytes(original);
             int nameOffset = strings + (i * 8);
             name.CopyTo(file, nameOffset);
 
-            WriteUInt32(file.AsSpan(OriginalTable + (i * 8)), (uint)name.Length, bigEndian: false);
-            WriteUInt32(file.AsSpan(OriginalTable + (i * 8) + 4), (uint)nameOffset, bigEndian: false);
-            WriteUInt32(file.AsSpan(translationTable + (i * 8)), (uint)translation.Length, bigEndian: false);
-            WriteUInt32(file.AsSpan(translationTable + (i * 8) + 4), (uint)translationOffset, bigEndian: false);
+            WriteUInt32(file.AsSpan(OriginalTable + (i * 8)), uint.CreateChecked(name.Length), bigEndian: false);
+            WriteUInt32(file.AsSpan(OriginalTable + (i * 8) + 4), uint.CreateChecked(nameOffset), bigEndian: false);
+            WriteUInt32(file.AsSpan(translationTable + (i * 8)), uint.CreateChecked(translation.Length), bigEndian: false);
+            WriteUInt32(file.AsSpan(translationTable + (i * 8) + 4), uint.CreateChecked(translationOffset), bigEndian: false);
         }
 
         return file;
@@ -297,7 +310,7 @@ public sealed class MoReaderTests
         Assert.True(parsed);
         Assert.NotNull(entries);
         Assert.Single(entries);
-        Assert.True(allocated < 8L * 1024 * 1024, string.Create(CultureInfo.InvariantCulture, $"Allocated {allocated} bytes."));
+        Assert.True(allocated is < 8L * 1024 * 1024, string.Create(CultureInfo.InvariantCulture, $"Allocated {allocated} bytes."));
     }
 
     /// <summary>
@@ -313,7 +326,25 @@ public sealed class MoReaderTests
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.False(parsed);
-        Assert.True(allocated < 8L * 1024 * 1024, string.Create(CultureInfo.InvariantCulture, $"Allocated {allocated} bytes."));
+        Assert.True(allocated is < 8L * 1024 * 1024, string.Create(CultureInfo.InvariantCulture, $"Allocated {allocated} bytes."));
+    }
+
+    /// <summary>
+    /// An entry whose original or translation is not valid UTF-8 is left out, and the entries after it are still read.
+    /// </summary>
+    [Theory]
+    [InlineData("Broken")]
+    [InlineData("Kaputt")]
+    public void AnEntryWithInvalidUtf8IsSkippedAndTheNextOneIsRead(string damaged)
+    {
+        byte[] file = Build([("Broken", "Kaputt"), ("Mechanic", "Mechaniker")], bigEndian: false);
+        file[file.AsSpan().IndexOf(Encoding.UTF8.GetBytes(damaged))] = 0xFF;
+
+        Assert.True(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? entries));
+        Assert.NotNull(entries);
+        KeyValuePair<string, string> entry = Assert.Single(entries);
+        Assert.Equal("Mechanic", entry.Key);
+        Assert.Equal("Mechaniker", entry.Value);
     }
 
     /// <summary>
@@ -335,7 +366,7 @@ public sealed class MoReaderTests
     [Fact]
     public void MissingFileFails()
     {
-        string path = Path.Combine(Path.GetTempPath(), "tf3drpc-missing-" + Guid.NewGuid().ToString("N") + ".mo");
+        string path = Path.Join(Path.GetTempPath(), "tf3drpc-missing-" + Guid.NewGuid().ToString("N") + ".mo");
 
         Assert.False(MoReader.TryReadFile(path, out IReadOnlyDictionary<string, string>? _));
     }

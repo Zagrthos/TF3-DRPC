@@ -9,6 +9,5 @@ namespace Tf3Drpc.App.Platforms.MacCatalyst;
 internal readonly record struct NativePoint
 {
     public double X { get; init; }
-
     public double Y { get; init; }
 }

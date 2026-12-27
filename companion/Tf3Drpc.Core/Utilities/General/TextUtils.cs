@@ -40,7 +40,7 @@ internal static class TextUtils
 
             if (char.IsWhiteSpace(character))
             {
-                pendingSpace = builder.Length > 0;
+                pendingSpace = builder.Length is > 0;
 
                 continue;
             }

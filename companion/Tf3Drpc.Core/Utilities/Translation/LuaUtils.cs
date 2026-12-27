@@ -40,9 +40,14 @@ internal static class LuaUtils
             else if ((c is '-') && ((i + 1) < source.Length) && (source[i + 1] is '-'))
             {
                 int start = i + 2;
-                int commentLevel = ((start < source.Length) && (source[start] is '[')) ? GetLongBracketLevel(source, start) : -1;
+                int commentLevel = ((start < source.Length) && (source[start] is '['))
+                    ? GetLongBracketLevel(source, start)
+                    : -1;
 
-                i = (commentLevel >= 0) ? FindLongBracketEnd(source, start, commentLevel) : FindLineEnd(source, start);
+                i = (commentLevel is >= 0)
+                    ? FindLongBracketEnd(source, start, commentLevel)
+                    : FindLineEnd(source, start);
+
                 result.Append(' ');
             }
             else
@@ -85,7 +90,7 @@ internal static class LuaUtils
     {
         int end = source.IndexOf('\n', start, StringComparison.Ordinal);
 
-        return (end < 0) ? source.Length : end;
+        return (end is < 0) ? source.Length : end;
     }
 
     /// <summary>
@@ -96,7 +101,9 @@ internal static class LuaUtils
         int i = start + 1;
 
         while ((i < source.Length) && (source[i] is '='))
+        {
             i++;
+        }
 
         return ((i < source.Length) && (source[i] is '[')) ? (i - start - 1) : -1;
     }
@@ -106,6 +113,6 @@ internal static class LuaUtils
         string closing = "]" + new string('=', level) + "]";
         int end = source.IndexOf(closing, start + level + 2, StringComparison.Ordinal);
 
-        return (end < 0) ? source.Length : (end + closing.Length);
+        return (end is < 0) ? source.Length : (end + closing.Length);
     }
 }

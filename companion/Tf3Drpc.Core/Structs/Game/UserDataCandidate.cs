@@ -17,5 +17,5 @@ internal readonly record struct UserDataCandidate
     /// <summary>
     /// The time the log in the folder was last written, or null when it has none.
     /// </summary>
-    public DateTime? LogWrittenUtc { get; init; }
+    public DateTimeOffset? LogWritten { get; init; }
 }

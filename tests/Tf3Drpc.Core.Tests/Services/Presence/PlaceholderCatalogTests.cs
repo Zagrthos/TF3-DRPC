@@ -1,9 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Tf3Drpc.Core.Enums.Translation;
 using Tf3Drpc.Core.Extensions.General;
 using Tf3Drpc.Core.Services.Presence;
-using Tf3Drpc.Core.Structs.Presence;
 
 using Xunit;
 
@@ -24,11 +25,11 @@ public sealed class PlaceholderCatalogTests
         Assert.Equal("{rank}", PlaceholderCatalog.All[0].Name);
         Assert.Equal("{saveName}", PlaceholderCatalog.All[14].Name);
 
-        for (int i = 0; i < PlaceholderCatalog.All.Count; i++)
+        Assert.All(PlaceholderCatalog.All, static placeholder =>
         {
-            Assert.StartsWith("{", PlaceholderCatalog.All[i].Name, System.StringComparison.Ordinal);
-            Assert.EndsWith("}", PlaceholderCatalog.All[i].Name, System.StringComparison.Ordinal);
-        }
+            Assert.StartsWith("{", placeholder.Name, StringComparison.Ordinal);
+            Assert.EndsWith("}", placeholder.Name, StringComparison.Ordinal);
+        });
     }
 
     /// <summary>
@@ -39,13 +40,11 @@ public sealed class PlaceholderCatalogTests
     {
         HashSet<OwnText> descriptions = [];
 
-        for (int i = 0; i < PlaceholderCatalog.All.Count; i++)
+        Assert.All(PlaceholderCatalog.All, placeholder =>
         {
-            OwnText description = PlaceholderCatalog.All[i].Description;
-
-            Assert.False(string.IsNullOrWhiteSpace(description.ResourceKey));
-            Assert.True(descriptions.Add(description), PlaceholderCatalog.All[i].Name);
-        }
+            Assert.False(string.IsNullOrWhiteSpace(placeholder.Description.ResourceKey));
+            Assert.True(descriptions.Add(placeholder.Description), placeholder.Name);
+        });
     }
 
     /// <summary>
@@ -54,15 +53,7 @@ public sealed class PlaceholderCatalogTests
     [Fact]
     public void OnlyMoneyAndTheSaveNameArePrivate()
     {
-        List<string> privateNames = [];
-
-        for (int i = 0; i < PlaceholderCatalog.All.Count; i++)
-        {
-            PlaceholderInfo placeholder = PlaceholderCatalog.All[i];
-
-            if (placeholder.IsPrivate)
-                privateNames.Add(placeholder.Name);
-        }
+        List<string> privateNames = [.. PlaceholderCatalog.All.Where(static placeholder => placeholder.IsPrivate).Select(static placeholder => placeholder.Name)];
 
         Assert.Equal(["{companyValue}", "{balance}", "{saveName}"], privateNames);
     }

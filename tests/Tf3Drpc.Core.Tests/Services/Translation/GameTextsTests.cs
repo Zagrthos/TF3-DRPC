@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Tf3Drpc.Core.Enums.Game;
 using Tf3Drpc.Core.Enums.Translation;
@@ -26,7 +28,8 @@ public sealed class GameTextsTests
     ];
 
     private static GameTexts German()
-        => new(new Dictionary<string, string>(System.StringComparer.Ordinal)
+    {
+        Dictionary<string, string> translations = new(StringComparer.Ordinal)
         {
             ["Mechanic"] = "Mechaniker",
             ["MOD_SANDBOX_NAME"] = "Sandkastenmodus",
@@ -35,19 +38,17 @@ public sealed class GameTextsTests
             ["Paused"] = "Pausiert",
             ["Campaign"] = "Kampagne",
             ["Tropical"] = "Tropisch"
-        });
+        };
+
+        return new(translations);
+    }
 
     /// <summary>
     /// Without a translation file, ranks 1 to 15 have their English names, from "Junior" to "Tycoon".
     /// </summary>
     [Fact]
     public void WithoutFileEveryRankIsEnglish()
-    {
-        for (int rank = 1; rank is <= 15; rank++)
-        {
-            Assert.Equal(EnglishRanks[rank - 1], GameTexts.English.GetRankName(rank));
-        }
-    }
+        => Assert.Equal<string?>(EnglishRanks, Enumerable.Range(1, 15).Select(GameTexts.English.GetRankName), StringComparer.Ordinal);
 
     /// <summary>
     /// A rank outside 1 to 15 (0, 16 or -1) has no name, in both the English and a translated set of texts.
@@ -67,12 +68,7 @@ public sealed class GameTextsTests
     /// </summary>
     [Fact]
     public void WithoutFileEveryMissionIsEnglish()
-    {
-        for (int mission = 1; mission is <= 8; mission++)
-        {
-            Assert.Equal(EnglishMissions[mission - 1], GameTexts.English.GetMissionName(mission));
-        }
-    }
+        => Assert.Equal<string?>(EnglishMissions, Enumerable.Range(1, 8).Select(GameTexts.English.GetMissionName), StringComparer.Ordinal);
 
     /// <summary>
     /// A mission number outside 1 to 8 (0 or 9) has no name.
@@ -122,7 +118,8 @@ public sealed class GameTextsTests
     [Fact]
     public void EmptyTranslationFallsBack()
     {
-        GameTexts texts = new(new Dictionary<string, string>(System.StringComparer.Ordinal) { ["Mechanic"] = string.Empty });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = string.Empty };
+        GameTexts texts = new(translations);
 
         Assert.Equal("Mechanic", texts.GetRankName(2));
     }

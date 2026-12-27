@@ -8,5 +8,5 @@ internal interface IWindowService
     /// <summary>
     /// Shows the settings window and brings it to the front.
     /// </summary>
-    void ShowSettings();
+    public void ShowSettings();
 }

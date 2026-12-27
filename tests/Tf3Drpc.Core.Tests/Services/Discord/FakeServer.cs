@@ -12,10 +12,10 @@ using Xunit;
 
 namespace Tf3Drpc.Core.Tests.Services.Discord;
 
-internal sealed class FakeServer(ByteQueue incoming, PipeStream stream)
+internal sealed class FakeServer(ByteQueue incoming, FakePipeStream stream)
 {
     private readonly ByteQueue _incoming = incoming;
-    private readonly PipeStream _stream = stream;
+    private readonly FakePipeStream _stream = stream;
 
     public byte[]? HandshakeBytes { get; set; }
 
@@ -31,11 +31,13 @@ internal sealed class FakeServer(ByteQueue incoming, PipeStream stream)
         byte[] payload = new byte[length];
         await _stream.ReadExactlyAsync(payload, cancellationToken);
 
+#pragma warning disable MA0181 // An enum and its number convert only with a cast (2026-12-27)
         return new ReceivedFrame() { Opcode = (DiscordOpcode)opcode, Payload = payload };
+#pragma warning restore MA0181
     }
 
-    public Task SendAsync(DiscordOpcode opcode, string json)
-        => SendRawAsync(DiscordFrameUtils.Encode(opcode, Encoding.UTF8.GetBytes(json)));
+    public async Task SendAsync(DiscordOpcode opcode, string json)
+        => await SendRawAsync(DiscordFrameUtils.Encode(opcode, Encoding.UTF8.GetBytes(json)));
 
     public async Task SendRawAsync(byte[] bytes)
         => await _stream.WriteAsync(bytes, TestContext.Current.CancellationToken);
@@ -71,13 +73,12 @@ internal sealed class FakeServer(ByteQueue incoming, PipeStream stream)
         }
     }
 
-    public Task SendReadyAsync()
-        => SendAsync(DiscordOpcode.Frame, "{\"cmd\":\"DISPATCH\",\"evt\":\"READY\",\"data\":{\"v\":1,\"user\":{\"id\":\"1\"}},\"nonce\":null}");
+    public async Task SendReadyAsync()
+        => await SendAsync(DiscordOpcode.Frame, """{"cmd":"DISPATCH","evt":"READY","data":{"v":1,"user":{"id":"1"}},"nonce":null}""");
 
-    public void Close()
-        => _stream.Dispose();
-
-    // Breaks only the client's writes. Its read loop keeps waiting, so the next send is what fails.
+    /// <summary>
+    /// Breaks only the client's writes. Its read loop keeps waiting, so the next send is what fails.
+    /// </summary>
     public void CloseInput()
         => _incoming.Close();
 }

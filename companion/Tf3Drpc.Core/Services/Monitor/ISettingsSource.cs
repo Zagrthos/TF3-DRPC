@@ -10,5 +10,5 @@ internal interface ISettingsSource
     /// <summary>
     /// The current settings.
     /// </summary>
-    AppSettings Current { get; }
+    public AppSettings Current { get; }
 }

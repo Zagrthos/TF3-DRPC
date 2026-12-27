@@ -1,10 +1,12 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 
 using Tf3Drpc.Core.Enums.Game;
 using Tf3Drpc.Core.Models.Settings;
@@ -34,11 +36,11 @@ public sealed class GameMonitorTests : IDisposable
     private static readonly DateTimeOffset Start = new(2026, 10, 22, 10, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan PathRetry = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan ProfileRead = TimeSpan.FromSeconds(30);
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory = Path.Join(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
     private readonly string _logPath;
-    private readonly SettableTimeProvider _clock = new() { Now = Start.AddSeconds(10) };
-    private readonly FakeMonitorServices _services = new();
-    private readonly RecordingMonitorLogger _logger = new();
+    private readonly FakeClock _stubClock = new(Start.AddSeconds(10));
+    private readonly FakeMonitorServices _mockServices = new();
+    private readonly FakeLogger<GameMonitor> _mockLogger = new();
     private readonly GameMonitor _monitor;
 
     /// <summary>
@@ -47,10 +49,10 @@ public sealed class GameMonitorTests : IDisposable
     public GameMonitorTests()
     {
         Directory.CreateDirectory(_directory);
-        _logPath = Path.Combine(_directory, "stdout.txt");
-        _services.Process = Running(Start);
-        _services.Paths = CompletePaths(_logPath);
-        _monitor = new GameMonitor(_services, _services, _services, _services, _services, _services, _clock, _logger);
+        _logPath = Path.Join(_directory, "stdout.txt");
+        _mockServices.Process = Running(in Start);
+        _mockServices.Paths = CompletePaths(_logPath);
+        _monitor = new GameMonitor(_mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _stubClock, _mockLogger);
     }
 
     /// <summary>
@@ -71,33 +73,44 @@ public sealed class GameMonitorTests : IDisposable
     private static void SetWritten(string path, in DateTimeOffset written)
         => File.SetLastWriteTimeUtc(path, written.UtcDateTime);
 
-    private void WriteLog(string content, in DateTimeOffset written)
-        => WriteLog(_logPath, content, written);
+    private async Task WriteLogAsync(string content, DateTimeOffset written)
+        => await WriteLogAsync(_logPath, content, written);
 
-    private static void WriteLog(string path, string content, in DateTimeOffset written)
+    private static async Task WriteLogAsync(string path, string content, DateTimeOffset written)
     {
-        File.WriteAllText(path, content);
-        SetWritten(path, written);
+        await File.WriteAllTextAsync(path, content, TestContext.Current.CancellationToken);
+        SetWritten(path, in written);
     }
 
-    private void AppendLog(string content, in DateTimeOffset written)
+    private async Task AppendLogAsync(string content, DateTimeOffset written)
     {
-        File.AppendAllText(_logPath, content);
-        SetWritten(_logPath, written);
+        await File.AppendAllTextAsync(_logPath, content, TestContext.Current.CancellationToken);
+        SetWritten(_logPath, in written);
     }
 
-    private Task<AppStatus?> TickAsync()
-        => _monitor.TickAsync(TestContext.Current.CancellationToken);
+    private async Task<AppStatus?> TickAsync()
+        => await _monitor.TickAsync(TestContext.Current.CancellationToken);
+
+    private async Task TickRepeatedlyAfterAsync(TimeSpan elapsed, int times)
+    {
+        for (int i = 0; i < times; i++)
+        {
+            _ = await TickAfterAsync(elapsed);
+        }
+    }
 
     private async Task<AppStatus?> TickAfterAsync(TimeSpan elapsed)
     {
-        _clock.Now += elapsed;
+        _stubClock.Advance(elapsed);
 
         return await TickAsync();
     }
 
+    private int CountMessages(string start)
+        => _mockLogger.Collector.GetSnapshot().Count(record => record.Message.StartsWith(start, StringComparison.Ordinal));
+
     private PresenceContent? LastUpdate()
-        => _services.Updates[^1];
+        => _mockServices.Updates[^1];
 
     /// <summary>
     /// When no game is running, a tick clears the presence and reports no status change, and a second identical tick again reports no change while the monitor stays in the not-running state.
@@ -105,7 +118,7 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task NoGameClearsThePresenceAndTheSecondIdenticalTickReportsNoChangeAsync()
     {
-        _services.Process = default;
+        _mockServices.Process = default;
 
         AppStatus? first = await TickAsync();
         AppStatus? second = await TickAsync();
@@ -113,9 +126,9 @@ public sealed class GameMonitorTests : IDisposable
         Assert.Null(first);
         Assert.Null(second);
         Assert.Equal(GameState.NotRunning, _monitor.Status.Game.State);
-        Assert.Equal([null, null], _services.Updates);
-        Assert.Equal([null], _services.ResolvedExecutables);
-        Assert.Equal(0, _logger.Count("The game started"));
+        Assert.Equal([null, null], _mockServices.Updates);
+        Assert.Equal([null], _mockServices.ResolvedExecutables);
+        Assert.Equal(0, CountMessages("The game started"));
     }
 
     /// <summary>
@@ -124,15 +137,15 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task DiscordConnectionChangeShowsInTheReturnedStatusAndIsLoggedAsync()
     {
-        _services.Process = default;
-        _services.IsConnected = true;
+        _mockServices.Process = default;
+        _mockServices.IsConnected = true;
 
         AppStatus? status = await TickAsync();
 
         Assert.NotNull(status);
         Assert.True(status.Value.DiscordConnected);
         Assert.Equal(status.Value, _monitor.Status);
-        Assert.Equal(1, _logger.Count("Discord connection: True."));
+        Assert.Equal(1, CountMessages("Discord connection: True."));
         Assert.Null(await TickAsync());
     }
 
@@ -142,7 +155,7 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task GameStartsResolvesPathsReadsTheLogFromTheStartAndPublishesTheStateAsync()
     {
-        WriteLog(Line(Start.AddSeconds(1), StartupMessage) + Line(Start.AddSeconds(2), BuildMessage) + Line(Start.AddSeconds(3), MainMenuMessage) + Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(1), StartupMessage) + Line(Start.AddSeconds(2), BuildMessage) + Line(Start.AddSeconds(3), MainMenuMessage) + Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
 
         AppStatus? status = await TickAsync();
 
@@ -152,12 +165,12 @@ public sealed class GameMonitorTests : IDisposable
         Assert.Equal("Playing", status.Value.PresenceDetails);
         Assert.Equal("en", status.Value.PresenceState);
         Assert.Equal("Playing", LastUpdate()?.Details);
-        Assert.Equal([ExecutablePath], _services.ResolvedExecutables);
-        Assert.Equal(1, _logger.Count($"The game started. Executable: {ExecutablePath}."));
-        Assert.Equal(1, _logger.Count("Game paths: log"));
-        Assert.Equal(1, _logger.Count("Game log: 4 new event(s), restarted: False."));
-        Assert.Equal(1, _logger.Count("Game state: Playing"));
-        Assert.Equal(1, _logger.Count("Game build: 40420."));
+        Assert.Equal([ExecutablePath], _mockServices.ResolvedExecutables);
+        Assert.Equal(1, CountMessages($"The game started. Executable: {ExecutablePath}."));
+        Assert.Equal(1, CountMessages("Game paths: log"));
+        Assert.Equal(1, CountMessages("Game log: 4 new event(s), restarted: False."));
+        Assert.Equal(1, CountMessages("Game state: Playing"));
+        Assert.Equal(1, CountMessages("Game build: 40420."));
     }
 
     /// <summary>
@@ -166,11 +179,11 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task NewLogLinesAreReadOnTheNextTickAndAnUnchangedTickReportsNoChangeAsync()
     {
-        WriteLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
         _ = await TickAsync();
 
         AppStatus? unchanged = await TickAsync();
-        AppendLog(Line(Start.AddSeconds(8), LoadingMessage), Start.AddSeconds(8));
+        await AppendLogAsync(Line(Start.AddSeconds(8), LoadingMessage), Start.AddSeconds(8));
         AppStatus? loading = await TickAsync();
 
         Assert.Null(unchanged);
@@ -185,10 +198,10 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task LogLinesFromBeforeTheProcessStartAreIgnoredAsync()
     {
-        WriteLog(Line(Start.AddHours(-1), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddHours(-1), ReadyMessage), Start.AddSeconds(5));
 
         AppStatus? old = await TickAsync();
-        AppendLog(Line(Start.AddSeconds(3), MainMenuMessage), Start.AddSeconds(6));
+        await AppendLogAsync(Line(Start.AddSeconds(3), MainMenuMessage), Start.AddSeconds(6));
         AppStatus? current = await TickAsync();
 
         Assert.Equal(GameState.Starting, old?.Game.State);
@@ -202,12 +215,12 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task LogWrittenBeforeTheProcessStartIsNotReadAsync()
     {
-        WriteLog(Line(Start.AddHours(-1), ReadyMessage), Start.AddMinutes(-30));
+        await WriteLogAsync(Line(Start.AddHours(-1), ReadyMessage), Start.AddMinutes(-30));
 
         AppStatus? status = await TickAsync();
 
         Assert.Equal(GameState.Starting, status?.Game.State);
-        Assert.Equal(0, _logger.Count("Game log:"));
+        Assert.Equal(0, CountMessages("Game log:"));
     }
 
     /// <summary>
@@ -216,16 +229,16 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task UnchangedGameBuildIsLoggedOnlyOnceAcrossStateChangesAsync()
     {
-        WriteLog(Line(Start.AddSeconds(1), StartupMessage) + Line(Start.AddSeconds(2), BuildMessage) + Line(Start.AddSeconds(3), MainMenuMessage), Start.AddSeconds(3));
+        await WriteLogAsync(Line(Start.AddSeconds(1), StartupMessage) + Line(Start.AddSeconds(2), BuildMessage) + Line(Start.AddSeconds(3), MainMenuMessage), Start.AddSeconds(3));
 
         AppStatus? menu = await TickAsync();
-        AppendLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(6));
+        await AppendLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(6));
         AppStatus? playing = await TickAsync();
 
         Assert.Equal(GameState.MainMenu, menu?.Game.State);
         Assert.Equal(GameState.Playing, playing?.Game.State);
         Assert.Equal(40420, playing?.Game.GameBuild);
-        Assert.Equal(1, _logger.Count("Game build: 40420."));
+        Assert.Equal(1, CountMessages("Game build: 40420."));
     }
 
     /// <summary>
@@ -234,8 +247,8 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task PresenceBuilderSaysNothingClearsThePresenceWhileTheGameRunsAsync()
     {
-        _services.BuildsPresence = false;
-        WriteLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        _mockServices.BuildsPresence = false;
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
 
         AppStatus? status = await TickAsync();
 
@@ -251,19 +264,19 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task IncompletePathsAreResolvedAgainOnlyAtTheRetryIntervalAsync()
     {
-        _services.Paths = new GamePaths() { GameDirectory = GameDirectory };
-        WriteLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        _mockServices.Paths = new GamePaths() { GameDirectory = GameDirectory };
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
         _ = await TickAsync();
-        _services.Paths = CompletePaths(_logPath);
+        _mockServices.Paths = CompletePaths(_logPath);
 
         _ = await TickAfterAsync(PathRetry - TimeSpan.FromSeconds(1));
-        int before = _services.ResolvedExecutables.Count;
+        int before = _mockServices.ResolvedExecutables.Count;
         AppStatus? status = await TickAfterAsync(TimeSpan.FromSeconds(1));
 
         Assert.Equal(1, before);
-        Assert.Equal(2, _services.ResolvedExecutables.Count);
-        Assert.Equal(1, _logger.Count("The game's files were not found yet"));
-        Assert.Equal(1, _logger.Count("Game paths: log"));
+        Assert.Equal(2, _mockServices.ResolvedExecutables.Count);
+        Assert.Equal(1, CountMessages("The game's files were not found yet"));
+        Assert.Equal(1, CountMessages("Game paths: log"));
         Assert.Equal(GameState.Playing, status?.Game.State);
     }
 
@@ -273,18 +286,18 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task IncompletePathsAreResolvedOverAndOverUntilTheyAreCompleteAsync()
     {
-        WriteLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
-        _services.Paths = new GamePaths() { GameDirectory = GameDirectory };
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        _mockServices.Paths = new GamePaths() { GameDirectory = GameDirectory };
         _ = await TickAsync();
 
         _ = await TickAfterAsync(PathRetry);
         _ = await TickAfterAsync(PathRetry);
-        _services.Paths = CompletePaths(_logPath);
+        _mockServices.Paths = CompletePaths(_logPath);
         _ = await TickAfterAsync(PathRetry);
         _ = await TickAfterAsync(PathRetry);
         _ = await TickAfterAsync(PathRetry);
 
-        Assert.Equal(4, _services.ResolvedExecutables.Count);
+        Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
     }
 
     /// <summary>
@@ -293,13 +306,13 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task IncompletePathsWaitTheRetryIntervalAgainAfterARetryAsync()
     {
-        _services.Paths = new GamePaths() { GameDirectory = GameDirectory };
+        _mockServices.Paths = new GamePaths() { GameDirectory = GameDirectory };
         _ = await TickAsync();
         _ = await TickAfterAsync(PathRetry);
         _ = await TickAfterAsync(TimeSpan.FromSeconds(1));
         _ = await TickAfterAsync(TimeSpan.FromSeconds(1));
 
-        Assert.Equal(2, _services.ResolvedExecutables.Count);
+        Assert.Equal(2, _mockServices.ResolvedExecutables.Count);
     }
 
     /// <summary>
@@ -308,14 +321,13 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task UnchangedIncompletePathsAreLoggedOnlyOnceAsync()
     {
-        _services.Paths = new GamePaths() { LogPath = _logPath };
+        _mockServices.Paths = new GamePaths() { LogPath = _logPath };
 
-        for (int i = 0; i < 4; i++)
-            _ = await TickAfterAsync(PathRetry);
+        await TickRepeatedlyAfterAsync(PathRetry, 4);
 
-        Assert.Equal(4, _services.ResolvedExecutables.Count);
-        Assert.Equal(1, _logger.Count("Game paths: log"));
-        Assert.Equal(0, _logger.Count("The game's files were not found yet"));
+        Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
+        Assert.Equal(1, CountMessages("Game paths: log"));
+        Assert.Equal(0, CountMessages("The game's files were not found yet"));
     }
 
     /// <summary>
@@ -324,16 +336,16 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task PathsThatDisappearLogThatTheGameFilesWereNotFoundAsync()
     {
-        _services.Paths = new GamePaths() { LogPath = _logPath };
+        _mockServices.Paths = new GamePaths() { LogPath = _logPath };
         _ = await TickAsync();
-        _services.Paths = default;
+        _mockServices.Paths = default;
 
         _ = await TickAfterAsync(PathRetry);
         _ = await TickAfterAsync(PathRetry);
 
-        Assert.Equal(1, _logger.Count("Game paths: log"));
-        Assert.Equal(1, _logger.Count("The game's files were not found yet"));
-        Assert.Contains(_logger.Entries, static (entry) => entry.Level is LogLevel.Warning);
+        Assert.Equal(1, CountMessages("Game paths: log"));
+        Assert.Equal(1, CountMessages("The game's files were not found yet"));
+        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static (entry) => entry.Level is LogLevel.Warning);
     }
 
     /// <summary>
@@ -342,14 +354,13 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task PathsMissingFromTheStartWhileTheGameRunsLogTheNotFoundWarningOnceAsync()
     {
-        _services.Paths = default;
+        _mockServices.Paths = default;
 
-        for (int i = 0; i < 10; i++)
-            _ = await TickAfterAsync(PathRetry);
+        await TickRepeatedlyAfterAsync(PathRetry, 10);
 
-        Assert.Equal(10, _services.ResolvedExecutables.Count);
-        Assert.Equal(1, _logger.Count("The game's files were not found yet"));
-        Assert.Equal(0, _logger.Count("Game paths: log"));
+        Assert.Equal(10, _mockServices.ResolvedExecutables.Count);
+        Assert.Equal(1, CountMessages("The game's files were not found yet"));
+        Assert.Equal(0, CountMessages("Game paths: log"));
     }
 
     /// <summary>
@@ -358,15 +369,14 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task PathsMissingFromTheStartWithoutTheGameLogTheNotFoundWarningOnceAsync()
     {
-        _services.Process = default;
-        _services.Paths = default;
+        _mockServices.Process = default;
+        _mockServices.Paths = default;
 
-        for (int i = 0; i < 4; i++)
-            _ = await TickAfterAsync(PathRetry);
+        await TickRepeatedlyAfterAsync(PathRetry, 4);
 
-        Assert.Equal(4, _services.ResolvedExecutables.Count);
-        Assert.Equal(1, _logger.Count("The game's files were not found yet"));
-        Assert.Equal(0, _logger.Count("Game paths: log"));
+        Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
+        Assert.Equal(1, CountMessages("The game's files were not found yet"));
+        Assert.Equal(0, CountMessages("Game paths: log"));
     }
 
     /// <summary>
@@ -375,17 +385,17 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task PathsFoundAfterBeingMissingAndLostAgainLogTheNotFoundWarningAgainAsync()
     {
-        _services.Paths = default;
+        _mockServices.Paths = default;
         _ = await TickAsync();
         _ = await TickAfterAsync(PathRetry);
-        _services.Paths = new GamePaths() { LogPath = _logPath };
+        _mockServices.Paths = new GamePaths() { LogPath = _logPath };
         _ = await TickAfterAsync(PathRetry);
-        _services.Paths = default;
+        _mockServices.Paths = default;
         _ = await TickAfterAsync(PathRetry);
         _ = await TickAfterAsync(PathRetry);
 
-        Assert.Equal(2, _logger.Count("The game's files were not found yet"));
-        Assert.Equal(1, _logger.Count("Game paths: log"));
+        Assert.Equal(2, CountMessages("The game's files were not found yet"));
+        Assert.Equal(1, CountMessages("Game paths: log"));
     }
 
     /// <summary>
@@ -394,14 +404,14 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task CompletePathsAreNotResolvedAgainAsync()
     {
-        WriteLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
         _ = await TickAsync();
 
         _ = await TickAfterAsync(PathRetry);
         _ = await TickAfterAsync(PathRetry);
         _ = await TickAfterAsync(TimeSpan.FromMinutes(1));
 
-        Assert.Single(_services.ResolvedExecutables);
+        Assert.Single(_mockServices.ResolvedExecutables);
     }
 
     /// <summary>
@@ -410,20 +420,20 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task LogOfThePreviousSessionIsResolvedAgainAfterTheRetryIntervalAndTheCurrentLogIsReadAsync()
     {
-        string oldLog = Path.Combine(_directory, "old.txt");
-        WriteLog(oldLog, Line(Start.AddHours(-3), ReadyMessage), Start.AddHours(-3));
-        _services.Paths = CompletePaths(oldLog);
+        string oldLog = Path.Join(_directory, "old.txt");
+        await WriteLogAsync(oldLog, Line(Start.AddHours(-3), ReadyMessage), Start.AddHours(-3));
+        _mockServices.Paths = CompletePaths(oldLog);
 
         AppStatus? first = await TickAsync();
         _ = await TickAfterAsync(TimeSpan.FromSeconds(10));
-        int before = _services.ResolvedExecutables.Count;
-        _services.Paths = CompletePaths(_logPath);
-        WriteLog(Line(Start.AddSeconds(4), ReadyMessage), Start.AddSeconds(5));
+        int before = _mockServices.ResolvedExecutables.Count;
+        _mockServices.Paths = CompletePaths(_logPath);
+        await WriteLogAsync(Line(Start.AddSeconds(4), ReadyMessage), Start.AddSeconds(5));
         AppStatus? switched = await TickAfterAsync(TimeSpan.FromSeconds(5));
 
         Assert.Equal(GameState.Starting, first?.Game.State);
         Assert.Equal(1, before);
-        Assert.Equal(2, _services.ResolvedExecutables.Count);
+        Assert.Equal(2, _mockServices.ResolvedExecutables.Count);
         Assert.NotNull(switched);
         Assert.Equal(GameState.Playing, switched.Value.Game.State);
     }
@@ -436,12 +446,12 @@ public sealed class GameMonitorTests : IDisposable
     {
         _ = await TickAsync();
         _ = await TickAfterAsync(ProfileRead - TimeSpan.FromSeconds(1));
-        int before = _services.ProfileReads.Count;
+        int before = _mockServices.ProfileReads.Count;
         _ = await TickAfterAsync(TimeSpan.FromSeconds(1));
         _ = await TickAfterAsync(TimeSpan.FromSeconds(5));
 
         Assert.Equal(1, before);
-        Assert.Equal([ProfilePath, ProfilePath], _services.ProfileReads);
+        Assert.Equal([ProfilePath, ProfilePath], _mockServices.ProfileReads);
     }
 
     /// <summary>
@@ -451,17 +461,17 @@ public sealed class GameMonitorTests : IDisposable
     public async Task ProfileIsReadWhileTheGameStopsOnlyUntilTheGameLanguageIsKnownAsync()
     {
         _ = await TickAsync();
-        _services.Process = default;
+        _mockServices.Process = default;
 
         _ = await TickAfterAsync(ProfileRead);
-        int stillUnknown = _services.ProfileReads.Count;
-        _services.GameLanguageCode = "de";
+        int stillUnknown = _mockServices.ProfileReads.Count;
+        _mockServices.GameLanguageCode = "de";
         AppStatus? learned = await TickAfterAsync(ProfileRead);
         _ = await TickAfterAsync(ProfileRead);
         _ = await TickAfterAsync(ProfileRead);
 
         Assert.Equal(2, stillUnknown);
-        Assert.Equal(3, _services.ProfileReads.Count);
+        Assert.Equal(3, _mockServices.ProfileReads.Count);
         Assert.NotNull(learned);
         Assert.Equal("de", learned.Value.Language.Code);
     }
@@ -472,15 +482,15 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task NewGameStartReadsTheProfileAtOnceAsync()
     {
-        _services.GameLanguageCode = "fr";
+        _mockServices.GameLanguageCode = "fr";
         _ = await TickAsync();
-        _services.Process = default;
+        _mockServices.Process = default;
         _ = await TickAfterAsync(TimeSpan.FromSeconds(5));
-        _services.GameLanguageCode = "de";
-        _services.Process = Running(Start.AddSeconds(18));
+        _mockServices.GameLanguageCode = "de";
+        _mockServices.Process = Running(Start.AddSeconds(18));
         AppStatus? restarted = await TickAfterAsync(TimeSpan.FromSeconds(10));
 
-        Assert.Equal(2, _services.ProfileReads.Count);
+        Assert.Equal(2, _mockServices.ProfileReads.Count);
         Assert.Equal("de", restarted?.Language.Code);
     }
 
@@ -490,12 +500,12 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task UnreadableProfileKeepsTheKnownGameLanguageAsync()
     {
-        _services.GameLanguageCode = "fr";
+        _mockServices.GameLanguageCode = "fr";
         _ = await TickAsync();
-        _services.GameLanguageCode = null;
+        _mockServices.GameLanguageCode = null;
         _ = await TickAfterAsync(ProfileRead);
 
-        Assert.Equal(2, _services.ProfileReads.Count);
+        Assert.Equal(2, _mockServices.ProfileReads.Count);
         Assert.Equal("fr", _monitor.Status.Language.Code);
     }
 
@@ -505,19 +515,21 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task SettingsLanguageChangeIsPickedUpOnTheNextTickAsync()
     {
-        _services.Settings = new AppSettings() { Language = "en" };
-        _services.GameLanguageCode = "fr";
+        _mockServices.Settings = new AppSettings() { Language = "en" };
+        _mockServices.GameLanguageCode = "fr";
         _ = await TickAsync();
 
-        _services.Settings = new AppSettings() { Language = "de" };
+        _mockServices.Settings = new AppSettings() { Language = "de" };
         AppStatus? status = await TickAsync();
 
         Assert.NotNull(status);
         Assert.Equal("de", status.Value.Language.Code);
         Assert.Equal("de", status.Value.PresenceState);
-        Assert.Equal(1, _logger.Count("Language: de."));
-        Assert.Equal(new LoadedTexts() { GameDirectory = GameDirectory, LanguageCode = "de", GameLanguageCode = "fr" }, _services.LoadedGameTexts[^1]);
-        Assert.Equal(new LoadedTexts() { GameDirectory = GameDirectory, LanguageCode = "en", GameLanguageCode = "fr" }, _services.LoadedGameTexts[0]);
+        Assert.Equal(1, CountMessages("Language: de."));
+        LoadedTexts german = new() { GameDirectory = GameDirectory, LanguageCode = "de", GameLanguageCode = "fr" };
+        LoadedTexts english = new() { GameDirectory = GameDirectory, LanguageCode = "en", GameLanguageCode = "fr" };
+        Assert.Equal(german, _mockServices.LoadedGameTexts[^1]);
+        Assert.Equal(english, _mockServices.LoadedGameTexts[0]);
     }
 
     /// <summary>
@@ -526,14 +538,15 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task GameLanguageSettingFollowsTheLanguageOfTheProfileAsync()
     {
-        _services.GameLanguageCode = "fr";
+        _mockServices.GameLanguageCode = "fr";
 
         AppStatus? status = await TickAsync();
 
         Assert.NotNull(status);
         Assert.Equal("fr", status.Value.Language.Code);
-        Assert.Equal(1, _logger.Count("Language: fr."));
-        Assert.Equal(new LoadedTexts() { GameDirectory = GameDirectory, LanguageCode = "fr", GameLanguageCode = "fr" }, _services.LoadedGameTexts[^1]);
+        Assert.Equal(1, CountMessages("Language: fr."));
+        LoadedTexts french = new() { GameDirectory = GameDirectory, LanguageCode = "fr", GameLanguageCode = "fr" };
+        Assert.Equal(french, _mockServices.LoadedGameTexts[^1]);
     }
 
     /// <summary>
@@ -542,20 +555,20 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task ReplacedGameProcessResolvesPathsAgainAndDoesNotCarryTheOldStateOverAsync()
     {
-        WriteLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
         AppStatus? playing = await TickAsync();
 
         DateTimeOffset replacedAt = Start.AddHours(1);
-        _services.Process = Running(replacedAt);
-        _clock.Now = replacedAt.AddSeconds(10);
+        _mockServices.Process = Running(in replacedAt);
+        _stubClock.SetUtcNow(replacedAt.AddSeconds(10));
         SetWritten(_logPath, replacedAt.AddSeconds(5));
         AppStatus? restarted = await TickAsync();
 
         Assert.Equal(GameState.Playing, playing?.Game.State);
         Assert.NotNull(restarted);
         Assert.Equal(GameState.Starting, restarted.Value.Game.State);
-        Assert.Equal(2, _services.ResolvedExecutables.Count);
-        Assert.Equal(2, _logger.Count("The game started"));
+        Assert.Equal(2, _mockServices.ResolvedExecutables.Count);
+        Assert.Equal(2, CountMessages("The game started"));
         Assert.Equal("Starting", LastUpdate()?.Details);
     }
 
@@ -565,14 +578,14 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task ReplacedGameProcessReadsTheLogFromTheStartAgainAsync()
     {
-        WriteLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
         _ = await TickAsync();
 
-        _services.Process = Running(Start.AddSeconds(4));
+        _mockServices.Process = Running(Start.AddSeconds(4));
         AppStatus? status = await TickAfterAsync(TimeSpan.FromSeconds(1));
 
-        Assert.Equal(2, _logger.Count("Game log: 1 new event(s), restarted: False."));
-        Assert.Equal(2, _services.ResolvedExecutables.Count);
+        Assert.Equal(2, CountMessages("Game log: 1 new event(s), restarted: False."));
+        Assert.Equal(2, _mockServices.ResolvedExecutables.Count);
         Assert.Equal(GameState.Playing, _monitor.Status.Game.State);
         Assert.Null(status);
     }
@@ -583,10 +596,10 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task RewrittenLogResetsTheStateAsync()
     {
-        WriteLog(Line(Start.AddSeconds(1), StartupMessage) + Line(Start.AddSeconds(2), BuildMessage) + Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(1), StartupMessage) + Line(Start.AddSeconds(2), BuildMessage) + Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
         AppStatus? playing = await TickAsync();
 
-        WriteLog(Line(Start.AddSeconds(8), UnrelatedMessage), Start.AddSeconds(9));
+        await WriteLogAsync(Line(Start.AddSeconds(8), UnrelatedMessage), Start.AddSeconds(9));
         AppStatus? reset = await TickAsync();
 
         Assert.Equal(GameState.Playing, playing?.Game.State);
@@ -594,7 +607,7 @@ public sealed class GameMonitorTests : IDisposable
         Assert.NotNull(reset);
         Assert.Equal(GameState.Starting, reset.Value.Game.State);
         Assert.Null(reset.Value.Game.GameBuild);
-        Assert.Equal(1, _logger.Count("Game log: 0 new event(s), restarted: True."));
+        Assert.Equal(1, CountMessages("Game log: 0 new event(s), restarted: True."));
     }
 
     /// <summary>
@@ -605,14 +618,14 @@ public sealed class GameMonitorTests : IDisposable
     {
         const string Mission1 = "Campaign/mission: urbangames_campaign::/info.campaign/urbangames_campaign_mission_01::/info.mission";
         const string Mission2 = "Campaign/mission: urbangames_campaign::/info.campaign/urbangames_campaign_mission_02::/info.mission";
-        WriteLog(Line(Start.AddSeconds(3), Mission1) + Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(3), Mission1) + Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
         AppStatus? first = await TickAsync();
-        AppendLog(Line(Start.AddSeconds(7), Mission2) + Line(Start.AddSeconds(9), ReadyMessage), Start.AddSeconds(9));
+        await AppendLogAsync(Line(Start.AddSeconds(7), Mission2) + Line(Start.AddSeconds(9), ReadyMessage), Start.AddSeconds(9));
         AppStatus? second = await TickAsync();
 
         Assert.Equal(1, first?.Game.MissionNumber);
         Assert.Equal(2, second?.Game.MissionNumber);
-        Assert.Equal(1, _logger.Count("Game state: Mission, mission 2."));
+        Assert.Equal(1, CountMessages("Game state: Mission, mission 2."));
     }
 
     /// <summary>
@@ -621,19 +634,19 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task NoUsableLogLineForTwoMinutesFallsBackToPlayingAndLogsOncePerGameSessionAsync()
     {
-        WriteLog(Line(Start.AddSeconds(5), UnrelatedMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(5), UnrelatedMessage), Start.AddSeconds(5));
         AppStatus? starting = await TickAsync();
 
         _ = await TickAfterAsync(TimeSpan.FromSeconds(119));
-        int beforeFallback = _logger.Count("The game log");
+        int beforeFallback = CountMessages("The game log");
         AppStatus? fallback = await TickAfterAsync(TimeSpan.FromSeconds(1));
         _ = await TickAfterAsync(TimeSpan.FromSeconds(10));
         _ = await TickAfterAsync(TimeSpan.FromSeconds(10));
-        int afterFallback = _logger.Count("The game log");
+        int afterFallback = CountMessages("The game log");
 
         DateTimeOffset replacedAt = Start.AddHours(1);
-        _services.Process = Running(replacedAt);
-        _clock.Now = replacedAt.AddSeconds(10);
+        _mockServices.Process = Running(in replacedAt);
+        _stubClock.SetUtcNow(replacedAt.AddSeconds(10));
         SetWritten(_logPath, replacedAt.AddSeconds(5));
         _ = await TickAsync();
         _ = await TickAfterAsync(TimeSpan.FromMinutes(2));
@@ -644,8 +657,8 @@ public sealed class GameMonitorTests : IDisposable
         Assert.True(fallback.Value.Game.UsesLogFallback);
         Assert.Equal(GameState.Playing, fallback.Value.Game.State);
         Assert.Equal(1, afterFallback);
-        Assert.Equal(2, _logger.Count("The game log"));
-        Assert.Contains(_logger.Entries, static (entry) => (entry.Level is LogLevel.Warning) && entry.Message.Contains("gave no usable lines", StringComparison.Ordinal));
+        Assert.Equal(2, CountMessages("The game log"));
+        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static (entry) => (entry.Level is LogLevel.Warning) && entry.Message.Contains("gave no usable lines", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -654,10 +667,10 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task GameStopsLogsItAndClearsThePresenceAsync()
     {
-        WriteLog(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
         _ = await TickAsync();
 
-        _services.Process = default;
+        _mockServices.Process = default;
         AppStatus? stopped = await TickAsync();
         AppStatus? again = await TickAsync();
 
@@ -666,7 +679,7 @@ public sealed class GameMonitorTests : IDisposable
         Assert.Null(stopped.Value.PresenceDetails);
         Assert.Null(LastUpdate());
         Assert.Null(again);
-        Assert.Equal(1, _logger.Count("The game stopped."));
+        Assert.Equal(1, CountMessages("The game stopped."));
     }
 
     /// <summary>
@@ -676,20 +689,20 @@ public sealed class GameMonitorTests : IDisposable
     public async Task DependencyThrowsReturnsNullLogsTheFailureAndTheNextTickWorksAsync()
     {
         InvalidOperationException failure = new("boom");
-        _services.CheckException = failure;
+        _mockServices.CheckException = failure;
 
         AppStatus? failed = await TickAsync();
-        _services.CheckException = null;
-        _services.IsConnected = true;
+        _mockServices.CheckException = null;
+        _mockServices.IsConnected = true;
         AppStatus? recovered = await TickAsync();
 
         Assert.Null(failed);
-        LoggedEntry entry = Assert.Single(_logger.Entries, static (logged) => logged.Level is LogLevel.Error);
+        FakeLogRecord entry = Assert.Single(_mockLogger.Collector.GetSnapshot(), static (logged) => logged.Level is LogLevel.Error);
         Assert.Equal("A monitor tick failed.", entry.Message);
         Assert.Same(failure, entry.Exception);
         Assert.NotNull(recovered);
         Assert.True(recovered.Value.DiscordConnected);
-        Assert.Equal(1, _logger.Count("A monitor tick failed."));
+        Assert.Equal(1, CountMessages("A monitor tick failed."));
     }
 
     /// <summary>
@@ -698,13 +711,13 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task CancelledTokenPropagatesTheCancellationAsync()
     {
-        _services.Process = default;
+        _mockServices.Process = default;
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _monitor.TickAsync(cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await _monitor.TickAsync(cancellation.Token));
 
-        Assert.Equal(0, _logger.Count("A monitor tick failed."));
+        Assert.Equal(0, CountMessages("A monitor tick failed."));
     }
 
     /// <summary>
@@ -713,11 +726,11 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task CancellationWithoutACancelledTokenIsLoggedLikeAnyOtherFailureAsync()
     {
-        _services.UpdateException = new OperationCanceledException();
+        _mockServices.UpdateException = new OperationCanceledException();
 
         AppStatus? status = await TickAsync();
 
         Assert.Null(status);
-        Assert.Equal(1, _logger.Count("A monitor tick failed."));
+        Assert.Equal(1, CountMessages("A monitor tick failed."));
     }
 }

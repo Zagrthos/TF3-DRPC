@@ -24,7 +24,7 @@ public sealed class PresencePreviewTests
     {
         PresenceOptions options = new() { Preset = preset, RotationStep = step, Templates = templates };
 
-        return preview.Build(English, GameTexts.English, options, out usesExample);
+        return preview.Build(English, GameTexts.English, in options, out usesExample);
     }
 
     /// <summary>
@@ -76,7 +76,7 @@ public sealed class PresencePreviewTests
         ModStatus status = new() { Version = 1, Rank = 5, Year = 1920, Month = 3, Speedup = 0 };
         GameStateSnapshot snapshot = new() { State = GameState.Playing, Status = status, IsPaused = true };
 
-        preview.Remember(snapshot);
+        preview.Remember(in snapshot);
         PresenceContent content = Build(preview, PresencePreset.Career, out bool usesExample);
 
         Assert.False(usesExample);
@@ -91,9 +91,11 @@ public sealed class PresencePreviewTests
     public void TheLastStatusStaysAfterLeavingTheGame()
     {
         PresencePreview preview = new();
-        preview.Remember(new GameStateSnapshot() { State = GameState.Playing, Status = new ModStatus() { Version = 1, Year = 1920, Month = 3 } });
+        GameStateSnapshot playing = new() { State = GameState.Playing, Status = new ModStatus() { Version = 1, Year = 1920, Month = 3 } };
+        preview.Remember(in playing);
 
-        preview.Remember(new GameStateSnapshot() { State = GameState.MainMenu });
+        GameStateSnapshot mainMenu = new() { State = GameState.MainMenu };
+        preview.Remember(in mainMenu);
         PresenceContent content = Build(preview, PresencePreset.Career, out bool usesExample);
 
         Assert.False(usesExample);

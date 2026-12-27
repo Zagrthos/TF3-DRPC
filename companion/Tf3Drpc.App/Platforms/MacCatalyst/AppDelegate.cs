@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 using Foundation;
 
@@ -18,14 +19,14 @@ namespace Tf3Drpc.App.Platforms.MacCatalyst;
 /// Starts the MAUI app on Mac Catalyst.
 /// </summary>
 [Register("AppDelegate")]
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // UIKit creates it (2026-10-24)
 internal sealed class AppDelegate : MauiUIApplicationDelegate
 #pragma warning restore CA1812
 {
     private const string SystemQuitAction = "terminate:";
     private const string QuitAction = "quitThroughLifecycle";
     private const string QuitKey = "q";
-    private IAppLifecycleService? _lifecycle;
+    private IServiceProvider? _services;
 
     public override void BuildMenu(IUIMenuBuilder builder)
     {
@@ -39,32 +40,52 @@ internal sealed class AppDelegate : MauiUIApplicationDelegate
             builder.ReplaceChildrenOfMenu(quitMenu, ReplaceQuit);
     }
 
-    // Answers the replaced Quit command, which UIKit sends up the responder chain to the app delegate.
+    /// <summary>
+    /// Answers the replaced Quit command, which UIKit sends up the responder chain to the app delegate.
+    /// </summary>
     [Export(QuitAction)]
-    public void QuitThroughLifecycle()
+    [SuppressMessage("Naming", "RCS1046:Asynchronous method name should end with 'Async'", Justification = "The suffix promises a task, and this handler has none (2026-12-27).")]
+    [SuppressMessage("Major Code Smell", "S3168:\"async\" methods should not return \"void\"", Justification = "An Objective-C action returns nothing (2026-12-27).")]
+    [SuppressMessage("Usage", "MA0155:Do not use async void methods", Justification = "An Objective-C action returns nothing (2026-12-27).")]
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "An exception that leaves the handler would end the process without a line in the log (2026-12-27).")]
+    public async void QuitThroughLifecycle()
     {
-        _lifecycle ??= IPlatformApplication.Current?.Services.GetService<IAppLifecycleService>();
+        _services ??= IPlatformApplication.Current?.Services;
 
-        // An Objective-C action returns nothing. ExitAsync ends the app when it is done.
-        if (_lifecycle is not null)
-            _ = _lifecycle.ExitAsync();
+        if (_services?.GetService<IAppLifecycleService>() is not IAppLifecycleService lifecycle)
+            return;
+
+        try
+        {
+            await lifecycle.ExitAsync();
+        }
+        catch (Exception exception)
+        {
+            _services.GetService<ExceptionReporter>()?.Report(exception);
+        }
     }
 
     protected override MauiApp CreateMauiApp()
         => MauiProgram.CreateMauiApp();
 
-    // Keeps the system's localised title and Cmd+Q.
+    /// <summary>
+    /// Keeps the system's localised title and Cmd+Q.
+    /// </summary>
     private static UIMenuElement[] ReplaceQuit(UIMenuElement[] children)
     {
         UIMenuElement[] replaced = new UIMenuElement[children.Length];
 
         for (int i = 0; i < children.Length; i++)
         {
-            replaced[i] = (children[i] is UICommand { Action.Name: SystemQuitAction } quit) ? CreateQuit(quit.Title) : children[i];
+            UIMenuElement child = children[i];
+            replaced[i] = (IsSystemQuit(child)) ? CreateQuit(child.Title) : child;
         }
 
         return replaced;
     }
+
+    private static bool IsSystemQuit(UIMenuElement element)
+        => (element is UICommand command) && string.Equals(command.Action?.Name, SystemQuitAction, StringComparison.Ordinal);
 
     private static UIKeyCommand CreateQuit(string title)
         => UIKeyCommand.Create(title, image: null, new Selector(QuitAction), QuitKey, UIKeyModifierFlags.Command, propertyList: null);

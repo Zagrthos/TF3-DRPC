@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -18,8 +19,8 @@ public sealed class GameLogReaderTests : IDisposable
 {
     private const string ReadyLine = "[2026-10-13 21:15:24Z - MESSAGE  - Main Thread      - Main           ]  Game is ready\r\n";
     private static readonly DateTimeOffset Start = new(2026, 10, 13, 21, 0, 0, TimeSpan.Zero);
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
-    private readonly SettableTimeProvider _clock = new() { Now = Start.AddHours(1) };
+    private readonly string _directory = Path.Join(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeClock _stubClock = new(Start.AddHours(1));
     private readonly GameLogReader _reader;
 
     /// <summary>
@@ -27,7 +28,7 @@ public sealed class GameLogReaderTests : IDisposable
     /// </summary>
     public GameLogReaderTests()
     {
-        _reader = new GameLogReader(_clock);
+        _reader = new GameLogReader(_stubClock);
         Directory.CreateDirectory(_directory);
     }
 
@@ -37,17 +38,18 @@ public sealed class GameLogReaderTests : IDisposable
     public void Dispose()
         => Directory.Delete(_directory, recursive: true);
 
+    [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "It writes a few lines into a temporary folder, and synchronous tests call it too (2026-12-27).")]
     private string WriteLog(string content, in DateTimeOffset written)
     {
-        string path = Path.Combine(_directory, "stdout.txt");
+        string path = Path.Join(_directory, "stdout.txt");
         File.WriteAllText(path, content);
         File.SetLastWriteTimeUtc(path, written.UtcDateTime);
 
         return path;
     }
 
-    private Task<GameLogPollResult> PollAsync(string path, DateTimeOffset? notWrittenBefore)
-        => _reader.PollAsync(path, notWrittenBefore, TestContext.Current.CancellationToken);
+    private async Task<GameLogPollResult> PollAsync(string path, DateTimeOffset? notWrittenBefore)
+        => await _reader.PollAsync(path, notWrittenBefore, TestContext.Current.CancellationToken);
 
     /// <summary>
     /// A log file last written long before the process start is skipped without events, and it is read normally once its write time moves past the start.
@@ -164,7 +166,7 @@ public sealed class GameLogReaderTests : IDisposable
     [Fact]
     public async Task MissingFileGivesAnEmptyResultAsync()
     {
-        GameLogPollResult result = await PollAsync(Path.Combine(_directory, "missing.txt"), notWrittenBefore: null);
+        GameLogPollResult result = await PollAsync(Path.Join(_directory, "missing.txt"), notWrittenBefore: null);
 
         Assert.Empty(result.Events);
         Assert.False(result.Restarted);
@@ -223,7 +225,7 @@ public sealed class GameLogReaderTests : IDisposable
         string path = WriteLog(ReadyLine, Start.AddHours(5));
 
         Assert.True(_reader.IsPreviousSession(path, Start));
-        Assert.True(GameLogReader.IsStale(path, Start, _clock.Now));
+        Assert.True(GameLogReader.IsStale(path, Start, _stubClock.GetUtcNow()));
     }
 
     /// <summary>
@@ -235,7 +237,7 @@ public sealed class GameLogReaderTests : IDisposable
         string path = WriteLog(ReadyLine, Start.AddHours(5));
 
         GameLogPollResult skipped = await PollAsync(path, Start);
-        _clock.Now = Start.AddHours(5);
+        _stubClock.SetUtcNow(Start.AddHours(5));
         GameLogPollResult read = await PollAsync(path, Start);
 
         Assert.Empty(skipped.Events);
@@ -251,7 +253,7 @@ public sealed class GameLogReaderTests : IDisposable
         string path = WriteLog(ReadyLine, Start.AddMinutes(30));
         _ = await PollAsync(path, Start);
 
-        _clock.JumpWallClock(Start.AddMinutes(-30));
+        _stubClock.CorrectTime(Start.AddMinutes(-30));
         File.SetLastWriteTimeUtc(path, Start.AddHours(2).UtcDateTime);
 
         Assert.False(_reader.IsPreviousSession(path, Start));
@@ -263,7 +265,7 @@ public sealed class GameLogReaderTests : IDisposable
     [Fact]
     public void FileWithinTheFutureToleranceIsNotStale()
     {
-        string path = WriteLog(ReadyLine, _clock.Now.AddSeconds(30));
+        string path = WriteLog(ReadyLine, _stubClock.GetUtcNow().AddSeconds(30));
 
         Assert.False(_reader.IsPreviousSession(path, Start));
     }

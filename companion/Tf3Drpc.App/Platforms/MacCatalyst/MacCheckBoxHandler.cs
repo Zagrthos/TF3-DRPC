@@ -10,7 +10,7 @@ namespace Tf3Drpc.App.Platforms.MacCatalyst;
 /// <summary>
 /// Shows a check box as the native macOS check box instead of MAUI's drawn iPad circle.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // MAUI creates it (2026-10-24)
 internal sealed class MacCheckBoxHandler : ViewHandler<ICheckBox, UISwitch>
 #pragma warning restore CA1812
 {
@@ -23,7 +23,9 @@ internal sealed class MacCheckBoxHandler : ViewHandler<ICheckBox, UISwitch>
         : base(Mapper)
     { }
 
-    // The check box style needs the Mac idiom (UIDeviceFamily 6 in Info.plist).
+    /// <summary>
+    /// The check box style needs the Mac idiom (UIDeviceFamily 6 in Info.plist).
+    /// </summary>
     protected override UISwitch CreatePlatformView()
         => new() { PreferredStyle = UISwitchStyle.Checkbox };
 

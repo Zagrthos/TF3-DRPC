@@ -14,7 +14,7 @@ internal static class KeyValuesUtils
     /// <summary>
     /// Returns the value of every pair with the given key at any depth, in file order. A broken text gives what could be read before the break and never throws.
     /// </summary>
-    public static List<string> CollectValues(string text, string key)
+    public static IReadOnlyList<string> CollectValues(string text, string key)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentException.ThrowIfNullOrEmpty(key);
@@ -46,7 +46,9 @@ internal static class KeyValuesUtils
         return values;
     }
 
-    // A string token comes back as its text and a brace as null. False means the end of the text.
+    /// <summary>
+    /// A string token comes back as its text and a brace as null. False means the end of the text.
+    /// </summary>
     private static bool TryReadToken(string text, ref int position, out string? token)
     {
         token = null;
@@ -62,7 +64,7 @@ internal static class KeyValuesUtils
             else if (text.AsSpan(position).StartsWith(KeyValuesConstants.CommentStart, StringComparison.Ordinal))
             {
                 int lineLength = text.AsSpan(position).IndexOf('\n');
-                position = (lineLength < 0) ? text.Length : (position + lineLength + 1);
+                position = (lineLength is < 0) ? text.Length : (position + lineLength + 1);
             }
             else if (character is KeyValuesConstants.BlockStart or KeyValuesConstants.BlockEnd)
             {

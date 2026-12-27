@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 
 using Tf3Drpc.Core.Enums.Game;
 using Tf3Drpc.Core.Models.GameLog;
@@ -32,7 +33,7 @@ public sealed class PresenceBuilderTests
 
     private static PresenceContent Build(in GameStateSnapshot snapshot, CultureInfo culture, GameTexts? texts = null)
     {
-        bool built = PresenceBuilder.TryBuild(snapshot, culture, texts ?? GameTexts.English, out PresenceContent content);
+        bool built = PresenceBuilder.TryBuild(in snapshot, culture, texts ?? GameTexts.English, out PresenceContent content);
 
         Assert.True(built);
 
@@ -58,9 +59,11 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void AStateOutsideTheEnumIsUnreachable()
     {
+#pragma warning disable MA0181 // Only a cast makes a value outside the enum (2026-12-27)
         GameStateSnapshot snapshot = Snapshot((GameState)99);
+#pragma warning restore MA0181
 
-        Assert.Throws<UnreachableException>(() => PresenceBuilder.TryBuild(snapshot, English, GameTexts.English, out PresenceContent _));
+        Assert.Throws<UnreachableException>(() => PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, out PresenceContent _));
     }
 
     /// <summary>
@@ -91,7 +94,8 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void LoadingUsesTheGameLabel()
     {
-        GameTexts german = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Loading..."] = "Laden..." });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Loading..."] = "Laden..." };
+        GameTexts german = new(translations);
 
         Assert.Equal("Loading...", Build(Snapshot(GameState.Loading), English).Details);
         Assert.Equal("Laden...", Build(Snapshot(GameState.Loading), German, german).Details);
@@ -103,11 +107,12 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void MissionShowsCampaignAndName()
     {
-        GameTexts german = new(new Dictionary<string, string>(StringComparer.Ordinal)
+        Dictionary<string, string> translations = new(StringComparer.Ordinal)
         {
             ["Campaign"] = "Kampagne",
             ["MISSION_01_NAME"] = "Mardi Gras retten"
-        });
+        };
+        GameTexts german = new(translations);
 
         Assert.Equal("Campaign · Saving Mardi Gras", Build(Snapshot(GameState.Mission, 1), English).Details);
         Assert.Equal("Kampagne · Mardi Gras retten", Build(Snapshot(GameState.Mission, 1), German, german).Details);
@@ -154,7 +159,8 @@ public sealed class PresenceBuilderTests
     [InlineData("ja-JP", "Mechaniker", "1905年9月")]
     public void DesignAShowsRankAndDate(string culture, string rankName, string date)
     {
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Mechanic"] = rankName });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = rankName };
+        GameTexts texts = new(translations);
 
         PresenceContent content = Build(Snapshot(GameState.Playing, status: Career()), CultureInfo.GetCultureInfo(culture), texts);
 
@@ -263,7 +269,8 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void DesignAPausedAppendsTheLabel()
     {
-        GameTexts german = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Paused"] = "Pausiert" });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Paused"] = "Pausiert" };
+        GameTexts german = new(translations);
 
         PresenceContent paused = Build(Snapshot(GameState.Playing, status: Career(speedup: 0)), English);
         PresenceContent pausedGerman = Build(Snapshot(GameState.Playing, status: Career(speedup: 0)), German, german);
@@ -286,7 +293,8 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void LongDetailsAreShortenedWithAnEllipsis()
     {
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["MISSION_01_NAME"] = new string('x', 300) });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["MISSION_01_NAME"] = new string('x', 300) };
+        GameTexts texts = new(translations);
 
         PresenceContent content = Build(Snapshot(GameState.Mission, 1), English, texts);
 
@@ -301,7 +309,8 @@ public sealed class PresenceBuilderTests
     public void TextExactlyAtTheLimitIsKept()
     {
         string name = new('x', 128 - "Campaign · ".Length);
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["MISSION_01_NAME"] = name });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["MISSION_01_NAME"] = name };
+        GameTexts texts = new(translations);
 
         PresenceContent content = Build(Snapshot(GameState.Mission, 1), English, texts);
 
@@ -315,7 +324,8 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void ShorteningDoesNotCutSurrogatePairs()
     {
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Mechanic"] = new string('x', 126) + "\U0001F600\U0001F600" });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = new string('x', 126) + "\U0001F600\U0001F600" };
+        GameTexts texts = new(translations);
 
         PresenceContent content = Build(Snapshot(GameState.Playing, status: Career()), English, texts);
 
@@ -331,8 +341,9 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void ShorteningKeepsTextElementsWhole()
     {
-        string accented = string.Concat(System.Linq.Enumerable.Repeat("é", 100));
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Mechanic"] = accented });
+        string accented = string.Concat(Enumerable.Repeat("é", 100));
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = accented };
+        GameTexts texts = new(translations);
 
         PresenceContent content = Build(Snapshot(GameState.Playing, status: Career()), English, texts);
 
@@ -348,7 +359,8 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void LongStateIsShortenedToo()
     {
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Paused"] = new string('p', 200) });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Paused"] = new string('p', 200) };
+        GameTexts texts = new(translations);
 
         PresenceContent content = Build(Snapshot(GameState.Playing, status: Career(speedup: 0)), English, texts);
 
@@ -363,11 +375,12 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void ShortDetailsArePaddedToTwoCharacters()
     {
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Mechanic"] = "X" });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = "X" };
+        GameTexts texts = new(translations);
 
         PresenceContent content = Build(Snapshot(GameState.Playing, status: Career()), English, texts);
 
-        Assert.Equal("X ", content.Details);
+        Assert.Equal("X\u00A0", content.Details);
     }
 
     /// <summary>
@@ -376,7 +389,8 @@ public sealed class PresenceBuilderTests
     [Fact]
     public void ShortStateIsDropped()
     {
-        GameTexts texts = new(new Dictionary<string, string>(StringComparer.Ordinal) { ["Paused"] = "p" });
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Paused"] = "p" };
+        GameTexts texts = new(translations);
 
         PresenceContent content = Build(Snapshot(GameState.Playing, status: Career(year: null, speedup: 0)), English, texts);
 

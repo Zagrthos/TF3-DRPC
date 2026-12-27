@@ -12,6 +12,9 @@ namespace Tf3Drpc.Core.Serialization.Settings;
 /// </summary>
 internal sealed class LenientTemplatesConverter : JsonConverter<PresenceTemplates>
 {
+    public override bool HandleNull
+        => true;
+
     public override PresenceTemplates Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType is not JsonTokenType.StartObject)

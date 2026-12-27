@@ -15,7 +15,7 @@ namespace Tf3Drpc.App.Services.General;
 /// <summary>
 /// Ends the app: stops the loop, clears the presence, then quits.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class AppLifecycleService(IMonitorService monitor, IDiscordService discord, ILogger<AppLifecycleService> logger) : IAppLifecycleService
 #pragma warning restore CA1812
 {
@@ -32,9 +32,17 @@ internal sealed class AppLifecycleService(IMonitorService monitor, IDiscordServi
             return;
 
         _logger.AppExiting();
-        await _monitor.StopAsync();
-        await _discord.DisposeAsync();
-        await MainThread.InvokeOnMainThreadAsync(RaiseExitingAndQuit);
+
+        try
+        {
+            await _monitor.StopAsync();
+            await _discord.DisposeAsync();
+        }
+        finally
+        {
+            // A second attempt does nothing, so this one ends the app in any case.
+            await MainThread.InvokeOnMainThreadAsync(RaiseExitingAndQuit);
+        }
     }
 
     private void RaiseExitingAndQuit()

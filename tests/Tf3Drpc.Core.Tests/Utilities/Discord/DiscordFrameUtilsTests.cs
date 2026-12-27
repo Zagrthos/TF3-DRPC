@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -22,7 +23,7 @@ public sealed class DiscordFrameUtilsTests
     {
         byte[] frame = DiscordFrameUtils.Encode(DiscordOpcode.Pong, "{}"u8);
 
-        Assert.Equal(new byte[] { 4, 0, 0, 0, 2, 0, 0, 0, (byte)'{', (byte)'}' }, frame);
+        Assert.Equal(new byte[] { 4, 0, 0, 0, 2, 0, 0, 0, "{"u8[0], "}"u8[0] }, frame);
     }
 
     /// <summary>
@@ -31,12 +32,13 @@ public sealed class DiscordFrameUtilsTests
     [Fact]
     public async Task RoundTripReturnsTheSameFrameAsync()
     {
-        byte[] bytes = DiscordFrameUtils.Encode(DiscordOpcode.Frame, "{\"a\":1}"u8);
+        byte[] bytes = DiscordFrameUtils.Encode(DiscordOpcode.Frame, """{"a":1}"""u8);
         await using MemoryStream stream = new(bytes);
 
         DiscordFrame? frame = await DiscordFrameUtils.ReadAsync(stream, TestContext.Current.CancellationToken);
 
-        Assert.Equal(new DiscordFrame() { Opcode = DiscordOpcode.Frame, Payload = "{\"a\":1}"u8.ToArray() }, frame);
+        DiscordFrame expected = new() { Opcode = DiscordOpcode.Frame, Payload = """{"a":1}"""u8.ToArray() };
+        Assert.Equal(expected, frame);
     }
 
     /// <summary>
@@ -84,12 +86,17 @@ public sealed class DiscordFrameUtilsTests
     }
 
     /// <summary>
-    /// A frame with an opcode outside the known range (5) is rejected by returning <see langword="null"/>.
+    /// A frame with an opcode outside the known range (5, -1 or the largest number) is rejected by returning <see langword="null"/>.
     /// </summary>
-    [Fact]
-    public async Task UnknownOpcodeIsRejectedAsync()
+    [Theory]
+    [InlineData(5)]
+    [InlineData(-1)]
+    [InlineData(int.MaxValue)]
+    public async Task UnknownOpcodeIsRejectedAsync(int opcode)
     {
-        await using MemoryStream stream = new([5, 0, 0, 0, 0, 0, 0, 0]);
+        byte[] header = new byte[8];
+        BinaryPrimitives.WriteInt32LittleEndian(header, opcode);
+        await using MemoryStream stream = new(header);
 
         Assert.Null(await DiscordFrameUtils.ReadAsync(stream, TestContext.Current.CancellationToken));
     }
@@ -103,7 +110,7 @@ public sealed class DiscordFrameUtilsTests
     [InlineData(10)]
     public async Task TruncatedFrameGivesNullAsync(int length)
     {
-        byte[] bytes = DiscordFrameUtils.Encode(DiscordOpcode.Frame, "{\"abc\":1}"u8);
+        byte[] bytes = DiscordFrameUtils.Encode(DiscordOpcode.Frame, """{"abc":1}"""u8);
         await using MemoryStream stream = new(bytes[..length]);
 
         Assert.Null(await DiscordFrameUtils.ReadAsync(stream, TestContext.Current.CancellationToken));

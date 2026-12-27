@@ -1,33 +1,4 @@
 <Project>
-
-  <!-- Runtime async (docs/400-reference/companion/035-projects-and-build.md#runtime-async), still a preview in .NET 11: here and not in Directory.Build.props, so a project file can opt out with <UseRuntimeAsync>false</UseRuntimeAsync> -->
-  <PropertyGroup Condition="'$(UseRuntimeAsync)' != 'false'">
-    <Features>$(Features);runtime-async=on</Features> <!-- https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/runtime#runtime-async -->
-  </PropertyGroup>
-
-  <!-- Delete the docs of the project and of its project references after the build (if not publishing) -->
-  <Target Name="DeleteXmlFileAfterBuild" AfterTargets="Build" Condition="'$(IsPublishing)' != 'true'">
-    <ItemGroup>
-      <_XmlDocFile Include="$(OutDir)$(AssemblyName).xml" />
-      <_XmlDocFile Include="@(_ResolvedProjectReferencePaths->'%(RootDir)%(Directory)%(Filename).xml')" />
-      <_XmlDocFile Include="@(_ResolvedProjectReferencePaths->'$(OutDir)%(Filename).xml')" />
-    </ItemGroup>
-    <Delete Files="@(_XmlDocFile)" />
-  </Target>
-
-  <!-- Exclude XML docs from being copied to the publish directory -->
-  <Target Name="ExcludeXmlFromPublish" BeforeTargets="ComputeFilesToPublish">
-    <ItemGroup>
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.xml'" />
-    </ItemGroup>
-  </Target>
-
-  <!-- Delete the docs from the publish directory if they somehow got copied -->
-  <Target Name="DeleteXmlFileAfterPublish" AfterTargets="Publish" Condition="'$(PublishDir)' != ''">
-    <ItemGroup>
-      <_PublishedXmlFile Include="$(PublishDir)*.xml" />
-    </ItemGroup>
-    <Delete Files="@(_PublishedXmlFile)" />
-  </Target>
-
+  <!-- The settings that depend on the project files and that every project shares -->
+  <Import Project="$(MSBuildThisFileDirectory)Shared.Build.targets" />
 </Project>

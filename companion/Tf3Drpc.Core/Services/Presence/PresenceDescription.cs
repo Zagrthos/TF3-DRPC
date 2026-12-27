@@ -26,9 +26,9 @@ internal static class PresenceDescription
 
         StringBuilder builder = new();
 
-        for (int i = 0; i < PresenceConstants.AlternatingLayoutCount; i++)
+        for (int i = 0; i is < PresenceConstants.AlternatingLayoutCount; i++)
         {
-            if (i > 0)
+            if (i is > 0)
                 builder.Append("\n\n");
 
             builder.Append(Format(render(PresencePresets.Resolve(preset, i))));

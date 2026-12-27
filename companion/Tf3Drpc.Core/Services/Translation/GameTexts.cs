@@ -112,5 +112,7 @@ internal sealed class GameTexts(IReadOnlyDictionary<string, string>? translation
     }
 
     private string Lookup(string key, string fallback)
-        => ((translations is not null) && translations.TryGetValue(key, out string? text) && (text.Length is > 0)) ? text : fallback;
+        => ((translations is not null) && translations.TryGetValue(key, out string? text) && (text.Length is > 0))
+            ? text
+            : fallback;
 }

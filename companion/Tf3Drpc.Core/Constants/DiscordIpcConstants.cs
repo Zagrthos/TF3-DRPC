@@ -8,26 +8,17 @@ namespace Tf3Drpc.Core.Constants;
 internal static class DiscordIpcConstants
 {
     public const string ApplicationId = "1559680023458484244";
-
     public const int ProtocolVersion = 1;
-
     public const string EndpointPrefix = "discord-ipc-";
-
     public const int EndpointCount = 10;
-
     public const int ConnectTimeoutMilliseconds = 300;
-
     public const int HeaderBytes = 8;
-
     public const int MaxFrameBytes = 64 * 1024;
-
     public const int CloseTimeoutMilliseconds = 1000;
-
     public const int MaxLoggedErrorsPerConnection = 5;
-
     public const int MaxLoggedErrorLength = 256;
 
-#pragma warning disable S5443 // The fallback is the documented Discord socket location when no runtime directory variable is set.
+#pragma warning disable S5443 // The fallback is the documented Discord socket location when no runtime directory variable is set (2026-10-24)
     public const string FallbackDirectory = "/tmp";
 #pragma warning restore S5443
 

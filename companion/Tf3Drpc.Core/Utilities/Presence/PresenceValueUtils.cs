@@ -45,7 +45,9 @@ internal static class PresenceValueUtils
         => (GetMode(status) is GameMode.Tycoon) && (status.Rank is TranslationConstants.RankCount);
 
     private static string? GetRank(ModStatus status, GameTexts gameTexts)
-        => (status.Rank is long rank and >= 1 and <= TranslationConstants.RankCount) ? gameTexts.GetRankName((int)rank) : null;
+        => (status.Rank is long rank and >= 1 and <= TranslationConstants.RankCount)
+            ? gameTexts.GetRankName(int.CreateChecked(rank))
+            : null;
 
     private static GameMode? GetMode(ModStatus status)
     {
@@ -60,19 +62,26 @@ internal static class PresenceValueUtils
 
     private static string? FormatDate(ModStatus status, CultureInfo culture)
     {
-        if ((status.Year is not (>= PresenceConstants.MinYear and <= PresenceConstants.MaxYear)) || (status.Month is not (>= 1 and <= 12)))
+        if (status.Year is not (long year and >= PresenceConstants.MinYear and <= PresenceConstants.MaxYear))
             return null;
 
-        DateTime date = new((int)status.Year.Value, (int)status.Month.Value, 1, 0, 0, 0, DateTimeKind.Unspecified);
+        if (status.Month is not (long month and >= 1 and <= 12))
+            return null;
+
+        DateOnly date = new(int.CreateChecked(year), int.CreateChecked(month), 1);
 
         return date.ToString(culture.DateTimeFormat.YearMonthPattern, culture);
     }
 
     private static string? GetMonth(ModStatus status, CultureInfo culture)
-        => (status.Month is long month and >= 1 and <= 12) ? culture.DateTimeFormat.GetMonthName((int)month) : null;
+        => (status.Month is long month and >= 1 and <= 12)
+            ? culture.DateTimeFormat.GetMonthName(int.CreateChecked(month))
+            : null;
 
     private static string? GetYear(ModStatus status)
-        => (status.Year is long year and >= PresenceConstants.MinYear and <= PresenceConstants.MaxYear) ? year.ToString(CultureInfo.InvariantCulture) : null;
+        => (status.Year is long year and >= PresenceConstants.MinYear and <= PresenceConstants.MaxYear)
+            ? year.ToString(CultureInfo.InvariantCulture)
+            : null;
 
     private static string? FormatCount(long? count, CultureInfo culture)
         => count?.ToString(PresenceConstants.NumberFormat, culture);
@@ -89,11 +98,15 @@ internal static class PresenceValueUtils
             return null;
 
         // Five counts can exceed the range of a long. A total that does not fit is no value, not an exception.
-        Int128 total = (Int128)(road ?? 0) + (rail ?? 0) + (aircraft ?? 0) + (ships ?? 0) + (trams ?? 0);
+        Int128 total = road ?? 0;
+        total += rail ?? 0;
+        total += aircraft ?? 0;
+        total += ships ?? 0;
+        total += trams ?? 0;
         Int128 min = long.MinValue;
         Int128 max = long.MaxValue;
 
-        return ((total < min) || (total > max)) ? null : (long)total;
+        return ((total < min) || (total > max)) ? null : long.CreateChecked(total);
     }
 
     private static string? GetCompanyValue(ModStatus status, CultureInfo culture)
@@ -107,5 +120,7 @@ internal static class PresenceValueUtils
     }
 
     private static string? GetBalance(ModStatus status, CultureInfo culture)
-        => ((status.InfiniteMoney is true) || (status.Balance is not long balance)) ? null : MoneyUtils.FormatCompact(balance, culture);
+        => ((status.InfiniteMoney is true) || (status.Balance is not long balance))
+            ? null
+            : MoneyUtils.FormatCompact(balance, culture);
 }

@@ -61,7 +61,9 @@ internal static class PresencePresets
     private static string Placeholder(PresencePlaceholder placeholder)
         => PresenceConstants.PlaceholderStart + placeholder.Name + PresenceConstants.PlaceholderEnd;
 
-    // The label comes from a file of the game folder and is spliced into a template, so it must not bring a placeholder of its own.
+    /// <summary>
+    /// The label comes from a file of the game folder and is spliced into a template, so it must not bring a placeholder of its own.
+    /// </summary>
     private static string Label(GameLabel label, PresencePlaceholder placeholder, GameTexts gameTexts)
         => RemovePlaceholderCharacters(gameTexts.GetLabel(label)) + " " + Placeholder(placeholder);
 

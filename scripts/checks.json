@@ -6,6 +6,8 @@
     "exclude": [".claude/skills/tf3-modding/**", "CODE_OF_CONDUCT.md"]
   },
   "conventions": {
+    "rules": ["project-file", "sentence-case"],
+    "names": ["Discord", "Documents", "Finder", "Sandbox", "Steam", "Transport Fever", "Tycoon"],
     "exempt": { "*": [".claude/skills/tf3-modding/**"] }
   },
   "frameworkFirst": {

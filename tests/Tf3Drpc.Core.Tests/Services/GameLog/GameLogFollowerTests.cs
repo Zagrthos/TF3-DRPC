@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -19,7 +20,7 @@ namespace Tf3Drpc.Core.Tests.Services.GameLog;
 /// </summary>
 public sealed class GameLogFollowerTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory = Path.Join(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
     private readonly GameLogFollower _follower = new();
 
     /// <summary>
@@ -35,19 +36,56 @@ public sealed class GameLogFollowerTests : IDisposable
         => Directory.Delete(_directory, recursive: true);
 
     private string PathOf(string name)
-        => Path.Combine(_directory, name);
+        => Path.Join(_directory, name);
 
-    private static void Append(string path, byte[] bytes)
+    private static async Task AppendAsync(string path, byte[] bytes)
+        => await File.AppendAllBytesAsync(path, bytes, TestContext.Current.CancellationToken);
+
+    private static async Task AppendAsync(string path, string text)
+        => await File.AppendAllTextAsync(path, text, TestContext.Current.CancellationToken);
+
+    private async Task<GameLogReadResult> PollAsync(string path)
+        => await _follower.PollAsync(path, TestContext.Current.CancellationToken);
+
+    private async Task<List<GameLogReadResult>> PollRepeatedlyAsync(string path, int polls)
     {
-        using FileStream stream = new(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
-        stream.Write(bytes);
+        List<GameLogReadResult> results = [with(polls)];
+
+        for (int i = 0; i < polls; i++)
+        {
+            results.Add(await PollAsync(path));
+        }
+
+        return results;
     }
 
-    private static void Append(string path, string text)
-        => Append(path, Encoding.UTF8.GetBytes(text));
+    private async Task<List<(GameLogReadResult Result, int PendingBytes)>> AppendAndPollRepeatedlyAsync(string path, byte[] bytes, int times)
+    {
+        List<(GameLogReadResult Result, int PendingBytes)> polls = [with(times)];
 
-    private Task<GameLogReadResult> PollAsync(string path)
-        => _follower.PollAsync(path, TestContext.Current.CancellationToken);
+        for (int i = 0; i < times; i++)
+        {
+            await AppendAsync(path, bytes);
+            GameLogReadResult result = await PollAsync(path);
+            polls.Add((result, _follower.PendingBytes));
+        }
+
+        return polls;
+    }
+
+    private async Task<(List<string> Lines, int Polls)> PollUntilAsync(string path, int lineCount)
+    {
+        List<string> lines = [];
+        int polls = 0;
+
+        while (lines.Count < lineCount && polls is < 10)
+        {
+            lines.AddRange((await PollAsync(path)).Lines);
+            polls++;
+        }
+
+        return (lines, polls);
+    }
 
     /// <summary>
     /// A copy of the session sample log is read in one poll as its 23 lines, identical to the file lines and without a restart.
@@ -72,11 +110,11 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task IncrementalAppendsYieldOnlyNewLinesAsync()
     {
         string path = PathOf("log.txt");
-        Append(path, "one\r\ntwo\r\n");
+        await AppendAsync(path, "one\r\ntwo\r\n");
 
         GameLogReadResult first = await PollAsync(path);
         GameLogReadResult idle = await PollAsync(path);
-        Append(path, "three\r\n");
+        await AppendAsync(path, "three\r\n");
         GameLogReadResult second = await PollAsync(path);
 
         Assert.Equal(["one", "two"], first.Lines);
@@ -91,12 +129,12 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task PartialLineIsKeptUntilItsLineBreakArrivesAsync()
     {
         string path = PathOf("log.txt");
-        Append(path, "complete\nunfin");
+        await AppendAsync(path, "complete\nunfin");
 
         GameLogReadResult first = await PollAsync(path);
-        Append(path, "ished");
+        await AppendAsync(path, "ished");
         GameLogReadResult second = await PollAsync(path);
-        Append(path, "\r\n");
+        await AppendAsync(path, "\r\n");
         GameLogReadResult third = await PollAsync(path);
 
         Assert.Equal(["complete"], first.Lines);
@@ -112,11 +150,11 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string path = PathOf("log.txt");
         byte[] bytes = Encoding.UTF8.GetBytes("Holzfällerlager\r\n");
-        int split = Array.IndexOf(bytes, (byte)0xC3) + 1;
-        Append(path, bytes[..split]);
+        int split = Array.IndexOf<byte>(bytes, 0xC3) + 1;
+        await AppendAsync(path, bytes[..split]);
 
         GameLogReadResult first = await PollAsync(path);
-        Append(path, bytes[split..]);
+        await AppendAsync(path, bytes[split..]);
         GameLogReadResult second = await PollAsync(path);
 
         Assert.Empty(first.Lines);
@@ -130,7 +168,7 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task CrlfAndLfAreBothAcceptedAsync()
     {
         string path = PathOf("log.txt");
-        Append(path, "a\r\nb\nc\r\n\nd\n");
+        await AppendAsync(path, "a\r\nb\nc\r\n\nd\n");
 
         GameLogReadResult result = await PollAsync(path);
 
@@ -144,8 +182,8 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task Utf8BomIsIgnoredAsync()
     {
         string path = PathOf("log.txt");
-        Append(path, [0xEF, 0xBB, 0xBF]);
-        Append(path, "first\nsecond\n");
+        await AppendAsync(path, [0xEF, 0xBB, 0xBF]);
+        await AppendAsync(path, "first\nsecond\n");
 
         GameLogReadResult result = await PollAsync(path);
 
@@ -159,12 +197,12 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task TruncationRestartsAndReadsFromTheBeginningAsync()
     {
         string path = PathOf("log.txt");
-        Append(path, "old one\nold two\npartial");
+        await AppendAsync(path, "old one\nold two\npartial");
         _ = await PollAsync(path);
 
         await File.WriteAllTextAsync(path, "new\n", TestContext.Current.CancellationToken);
         GameLogReadResult result = await PollAsync(path);
-        Append(path, "more\n");
+        await AppendAsync(path, "more\n");
         GameLogReadResult next = await PollAsync(path);
 
         Assert.True(result.Restarted);
@@ -180,7 +218,7 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task RewrittenLogLongerThanTheOldOffsetRestartsAndDropsThePartialLineAsync()
     {
         string path = PathOf("log.txt");
-        Append(path, "old\npartial");
+        await AppendAsync(path, "old\npartial");
         _ = await PollAsync(path);
 
         await File.WriteAllTextAsync(path, "new complete line\n", TestContext.Current.CancellationToken);
@@ -197,7 +235,7 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task RewrittenLogOfEqualLengthRestartsAsync()
     {
         string path = PathOf("log.txt");
-        Append(path, "old\n");
+        await AppendAsync(path, "old\n");
         _ = await PollAsync(path);
 
         await File.WriteAllTextAsync(path, "new\n", TestContext.Current.CancellationToken);
@@ -215,17 +253,16 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string path = PathOf("log.txt");
         string line = new string('x', 100) + "\n";
-        Append(path, line);
+        await AppendAsync(path, line);
         _ = await PollAsync(path);
 
-        for (int i = 0; i < 6; i++)
-        {
-            Append(path, line);
-            GameLogReadResult result = await PollAsync(path);
+        List<(GameLogReadResult Result, int PendingBytes)> polls = await AppendAndPollRepeatedlyAsync(path, Encoding.UTF8.GetBytes(line), 6);
 
-            Assert.False(result.Restarted);
-            Assert.Single(result.Lines);
-        }
+        Assert.All(polls, static poll =>
+        {
+            Assert.False(poll.Result.Restarted);
+            Assert.Single(poll.Result.Lines);
+        });
     }
 
     /// <summary>
@@ -236,22 +273,19 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string path = PathOf("log.txt");
         byte[] chunk = new byte[4 * 1024 * 1024];
-        Array.Fill(chunk, (byte)'x');
-        Append(path, "before\n");
+        Array.Fill(chunk, "x"u8[0]);
+        await AppendAsync(path, "before\n");
         GameLogReadResult first = await PollAsync(path);
 
-        for (int i = 0; i < 6; i++)
-        {
-            Append(path, chunk);
-            GameLogReadResult result = await PollAsync(path);
-
-            Assert.Empty(result.Lines);
-            Assert.True(_follower.PendingBytes <= GameLogConstants.MaxLineBytes);
-        }
-
-        Append(path, "tail of the long line\nafter\n");
+        List<(GameLogReadResult Result, int PendingBytes)> polls = await AppendAndPollRepeatedlyAsync(path, chunk, 6);
+        await AppendAsync(path, "tail of the long line\nafter\n");
         GameLogReadResult recovered = await PollAsync(path);
 
+        Assert.All(polls, static poll =>
+        {
+            Assert.Empty(poll.Result.Lines);
+            Assert.True(poll.PendingBytes is <= GameLogConstants.MaxLineBytes);
+        });
         Assert.Equal(["before"], first.Lines);
         Assert.Equal(["after"], recovered.Lines);
         Assert.Equal(0, _follower.PendingBytes);
@@ -265,19 +299,16 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string path = PathOf("log.txt");
         const int LineCount = ((2 * GameLogConstants.MaxReadBytesPerPoll) + 1000) / 2;
-        Append(path, string.Concat(Enumerable.Repeat("x\n", LineCount)));
-        int total = 0;
+        await AppendAsync(path, string.Concat(Enumerable.Repeat("x\n", LineCount)));
 
-        for (int i = 0; i < 3; i++)
+        List<GameLogReadResult> results = await PollRepeatedlyAsync(path, 3);
+
+        Assert.All(results, static result =>
         {
-            GameLogReadResult result = await PollAsync(path);
-
-            Assert.True((result.Lines.Count * 2) <= GameLogConstants.MaxReadBytesPerPoll);
+            Assert.True((result.Lines.Count * 2) is <= GameLogConstants.MaxReadBytesPerPoll);
             Assert.NotEmpty(result.Lines);
-            total += result.Lines.Count;
-        }
-
-        Assert.Equal(LineCount, total);
+        });
+        Assert.Equal(LineCount, results.Sum(static result => result.Lines.Count));
         Assert.Empty((await PollAsync(path)).Lines);
     }
 
@@ -289,8 +320,8 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string path = PathOf("log.txt");
         string text = new('z', GameLogConstants.MaxLineBytes - 10);
-        AppendFillerUpToTheCapMinus(path, 64);
-        Append(path, text + "\nafter\n");
+        await AppendFillerUpToTheCapMinusAsync(path, 64);
+        await AppendAsync(path, text + "\nafter\n");
 
         GameLogReadResult first = await PollAsync(path);
         int pending = _follower.PendingBytes;
@@ -308,8 +339,8 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task OversizedLineSpanningTwoPollsIsStillSkippedAsync()
     {
         string path = PathOf("log.txt");
-        AppendFillerUpToTheCapMinus(path, 64);
-        Append(path, new string('z', GameLogConstants.MaxLineBytes + 10) + "\nafter\n");
+        await AppendFillerUpToTheCapMinusAsync(path, 64);
+        await AppendAsync(path, new string('z', GameLogConstants.MaxLineBytes + 10) + "\nafter\n");
 
         _ = await PollAsync(path);
         GameLogReadResult second = await PollAsync(path);
@@ -325,22 +356,20 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task OversizedLineStartingNearTheCapAndEndingLaterIsSkippedAcrossSeveralPollsAsync()
     {
         string path = PathOf("log.txt");
-        AppendFillerUpToTheCapMinus(path, 64);
-        Append(path, new string('z', GameLogConstants.MaxReadBytesPerPoll + 10) + "\nafter\n");
-        List<string> lines = [];
+        await AppendFillerUpToTheCapMinusAsync(path, 64);
+        await AppendAsync(path, new string('z', GameLogConstants.MaxReadBytesPerPoll + 10) + "\nafter\n");
 
-        for (int i = 0; i < 4; i++)
-            lines.AddRange((await PollAsync(path)).Lines);
+        List<string> lines = [.. (await PollRepeatedlyAsync(path, 4)).SelectMany(static result => result.Lines)];
 
         Assert.Equal(65535, lines.Count - 1);
         Assert.Equal("after", lines[^1]);
     }
 
-    private static void AppendFillerUpToTheCapMinus(string path, int missing)
+    private static async Task AppendFillerUpToTheCapMinusAsync(string path, int missing)
     {
         string line = new string('f', 63) + "\n";
 
-        Append(path, string.Concat(Enumerable.Repeat(line, (GameLogConstants.MaxReadBytesPerPoll - missing) / 64)));
+        await AppendAsync(path, string.Concat(Enumerable.Repeat(line, (GameLogConstants.MaxReadBytesPerPoll - missing) / 64)));
     }
 
     /// <summary>
@@ -351,10 +380,10 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string path = PathOf("log.txt");
         byte[] chunk = new byte[GameLogConstants.MaxLineBytes + 10];
-        Array.Fill(chunk, (byte)'x');
-        Append(path, "one\n");
-        Append(path, chunk);
-        Append(path, "\ntwo\n");
+        Array.Fill(chunk, "x"u8[0]);
+        await AppendAsync(path, "one\n");
+        await AppendAsync(path, chunk);
+        await AppendAsync(path, "\ntwo\n");
 
         GameLogReadResult result = await PollAsync(path);
 
@@ -369,10 +398,10 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string path = PathOf("log.txt");
         byte[] chunk = new byte[GameLogConstants.MaxLineBytes / 2];
-        Array.Fill(chunk, (byte)'y');
-        Append(path, chunk);
+        Array.Fill(chunk, "y"u8[0]);
+        await AppendAsync(path, chunk);
         _ = await PollAsync(path);
-        Append(path, "end\n");
+        await AppendAsync(path, "end\n");
         GameLogReadResult result = await PollAsync(path);
 
         string item = Assert.Single(result.Lines);
@@ -388,7 +417,7 @@ public sealed class GameLogFollowerTests : IDisposable
         string path = PathOf("log.txt");
 
         GameLogReadResult missing = await PollAsync(path);
-        Append(path, "a\n");
+        await AppendAsync(path, "a\n");
         GameLogReadResult first = await PollAsync(path);
         File.Delete(path);
         GameLogReadResult deleted = await PollAsync(path);
@@ -408,8 +437,8 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string first = PathOf("a.txt");
         string second = PathOf("b.txt");
-        Append(first, "a1\na2\n");
-        Append(second, "b1\n");
+        await AppendAsync(first, "a1\na2\n");
+        await AppendAsync(second, "b1\n");
 
         GameLogReadResult firstResult = await PollAsync(first);
         GameLogReadResult secondResult = await PollAsync(second);
@@ -447,23 +476,10 @@ public sealed class GameLogFollowerTests : IDisposable
     {
         string path = PathOf("big.txt");
         const int LineCount = 100_000;
-        StringBuilder builder = new();
+        IEnumerable<string> written = Enumerable.Range(0, LineCount).Select(static number => string.Create(CultureInfo.InvariantCulture, $"[line {number}] some padding text to grow the file\r\n"));
+        await AppendAsync(path, string.Concat(written));
 
-        for (int i = 0; i < LineCount; i++)
-        {
-            builder.Append("[line ").Append(i).Append("] some padding text to grow the file\r\n");
-        }
-
-        Append(path, builder.ToString());
-
-        List<string> lines = [];
-        int polls = 0;
-
-        while (lines.Count < LineCount && polls < 10)
-        {
-            lines.AddRange((await PollAsync(path)).Lines);
-            polls++;
-        }
+        (List<string> lines, int polls) = await PollUntilAsync(path, LineCount);
 
         Assert.True(new FileInfo(path).Length is > GameLogConstants.MaxReadBytesPerPoll);
         Assert.True(polls is > 1);
@@ -478,10 +494,10 @@ public sealed class GameLogFollowerTests : IDisposable
     public async Task CancelledTokenThrowsAsync()
     {
         string path = PathOf("log.txt");
-        Append(path, "a\n");
+        await AppendAsync(path, "a\n");
         using CancellationTokenSource source = new();
         await source.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _follower.PollAsync(path, source.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await _follower.PollAsync(path, source.Token));
     }
 }

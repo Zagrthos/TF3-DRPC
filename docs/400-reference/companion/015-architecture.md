@@ -55,7 +55,8 @@ Used wherever they exist:
 | `System.Text.Json` source generation (`JsonSerializerContext`) | settings, the status line, Discord frames; reflection is off (`JsonSerializerIsReflectionEnabledByDefault=false`) |
 | `[LoggerMessage]` | all logging, in the class `LogMessages` of each project ([App](../../../companion/Tf3Drpc.App/Logging/General/LogMessages.cs), [Core](../../../companion/Tf3Drpc.Core/Logging/General/LogMessages.cs)) |
 | `[GeneratedRegex]` (with a timeout, in [RegexUtils.cs](../../../companion/Tf3Drpc.Core/Utilities/General/RegexUtils.cs)) | log line header, the mission number of the `Campaign/mission:` line, the game build line, the language code in `profile.lua` (after `LuaUtils.StripComments` removed its Lua comments) |
-| `[LibraryImport]` | native calls: on macOS the translocation check, the process owner check and the Objective-C runtime, on Windows the process owner check and the administrator check with its message box |
+| CsWin32 | native calls on Windows: the process owner check and the administrator check with its message box. [NativeMethods.txt](../../../companion/Tf3Drpc.App/NativeMethods.txt) names the functions, and the package writes the declarations |
+| `[LibraryImport]` | native calls on macOS, for which no package writes them: the translocation check, the process owner check and the Objective-C runtime |
 | CommunityToolkit.Mvvm | properties and commands of the ViewModels |
 | MAUI XAML source generation | the settings window |
 | `ThisAssembly.AssemblyInfo` | app name and version without reflection |

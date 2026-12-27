@@ -1518,147 +1518,15 @@ dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.MA0136.severity = none
 # Shared settings: end
 
-# The settings below keep the C# code of the app as it is until it follows the ones above, which then removes them (2026-12-27).
+# The settings of this project
 [*.cs]
-dotnet_naming_symbols.static_fields.applicable_accessibilities = public, private, internal, private_protected
-dotnet_style_namespace_match_folder = true:warning
-dotnet_style_require_accessibility_modifiers = true:warning
-csharp_style_throw_expression = true:warning
-csharp_style_pattern_local_over_anonymous_function = false:warning
-csharp_space_around_declaration_statements = do_not_ignore
-roslynator_binary_operator_new_line = after
-roslynator_object_creation_type_style = implicit
-roslynator_use_block_body_when_declaration_spans_over_multiple_lines = true
-roslynator_use_block_body_when_expression_spans_over_multiple_lines = true
-roslynator_use_var_instead_of_implicit_object_creation = false
+# By default CA1515 checks programs only, but Tf3Drpc.Core is a library that only the app and the tests use.
+dotnet_code_quality.CA1515.output_kind = ConsoleApplication, WindowsApplication, DynamicallyLinkedLibrary
 
-## CA1068: CancellationToken parameters must come last
-## On until the build of the app loads RUL0011, which reports the same (2026-12-27).
-dotnet_diagnostic.CA1068.severity = warning
+## MA0182: Unused internal type
+## Off: every type of Tf3Drpc.Core is internal, and the rule sees one assembly and not the app and the tests that use the types through InternalsVisibleTo.
+dotnet_diagnostic.MA0182.severity = none
 
-## RCS0015: Add/remove blank line between using directives
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs0015.severity = none
-
-## RCS0029: Put constructor initializer on its own line
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs0029.severity = none
-
-## RCS0036: Remove blank line between single-line declarations of same kind
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs0036.severity = none
-
-## RCS0039: Remove new line before base list
-dotnet_diagnostic.rcs0039.severity = warning
-
-## RCS1018: Add/remove accessibility modifiers
-dotnet_diagnostic.rcs1018.severity = warning
-
-## RCS1033: Remove redundant boolean literal
-dotnet_diagnostic.rcs1033.severity = warning
-
-## RCS1044: Remove original exception from throw statement
-dotnet_diagnostic.rcs1044.severity = warning
-
-## RCS1046: Asynchronous method name should end with 'Async'
-dotnet_diagnostic.rcs1046.severity = warning
-
-## RCS1052: Declare each attribute separately
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs1052.severity = none
-
-## RCS1056: Avoid usage of using alias directive
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs1056.severity = none
-
-## RCS1059: Avoid locking on publicly accessible instance
-dotnet_diagnostic.rcs1059.severity = warning
-
-## RCS1060: Declare each type in separate file
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs1060.severity = none
-
-## RCS1069: Remove unnecessary case label
-dotnet_diagnostic.rcs1069.severity = warning
-
-## RCS1070: Remove redundant default switch section
-dotnet_diagnostic.rcs1070.severity = warning
-
-## RCS1123: Add parentheses when necessary
-dotnet_diagnostic.rcs1123.severity = warning
-
-## RCS1126: Add braces to if-else
-dotnet_diagnostic.rcs1126.severity = warning
-
-## RCS1129: Remove redundant field initialization
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs1129.severity = none
-
-## RCS1155: Use StringComparison when comparing strings
-dotnet_diagnostic.rcs1155.severity = warning
-
-## RCS1156: Use string.Length instead of comparison with empty string
-dotnet_diagnostic.rcs1156.severity = warning
-
-## RCS1181: Convert comment to documentation comment
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs1181.severity = none
-
-## RCS1198: Avoid unnecessary boxing of value type
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs1198.severity = none
-
-## RCS1213: Remove unused member declaration
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.rcs1213.severity = none
-
-## RCS1248: Normalize null check
-dotnet_diagnostic.rcs1248.severity = warning
-
-## S1135: Complete the task associated to this 'TODO' comment.
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.S1135.severity = none
-
-## S1481: Unused local variables should be removed.
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.S1481.severity = none
-
-## S4507: Debugging features should not be enabled in production
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.S4507.severity = none
-
-## S8969: Null-forgiving operators should not be redundant
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.S8969.severity = none
-
-## MA0015: Specify the parameter name in ArgumentException
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.MA0015.severity = none
-
-## MA0026: Fix TODO comment
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.MA0026.severity = none
-
-## MA0032: Use an overload with a CancellationToken
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.MA0032.severity = none
-
-## MA0041: Make property static (deprecated, use CA1822 instead)
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.MA0041.severity = none
-
-## MA0048: File name must match type name
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.MA0048.severity = none
-
-## MA0136: Raw String contains an implicit end of line character
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.MA0136.severity = none
-
-## MA0155: Do not use async void methods
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.MA0155.severity = none
-
-## MA0167: Use an overload with a TimeProvider argument
-## Off: the code does not follow this rule yet (2026-12-27).
-dotnet_diagnostic.MA0167.severity = none
+## xUnit1044: Avoid TheoryData type arguments that are not serialisable
+## On, because the runner otherwise shows all rows of a theory as one test.
+dotnet_diagnostic.xUnit1044.severity = warning

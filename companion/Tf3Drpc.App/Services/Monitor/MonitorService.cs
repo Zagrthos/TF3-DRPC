@@ -24,8 +24,9 @@ namespace Tf3Drpc.App.Services.Monitor;
 /// <summary>
 /// Runs the one background loop that drives the <see cref="GameMonitor"/> and sends its status changes.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
-internal sealed class MonitorService(
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
+internal sealed class MonitorService
+(
     IGameProcessService processService,
     IPathService pathService,
     ISettingsService settingsService,
@@ -56,7 +57,7 @@ internal sealed class MonitorService(
 
         _cancellation = new CancellationTokenSource();
         CancellationToken token = _cancellation.Token;
-        _loop = Task.Run(() => RunAsync(token), CancellationToken.None);
+        _loop = Task.Run(async () => await RunAsync(token), CancellationToken.None);
     }
 
     public async Task StopAsync()
@@ -84,7 +85,7 @@ internal sealed class MonitorService(
             do
             {
                 if (await _monitor.TickAsync(cancellationToken) is AppStatus status)
-                    SendStatus(status);
+                    SendStatus(in status);
             }
             while (await timer.WaitForNextTickAsync(cancellationToken));
         }
@@ -94,12 +95,13 @@ internal sealed class MonitorService(
         }
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing receiver must never end the loop.")]
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing receiver must never end the loop (2026-10-24).")]
     private void SendStatus(in AppStatus status)
     {
         try
         {
-            _messenger.Send(new AppStatusChangedMessage() { Status = status });
+            AppStatusChangedMessage message = new() { Status = status };
+            _messenger.Send(message);
         }
         catch (Exception exception)
         {

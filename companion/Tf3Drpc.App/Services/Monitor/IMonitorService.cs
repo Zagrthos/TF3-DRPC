@@ -13,15 +13,15 @@ internal interface IMonitorService : IAsyncDisposable
     /// <summary>
     /// The latest status, which is also available before the first tick.
     /// </summary>
-    AppStatus Status { get; }
+    public AppStatus Status { get; }
 
     /// <summary>
     /// Starts the loop.
     /// </summary>
-    void Start();
+    public void Start();
 
     /// <summary>
     /// Stops the loop and waits for it.
     /// </summary>
-    Task StopAsync();
+    public Task StopAsync();
 }

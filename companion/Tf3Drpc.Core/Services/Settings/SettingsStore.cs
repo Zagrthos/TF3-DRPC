@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Security;
 using System.Text.Json;
@@ -20,11 +21,21 @@ namespace Tf3Drpc.Core.Services.Settings;
 /// </summary>
 internal static class SettingsStore
 {
-    private static readonly JsonSourceGenContext IndentedContext = new(new JsonSerializerOptions() { WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull });
+    private static readonly JsonSourceGenContext IndentedContext = new
+    (
+        new JsonSerializerOptions()
+        {
+            WriteIndented = true,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            RespectNullableAnnotations = true,
+            RespectRequiredConstructorParameters = true
+        }
+    );
 
     /// <summary>
     /// Loads the settings. A missing, empty, broken or unreadable file gives the defaults.
     /// </summary>
+    [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "The file is small and local, and the first window needs the settings (2026-12-27).")]
     public static AppSettings Load(string path)
     {
         try
@@ -48,6 +59,7 @@ internal static class SettingsStore
     /// <summary>
     /// Saves the settings through a temporary file. <see langword="false"/> means the file could not be written.
     /// </summary>
+    [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "The file is small and local, and the caller shows at once whether it was saved (2026-12-27).")]
     public static bool TrySave(string path, AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -61,8 +73,14 @@ internal static class SettingsStore
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
 
-            string json = JsonSerializer.Serialize(Normalize(settings), IndentedContext.AppSettings);
-            File.WriteAllText(temporaryPath, json);
+            using (FileStream stream = new(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                JsonSerializer.Serialize(stream, Normalize(settings), IndentedContext.AppSettings);
+
+                // The rename can otherwise reach the disk before the content, and a loss of power then leaves an empty file.
+                stream.Flush(flushToDisk: true);
+            }
+
             File.Move(temporaryPath, path, overwrite: true);
 
             return true;
@@ -111,9 +129,9 @@ internal static class SettingsStore
         string state = CutTemplate(templates.State) ?? PresenceConstants.DefaultStateTemplate;
         string hover = CutTemplate(templates.Hover) ?? DiscordConstants.LargeImageText;
 
-        if (string.Equals(details, templates.Details, StringComparison.Ordinal) &&
-            string.Equals(state, templates.State, StringComparison.Ordinal) &&
-            string.Equals(hover, templates.Hover, StringComparison.Ordinal))
+        if (string.Equals(details, templates.Details, StringComparison.Ordinal)
+            && string.Equals(state, templates.State, StringComparison.Ordinal)
+            && string.Equals(hover, templates.Hover, StringComparison.Ordinal))
         {
             return templates;
         }

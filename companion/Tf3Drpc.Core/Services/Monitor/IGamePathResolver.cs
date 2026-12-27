@@ -10,5 +10,5 @@ internal interface IGamePathResolver
     /// <summary>
     /// Looks for the game's log, profile and folder. <paramref name="runningExecutablePath"/> is the path of the running game, if known.
     /// </summary>
-    GamePaths ResolveGamePaths(string? runningExecutablePath);
+    public GamePaths ResolveGamePaths(string? runningExecutablePath);
 }

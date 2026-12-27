@@ -10,6 +10,5 @@ namespace Tf3Drpc.Core.Models.GameLog;
 internal sealed record class GameLogPollResult
 {
     public required IReadOnlyList<TimedGameLogEvent> Events { get; init; }
-
     public bool Restarted { get; init; }
 }
