@@ -23,7 +23,7 @@ What differs between Windows and macOS, and what holds for each difference, is i
 | Native AOT | `PublishAot` with `UseOptimizedPublish=false` (the optimised publish skips `PrepareForRun`, where the Windows App SDK's MSIX tooling writes the `.pri` of an unpackaged app, and fails with `MSB3030`; generating the `.pri` explicitly fills `bin/` again, so it saves nothing); works, one known MAUI trim warning and 20 informational ILC messages about the left-out WebView2 (see [Native AOT](../../000-handbook/135-native-aot.md)) | `PublishAot`, `RuntimeIdentifier` `maccatalyst-arm64`, `NoDSymUtil` (no `.dSYM`); works, one informational ILC message about ``UIKit.NSLayoutAnchor`1`` |
 | Tray / menu bar | no MAUI API; WinUIEx's `TrayIcon` with a WinUI `MenuFlyout` (no AOT or trim warnings) | no MAUI or UIKit API; AppKit's `NSStatusItem` through the Objective-C runtime, as `Drastic.Tray` does |
 | Minimum OS | Windows 10 2004 (`SupportedOSPlatformVersion` 10.0.19041.0) | macOS 26 (`SupportedOSPlatformVersion` 26.0) |
-| Shipped as | portable zip: unpackaged, self-contained (`WindowsPackageType=None`, `WindowsAppSDKSelfContained=true`); not code-signed, so SmartScreen warns at the first start | portable zip with the `.app`, not signed or notarised, so Gatekeeper stops the first start; never through the Mac App Store |
+| Shipped as | portable zip: unpackaged, self-contained (`WindowsPackageType=None`, `WindowsAppSDKSelfContained=true`); not code-signed, so SmartScreen warns at the first start | portable zip with the `.app`, signed only ad hoc and not notarised, so Gatekeeper stops the first start; never through the Mac App Store |
 | Built on | Windows | a Mac with Xcode 27.2, the version the .NET 11 Mac Catalyst SDK requires |
 
 - **Native AOT rules:** see [Native AOT](../../000-handbook/135-native-aot.md).
@@ -48,7 +48,10 @@ They hold the licence of every package and runtime pack of the target and the no
 For the Mac they also hold the workload packs (`Microsoft.MacCatalyst.*`), which the restore output does not name.
 A package that only links to its licence has its text in [scripts/licences/packages/](../../../scripts/licences/packages/).
 
-Releases 0.1.0 and 0.1.1 are unsigned on both platforms, because a code-signing certificate and the Apple Developer account cost money every year, before anyone uses the app.
+For the Mac the script signs its copy of the `.app` ad hoc and verifies the signature (`codesign --verify --strict`), so the zip never holds a bundle whose files changed after it was signed.
+The new signature keeps the identifier, the entitlements, the flags and the runtime version that the .NET SDK gave its own.
+
+Releases 0.1.0 and 0.1.1 are signed with no certificate on either platform, because a code-signing certificate and the Apple Developer account cost money every year, before anyone uses the app.
 So the [README](../../../README.md#windows-the-smartscreen-warning) walks players through the SmartScreen warning, and through [Open Anyway](../../../README.md#macos-experimental) on the Mac.
 
 ## Icons
