@@ -24,7 +24,7 @@ internal sealed class ExceptionReporter(ILogger<ExceptionReporter> logger)
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             if (e.ExceptionObject is Exception exception)
-                _logger.UnhandledException(exception);
+                ReportEnd(exception);
         };
 
         TaskScheduler.UnobservedTaskException += (_, e) =>
@@ -33,6 +33,12 @@ internal sealed class ExceptionReporter(ILogger<ExceptionReporter> logger)
             e.SetObserved();
         };
     }
+
+    /// <summary>
+    /// Writes a failure that ends the app.
+    /// </summary>
+    public void ReportEnd(Exception exception)
+        => _logger.UnhandledException(exception);
 
     /// <summary>
     /// Writes a failure after which the app keeps running.

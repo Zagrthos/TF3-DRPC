@@ -4,7 +4,7 @@ type: reference
 summary: The builder, the services, the messages and the source generators of the companion app.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.App/MauiProgram.cs, companion/Tf3Drpc.App/Extensions/General/ServiceCollectionExtensions.cs, companion/Tf3Drpc.App/Services/**, companion/Tf3Drpc.Core/Services/General/**, companion/Tf3Drpc.Core/Services/Monitor/**, companion/Tf3Drpc.Core/Messages/**]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 status: current
 ---
 
@@ -34,7 +34,17 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
   The services that receive a message register it directly, and all receivers live as long as the app.
 - **View model:** [SettingsViewModel](../../../companion/Tf3Drpc.Core/ViewModels/Settings/SettingsViewModel.cs) in Core, with CommunityToolkit.Mvvm (`[ObservableProperty]`, `[RelayCommand]`) and without a type of MAUI, so the [tests](../../../tests/Tf3Drpc.Core.Tests/ViewModels/Settings/SettingsViewModelTests.cs) cover it.
 - **Exceptions that nobody caught:** [ExceptionReporter](../../../companion/Tf3Drpc.App/Services/General/ExceptionReporter.cs) writes them to the log.
-  On Windows the app goes on after one in an event of the window or the tray, and on both systems after one of a task that nobody awaited.
+  On both systems the app goes on after one of a task that nobody awaited.
+  The rest depends on who called the code, tried on Windows with a deliberate exception in each place:
+
+  | Place on Windows | What happens |
+  |---|---|
+  | The start before the services exist, which is `MauiProgram.CreateMauiApp`, only read in the code | The app ends without a line in the log, because nothing can write one yet |
+  | The rest of the start, until `OnLaunched` returns | Logged, and the app ends, because it would otherwise run without its window, and every later start would hand over to it and exit |
+  | A click on an entry of the tray menu | Logged, and the app goes on |
+  | The setter of a binding, such as that of the store button | MAUI catches it, so the app goes on without a line in the log |
+  | A click on the tray icon itself | Logged, and the app ends, because the call comes from a window message and not from WinUI |
+  | Work that was posted to the main thread, and the closing of the window | The app ends without a line in the log, because WinUI tells nobody about it |
 
 ## Services
 

@@ -4,7 +4,7 @@ type: reference
 summary: What differs between Windows and the Mac, and what holds for each difference.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.App/Platforms/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml, companion/Tf3Drpc.Core/Services/Discord/DiscordConnector.cs]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 status: current
 ---
 
@@ -33,7 +33,7 @@ Every difference below is done or checked on a Mac (macOS 27, the Native AOT pub
 | Click on the tray icon | Double-click opens the settings, right-click the menu | A click opens the menu, with Settings… in it | Keep: each follows its platform |
 | Mouse wheel over a closed picker | Scrolls the page instead of changing the setting | The pop-up button ignores the wheel | Keep: nothing to fix on macOS |
 | Window look | Mica or Acrylic, MAUI title bar with icon and version | Native title bar with the version as subtitle, grouped boxes | Keep: each looks native |
-| An exception in an event of the window or the tray menu | Logged, and the app goes on | Logged, and the app ends | Keep, not tried on a Mac ([below](#kept-different)) |
+| An exception in an entry of the tray menu | Logged, and the app goes on | Logged, and the app ends | Keep, not tried on a Mac ([below](#kept-different)) |
 | Cmd+Q, App Translocation, Gatekeeper | Not applicable | macOS only | Keep |
 
 ## The same on both
@@ -94,7 +94,7 @@ The macOS end-to-end test confirmed:
 - **Mouse wheel over a picker:** WinUI's combo box changes the selection with the wheel, so `WindowsPickerHandler` stops that; macOS's pop-up button doesn't, so there is nothing to match.
 - **Window look:** Mica or Acrylic and the MAUI title bar on Windows; the native title bar, grouped boxes and native controls on macOS (`MacPage`, `MacGroup`, `MacField`, `MacPickerHandler`, `MacCheckBoxHandler`).
   Both are meant to look native.
-- **Exception that nobody caught:** WinUI lets the app mark it as handled, so the app goes on after one in an event.
+- **Exception that nobody caught:** WinUI lets the app mark it as handled, so the app goes on after one in an entry of the tray menu ([every place](companion/015-architecture.md)).
   The Mac code does nothing of the kind, so the app logs it and ends.
 - **macOS only:** Cmd+Q through the exit steps, the App Translocation warning, the menu bar app without a Dock icon (`LSUIElement`), no App Sandbox.
 - **Windows only:** hiding the window from Alt+Tab while it's hidden; a macOS menu bar app isn't in the app switcher anyway.

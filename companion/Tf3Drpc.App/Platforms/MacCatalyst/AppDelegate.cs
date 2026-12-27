@@ -52,8 +52,9 @@ internal sealed class AppDelegate : MauiUIApplicationDelegate
     public async void QuitThroughLifecycle()
     {
         _services ??= IPlatformApplication.Current?.Services;
+        IServiceProvider? services = _services;
 
-        if (_services?.GetService<IAppLifecycleService>() is not IAppLifecycleService lifecycle)
+        if (services?.GetService<IAppLifecycleService>() is not IAppLifecycleService lifecycle)
             return;
 
         try
@@ -62,7 +63,7 @@ internal sealed class AppDelegate : MauiUIApplicationDelegate
         }
         catch (Exception exception)
         {
-            _services.GetService<ExceptionReporter>()?.Report(exception);
+            services.GetService<ExceptionReporter>()?.Report(exception);
         }
     }
 

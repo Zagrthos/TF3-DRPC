@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui;
 using Microsoft.Maui.Hosting;
+using Microsoft.UI.Xaml;
 
 using Tf3Drpc.App.Services.General;
 
@@ -15,6 +16,8 @@ namespace Tf3Drpc.App.Platforms.Windows;
 public sealed partial class WinUIApplication : MauiWinUIApplication
 #pragma warning restore CA1515, CA1812, MA0048
 {
+    private bool _launched;
+
     /// <summary>
     /// Creates the application and loads its XAML.
     /// </summary>
@@ -24,13 +27,28 @@ public sealed partial class WinUIApplication : MauiWinUIApplication
         InitializeComponent();
         UnhandledException += (_, e) =>
         {
-            // Before the services exist there is no window yet, so the app ends instead of running unseen.
+            // Before the services exist nothing can write the log, and the app ends.
             if (Services?.GetService<ExceptionReporter>() is not ExceptionReporter exceptions)
                 return;
+
+            // After a failed start the app would run without its window, and every later start would hand over to it and exit.
+            if (!_launched)
+            {
+                exceptions.ReportEnd(e.Exception);
+
+                return;
+            }
 
             exceptions.Report(e.Exception);
             e.Handled = true;
         };
+    }
+
+    /// <inheritdoc/>
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        base.OnLaunched(args);
+        _launched = true;
     }
 
     /// <inheritdoc/>

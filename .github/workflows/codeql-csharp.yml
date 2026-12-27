@@ -55,7 +55,7 @@ jobs:
             os: windows-2025
             workload: maui-windows
             build-mode: manual
-            # Drops the findings in generated code
+            # Drops the findings in generated code and the listed results that are no findings
             sarif-filter: .github/codeql/sarif-filter-windows.txt
           # The workload and the restore give buildless extraction the Mac Catalyst references. Nothing is
           # built, so Xcode 27.2 and the xcode-27 preview image aren't needed: a regular image does.
@@ -63,7 +63,7 @@ jobs:
             os: macos-26
             workload: maui-maccatalyst
             build-mode: none
-            # Keeps only the findings in the code of the Mac
+            # Keeps only the findings in the code of the Mac, without the listed results that are no findings
             sarif-filter: .github/codeql/sarif-filter-macos.txt
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
