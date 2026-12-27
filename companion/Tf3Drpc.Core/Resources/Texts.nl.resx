@@ -100,7 +100,7 @@
     <value>De rang van je transportbedrijf, zoals weergegeven in de spelbalk</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Spelmodi zoals Tycoon of Sandbox; leeg in een normaal spel</value>
+    <value>Spelmodi zoals Tycoon of Sandbox, leeg in een normaal spel</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Maand en jaar in het spel</value>
@@ -148,7 +148,7 @@
     <value>Laat een knop naar de Steam-winkel zien</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Anderen zien de knop onder je status; Discord laat die niet aan jou zien.</value>
+    <value>Anderen zien de knop onder je status. Discord laat die niet aan jou zien.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC kan zijn logbestand niet schrijven, dus er wordt geen log bijgehouden voor het oplossen van problemen.</value>

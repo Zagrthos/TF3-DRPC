@@ -100,7 +100,7 @@
     <value>Classement de ta société de transport, tel qu'il apparaît dans la barre de jeu</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Mode de jeu comme « Tycoon » ou « Sandbox » ; vide dans une partie normale</value>
+    <value>Mode de jeu comme « Tycoon » ou « Sandbox », vide dans une partie normale</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Mois et année dans le jeu</value>
@@ -148,7 +148,7 @@
     <value>Afficher un bouton vers la boutique Steam</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Les autres voient le bouton en dessous de ton statut ; Discord ne te le montre pas.</value>
+    <value>Les autres voient le bouton en dessous de ton statut. Discord ne te le montre pas.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC ne peut pas écrire son fichier journal, donc aucun enregistrement n'est conservé pour le dépannage.</value>

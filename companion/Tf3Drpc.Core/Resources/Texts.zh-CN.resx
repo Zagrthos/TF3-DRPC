@@ -100,7 +100,7 @@
     <value>您的运输公司在游戏栏中的排名</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>诸如“大亨”或“沙盒”之类的游戏模式；在普通游戏中为空</value>
+    <value>诸如“大亨”或“沙盒”之类的游戏模式，在普通游戏中为空</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>游戏内的月份和年份</value>
@@ -148,7 +148,7 @@
     <value>显示一个跳转至 Steam 商店的按钮</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>其他人可以看到你状态下方的按钮；Discord 不会向你显示该按钮。</value>
+    <value>其他人可以看到你状态下方的按钮。Discord 不会向你显示该按钮。</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC 无法写入日志文件，因此无法记录信息以供故障排除。</value>

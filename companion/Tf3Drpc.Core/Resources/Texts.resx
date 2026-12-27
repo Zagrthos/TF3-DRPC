@@ -100,7 +100,7 @@
     <value>Rank of your transport company, as shown in the game bar</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Game mode such as Tycoon or Sandbox; empty in a normal game</value>
+    <value>Game mode such as Tycoon or Sandbox, empty in a normal game</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>In-game month and year</value>
@@ -148,7 +148,7 @@
     <value>Show a button to the Steam store</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Others see the button below your status; Discord doesn't show it to you.</value>
+    <value>Others see the button below your status. Discord doesn't show it to you.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC can't write its log file, so no record is kept for troubleshooting.</value>

@@ -100,7 +100,7 @@
     <value>Posizione della tua compagnia di trasporti, come mostrata nella barra di gioco</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Modalità di gioco come "Tycoon" o "Sandbox"; vuote in una partita normale</value>
+    <value>Modalità di gioco come "Tycoon" o "Sandbox", vuote in una partita normale</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Mese e anno nel gioco</value>
@@ -148,7 +148,7 @@
     <value>Mostra un pulsante per lo store di Steam</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Gli altri vedono il pulsante sotto il tuo stato; Discord non te lo mostra.</value>
+    <value>Gli altri vedono il pulsante sotto il tuo stato. Discord non te lo mostra.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC non riesce a scrivere il proprio file di log, quindi non viene conservata alcuna traccia utile per la risoluzione dei problemi.</value>

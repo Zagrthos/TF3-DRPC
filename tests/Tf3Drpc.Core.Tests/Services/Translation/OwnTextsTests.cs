@@ -115,7 +115,7 @@ public sealed class OwnTextsTests
     [InlineData("en-US", OwnText.StoreButton, "Get Transport Fever 3")]
     [InlineData("de-DE", OwnText.StoreButton, "Hol dir Transport Fever 3")]
     [InlineData("ja-JP", OwnText.ShowStoreButton, "Steamストアへのボタンを表示する")]
-    [InlineData("ru-RU", OwnText.StoreButtonHint, "Другие видят эту кнопку под твоим статусом; Discord тебе её не показывает.")]
+    [InlineData("ru-RU", OwnText.StoreButtonHint, "Другие видят эту кнопку под твоим статусом. Discord тебе её не показывает.")]
     internal void SpotChecks(string culture, OwnText text, string expected)
         => Assert.Equal(expected, OwnTexts.Get(text, CultureInfo.GetCultureInfo(culture)));
 

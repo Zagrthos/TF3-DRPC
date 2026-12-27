@@ -100,7 +100,7 @@
     <value>Pozycja twojej firmy transportowej, jak widać na pasku gry</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Tryby gry, takie jak „Tycoon” czy „Sandbox”; w zwykłej rozgrywce są puste</value>
+    <value>Tryby gry, takie jak „Tycoon” czy „Sandbox”, w zwykłej rozgrywce są puste</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Miesiąc i rok w grze</value>
@@ -148,7 +148,7 @@
     <value>Pokaż przycisk prowadzący do sklepu Steam</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Inni widzą ten przycisk pod twoim statusem; Discord ci go nie pokazuje.</value>
+    <value>Inni widzą ten przycisk pod twoim statusem. Discord ci go nie pokazuje.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC nie może zapisać swojego pliku dziennika, więc nie są przechowywane żadne dane potrzebne do rozwiązywania problemów.</value>

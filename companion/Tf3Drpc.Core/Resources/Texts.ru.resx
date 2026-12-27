@@ -100,7 +100,7 @@
     <value>Рейтинг твоей транспортной компании, как показано на игровой панели</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Игровой режим, например «Tycoon» или «Sandbox»; в обычной игре он пустой</value>
+    <value>Игровой режим, например «Tycoon» или «Sandbox», в обычной игре он пустой</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Игровой месяц и год</value>
@@ -148,7 +148,7 @@
     <value>Показать кнопку «В магазин Steam»</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Другие видят эту кнопку под твоим статусом; Discord тебе её не показывает.</value>
+    <value>Другие видят эту кнопку под твоим статусом. Discord тебе её не показывает.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC не может записать свой файл журнала, поэтому для устранения неполадок не ведётся никаких записей.</value>
