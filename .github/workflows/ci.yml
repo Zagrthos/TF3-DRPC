@@ -1,7 +1,8 @@
 # Builds and tests the companion app on Windows and macOS for every pull request and every push
-# to main that changes what the build reads. A push to main also builds the release zips with
-# tools/build-release.ps1, so each merge leaves downloadable zips (14 days) and AOT problems show
-# before a release.
+# to main that changes what the build reads. A push to main and a run by hand also build the release
+# zips with tools/build-release.ps1, so each merge leaves downloadable zips (14 days) and AOT
+# problems show before a release. Start a run by hand on the branch of a pull request that changes
+# the publish, because nothing else tries the zip of the Mac before the merge.
 name: CI
 
 # Only the paths the build, the tests and the zips read: a change to the docs, the mod or the
@@ -143,11 +144,11 @@ jobs:
         run: dotnet test TF3-DRPC.slnx --timeout 5m --maximum-failed-tests 20
 
       - name: Build the release zip
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         run: ./tools/build-release.ps1 -SkipTests
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         with:
           name: TF3-DRPC-${{ matrix.name }}
           path: artifacts/*.zip

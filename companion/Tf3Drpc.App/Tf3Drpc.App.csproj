@@ -172,6 +172,18 @@
   </Target>
 
   <!--
+    The publish finds one IL2070 in Microsoft.Maui.Controls 11.0.0, in the drag and drop of a CollectionView,
+    which the app does not use. Only the Native AOT compiler lets it stay a warning: as a property of the whole
+    project the setting would also let one in our own code pass every build.
+  -->
+  <!-- conventions-check: allow project-file - The compiler reads the setting right after this step. Without the name the publish fails, so it is noticed at once. -->
+  <Target Name="KeepMauiTrimWarning" Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'" BeforeTargets="ComputeIlcCompileInputs">
+    <PropertyGroup>
+      <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2070</WarningsNotAsErrors>
+    </PropertyGroup>
+  </Target>
+
+  <!--
     The Windows App SDK adds UndockedRegFreeWinRT-AutoInitializer.cs from the NuGet cache to every self-contained
     build. It is not our code, so its path is declared as generated code for the analysers. A global analyser
     config needs the absolute path, which differs per machine, so the file is written at build time.

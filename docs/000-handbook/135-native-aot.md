@@ -27,6 +27,7 @@ These rules complete the general ones on [Native AOT and trimming](120-csharp-js
 2. **A warning of the trimmer or of Native AOT is corrected and never suppressed,** because the published app can fail at the place that it names.
 3. **One warning is known and not ours:** IL2070 in `Microsoft.Maui.Controls`, in the drag and drop of the `CollectionView` on Windows (`MauiItemsView.DragDrop.cs`), which the app does not use.
    It is not suppressed, because a suppression would also hide a new one of the same code.
+   The target `KeepMauiTrimWarning` of the app project keeps it from stopping the publish, and one in our own code still stops every build.
    Look at it again after each update of MAUI (seen with 11.0.0).
 4. **The messages "Method '...' will always throw because: Failed to load ..." are information and need no change,** because the code that they name never runs.
    - On Windows there are 20, about the web views of MAUI and WinUI, because the package `Microsoft.Web.WebView2` is left out ([size of the publish](../400-reference/companion/035-projects-and-build.md#publish-size)).

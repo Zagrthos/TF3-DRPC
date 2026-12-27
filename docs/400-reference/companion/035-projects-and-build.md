@@ -93,11 +93,12 @@ What that changes is in [Runtime Async](../../000-handbook/120-csharp-json-aot-a
 
 ## Publish size
 
-The Windows publish is about 83 MB, and `TF3-DRPC.exe` about 25 MB; without the measures below it was 305 MB.
+The Windows publish is about 84 MB, and `TF3-DRPC.exe` about 26 MB.
+Without the measures below it was 305 MB.
 
 | Measure | Saving |
 |---|---|
-| No `.pdb` in Release | 158 MB |
+| No symbol file in the publish (`CopyOutputSymbolsToPublishDirectory` is `false`) | 158 MB |
 | `ExcludeAssets="all"` for parts of the Windows App SDK that MAUI pulls in but the app doesn't use: `Microsoft.WindowsAppSDK.AI`, `.ML`, `.Search` (since MAUI 11.0.0, 3.5 MB), `.Widgets`, `Microsoft.Windows.AI.MachineLearning` (`onnxruntime.dll`, `DirectML.dll`) and `Microsoft.Web.WebView2` | ~43 MB |
 | Target `RemoveUnusedMuiFromPublish`: WinUI `.mui` resources only for our 13 languages, not 119 | ~3.5 MB |
 | Target `RemoveWindowsTileImages`: no MAUI tile and logo images; the unpackaged app uses the `.ico` | a few MB |
@@ -111,7 +112,7 @@ The Windows publish is about 83 MB, and `TF3-DRPC.exe` about 25 MB; without the 
   The app has no web view, so that code never runs; the messages are expected (see [Native AOT](../../000-handbook/135-native-aot.md#warnings-of-the-publish)).
 - The macOS `.app` is about 21 MB (10 MB zipped), nearly all of it the Native AOT executable: macOS brings AppKit and UIKit, so nothing like the Windows App SDK has to ship.
   The publish runs the full build first (`UseOptimizedPublish` is `false`, the .NET 11 default), and from clean output folders the `.app` holds only the executable and its resources ([build pitfalls](../../600-knowledge/005-build-pitfalls.md#the-macos-app-of-a-publish-is-about-100-mb)).
-  `NoDSymUtil` keeps the 44 MB `.dSYM` that a Native AOT build writes by default since .NET 11 out of `artifacts/`, because Release has no symbols.
+  `NoDSymUtil` keeps the 44 MB `.dSYM` that a Native AOT build writes by default since .NET 11 out of `artifacts/`, because no symbol file is kept.
 
 ## Extra app targets
 

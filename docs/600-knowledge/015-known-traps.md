@@ -11,7 +11,7 @@ status: current
 # Known traps in test runs
 
 Look here when a test run with the game, [by hand](../500-operations/015-manual-test.md) or [by script](../500-operations/065-scripted-runs.md), behaves strangely.
-Traps of the build and the publish, such as a locked icon file or an old `.pdb`, are in [build pitfalls](005-build-pitfalls.md).
+Traps of the build and the publish, such as a locked icon file or an old `Info.plist`, are in [build pitfalls](005-build-pitfalls.md).
 Last checked on Windows on 2026-10-18.
 
 ## A script breaks with two variables that differ only in case

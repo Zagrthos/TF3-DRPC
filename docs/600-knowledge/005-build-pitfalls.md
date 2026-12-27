@@ -4,7 +4,7 @@ type: knowledge
 summary: Traps of the build and the publish of the companion app, each with its cause and the way around it.
 audience: [agent, human]
 covers: [Directory.Build.props, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.App/Platforms/MacCatalyst/Info.plist]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-27
 status: current
 ---
 
@@ -34,17 +34,6 @@ The entry can go when the message no longer appears with the app running.
 
 **Seen:** noted 2026-11-15 with the .NET 11 SDK.
 The entry can go when a publish removes those files itself.
-
-## The publish output holds an old `.pdb`
-
-**Symptom:** a `.pdb` in the publish output of a Release build.
-
-**Cause:** `DebugType` changed, and `artifacts/` keeps the old symbols.
-
-**Avoid it:** delete `artifacts/bin/Tf3Drpc.App` and `artifacts/obj/Tf3Drpc.App` once.
-
-**Seen:** noted 2026-11-11.
-The entry can go when a publish removes the old symbols itself.
 
 ## The built `Info.plist` keeps old values
 
