@@ -23,7 +23,7 @@ These rules complete the [documentation standard](030-documentation.md) for a pu
 
 ## Images
 
-**Every published image is our own:** a picture from the game's photo mode, a picture of our own app, or something made from the two.
+**Every published image is our own:** a picture of our own savegame from the photo mode of the game, also with our own text and shapes on it.
 Artwork of others can have terms that are not clear, and nobody can take a published image back.
 
 ## Texts for players
@@ -34,6 +34,11 @@ Artwork of others can have terms that are not clear, and nobody can take a publi
    ```bash
    pwsh tools/New-ReleaseText.ps1 -Version <version>
    ```
+
+## Wording
+
+1. **Write "for example" and "that is" and no Latin abbreviation,** because many readers mix the two up.
+2. **Code, paths, commands, keys and lines of a log stand in backticks,** because they are copied letter by letter and a translation leaves them alone.
 
 ## Structure
 

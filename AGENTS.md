@@ -44,7 +44,7 @@ No check enforces these, so every reviewer reports a breach ([code review](docs/
 - A resource that must be released before the code after it gets a block of its own ([resources](docs/000-handbook/070-code-layout.md#resources)).
 - No code rebuilds what the framework, a package in use or this repository already offers ([framework first](docs/000-handbook/010-working-rules.md#framework-first)).
 - What the log or another mod wrote is outside input, also when it looks like our own line ([outside input](docs/000-handbook/080-security.md#outside-input)).
-- What XAML can express stands in XAML ([architecture patterns](docs/000-handbook/105-architecture-patterns.md)).
+- What XAML can express stands in XAML ([interface rules](docs/000-handbook/490-interface-rules.md#views-and-view-models)).
 
 ## Documentation map
 

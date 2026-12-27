@@ -3,18 +3,19 @@ title: Portable operation
 type: reference
 summary: The data folder, what the app never writes, app translocation on the Mac, and the log files.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Services/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, companion/Tf3Drpc.App/Utilities/LogFileUtils.cs, companion/Tf3Drpc.App/Services/AppLifecycleService.cs]
-last_reviewed: 2026-11-30
+covers: [companion/Tf3Drpc.App/Services/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, companion/Tf3Drpc.App/Utilities/LogFileUtils.cs, companion/Tf3Drpc.App/Services/AppLifecycleService.cs, companion/Tf3Drpc.Core/Settings/SettingsStore.cs]
+last_reviewed: 2026-12-27
 status: current
 ---
 
 # Portable operation
 
-The [companion app](005-overview.md) has no installer: it runs from the extracted zip and writes only into a `DATA` folder next to its own files.
-The rule for contributors is in [portable app](../../000-handbook/145-portable-app.md); the decision is [0007](../../70-decisions/0007-portable-app-writing-only-to-data.md).
+This page says where the [companion app](005-overview.md) writes, what it never writes, what app translocation does on the Mac and how the log files work.
+The app has no installer: it runs from the extracted zip and writes only into a `DATA` folder next to its own files, so a player extracts it anywhere and nothing is left behind.
+The rule for contributors is in [portable app](../../000-handbook/145-portable-app.md).
 Last checked on the Mac on 2026-10-20.
 
-```
+```text
 TF3-DRPC/                    ← extracted zip, anywhere the user likes
 ├── TF3-DRPC.exe + DLLs      (Windows)  /  TF3-DRPC.app  (macOS)
 ├── LICENSE.txt, THIRD-PARTY-NOTICES.txt
@@ -35,7 +36,8 @@ So no MAUI `Preferences`, `SecureStorage` or `FileSystem.AppDataDirectory`, and 
 
 ## Not writable
 
-- When `DATA` can't be written (for example extracted into `Program Files`), the app shows a message and runs with defaults, without saving.
+- When `DATA` can't be written (for example extracted into `Program Files`), the app shows a message and saves nothing.
+  It still reads a `settings.json` that is there, and uses the defaults otherwise.
 - The same message appears when saving a setting failed; changing any setting again retries the save.
 - A save probes the data folder again when it wasn't writable, so a folder repaired while the app runs is noticed and the message goes away; a save that wasn't written counts as failed.
 - A template edit still waiting for its save is kept on both Exit routes: the lifecycle service raises `Exiting` on the UI thread before it quits, and the settings view model saves the edit then.
@@ -61,7 +63,7 @@ The app turns off window state restoration and further frame saves; stopping the
 
 - A bounded check on Windows found nothing outside `DATA/` (see [other checks](../../500-operations/015-manual-test.md#other-checks)).
 - On macOS the only files seen outside `DATA/` are the two above, and the bounded check over a 45-minute game run found nothing written outside `DATA/` (both files were older than its marker).
-- A full trace with Process Monitor or `fs_usage` is not part of the check ([decision 0007](../../70-decisions/0007-portable-app-writing-only-to-data.md)).
+- A full trace with Process Monitor or `fs_usage` is not part of the check, because the bounded check is enough: it found nothing outside `DATA/`.
 
 ## Logs
 

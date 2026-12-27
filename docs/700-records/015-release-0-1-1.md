@@ -41,4 +41,4 @@ status: current
 
 ## Follow-ups
 
-- The [known limits](../400-reference/015-status.md#known-limits) and the [to-do list](../400-reference/015-status.md#to-do) hold what is left.
+- The [known limits](../400-reference/015-status.md#known-limits) and the [to-do list](https://github.com/Zagrthos/TF3-DRPC/issues) hold what is left.

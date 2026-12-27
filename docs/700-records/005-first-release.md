@@ -17,7 +17,7 @@ status: current
 3. **Polish**, in this order:
    1. Presets B–E, custom templates for both lines and the hover text, and the live preview: done ([presence.md](../400-reference/presence/005-presets-and-templates.md#presets), [custom templates](../400-reference/presence/005-presets-and-templates.md#custom-templates-and-preview)) and tested with the game and Discord on 2026-10-17.
    2. The optional store button, and the "New Game" save name in the chosen language: done ([store button](../400-reference/presence/005-presets-and-templates.md#store-button), [texts](../400-reference/presence/015-texts-and-languages.md)) and tested with the game and Discord on 2026-10-17; the button was also checked from a second Discord account.
-   3. **The first release, `0.1.0`:** unsigned, on .NET 11 RC2 (see [Decisions](../70-decisions/README.md)).
+   3. **The first release, `0.1.0`:** unsigned, on .NET 11 RC2 (see [Decisions](../400-reference/companion/025-platform.md#release-zip)).
       - [x] The release script `tools/build-release.ps1`, the README's SmartScreen section, the mod's `url` in `modinfo.json` and [CHANGELOG.md](../../CHANGELOG.md).
       - [x] The Windows zip built and checked: 94 files in a `TF3-DRPC` folder, with `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`, no `DATA` folder, 33 MB zipped, and the exe's copyright "© 2026 Zagrthos.
         MIT Licence." instead of "All rights reserved", which contradicted the licence (2026-10-22).
@@ -25,7 +25,7 @@ status: current
       - [x] The macOS zip from CI unzipped on a Mac and started (2026-10-23): Gatekeeper blocks the quarantined copy with "Done" and "Move to Trash" and offers "Open Anyway" in Privacy & Security, as the README says; the started app shows the menu bar icon and its menu, the settings window in front, and GitHub, mod.io and Exit work.
         The check found the bundle at 99 MB, 80 MB of it CoreCLR files the Native AOT app never loads, and the version shown as `0.1.0.0`; both fixed, the zip is now 7 MB.
       - [x] The Mod Hub's logo and gallery images, from a game run on 2026-10-24 in English: an in-game photo mode shot with a drawn status card, the settings window with a preset tooltip and the plain settings window.
-      - [x] The mod prepared for the upload (2026-10-24), against the wiki's [guidelines](https://wiki.transportfever3.com/doku.php?id=modding:general:guidelines): the images are in the mod's `_metadata/` as the game's own mods have them, all 1920 × 1080: `0.png` the cover with the name and the status card (see [Decisions](../70-decisions/0004-mod-hub-cover-with-name-and-status-card.md)), then the settings window on the darkened photo.
+      - [x] The mod prepared for the upload (2026-10-24), against the wiki's [guidelines](https://wiki.transportfever3.com/doku.php?id=modding:general:guidelines): the images are in the mod's `_metadata/` as the game's own mods have them, all 1920 × 1080: `0.png` the cover with the name and the status card (see [Decisions](../400-reference/mod/005-mod.md#mod-hub-cover)), then the settings window on the darkened photo.
         The description in `modinfo.json` says what the mod shows, that it needs the app, that it is for PC only, and how to turn it on.
         The game's validator found no problems for PC and console.
       - [x] **A session on a Mac** (2026-10-24, macOS 27, game build 40425):

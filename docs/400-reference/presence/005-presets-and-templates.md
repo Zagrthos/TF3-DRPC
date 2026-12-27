@@ -4,7 +4,7 @@ type: reference
 summary: What Discord shows, namely the presets, the templates with their placeholders and the store button.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.Core/Presence/**, companion/Tf3Drpc.Core/Constants/PresenceConstants.cs, companion/Tf3Drpc.Core/Settings/PresenceTemplates.cs]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-27
 status: current
 ---
 
@@ -15,7 +15,10 @@ The texts and languages are in [texts and languages](015-texts-and-languages.md)
 
 ## Design A "Career" (default)
 
-```
+Career is the default, because it needs no set-up and uses no private placeholder.
+The other presets and the custom templates are the player's choice.
+
+```text
 Transport Fever 3                  ← the Discord application's name
 Mechanic · Tycoon                  ← details: rank; the mode only if it isn't a normal game
 September 1905                     ← state: in-game month and year

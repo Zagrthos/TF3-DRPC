@@ -3,7 +3,7 @@ title: Dependency review
 type: reference
 summary: The facts of this project for the review of a dependency release, namely what it covers, where versions are pinned, what the project lacks and the known workarounds.
 audience: [agent, human]
-covers: [companion/Directory.Packages.props, companion/global.json, scripts/tool-pins.json, scripts/tool-pins-project.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
+covers: [companion/Directory.Packages.props, companion/global.json, scripts/tool-pins*.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -41,8 +41,9 @@ Read [AGENTS.md](../../AGENTS.md) first, then [Native AOT](../000-handbook/135-n
 | A tool of the checks | `scripts/tool-pins.json` and `scripts/tool-pins-project.json` | The hash of each platform, or of the package of a PowerShell module, which `Update-ToolPin.ps1` writes with the version |
 | An action | A full commit SHA in the workflow with its version in a comment | Nothing, or the tool that it brings |
 
-Dependabot opens one grouped pull request a week for the actions and one for the NuGet packages.
-The SDK, the CodeQL packs and the tools of the checks are raised by hand.
+Dependabot opens grouped pull requests each week: one for the actions, and one each for the patch and the minor versions of the NuGet packages.
+It also opens one for the SDK in `companion/global.json`.
+The workload set in the same file, the CodeQL packs and the tools of the checks are raised by hand.
 A package with a known vulnerability fails each restore, because the audit of NuGet is an error here.
 
 ## What this repository does not have

@@ -4,7 +4,7 @@ type: reference
 summary: The builder, the services, the messages and the source generators of the companion app.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.App/MauiProgram.cs, companion/Tf3Drpc.App/Extensions/ServiceCollectionExtensions.cs, companion/Tf3Drpc.App/Services/**, companion/Tf3Drpc.App/Messages/**, companion/Tf3Drpc.Core/Monitor/**]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-27
 status: current
 ---
 
@@ -15,16 +15,17 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
 
 ## Structure
 
-- **Builder:** MAUI's `MauiAppBuilder` provides DI and logging.
+- **Builder:** MAUI's `MauiAppBuilder` in [MauiProgram.cs](../../../companion/Tf3Drpc.App/MauiProgram.cs) provides DI and logging.
   No Generic Host and no hosted services: MAUI doesn't run them, and the background work is one loop.
-- **Services:** one interface per service in `Services/Interfaces/`, the implementation in `Services/`, registered in `ServiceCollectionExtensions` in dependency tiers, injected through primary constructors.
+- **Services:** one interface per service in [Services/Interfaces/](../../../companion/Tf3Drpc.App/Services/Interfaces/), the implementation in [Services/](../../../companion/Tf3Drpc.App/Services/), registered in [ServiceCollectionExtensions](../../../companion/Tf3Drpc.App/Extensions/ServiceCollectionExtensions.cs) in dependency tiers, injected through primary constructors.
   Platform-specific implementations (tray, single instance, paths) sit behind the same interfaces.
 - **Background loop:** `IMonitorService` runs one `PeriodicTimer` (1 s) from app start until exit (`CancellationToken`) and sends an `AppStatusChangedMessage` when a tick changed the status.
-  The tick itself is Core's `GameMonitor` (tested in `Tf3Drpc.Core.Tests`): it checks the game process, reads new log lines and lets the Discord service send or reconnect.
+  The tick itself is Core's [GameMonitor](../../../companion/Tf3Drpc.Core/Monitor/GameMonitor.cs) (tested in [Tf3Drpc.Core.Tests](../../../companion/Tf3Drpc.Core.Tests/)): it checks the game process, reads new log lines and lets the Discord service send or reconnect.
   It reaches the services through narrow Core interfaces (`IGameProcessSource`, `IGamePathResolver`, `ISettingsSource`, `ILanguageResolver`, `IPresenceBuilder`, `IPresenceSink`) that the app's service interfaces inherit, and owns the log reader and the state machine.
-  While the game runs without a known log path it asks for the paths again every 15 s (`MonitorConstants.PathRetryInterval`); the warning "The game's files were not found yet" comes once per lost log path, not on every retry, and a found log path re-arms it.
+  It asks for the paths again every 15 s (`MonitorConstants.PathRetryInterval`) while the log, the profile or the game folder is missing, or while the log it found is older than the running game.
+  The warning "The game's files were not found yet" comes once per lost log path, not on every retry, and a found log path re-arms it.
   "Game paths: …" is logged only when the paths change.
-- **Messages:** `IMessenger` (`WeakReferenceMessenger`) with immutable records in `Messages/`.
+- **Messages:** `IMessenger` (`WeakReferenceMessenger`) with immutable records in [Messages/](../../../companion/Tf3Drpc.App/Messages/).
   `AppStatusChangedMessage` carries the game state, the Discord connection, the language and the presence texts; `SettingsChangedMessage` carries the settings after a change; `LogFileUnavailableMessage` tells the settings window that the daily log file can't be written.
   Receivers use the status of the message, because the loop updates the shared one.
 - **ViewModels:** CommunityToolkit.Mvvm (`[ObservableProperty]`, `[RelayCommand]`).
@@ -52,9 +53,9 @@ Used wherever they exist:
 | Generator | For |
 |---|---|
 | `System.Text.Json` source generation (`JsonSerializerContext`) | settings, the status line, Discord frames; reflection is off (`JsonSerializerIsReflectionEnabledByDefault=false`) |
-| `[LoggerMessage]` | all logging, in `Logging/LogMessages.cs` |
-| `[GeneratedRegex]` (with a timeout, in `Utilities/RegexUtils.cs`) | log line header, the `Campaign/mission:` line, the language code in `profile.lua` (after `LuaUtils.StripComments` removed its Lua comments) |
-| `[LibraryImport]` | native calls: on macOS the translocation check, the process owner check and the Objective-C runtime, on Windows the process owner check |
+| `[LoggerMessage]` | all logging, in the `Logging/LogMessages.cs` of each project ([App](../../../companion/Tf3Drpc.App/Logging/LogMessages.cs), [Core](../../../companion/Tf3Drpc.Core/Logging/LogMessages.cs)) |
+| `[GeneratedRegex]` (with a timeout, in [RegexUtils.cs](../../../companion/Tf3Drpc.Core/Utilities/RegexUtils.cs)) | log line header, the mission number of the `Campaign/mission:` line, the game build line, the language code in `profile.lua` (after `LuaUtils.StripComments` removed its Lua comments) |
+| `[LibraryImport]` | native calls: on macOS the translocation check, the process owner check and the Objective-C runtime, on Windows the process owner check and the administrator check with its message box |
 | CommunityToolkit.Mvvm | properties and commands of the ViewModels |
 | MAUI XAML source generation | the settings window |
 | `ThisAssembly.AssemblyInfo` | app name and version without reflection |

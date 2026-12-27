@@ -1,29 +1,18 @@
 ---
 title: The companion app
-type: index
+type: reference
 summary: What the companion app is, and the outside documentation that its parts rest on.
 audience: [agent, human]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-27
 status: current
 ---
 
 # The companion app
 
-A portable .NET MAUI app for Windows and macOS that follows the [game log](../025-game-log.md) and shows the [presence](../presence/005-presets-and-templates.md) in Discord.
-Name: `TF3-DRPC`.
-Decisions are in [70-decisions/](../../70-decisions/README.md), open work in [status.md](../015-status.md).
-
-## Documents
-
-- [platform.md](025-platform.md): the targets, the release zip, icons, the macOS project settings and the MAUI features in use.
-- [settings-window.md](065-settings-window.md): the settings window, its placement, layout, theme, pickers, accessibility and macOS look.
-- [single-instance.md](055-single-instance.md): how a second start hands over to the running app.
-- [portable.md](045-portable-operation.md): the `DATA` folder, what the app never writes, translocation and the logs.
-- [projects-and-build.md](035-projects-and-build.md): the projects, the folders, the build setup and the publish size.
-- [architecture.md](015-architecture.md): the builder, the services, the messages and the source generators.
-- [discord-connection.md](095-discord-connection.md): the application, the transport, the update limits and the reconnects.
-- [states.md](085-states.md): the game states and what Discord shows in each.
-- [settings-file.md](075-settings-file.md): `DATA/settings.json`.
+This page says what the companion app is and which outside documentation its parts rest on.
+The app, named `TF3-DRPC`, is a portable .NET MAUI app for Windows and macOS.
+It follows the [game log](../025-game-log.md) and shows the [presence](../presence/005-presets-and-templates.md) in Discord.
+The state of the project and its known limits are in [status](../015-status.md).
 
 ## References
 

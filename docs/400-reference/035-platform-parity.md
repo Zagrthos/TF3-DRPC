@@ -10,8 +10,8 @@ status: current
 
 # Windows and macOS parity
 
-What the companion app does differently on Windows and macOS, and what is decided for each difference.
-It is based on the code of both platforms (`Platforms/Windows/`, `Platforms/MacCatalyst/`, the `OnPlatform` resources and the platform checks in Core).
+What the companion app does differently on Windows and macOS, and what holds for each difference.
+It is based on the code of both platforms ([Platforms/Windows/](../../companion/Tf3Drpc.App/Platforms/Windows/), [Platforms/MacCatalyst/](../../companion/Tf3Drpc.App/Platforms/MacCatalyst/), the `OnPlatform` resources and the platform checks in Core).
 The platform design itself is in [companion app platform](companion/025-platform.md).
 Last checked on Windows on 2026-12-24 with build 40464 of the game and on the Mac on 2026-10-24 with build 40425 of the game.
 
@@ -21,7 +21,7 @@ Every difference below is done or checked on a Mac (macOS 27, the Native AOT pub
 
 ## Summary
 
-| Feature | Windows | macOS | Decision |
+| Feature | Windows | macOS | Verdict |
 |---|---|---|---|
 | Game build in the settings window | Read from `Starting up build version: <number>` in the game log | The same line in `stdout.txt`; the window showed "Transport Fever 3 · Build 40425" | **Checked** |
 | Preset tooltips | Hovering an entry of "Status appearance" shows what the preset would put on Discord | The same, as the entry's tooltip in the pop-up menu | **Done** ([below](#preset-tooltips)) |
@@ -63,7 +63,7 @@ The theme and language pickers, which have no descriptions, work as before.
 ## Minimum window size
 
 **Checked, nothing to fix.**
-The minimum of 400 × 500 is set only as `MinimumWidth` and `MinimumHeight` in `Views/SettingsWindow.xaml`, and Mac Catalyst passes it on: asked for 300 × 300, the window becomes 400 × 500.
+The minimum of 400 × 500 is set only as `MinimumWidth` and `MinimumHeight` in [Views/SettingsWindow.xaml](../../companion/Tf3Drpc.App/Views/SettingsWindow.xaml), and Mac Catalyst passes it on: asked for 300 × 300, the window becomes 400 × 500.
 The minimum-window check of [other checks](../500-operations/015-manual-test.md#other-checks) passes on macOS too, with the theme picker: the preview lines end in "…" after two lines and the pickers and Exit stay visible.
 
 ## Cmd+W

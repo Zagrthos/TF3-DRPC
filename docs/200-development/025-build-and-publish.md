@@ -11,7 +11,7 @@ status: current
 # Build and publish
 
 How to build, test and publish the companion app, and build a release zip.
-Everything for the app runs from `companion/`, where `global.json` and the solution are.
+The `dotnet` commands for the app run in `companion/`, where `global.json` and the solution are.
 
 ## Before you start
 
@@ -19,36 +19,52 @@ The machine is set up as in [set up a development machine](005-setup.md).
 
 ## Steps
 
-1. Build and test:
+### Build and test
 
-   ```sh
-   dotnet build TF3-DRPC.slnx
-   dotnet build TF3-DRPC.slnx -c Release
-   dotnet test TF3-DRPC.slnx
-   ```
+```sh
+cd companion
+dotnet build TF3-DRPC.slnx
+dotnet build TF3-DRPC.slnx -c Release
+dotnet test TF3-DRPC.slnx
+```
 
-   `dotnet build` validates; the build reports no new warning.
-2. Publish the app with Native AOT for the platform you are on:
+The build reports no new warning.
 
-   ```sh
-   dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64            # Windows
-   dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r maccatalyst-arm64  # macOS
-   ```
+### Publish with Native AOT
 
-   Only the publish shows every trim and AOT warning, each on its own; it adds none ([Native AOT](../000-handbook/135-native-aot.md#warnings)).
-   The Windows output is in `artifacts/publish/Tf3Drpc.App/release_win-x64/`; the macOS `.app` is in `artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`, and a `.pkg` in `artifacts/publish/`.
-3. To start the published app, copy it outside the repository first, because the app writes its `DATA` folder next to itself.
-4. To build the release zip of the platform you are on (tests, Native AOT publish, zip into `artifacts/`), run from the repository root:
+Publish for the platform you are on:
 
-   ```sh
-   pwsh ./tools/build-release.ps1              # -SkipTests right after a full test run
-   ```
+```sh
+cd companion
+# Windows
+dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64
+# macOS
+dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r maccatalyst-arm64
+```
 
-   CI runs the same script ([CI and releases](../500-operations/005-ci.md)).
+Only the publish shows every trim and AOT warning, each on its own; it adds none ([Native AOT](../000-handbook/135-native-aot.md#warnings-of-the-publish)).
+The Windows output is in `companion/artifacts/publish/Tf3Drpc.App/release_win-x64/`.
+The macOS `.app` is in `companion/artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`, and a `.pkg` in `companion/artifacts/publish/`.
 
-## Check
+### Start the published app
 
-A change to the app builds in Debug and Release, passes the tests and the analysers, and publishes without a new warning; what else it needs is in the [testing strategy](045-test-strategy.md).
+Copy it outside the repository first, because the app writes its `DATA` folder next to itself.
+
+### Build the release zip
+
+[build-release.ps1](../../tools/build-release.ps1) runs the tests and the Native AOT publish, and zips the result into `artifacts/`:
+
+```sh
+pwsh ./tools/build-release.ps1
+```
+
+`-SkipTests` leaves the tests out, right after a full test run.
+CI runs the same script ([CI and releases](../500-operations/005-ci.md)).
+
+## Check the result
+
+The app builds in Debug and Release, passes the tests and the analysers, and publishes without a new warning.
+What else a change needs is in [validation of a change](../000-handbook/055-validation.md).
 
 ## If it fails
 

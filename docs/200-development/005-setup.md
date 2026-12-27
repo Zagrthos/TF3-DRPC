@@ -21,7 +21,7 @@ A Mac needs the extra steps in [set up a Mac](015-setup-macos.md).
 | Building on Windows | Windows 10 version 2004 or later |
 | Building on macOS | macOS 26 or later, Xcode 27.2, and the `maui-maccatalyst` workload |
 | The mod | Transport Fever 3; optionally the [Lua language server](https://luals.github.io/) |
-| The scripts in `tools/` | PowerShell 7 (`pwsh`) |
+| The scripts in [tools/](../../tools/) and [scripts/](../../scripts/) | PowerShell 7.6 or later (`pwsh`) |
 | Manual tests | Transport Fever 3 on Steam and the Discord desktop app |
 | Scripted test runs | additionally WinApp CLI 0.7 on Windows |
 
@@ -29,25 +29,33 @@ A Windows machine builds only the Windows app and a Mac only the macOS app, so a
 
 ## Steps
 
-1. Install the .NET SDK whose version is `sdk.version` in `companion/global.json`.
-   `dotnet --version` in `companion/` prints that version.
-2. Install the pinned workload set, once per machine and again whenever `global.json` moves it or the SDK is reinstalled, from a folder outside the repository:
+### Install the .NET SDK
 
-   ```sh
-   cd ~
-   dotnet workload update --version <workloadVersion from global.json>
-   ```
+Install the .NET SDK whose version is `sdk.version` in `companion/global.json`.
+`dotnet --version` in `companion/` prints that version.
 
-   Inside `companion/`, `dotnet workload` refuses `--version`, because `global.json` already pins one.
+### Install the pinned workload set
 
-   Visual Studio keeps its own older manifests, so its updates don't do this.
-   `dotnet workload list` then shows the `maui` workloads.
-3. Build once to check the setup ([build and publish](025-build-and-publish.md)).
+Do this once per machine, and again whenever `global.json` moves the workload set or the SDK is reinstalled.
+Run it from a folder outside the repository, with `sdk.workloadVersion` from `global.json` as the version:
+
+```sh
+cd ~
+dotnet workload update --version <workload version>
+```
+
+Inside `companion/`, `dotnet workload` refuses `--version`, because `global.json` already pins one.
+Visual Studio keeps its own older manifests, so its updates don't do this.
+`dotnet workload list` then shows the `maui` workloads.
+
+### Build once to check the setup
+
+Follow [build and publish](025-build-and-publish.md).
 
 ## If it fails
 
 | Symptom | Fix |
 |---|---|
-| Every project fails restore with "workload version … not found", and C# Dev Kit shows "Failed to restore NuGet packages for the solution" | Step 2 is missing or out of date, often after a new or reinstalled SDK: run it with the version from `global.json`, then reload the VS Code window. |
+| Every project fails restore with "workload version … not found", and C# Dev Kit shows "Failed to restore NuGet packages for the solution" | The workload set is missing or out of date, often after a new or reinstalled SDK: [install it](#install-the-pinned-workload-set) with the version from `global.json`, then reload the VS Code window. |
 | `dotnet workload update --version` says a version is already set in `global.json` | It ran inside `companion/`: run it from a folder outside the repository. |
 | C# Dev Kit keeps restoring a project that was removed | Dev Kit opened at the repository root caches its own solution in VS Code's `workspaceStorage/<id>/ms-dotnettools.csdevkit/`; delete that `.sln` and reload the window. |

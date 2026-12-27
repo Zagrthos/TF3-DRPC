@@ -4,13 +4,14 @@ type: reference
 summary: Where the game log is, how the app reads it, the lines that matter, and the samples.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.Core/GameLog/**, docs/400-reference/log-samples/**]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-27
 status: current
 ---
 
 # The game log
 
-The companion learns everything from the game's log: the mod's [status lines](mod/015-status-line.md) and the game's own lines for main menu, loading, missions and shutdown.
+This page says where the game log is, how the app reads it and which of its lines matter.
+The [companion app](companion/005-overview.md) learns everything from this log: the mod's [status lines](mod/015-status-line.md) and the game's own lines for main menu, loading, missions and shutdown.
 Last checked on Windows on 2026-12-23 with build 40464 of the game and on the Mac on 2026-10-24 with build 40425 of the game.
 
 ## Finding the game and its log
@@ -23,7 +24,7 @@ Last checked on Windows on 2026-12-23 with build 40464 of the game and on the Ma
 | Game log | `<userdata>\crash_dump\stdout.txt` | `<userdata>/crash_dump/stdout.txt`, the same lines as on Windows |
 | Game folder (translation files) | from Steam's library list, `<library>\steamapps\common\Transport Fever 3\` | `<library>/steamapps/common/Transport Fever 3/`, no app bundle; translations in `base/strings/<lang>/LC_MESSAGES/base.mo` |
 
-- **Game process:** on both platforms the app searches for it by name (`Process.GetProcessesByName`, which works from the Mac Catalyst app as well) and takes the first process of that name that belongs to the current user; a process of another account with the same name is ignored ([decision 0029](../70-decisions/0029-game-process-belongs-to-the-user-and-the-folder-comes-from-steam.md)).
+- **Game process:** on both platforms the app searches for it by name (`Process.GetProcessesByName`, which works from the Mac Catalyst app as well) and takes the first process of that name that belongs to the current user; a process of another account with the same name is ignored, so it cannot stand in for the player's game ([process owner check](companion/025-platform.md#process-owner-check)).
   Once found with its path and start time, the app looks the running game up by its process ID and checks the start time (`Process.TryGetProcessById`); the search by name runs again when that fails.
   Which of the two is checked on which platform is in [Windows and macOS parity](035-platform-parity.md).
 - **Game folder:** the app reads `<Steam>/steamapps/libraryfolders.vdf` (at most 1 MiB; an unreadable file counts as empty) and adds the Steam folder itself when it isn't listed.
@@ -36,7 +37,7 @@ Last checked on Windows on 2026-12-23 with build 40464 of the game and on the Ma
 - **Game language:** `<userdata>/profile.lua` → `language.code` (for example `"de"`).
   The app reads the file as text without running it, and ignores Lua comments (`-- …`, `--[[ … ]]`).
 - **No App Sandbox on macOS:** a sandboxed app can read neither the Steam folder nor Discord's socket.
-  The MAUI template enables the sandbox in `Platforms/MacCatalyst/Entitlements.plist` (`com.apple.security.app-sandbox`); the app removes that entry.
+  The MAUI template enables the sandbox in [Entitlements.plist](../../companion/Tf3Drpc.App/Platforms/MacCatalyst/Entitlements.plist) (`com.apple.security.app-sandbox`); the app removes that entry.
 
 ## Reading it
 
@@ -95,12 +96,12 @@ While the new-game settings are open the game repeats `Autoactivating mods:`; th
 The app shows the main menu until `Game is ready`.
 
 The log isn't a documented interface and may change with game updates; the app skips unknown lines.
-If the process has run for 2 minutes without one usable line (the format changed, or the log wasn't found), the app shows "Playing" until a usable line arrives.
+When 2 minutes pass after the app first saw the process without one usable line (the format changed, or the log wasn't found), the app shows "Playing" until a usable line arrives.
 The states are in [game states](companion/085-states.md).
 
 ## Samples
 
-Real lines from the Windows test runs for the parser tests, kept byte for byte (`.gitattributes` protects their line endings); timestamps come from several runs:
+Real lines from the Windows test runs for the parser tests, kept byte for byte ([.gitattributes](../../.gitattributes) protects their line endings); timestamps come from several runs:
 
 | File | Content |
 |---|---|

@@ -10,7 +10,7 @@ status: current
 
 # Native AOT in this project
 
-The app and `Tf3Drpc.Core` are published with Native AOT, because the app then starts faster and is smaller, and one app serves Windows and the Mac.
+The app and `Tf3Drpc.Core` are published with Native AOT, because the app then starts faster and is smaller.
 These rules complete the general ones on [Native AOT and trimming](120-csharp-json-aot-and-analysers.md#native-aot-and-trimming).
 `Tf3Drpc.Core.Tests` is not published, so they do not hold there.
 
@@ -24,10 +24,11 @@ These rules complete the general ones on [Native AOT and trimming](120-csharp-js
 ## Warnings of the publish
 
 1. **`TrimmerSingleWarn` is `false`,** because the publish otherwise prints one warning for a whole assembly and hides the others.
-2. **One warning is known and not ours:** IL2070 in `Microsoft.Maui.Controls`, in the drag and drop of the `CollectionView` on Windows (`MauiItemsView.DragDrop.cs`), which the app does not use.
+2. **A warning of the trimmer or of Native AOT is corrected and never suppressed,** because the published app can fail at the place that it names.
+3. **One warning is known and not ours:** IL2070 in `Microsoft.Maui.Controls`, in the drag and drop of the `CollectionView` on Windows (`MauiItemsView.DragDrop.cs`), which the app does not use.
    It is not suppressed, because a suppression would also hide a new one of the same code.
    Look at it again after each update of MAUI (seen with 11.0.0).
-3. **The messages "Method '...' will always throw because: Failed to load ..." are information and need no change,** because the code that they name never runs.
+4. **The messages "Method '...' will always throw because: Failed to load ..." are information and need no change,** because the code that they name never runs.
    - On Windows there are 20, about the web views of MAUI and WinUI, because the package `Microsoft.Web.WebView2` is left out ([size of the publish](../400-reference/companion/035-projects-and-build.md#publish-size)).
      The app has no web view and opens links in the browser of the system, so the package stays out.
    - On the Mac there is one, about ``UIKit.NSLayoutAnchor`1`` in the type map of the SDK.

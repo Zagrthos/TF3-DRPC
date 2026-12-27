@@ -4,7 +4,7 @@ type: guide
 summary: Run the mod from the checkout and see what it writes.
 audience: [agent, human]
 covers: [tools/install-mod.ps1, mod/zagrthos_drpc/mod.json]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-27
 status: current
 ---
 
@@ -19,20 +19,30 @@ Transport Fever 3 is installed, and `pwsh` is available ([set up a development m
 
 ## Steps
 
-1. Link the mod into the game's staging area once, from the repository root:
+### Link the mod into the staging area
 
-   ```sh
-   pwsh ./tools/install-mod.ps1           # -Remove unlinks it again
-   ```
+Do this once, with [install-mod.ps1](../../tools/install-mod.ps1):
 
-   The game then loads the mod straight from your checkout ("My Mods" in the game), so the branch you have checked out is the mod you run.
-   On Windows the link is a directory junction, on macOS a symbolic link.
-   After you move the checkout, the link points to the old folder and the game no longer finds the mod: delete the link `zagrthos_drpc` in `<userdata>/staging_area` and run the script again.
-2. Turn the mod on in a savegame and save once, as the [README](../../README.md#2-turn-the-mod-on-for-your-game) describes; without the save, the activation counts for that one load only.
-3. After a change, load the savegame again; the game needs no restart.
-4. Look for `[drpc-status]` lines in the [game log](../400-reference/025-game-log.md).
+```sh
+pwsh ./tools/install-mod.ps1
+```
 
-## Check
+`-Remove` unlinks it again.
+The game then loads the mod straight from your checkout ("My Mods" in the game), so the branch you have checked out is the mod you run.
+On Windows the link is a directory junction, on macOS a symbolic link.
+After you move the checkout, the link points to the old folder and the game no longer finds the mod: delete the link `zagrthos_drpc` in `<userdata>/staging_area` and run the script again.
+
+### Turn the mod on in a savegame
+
+Turn it on and save once, as the [README](../../README.md#2-turn-the-mod-on-for-your-game) describes.
+Without the save, the activation counts for that one load only.
+
+### See a change
+
+Load the savegame again; the game needs no restart.
+Then look for `[drpc-status]` lines in the [game log](../400-reference/025-game-log.md).
+
+## Check the result
 
 The game log gets one `[drpc-status]` line about every 10 seconds and no `[drpc]` warning, and the Lua language server reports no problems.
 The full test with the app and Discord is in [test by hand](../500-operations/015-manual-test.md).

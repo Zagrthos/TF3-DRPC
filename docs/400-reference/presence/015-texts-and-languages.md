@@ -4,7 +4,7 @@ type: reference
 summary: The texts of the game and of the app in 13 languages, and how each is chosen.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.Core/Resources/**, companion/Tf3Drpc.Core/Languages/**, companion/Tf3Drpc.Core/Translation/**, companion/Tf3Drpc.Core/Enums/OwnText.cs]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-27
 status: current
 ---
 
@@ -41,9 +41,9 @@ Keys:
 
 | Use | Keys |
 |---|---|
-| Ranks 1–15 | `Junior`, `Mechanic`, `Engineer`, `Coordinator`, `Expert`, `Team Leader`, `Supervisor`, `Manager`, `Director`, `Senior Director`, `CEO`, `Chairperson`, `Vice President`, `President`, `Tycoon` |
+| Ranks 1 to 15 | `Junior`, `Mechanic`, `Engineer`, `Coordinator`, `Expert`, `Team Leader`, `Supervisor`, `Manager`, `Director`, `Senior Director`, `CEO`, `Chairperson`, `Vice President`, `President`, `Tycoon` |
 | Modes | `MOD_TYCOON_NAME` (Tycoon), `MOD_SANDBOX_NAME` (Sandbox Mode), `Map Editor` |
-| Missions | `MISSION_01_NAME` … `MISSION_08_NAME`, number from the mod id `urbangames_campaign_mission_0X` (Saving Mardi Gras, Alpine Crossing, Desert Adventure, Biggest Festival Ever, Oil for the People, Island Expansion, Big City Problems, Final Countdown) |
+| Missions | `MISSION_01_NAME` to `MISSION_08_NAME`, number from the mod id `urbangames_campaign_mission_0X` (Saving Mardi Gras, Alpine Crossing, Desert Adventure, Biggest Festival Ever, Oil for the People, Island Expansion, Big City Problems, Final Countdown) |
 | Climates | `Temperate`, `Subarctic`, `Tropical`, `Dry` for `::/climates/<name>/<name>.clima`; other climates get no name |
 | Labels | `Campaign`, `Paused`, `Loading...`; for the presets `Lines`, `Vehicles`, `Stations`, `Trains`, `Passengers`, `Cargo`, `Year`, `Climate`, `Company Value`; `New Game` for the save name of an unsaved game |
 
@@ -53,10 +53,11 @@ Month names and numbers come from `CultureInfo` for the chosen language (`de` �
 
 ## Our own texts
 
-Shipped as `.resx` in all 13 languages (`Tf3Drpc.Core/Resources/Texts*.resx`, keys in the `OwnText` enum), ideally checked by native speakers:
+Shipped as `.resx` in all 13 languages ([Resources/](../../../companion/Tf3Drpc.Core/Resources/), keys in the [OwnText](../../../companion/Tf3Drpc.Core/Enums/OwnText.cs) enum), ideally checked by native speakers:
 
 - The presence and the tray / menu bar: "Starting the game", "In the main menu", "Playing", "In game", "Language", "Same as the game", "Settings…", "Exit".
-- The settings window: "Transport Fever 3 isn't running", "Connected to Discord", "Not connected to Discord", the "can't write to its folder" warning, the "can't write its log file" warning, the macOS warning that the app runs from a hidden temporary copy (App Translocation), the notice that the app doesn't run with administrator rights, "Theme" with "Same as the system", "Light mode" and "Dark mode", "Status appearance" and the preset names ("Career", "Network", "Era", "Alternating", "Minimal", "Custom").
+- The settings window: "Transport Fever 3 isn't running", "Connected to Discord", "Not connected to Discord", "Theme" with "Same as the system", "Light mode" and "Dark mode", "Status appearance" and the preset names ("Career", "Network", "Era", "Alternating", "Minimal", "Custom").
+- The settings window's warnings: "can't write to its folder", "can't write its log file", the macOS warning that the app runs from a hidden temporary copy (App Translocation), and the notice that the app doesn't run with administrator rights.
 - The custom templates and the preview: "First line", "Second line", "Image tooltip", "Placeholders", an explanation for each placeholder, the note on personal data, "Preview", "Example values".
 - The store button: its label "Get Transport Fever 3", the check box "Show a button to the Steam store", and the hint that others see it below the status but the player doesn't.
 
