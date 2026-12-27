@@ -37,7 +37,8 @@ Examples of representing our community include using an official email address, 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at <https://github.com/Zagrthos>.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement through the [private report form](https://github.com/Zagrthos/TF3-DRPC/security/advisories/new) of this repository.
+The form is made for security reports, but it takes reports about conduct too, and what you write there is not public.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
