@@ -27,6 +27,7 @@ using Tf3Drpc.Core.Services.Settings;
 using Tf3Drpc.Core.Services.Translation;
 using Tf3Drpc.Core.Structs.Monitor;
 using Tf3Drpc.Core.Structs.Presence;
+using Tf3Drpc.Core.Utilities.General;
 
 namespace Tf3Drpc.Core.ViewModels.Settings;
 
@@ -34,7 +35,7 @@ namespace Tf3Drpc.Core.ViewModels.Settings;
 /// The state of the settings window: language, theme and preset choice, the custom templates, the store button, a preview and a read-only status.
 /// </summary>
 #pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
-internal sealed partial class SettingsViewModel : ObservableObject, IDisposable, IRecipient<AppStatusChangedMessage>, IRecipient<SettingsChangedMessage>, IRecipient<LogFileUnavailableMessage>
+internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposable, IRecipient<AppStatusChangedMessage>, IRecipient<SettingsChangedMessage>, IRecipient<LogFileUnavailableMessage>
 #pragma warning restore CA1812
 {
     private readonly ISettingsService _settings;
@@ -69,6 +70,7 @@ internal sealed partial class SettingsViewModel : ObservableObject, IDisposable,
         ILogger<SettingsViewModel> logger,
         IMessenger messenger
     )
+        : base(messenger)
     {
         ArgumentNullException.ThrowIfNull(lifecycle);
         ArgumentNullException.ThrowIfNull(timeProvider);
@@ -81,13 +83,23 @@ internal sealed partial class SettingsViewModel : ObservableObject, IDisposable,
         _links = links;
         _logger = logger;
         _saveTimer = timeProvider.CreateTimer(OnSaveTimerTick, state: null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-        messenger.Register<AppStatusChangedMessage>(this);
-        messenger.Register<SettingsChangedMessage>(this);
-        messenger.Register<LogFileUnavailableMessage>(this);
+        RecipientUtils.Activate(this);
 
         // Both Exit routes end here, so a template edit still waiting for its save timer is kept.
         lifecycle.Exiting += OnExiting;
         Refresh(monitor.Status);
+    }
+
+    /// <summary>
+    /// Registers each message by its type. The base method would look for them by reflection.
+    /// </summary>
+    [RequiresUnreferencedCode("The base method needs it.")]
+    [RequiresDynamicCode("The base method needs it.")]
+    protected override void OnActivated()
+    {
+        Messenger.Register<AppStatusChangedMessage>(this);
+        Messenger.Register<SettingsChangedMessage>(this);
+        Messenger.Register<LogFileUnavailableMessage>(this);
     }
 
     #region Properties

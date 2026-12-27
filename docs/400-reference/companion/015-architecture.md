@@ -29,8 +29,9 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
 - **Messages:** `IMessenger` (`WeakReferenceMessenger`) with immutable records in [Messages/](../../../companion/Tf3Drpc.Core/Messages/).
   `AppStatusChangedMessage` carries the game state, the Discord connection, the language and the presence texts; `SettingsChangedMessage` carries the settings after a change; `LogFileUnavailableMessage` tells the settings window that the daily log file can't be written.
   Receivers use the status of the message, because the loop updates the shared one.
-  Each receiver registers its messages one by one and does not derive from `ObservableRecipient`, whose activation needs reflection that Native AOT does not have (IL2026, IL3050).
-  All of them live as long as the app.
+  The settings view model derives from `ObservableRecipient` and registers each message by its type in `OnActivated`, because only the base method needs the reflection that Native AOT does not have (IL2026, IL3050).
+  [RecipientUtils](../../../companion/Tf3Drpc.Core/Utilities/General/RecipientUtils.cs) activates it and is the only place that suppresses the two warnings.
+  The services that receive a message register it directly, and all receivers live as long as the app.
 - **View model:** [SettingsViewModel](../../../companion/Tf3Drpc.Core/ViewModels/Settings/SettingsViewModel.cs) in Core, with CommunityToolkit.Mvvm (`[ObservableProperty]`, `[RelayCommand]`) and without a type of MAUI, so the [tests](../../../tests/Tf3Drpc.Core.Tests/ViewModels/Settings/SettingsViewModelTests.cs) cover it.
 - **Exceptions that nobody caught:** [ExceptionReporter](../../../companion/Tf3Drpc.App/Services/General/ExceptionReporter.cs) writes them to the log.
   On Windows the app goes on after one in an event of the window or the tray, and on both systems after one of a task that nobody awaited.

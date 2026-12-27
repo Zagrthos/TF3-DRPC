@@ -24,7 +24,8 @@ These rules complete the general ones on [Native AOT and trimming](120-csharp-js
 ## Warnings of the publish
 
 1. **`TrimmerSingleWarn` is `false`,** because the publish otherwise prints one warning for a whole assembly and hides the others.
-2. **A warning of the trimmer or of Native AOT is corrected and never suppressed,** because the published app can fail at the place that it names.
+2. **A warning of the trimmer or of Native AOT is corrected and not suppressed,** because the published app can fail at the place that it names.
+   The one exception is `RecipientUtils`, whose suppressions say why the code behind the warning never runs.
 3. **One warning is known and not ours:** IL2070 in `Microsoft.Maui.Controls`, in the drag and drop of the `CollectionView` on Windows (`MauiItemsView.DragDrop.cs`), which the app does not use.
    It is not suppressed, because a suppression would also hide a new one of the same code.
    The target `KeepMauiTrimWarning` of the app project keeps it from stopping the publish, and one in our own code still stops every build.
