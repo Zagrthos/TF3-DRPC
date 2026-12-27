@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC non può scrivere nella sua cartella, quindi le impostazioni non verranno salvate. Sposta la cartella di TF3-DRPC in un percorso in cui puoi scrivere, ad esempio la cartella Documenti.</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>macOS ha avviato TF3-DRPC da una copia temporanea nascosta, quindi le impostazioni non verranno salvate. Sposta TF3-DRPC.app una volta con il Finder, ad esempio in un’altra cartella, poi riavvialo.</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC non può scrivere nella sua cartella nella tua Libreria, quindi le impostazioni non verranno salvate. Controlla che il tuo account possa scrivere in quella cartella.</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>Apri cartella dati</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 non è in esecuzione</value>

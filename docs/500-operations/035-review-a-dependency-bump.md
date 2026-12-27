@@ -154,7 +154,7 @@ The project pins no tool of its own today, so a pin that the first step marks wi
 2. Check what the local check does not:
    - For a package that the app ships, [publish](../200-development/025-build-and-publish.md) the base branch and the branch, and compare the files and the size.
    - Start the published app, open the settings window, change the language, and look at the status in Discord ([manual test](015-manual-test.md)).
-     Its log is in `DATA/logs/`.
+     Its log is in the `logs` folder of its [data folder](../400-reference/companion/045-portable-operation.md#where-the-data-folder-is).
    - For an action, name the workflows that use it and did not run.
 
    **Expect:** no new warning, and only differences that the release explains.

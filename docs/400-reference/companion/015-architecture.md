@@ -51,8 +51,8 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
 | Service | Does |
 |---|---|
 | `IMonitorService` | the background loop: the timer and the messenger around Core's `GameMonitor` |
-| `IPathService` | `DATA` folder (probed again on a save when it wasn't writable), Steam folder, user data (the account whose log isn't dated in the future), game log, game folder (from Steam's library list); whether the daily log file is written |
-| `ISettingsService` | `DATA/settings.json`: language, theme, preset, templates, store button |
+| `IPathService` | [data folder](045-portable-operation.md#where-the-data-folder-is) (probed again on a save when it wasn't writable), the take-over of an old one on the Mac, Steam folder, user data (the account whose log isn't dated in the future), game log, game folder (from Steam's library list); whether the daily log file is written |
+| `ISettingsService` | `settings.json` in the data folder: language, theme, preset, templates, store button |
 | `IThemeService` | the theme of the settings window, at the start and after each change |
 | `IGameProcessService` | whether the game runs (the first process of that name that belongs to the current user), its executable path |
 | `ITranslationService` | game texts from the `.mo` files in the chosen language and in the game's language (for "New Game"), own texts, the chosen language |
@@ -75,7 +75,7 @@ Used wherever they exist:
 | `[LoggerMessage]` | all logging, in the class `LogMessages` of each project ([App](../../../companion/Tf3Drpc.App/Logging/General/LogMessages.cs), [Core](../../../companion/Tf3Drpc.Core/Logging/General/LogMessages.cs)) |
 | `[GeneratedRegex]` (with a timeout, in [RegexUtils.cs](../../../companion/Tf3Drpc.Core/Utilities/General/RegexUtils.cs)) | log line header, the mission number of the `Campaign/mission:` line, the game build line, the language code in `profile.lua` (after `LuaUtils.StripComments` removed its Lua comments) |
 | CsWin32 | native calls on Windows: the process owner check and the administrator check with its message box. [NativeMethods.txt](../../../companion/Tf3Drpc.App/NativeMethods.txt) names the functions, and the package writes the declarations |
-| `[LibraryImport]` | native calls on macOS, for which no package writes them: the translocation check, the process owner check and the Objective-C runtime |
+| `[LibraryImport]` | native calls on macOS, for which no package writes them: the process owner check and the Objective-C runtime |
 | CommunityToolkit.Mvvm | properties and commands of the view model |
 | MAUI XAML source generation | the settings window |
 | `ThisAssembly.AssemblyInfo` | app name and version without reflection |

@@ -17,6 +17,7 @@ using NReco.Logging.File;
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Extensions.General;
 using Tf3Drpc.App.Services.General;
+using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Messages.General;
 
 #if WINDOWS
@@ -93,7 +94,8 @@ internal static class MauiProgram
             return;
 
         LogFileCleaner.DeleteOldFiles(pathService.LogDirectory, TimeProvider.System.GetUtcNow());
-        string template = Path.Join(pathService.LogDirectory, AppConstants.LogFilePrefix + "{0:yyyy-MM-dd}" + AppConstants.LogFileExtension);
+        const string FileName = $"{DataFolderConstants.LogFilePrefix}{{0:{DataFolderConstants.LogFileDateFormat}}}{DataFolderConstants.LogFileExtension}";
+        string template = Path.Join(pathService.LogDirectory, FileName);
 
         // The provider is created here, not lazily by the container, so that a failure cannot escape the start of the app.
         try

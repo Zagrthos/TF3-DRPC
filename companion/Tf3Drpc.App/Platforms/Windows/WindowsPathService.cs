@@ -4,6 +4,7 @@ using System.Security;
 
 using Microsoft.Win32;
 
+using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Services.General;
 
 namespace Tf3Drpc.App.Platforms.Windows;
@@ -16,7 +17,7 @@ internal sealed class WindowsPathService : PathServiceBase
     private const string SteamRegistryKey = """HKEY_CURRENT_USER\Software\Valve\Steam""";
 
     public WindowsPathService()
-        : base(AppContext.BaseDirectory)
+        : base(Path.Join(AppContext.BaseDirectory, AppConstants.DataFolderName))
     { }
 
     protected override StringComparison PathComparison

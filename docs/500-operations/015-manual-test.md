@@ -4,7 +4,7 @@ type: runbook
 summary: Test the app by hand with the game and Discord on Windows, and where to look when something is wrong.
 audience: [agent, human]
 covers: [tools/install-mod.ps1, companion/Tf3Drpc.App/Tf3Drpc.App.csproj]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-27
 status: current
 ---
 
@@ -199,7 +199,7 @@ Delete the copy of the app and the savegames that you made for the test.
 |---|---|
 | Game log, with the mod's `[drpc-status]` lines | `<steam>\userdata\<steam-account>\3493540\local\crash_dump\stdout.txt`; `<steam>` is `~/Library/Application Support/Steam` on macOS |
 | Active mods of the loaded savegame | `Active mods:` in the same log |
-| App log | `DATA\logs\TF3-DRPC_<yyyy-MM-dd>.log` next to the exe (next to the `.app` on macOS): start, paths found, state changes, the game build, language, setting changes (theme, preset, templates, store button), Discord connection |
+| App log | `DATA\logs\TF3-DRPC_<yyyy-MM-dd>.log` next to the exe, and on macOS `~/Library/Application Support/com.zagrthos.tf3drpc/logs/`: start, paths found, state changes, the game build, language, setting changes (theme, preset, templates, store button), Discord connection |
 | Mod errors | `[drpc] reading <name> failed`, `[drpc] <key> has an unexpected type <type>` or `[drpc] writing the status failed` in the game log; each is logged once per name until the game is restarted |
 
 Useful one-liners in Git Bash on Windows or in a shell on macOS; set `L` with the line for your system:
@@ -222,12 +222,12 @@ grep -n -E "Game is ready|\[drpc|Game is stopped" "$L" | cut -c1-200  # status c
   ```
 
   Native AOT drops them silently if `AddReferenceSatellitesToIlc` breaks.
-- **Writes outside `DATA`:** set a marker file, run the app for a while, then list files newer than the marker.
+- **Writes outside the data folder:** set a marker file, run the app for a while, then list files newer than the marker.
   Keep it bounded: about three levels deep in `%LOCALAPPDATA%`, `%APPDATA%`, `Documents` and `%TEMP%`, with a time limit.
   Also query the registry keys `HKCU\Software\TF3-DRPC` and `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
-  On macOS: three levels deep in `~/Library` (`Application Support`, `Preferences`, `Caches`, `Containers`, `Saved Application State`, `HTTPStorages`, `WebKit`, `Logs`), `~/Documents` and `$TMPDIR`, filtered for `tf3drpc` and `zagrthos`.
+  On macOS: three levels deep in `~/Library` (`Application Support`, `Preferences`, `Caches`, `Containers`, `Saved Application State`, `HTTPStorages`, `WebKit`, `Logs`), `~/Documents` and `$TMPDIR`, filtered for `tf3drpc` and `zagrthos`, without the app's own data folder.
   A full trace is not part of the check, because this bounded one is enough ([portable operation](../400-reference/companion/045-portable-operation.md#check)).
-- **Locked daily log:** create `DATA/logs/TF3-DRPC_<today>.log` and hold it open with `FileShare.None` (for example from a PowerShell `[System.IO.FileStream]`), start the app and open the settings window with a second start.
+- **Locked daily log:** create `DATA\logs\TF3-DRPC_<today>.log` and hold it open with `FileShare.None` (for example from a PowerShell `[System.IO.FileStream]`), start the app and open the settings window with a second start.
   A red message says the log file can't be written, and no message about settings appears.
   Release the file and the next start logs normally.
 - **Accessible names:** with the settings window open, list its controls with WinApp CLI 0.7:

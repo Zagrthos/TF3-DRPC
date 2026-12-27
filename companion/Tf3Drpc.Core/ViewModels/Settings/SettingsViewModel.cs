@@ -410,8 +410,8 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
             _updating = false;
         }
 
-        IsNotWritableVisible = _paths.IsTranslocated || !_paths.IsDataWritable || _settings.LastSaveFailed;
-        OwnText notWritable = (_paths.IsTranslocated) ? OwnText.Translocated : OwnText.NotWritable;
+        IsNotWritableVisible = !_paths.IsDataWritable || _settings.LastSaveFailed;
+        OwnText notWritable = (_paths.IsDataFolderInLibrary) ? OwnText.LibraryNotWritable : OwnText.NotWritable;
         NotWritableText = _translation.GetOwnText(notWritable, language);
         IsLogNotWritableVisible = !_paths.IsLogFileAvailable;
         LogNotWritableText = _translation.GetOwnText(OwnText.LogNotWritable, language);

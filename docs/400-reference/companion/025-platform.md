@@ -84,7 +84,8 @@ Each system asks for the owner in its own way:
 
 ## Game folder
 
-Each path service ([WindowsPathService](../../../companion/Tf3Drpc.App/Platforms/Windows/WindowsPathService.cs), [MacPathService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPathService.cs)) gives its base class [PathServiceBase](../../../companion/Tf3Drpc.App/Services/General/PathServiceBase.cs) the Steam folder and the rule for comparing paths.
+Each path service ([WindowsPathService](../../../companion/Tf3Drpc.App/Platforms/Windows/WindowsPathService.cs), [MacPathService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPathService.cs)) gives its base class [PathServiceBase](../../../companion/Tf3Drpc.App/Services/General/PathServiceBase.cs) what differs between the systems.
+That is the [data folder](045-portable-operation.md#where-the-data-folder-is), the Steam folder and the rule for comparing paths.
 Paths compare as `OrdinalIgnoreCase` on Windows and `Ordinal` on macOS.
 The base class finds the game folder from Steam's library list ([the game log](../025-game-log.md#finding-the-game-and-its-log)).
 
@@ -96,7 +97,7 @@ Both behave the same, and WinUIEx has no AOT warnings, is actively maintained an
 ## Menu bar (macOS)
 
 [MacTrayService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacTrayService.cs) creates the `NSStatusItem`, its menu and a small Objective-C target object for the menu actions through [ObjCRuntimeUtils](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/ObjCRuntimeUtils.cs) (`objc_msgSend` through `[LibraryImport]`, one declaration per signature).
-The menu matches the Windows tray.
+The menu matches the Windows tray and has one item more, "Open Data Folder", which opens the data folder in Finder through `NSWorkspace`, because Finder hides the Library.
 
 ## macOS project settings
 

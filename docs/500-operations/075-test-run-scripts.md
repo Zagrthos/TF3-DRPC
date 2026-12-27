@@ -75,7 +75,7 @@ The two settings are independent, but the app follows the game by default ("Same
 - **The game's language** is in `<userdata>/profile.lua` (`language = { code = "de", ... }`), not in `settings.lua`.
   In the menu a change needs a restart, and in a running game the field is locked, so the clean way is `run-game.ps1 prepare -Language <code>` with the game closed, which lets a run cover any of the 13 languages.
   It backs up `profile.lua` next to the `settings.lua` backup, and `restore` puts both back.
-- **The app's language** is `language` in its `DATA\settings.json`: a code, or `game`.
+- **The app's language** is `language` in its `settings.json`, in `DATA` next to the app on Windows and in the [data folder](../400-reference/companion/045-portable-operation.md#where-the-data-folder-is) on the Mac: a code, or `game`.
 - **The language under test** is what `ui-tests.ps1`, `game-tests.ps1` and `hovershot.ps1` use for the app's texts.
   `-Language <code>` sets it; without it the script reads `settings.json` (`-AppFolder`, or the folder of the running app for `hovershot.ps1`), and for `game` the code in `profile.lua`.
   It is printed at the start.

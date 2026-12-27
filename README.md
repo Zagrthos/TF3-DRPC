@@ -91,7 +91,7 @@ The app still shows that you're playing the mission.
 
 1. Download the zip for your system from the [Releases](https://github.com/Zagrthos/TF3-DRPC/releases) page: `TF3-DRPC-<version>-windows-x64.zip` or `TF3-DRPC-<version>-macos-arm64.zip`.
 2. Extract it to any folder you like, for example `Documents\TF3-DRPC`.
-   Don't use `Program Files`, because the app saves its settings next to itself.
+   On Windows don't use `Program Files`, because the app saves its settings next to itself.
 3. Start it:
    - **Windows:** `TF3-DRPC.exe`.
      The first start shows a SmartScreen warning; see [Windows: the SmartScreen warning](#windows-the-smartscreen-warning) below.
@@ -122,9 +122,10 @@ To avoid the warning, right-click the downloaded zip before you extract it, choo
 > You have to allow it once by hand, as described below.
 > Only do this with a download from this repository's [Releases](https://github.com/Zagrthos/TF3-DRPC/releases) page.
 
-1. Make a folder of its own for the app, for example `TF3-DRPC` in your Documents folder, and move `TF3-DRPC.app` there with Finder.
-   The app keeps its settings in a `DATA` folder next to itself, so don't put it straight into Applications: that would leave a `DATA` folder in Applications, and without an administrator account the app can't write there.
-   If you start the app in the Downloads folder, macOS runs it from a hidden temporary copy, and the app's window asks you to move it.
+1. Move `TF3-DRPC.app` with Finder to where you want to keep it, for example into your Documents folder.
+   The app keeps its settings and logs in your Library, not next to itself.
+   If you update from version 0.1.1 or older, move the new app with Finder to where the old one is and replace it.
+   At its first start it takes over your settings and logs from the `DATA` folder there, and deletes that folder.
 2. Open the app.
    macOS says it can't verify the app and doesn't open it; click **Done**.
 3. Open **System Settings → Privacy & Security**, scroll down to the message about TF3-DRPC, and click **Open Anyway**.
@@ -132,7 +133,7 @@ To avoid the warning, right-click the downloaded zip before you extract it, choo
 4. Open the app again and confirm **Open**.
    From then on it starts normally.
 
-If you prefer the Terminal, `xattr -dr com.apple.quarantine ~/Documents/TF3-DRPC/TF3-DRPC.app` does the same as steps 2 and 3 (adjust the path if you put the app elsewhere).
+If you prefer the Terminal, `xattr -dr com.apple.quarantine ~/Documents/TF3-DRPC.app` does the same as steps 2 and 3 (adjust the path if you put the app elsewhere).
 
 ### Using the app
 
@@ -142,6 +143,7 @@ Its menu has:
 - **Language:** the language of your status and of the app; "Same as the game" by default.
 - **Settings…** opens the settings window.
   On Windows a double-click on the icon does the same.
+- **Open Data Folder** (macOS) shows the folder with your settings and logs in Finder.
 - **Exit** closes the app and clears your Discord status.
 
 Closing the settings window keeps the app running.
@@ -207,17 +209,18 @@ Your text is saved a second after you stop typing.
 | The status says "Paused" although the game runs | The game menu (Escape) was open. The status goes back to normal within about 30 seconds after you close it. |
 | "In the main menu" while a new map is being created | The game doesn't report this step; the status changes once the map is ready. |
 | The app says it doesn't run with administrator rights | Start it again normally, without "Run as administrator". The app needs no administrator rights, and started that way it can't reach Discord. |
-| The app says it can't save its settings | Move the app's folder to a place you can write to, for example your Documents folder. |
+| The app says it can't save its settings | Windows: move the app's folder to a place you can write to, for example your Documents folder. macOS: check that your account can write to `~/Library/Application Support/com.zagrthos.tf3drpc`. |
 | A change doesn't show up at once | Discord accepts a new status at most every 15 seconds. |
 | Discord shows only "Playing", and the app's log says "The game's files were not found yet" | The app found the game but not its log file in Steam's user data folder. It keeps looking every 15 seconds and writes this line once. If it stays like this, [open a bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) with the log. |
 
 If none of this helps, [open a bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml).
-It asks for the app and game versions and the app's log from the `DATA/logs` folder.
+It asks for the app and game versions and the app's log, which is in the `DATA/logs` folder next to the app on Windows and in `~/Library/Application Support/com.zagrthos.tf3drpc/logs` on macOS (**Open Data Folder** in the menu bar menu shows it).
 
 ### Uninstalling
 
-Exit the app and delete its folder, which holds the app and its `DATA` folder.
-On macOS, also delete the two files the system wrote (see [Privacy](#privacy)) if you want nothing left behind.
+Exit the app.
+On Windows, delete its folder, which holds the app and its `DATA` folder.
+On macOS, delete `TF3-DRPC.app` and the folder `~/Library/Application Support/com.zagrthos.tf3drpc`, and also the two files the system wrote (see [Privacy](#privacy)) if you want nothing left behind.
 Unsubscribe from the mod in the Mod Hub.
 
 ## Good to know
@@ -229,9 +232,9 @@ Unsubscribe from the mod in the Mod Hub.
 - By default your status shows only your rank, the date and the game mode.
   Your money, your company's value and your savegame's name appear only if you add them to a custom status.
 - The app reads the game's log file and language setting.
-  It writes only to the `DATA` folder next to itself: your settings (`settings.json`) and a log of the last 7 days (`logs/`).
-  Keep the app in a folder that only your account can change, such as one in your Documents folder: whoever can write there can change the app and its settings.
-  It changes nothing in the registry or your user folders, and doesn't start with your computer.
+  It writes only its settings (`settings.json`) and a log of the last 7 days (`logs/`), on Windows to the `DATA` folder next to itself and on macOS to `~/Library/Application Support/com.zagrthos.tf3drpc`.
+  Keep the app in a folder that only your account can change, such as one in your Documents folder: whoever can write there can change the app, and on Windows its settings.
+  It changes nothing in the registry or your other folders, and doesn't start with your computer.
   On macOS the system itself also writes two small files the app can't prevent: the window's position in `~/Library/Preferences/com.zagrthos.tf3drpc.plist` and `~/Library/Saved Application State/com.zagrthos.tf3drpc~iosmac.savedState`.
 
 ### Why the app is so big

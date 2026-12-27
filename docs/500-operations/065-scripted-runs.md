@@ -34,7 +34,7 @@ The values in angle brackets are explained in [placeholders to replace](075-test
   ```
 
 - Discord desktop, running and logged in.
-- A published copy of TF3-DRPC outside the repository, started from there, with its own `DATA` folder next to the exe.
+- A published copy of TF3-DRPC outside the repository, started from there, which on Windows has its own `DATA` folder next to the exe.
   Publish, then copy the output:
 
   ```powershell

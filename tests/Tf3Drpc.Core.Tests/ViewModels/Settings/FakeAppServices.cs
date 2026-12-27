@@ -16,6 +16,7 @@ using Tf3Drpc.Core.Services.Presence;
 using Tf3Drpc.Core.Services.Settings;
 using Tf3Drpc.Core.Services.Translation;
 using Tf3Drpc.Core.Structs.Game;
+using Tf3Drpc.Core.Structs.General;
 using Tf3Drpc.Core.Structs.Monitor;
 using Tf3Drpc.Core.Structs.Presence;
 
@@ -60,7 +61,11 @@ internal sealed class FakeAppServices(IMessenger messenger) : ISettingsService, 
     public string SettingsFilePath
         => string.Empty;
 
-    public bool IsTranslocated { get; set; }
+    public bool IsDataFolderInLibrary { get; set; }
+
+    public DataFolderMove? DataFolderMove
+        => null;
+
     public bool IsDataWritable { get; set; } = true;
 
     public bool IsLogDirectoryWritable

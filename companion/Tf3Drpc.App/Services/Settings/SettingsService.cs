@@ -17,7 +17,7 @@ using Tf3Drpc.Core.Services.Translation;
 namespace Tf3Drpc.App.Services.Settings;
 
 /// <summary>
-/// Keeps the settings in memory and saves them to <c language="text">DATA/settings.json</c> when they change.
+/// Keeps the settings in memory and saves them to <c language="text">settings.json</c> in the data folder when they change.
 /// </summary>
 #pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class SettingsService(IPathService paths, IMessenger messenger, ILogger<SettingsService> logger) : ISettingsService

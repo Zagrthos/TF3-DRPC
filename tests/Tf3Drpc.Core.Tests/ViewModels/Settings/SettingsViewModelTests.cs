@@ -236,16 +236,17 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// The warning about the settings appears when nothing can be saved, with a text of its own for an app that macOS runs from a hidden copy.
+    /// The warning about the settings appears when nothing can be saved, with a text of its own for a data folder in the Library of a Mac.
     /// </summary>
     [Theory]
     [InlineData(false, true, false, false, OwnText.NotWritable)]
     [InlineData(false, false, false, true, OwnText.NotWritable)]
     [InlineData(false, true, true, true, OwnText.NotWritable)]
-    [InlineData(true, true, false, true, OwnText.Translocated)]
-    internal void TheWarningFollowsTheDataFolder(bool translocated, bool writable, bool saveFailed, bool isVisible, OwnText expected)
+    [InlineData(true, true, false, false, OwnText.LibraryNotWritable)]
+    [InlineData(true, false, false, true, OwnText.LibraryNotWritable)]
+    internal void TheWarningFollowsTheDataFolder(bool inLibrary, bool writable, bool saveFailed, bool isVisible, OwnText expected)
     {
-        _mockServices.IsTranslocated = translocated;
+        _mockServices.IsDataFolderInLibrary = inLibrary;
         _mockServices.IsDataWritable = writable;
         _mockServices.LastSaveFailed = saveFailed;
 

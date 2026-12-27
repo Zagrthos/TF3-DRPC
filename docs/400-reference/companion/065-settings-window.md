@@ -12,7 +12,7 @@ status: current
 
 This page describes the settings window of the [companion app](005-overview.md): its placement, layout, theme, pickers, accessibility and look on the Mac.
 The window is only for the settings.
-The tray / menu bar icon has "Language", "Settings…" and "Exit"; closing the window keeps the app running.
+The tray / menu bar icon has "Language", "Settings…" and "Exit", and on the Mac "Open Data Folder"; closing the window keeps the app running.
 On macOS the app menu's "Quit TF3-DRPC" (Cmd+Q), which Mac Catalyst shows while the window is focused, is replaced by a command with the same title and shortcut that leaves through `IAppLifecycleService`, like Exit; the system's own Quit would end the process without the exit steps.
 The platform design is in [companion app platform](025-platform.md); what differs between Windows and macOS is in [Windows and macOS parity](../035-platform-parity.md).
 Last checked on Windows on 2026-10-22 and on the Mac on 2026-10-24 with build 40425 of the game.
@@ -23,7 +23,7 @@ Last checked on Windows on 2026-10-22 and on the Mac on 2026-10-24 with build 40
   On macOS the primary display is the one with the menu bar (`NSScreen.screens[0]`); `MacWindowService` centres the window in its visible frame itself, because AppKit's `center` uses the display of the active app.
 - It opens at 520 × 780 and can't be made smaller than 400 × 500 (device-independent pixels).
 - If the tray icon can't be created, the window is shown at start so the app stays reachable.
-  The same happens when the data folder or the log folder can't be written (also in a translocated copy on macOS), so the warning is seen.
+  The same happens when the data folder or the log folder can't be written, so the warning is seen.
 - The sizes are the `SettingsWindow` constants of [AppConstants](../../../companion/Tf3Drpc.App/Constants/AppConstants.cs), used by the XAML and, on macOS, by `MacWindowService`, because Mac Catalyst ignores the XAML start size.
 
 ## macOS window behaviour

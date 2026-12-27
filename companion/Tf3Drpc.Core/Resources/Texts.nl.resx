@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC kan niet naar zijn eigen map schrijven, dus instellingen worden niet opgeslagen. Verplaats de map van TF3-DRPC naar een plek waar je kunt schrijven, bijvoorbeeld je map Documenten.</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>macOS heeft TF3-DRPC gestart vanuit een verborgen tijdelijke kopie, dus de instellingen worden niet opgeslagen. Verplaats TF3-DRPC.app één keer met Finder, bijvoorbeeld naar een andere map, en start het programma daarna opnieuw op.</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC kan niet naar zijn eigen map in je Bibliotheek schrijven, dus instellingen worden niet opgeslagen. Controleer of je account naar die map kan schrijven.</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>Open gegevensmap</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 draait niet</value>

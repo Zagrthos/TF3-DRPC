@@ -95,7 +95,7 @@ Change the title or the summary in the document and never here ([the index](000-
 | [Companion app architecture](400-reference/companion/015-architecture.md) | The builder, the services, the messages and the source generators of the companion app. |
 | [Companion app platform](400-reference/companion/025-platform.md) | The targets, the release zip, the icons, the project settings of the Mac and the check of the game process. |
 | [Projects and build setup](400-reference/companion/035-projects-and-build.md) | The projects, their folders, the build settings and the size of the published app. |
-| [Portable operation](400-reference/companion/045-portable-operation.md) | The data folder, what the app never writes, app translocation on the Mac, and the log files. |
+| [Portable operation](400-reference/companion/045-portable-operation.md) | The data folder of each system, what the app never writes, the take-over of the old folder on the Mac and the log files. |
 | [Single instance](400-reference/companion/055-single-instance.md) | How a second start of the app hands over to the one that runs. |
 | [Settings window](400-reference/companion/065-settings-window.md) | The settings window, namely its placement, layout, theme, pickers, accessibility and its look on the Mac. |
 | [Settings file](400-reference/companion/075-settings-file.md) | The keys of settings.json, their values and their defaults. |

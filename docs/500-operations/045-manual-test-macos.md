@@ -4,7 +4,7 @@ type: reference
 summary: What differs on the Mac when the app is tested by hand.
 audience: [agent, human]
 covers: [tools/install-mod.ps1, tools/test-run/tf3mac.swift, companion/Tf3Drpc.App/Tf3Drpc.App.csproj]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-27
 status: current
 ---
 
@@ -19,10 +19,11 @@ Last checked on the Mac on 2026-10-24 with build 40425 of the game.
 - [install-mod.ps1](../../tools/install-mod.ps1) runs under `pwsh` and makes a symbolic link.
   The game's user data and log are at the same place under `~/Library/Application Support/Steam` ([the game log](../400-reference/025-game-log.md#finding-the-game-and-its-log)).
 - Publish with `-r maccatalyst-arm64`; the bundle `TF3-DRPC.app` is in `artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`.
-  Copy it outside the repository and start it there; `DATA` is created next to the `.app`.
-- A copy that carries the quarantine flag (a download) is started from a hidden read-only copy (App Translocation): the settings window opens at start and asks to move the app once with Finder.
+  Copy it outside the repository and start it there.
+  It writes its settings and logs into `~/Library/Application Support/com.zagrthos.tf3drpc/`, so move that folder away before a test of a first start and put it back afterwards.
+- A copy that carries the quarantine flag (a download) is started from a hidden read-only copy (App Translocation): it saves its settings as usual, and takes over no `DATA` folder until it has been moved once with Finder.
   An unsigned or ad-hoc-signed download is first stopped by Gatekeeper ("Open Anyway" in Privacy & Security).
-- The tray is the menu bar icon, with the same menu.
+- The tray is the menu bar icon, with the same menu and "Open Data Folder", which opens the data folder in Finder.
   A click or a double-click on it opens the menu, as for any menu bar icon; the settings window opens with "Settings…" there.
   A second start hands over to the running app, which shows its settings window.
   Cmd+Q in the settings window quits like Exit; Cmd+W only hides it, like the close button.
@@ -35,6 +36,22 @@ Last checked on the Mac on 2026-10-24 with build 40425 of the game.
 - The [test-run scripts](075-test-run-scripts.md) cover only the game on macOS (`ui-tests.ps1`, `game-tests.ps1`, `hovershot.ps1` and `apptext.ps1` are Windows only).
   On macOS the window can be driven through the Accessibility API instead: System Events for the menu bar menu (`click menu bar item 1 of menu bar 2` of process "TF3-DRPC"), and the window's controls by their positions, which change when the preview's height changes, so look them up again after each change.
   [tf3mac](../../tools/test-run/tf3mac.swift) clicks and types there; the status line is the window's first static text.
+
+## The take-over of the old folder
+
+Do this when a change affects the data folder.
+It was not done on a Mac yet.
+
+1. Exit the app and move `~/Library/Application Support/com.zagrthos.tf3drpc/` away.
+2. Put a `DATA` folder with a `settings.json` of another language and a log of an earlier day beside the copy of the `.app`, and start the app.
+
+   **Expect:** the app has that language, both files are in the data folder, the `DATA` folder is gone, and the app log says that it was moved.
+   **Otherwise:** look in the app log for the warning about the old folder.
+
+3. Choose "Open Data Folder" in the menu bar menu.
+
+   **Expect:** Finder shows the data folder.
+4. Exit the app, delete the data folder of the test and put back the one that you moved away.
 
 ## The game scripts on a Mac
 

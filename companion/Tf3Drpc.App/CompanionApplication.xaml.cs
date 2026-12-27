@@ -10,8 +10,10 @@ using Tf3Drpc.App.Logging.General;
 using Tf3Drpc.App.Services.General;
 using Tf3Drpc.App.Services.Settings;
 using Tf3Drpc.App.Views.Settings;
+using Tf3Drpc.Core.Enums.General;
 using Tf3Drpc.Core.Services.General;
 using Tf3Drpc.Core.Services.Monitor;
+using Tf3Drpc.Core.Structs.General;
 using Tf3Drpc.Core.Utilities.General;
 
 namespace Tf3Drpc.App;
@@ -79,10 +81,8 @@ internal sealed partial class CompanionApplication : Application
     {
         _logger.AppStarted(ThisAssembly.Info.InformationalVersion, PathUtils.ForLog(_paths.DataDirectory));
 
+        LogDataFolderMove();
         bool showSettings = false;
-
-        if (_paths.IsTranslocated)
-            _logger.AppTranslocated(PathUtils.ForLog(_paths.DataDirectory));
 
         if (!_paths.IsDataWritable)
         {
@@ -103,5 +103,36 @@ internal sealed partial class CompanionApplication : Application
             _windows.ShowSettings();
 
         _monitor.Start();
+    }
+
+    /// <summary>
+    /// The take-over runs before there is a log, so its result is written here.
+    /// </summary>
+    private void LogDataFolderMove()
+    {
+        if (_paths.DataFolderMove is not DataFolderMove move)
+            return;
+
+        string oldDirectory = PathUtils.ForLog(move.OldDirectory);
+        string newDirectory = PathUtils.ForLog(move.NewDirectory);
+
+        switch (move.Result)
+        {
+            case DataFolderMoveResult.TakenOver:
+                _logger.DataFolderTakenOver(oldDirectory, newDirectory);
+                break;
+
+            case DataFolderMoveResult.Kept:
+                _logger.OldDataFolderKept(oldDirectory, newDirectory);
+                break;
+
+            case DataFolderMoveResult.Failed:
+                _logger.DataFolderNotTakenOver(oldDirectory, newDirectory);
+                break;
+
+            case DataFolderMoveResult.NothingToDo:
+            default:
+                break;
+        }
     }
 }

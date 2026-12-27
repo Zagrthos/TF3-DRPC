@@ -1,57 +1,67 @@
 using System;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Security;
 
 using Foundation;
 
+using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Services.General;
+using Tf3Drpc.Core.Services.General;
+using Tf3Drpc.Core.Structs.General;
 
 namespace Tf3Drpc.App.Platforms.MacCatalyst;
 
 /// <summary>
 /// Finds the app's data folder and the game's files on macOS.
 /// </summary>
-internal sealed partial class MacPathService : PathServiceBase
+internal sealed class MacPathService : PathServiceBase
 {
     private const string BundleExtension = ".app";
 
+    /// <summary>
+    /// The take-over runs as the argument, so it is over before the base probes the data folder and before the file logger exists.
+    /// </summary>
     public MacPathService()
-        : base(FindPortableDirectory())
-        => IsTranslocated = DetectTranslocation();
+        : this(DataFolderMover.Move(FindOldDataDirectory(), FindDataDirectory()))
+    { }
 
-    public override bool IsTranslocated { get; }
+    private MacPathService(in DataFolderMove move)
+        : base(move.NewDirectory)
+        => DataFolderMove = move;
 
-    [LibraryImport("/System/Library/Frameworks/Security.framework/Security")]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static partial bool SecTranslocateIsTranslocatedURL(nint path, [MarshalAs(UnmanagedType.U1)] out bool isTranslocated, nint error);
+    public override bool IsDataFolderInLibrary
+        => true;
+
+    public override DataFolderMove? DataFolderMove { get; }
 
     /// <summary>
-    /// A quarantined app that was not moved by the user runs from a hidden read-only copy. Its URL tells.
+    /// The app's folder in the Application Support folder of the user, as the system names it. It never depends on where the app is.
     /// </summary>
-    private static bool DetectTranslocation()
+    /// <exception cref="InvalidOperationException">The bundle of the app has no identifier.</exception>
+    private static string FindDataDirectory()
     {
-        nint bundleUrl = NSBundle.MainBundle.BundleUrl.Handle;
+        string[] support = NSSearchPath.GetDirectories(NSSearchPathDirectory.ApplicationSupportDirectory, NSSearchPathDomain.User);
+        string bundleId = NSBundle.MainBundle.BundleIdentifier ?? throw new InvalidOperationException("The app has no bundle identifier.");
 
-        return SecTranslocateIsTranslocatedURL(bundleUrl, out bool isTranslocated, 0) && isTranslocated;
+        return Path.Join(support[0], bundleId);
     }
 
     /// <summary>
-    /// The folder that holds the .app bundle, never the bundle itself. The app is portable and a bundle may be replaced on update.
+    /// The DATA folder beside the .app bundle, where earlier versions kept their files. An app that macOS runs from a hidden copy finds none there.
     /// </summary>
-    private static string FindPortableDirectory()
+    private static string FindOldDataDirectory()
     {
         string? directory = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
 
         while (directory is not null)
         {
             if (directory.EndsWith(BundleExtension, StringComparison.OrdinalIgnoreCase))
-                return Path.GetDirectoryName(directory) ?? AppContext.BaseDirectory;
+                return Path.Join(Path.GetDirectoryName(directory) ?? AppContext.BaseDirectory, AppConstants.DataFolderName);
 
             directory = Path.GetDirectoryName(directory);
         }
 
-        return AppContext.BaseDirectory;
+        return Path.Join(AppContext.BaseDirectory, AppConstants.DataFolderName);
     }
 
     protected override StringComparison PathComparison

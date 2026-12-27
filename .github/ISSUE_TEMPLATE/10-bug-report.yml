@@ -95,7 +95,7 @@ body:
     id: app-log
     attributes:
       label: App log
-      description: The lines around the problem from today's file in the `DATA/logs/` folder next to the app.
+      description: The lines around the problem from today's log file. On Windows it is in the `DATA/logs/` folder next to the app, on macOS in `~/Library/Application Support/com.zagrthos.tf3drpc/logs/` ("Open Data Folder" in the menu bar menu).
       render: text
 
   - type: textarea
