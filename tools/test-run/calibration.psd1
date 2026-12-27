@@ -18,7 +18,7 @@
     #                 EditorQuit, EditorToDesktop   the same in the map editor's menu (one more entry)
     #                 Exit          the exit icon of the main menu
     #                 Eye           the photo mode icon
-    # Screen: the boxes (inclusive, x0..x1 by y0..y1) and thresholds of screen.ps1; see the functions there.
+    # Screen: the boxes (inclusive, x0..x1 by y0..y1) and thresholds of screen.ps1. See the functions there.
     #                 DarkPanel     what counts as a flat dark grey panel
     #                 DownloadBar   the Mod Hub download bar (rows Y0..Y1, columns X0..X1 every XStep)
     #                 GameMenu      the first four panels of the game menu and their icons (RowYs = panel centres)
@@ -26,7 +26,7 @@
     #                 MainMenu      the four icons at the top right (IconXs = x0, x1 of each)
     #                 PhotoMode     the three dark patches in the photo mode hint box
 
-    # Measured on build 40423; checked unchanged on build 40425 on 2026-10-24, all but the editor points and
+    # Measured on build 40423. Checked unchanged on build 40425 on 2026-10-24, all but the editor points and
     # DownloadBar (no Mod Hub download ran). On build 40464 (2026-12-23) the points and checks for loading, the
     # game menu, the Quit flyout, photo mode and quitting fit too. DarkPanel's MaxSpread was raised from 14 to 22 then:
     # the panels are translucent, and blue water behind the menu gave a spread of 17.4.
@@ -57,7 +57,10 @@
                 PanelX0 = 300; PanelX1 = 400; IconX0 = 160; IconX1 = 190; MinIconBright = 25
             }
             QuitFlyout  = @{ HalfHeight = 10; Button1X0 = 430; Button1X1 = 470; Button2X0 = 690; Button2X1 = 730 }
-            MainMenu    = @{ IconXs = @(@(1064, 1094), @(1101, 1131), @(1138, 1166), @(1173, 1203)); Y0 = 36; Y1 = 64; MinBright = 35 }
+            MainMenu    = @{
+                IconXs = @(@(1064, 1094), @(1101, 1131), @(1138, 1166), @(1173, 1203))
+                Y0 = 36; Y1 = 64; MinBright = 35
+            }
             PhotoMode   = @{
                 # x0, x1, y0, y1 of each patch
                 Boxes = @(@(1215, 1255, 646, 664), @(1215, 1255, 671, 690), @(1183, 1200, 646, 664))
@@ -92,10 +95,13 @@
             }
             QuitFlyout  = @{ HalfHeight = 10; Button1X0 = 430; Button1X1 = 470; Button2X0 = 690; Button2X1 = 730 }
             # Icons 35 or more (the stars are thin), the game menu's text at most 22
-            MainMenu    = @{ IconXs = @(@(1064, 1094), @(1101, 1131), @(1138, 1166), @(1173, 1203)); Y0 = 36; Y1 = 64; MinBright = 28 }
+            MainMenu    = @{
+                IconXs = @(@(1064, 1094), @(1101, 1131), @(1138, 1166), @(1173, 1203))
+                Y0 = 36; Y1 = 64; MinBright = 28
+            }
             PhotoMode   = @{
-                # x0, x1, y0, y1 of each patch; measured 44..45, spread 7; the HUD bar under the second one in game 53,
-                # spread 14; the loading screen's black band 0..23
+                # x0, x1, y0, y1 of each patch. Measured 44..45, spread 7. The HUD bar under the second one in game
+                # measured 53, spread 14, and the loading screen's black band 0..23.
                 Boxes = @(@(1207, 1228, 729, 745), @(1206, 1250, 755, 759), @(1210, 1250, 769, 773))
                 MinHigh = 30; MaxHigh = 60; MaxSpread = 11
             }

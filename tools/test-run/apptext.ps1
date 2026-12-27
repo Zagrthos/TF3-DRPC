@@ -1,22 +1,36 @@
+#Requires -Version 7.6
+
 <#
-Prints the texts of the TF3-DRPC settings window in tree order, which follows the XAML: game
-status, Discord connection, the preview heading, the preview lines, the language heading, ... in the language the
-app shows (it needs no language setting of its own: it prints what the window has).
-  apptext.ps1 [-Limit <count>]   the first <count> texts (default 12)
+.SYNOPSIS
+Prints the texts of the TF3-DRPC settings window in tree order, which follows the XAML.
+
+.DESCRIPTION
+The order is: game status, Discord connection, the preview heading, the preview lines, the language heading, ...
+in the language the app shows (it needs no language setting of its own: it prints what the window has).
 The tree order is used, not the screen position: after the settings scrolled, positions misread.
 Needs the app running with its settings window open (start the exe a second time) and WinApp CLI 0.7.
-Example: ./apptext.ps1 -Limit 20
+
+.PARAMETER Limit
+Prints the first Limit texts (default 12).
+
+.EXAMPLE
+./tools/test-run/apptext.ps1 -Limit 20
 #>
-param([int]$Limit = 12)
+[CmdletBinding(PositionalBinding = $false)]
+param([Parameter(Position = 0)][int]$Limit = 12)
+
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\common.ps1"
+$PSNativeCommandUseErrorActionPreference = $true
+. (Join-Path $PSScriptRoot 'common.ps1')
 
 Assert-WinApp
 $app = Get-AppProcess
-$win = @(winapp ui list-windows -a $app.Id --json 2>$null | ConvertFrom-Json) | Where-Object { $_.title -eq 'TF3-DRPC' } | Select-Object -First 1
-if (-not $win) { throw 'settings window not visible; start the app a second time to show it' }
-$json = (winapp ui inspect -w $win.hwnd --json --depth 14 2>$null) -join "`n" | ConvertFrom-Json
-function Get-Elements($nodes) { foreach ($node in $nodes) { if ($null -ne $node) { $node; Get-Elements $node.children } } }
-$texts = @(Get-Elements @($json.windows | ForEach-Object { $_.elements }) | Where-Object { $_.type -eq 'Text' -and $_.name } |
-    Select-Object -ExpandProperty name)
+$windows = @(Invoke-WinApp @('ui', 'list-windows', '-a', "$($app.Id)", '--json') 2>$null | ConvertFrom-Json)
+$hwnd = Get-SettingsWindowHandle -Window $windows
+if (-not $hwnd) { throw 'settings window not visible. Start the app a second time to show it' }
+$inspected = Invoke-WinApp @('ui', 'inspect', '-w', $hwnd, '--json', '--depth', '14') 2>$null
+$json = $inspected -join "`n" | ConvertFrom-Json
+$texts = @(Get-UiTreeElement -UiTree $json | Where-Object { $_.type -eq 'Text' -and $_.name } |
+        Select-Object -ExpandProperty name)
 $texts | Select-Object -First $Limit
