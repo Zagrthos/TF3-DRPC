@@ -45,6 +45,7 @@ Describe 'Get-ProjectTextPersonalDataFinding' {
 
     It 'leaves out only the exempt kinds of <Path>' -ForEach @(
         @{ Path = 'tests/scripts/GitOrigin/GitOrigin.Tests.ps1'; Count = 1 }
+        # test-graph: allow-data - The path is an argument, and the test does not read the file.
         @{ Path = 'scripts/GitOrigin.psm1'; Count = 1 }
         @{ Path = 'scripts/licences/spdx/MIT.txt'; Count = 1 }
         @{ Path = 'CODE_OF_CONDUCT.md'; Count = 1 }

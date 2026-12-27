@@ -8,7 +8,12 @@ Helpers that read the settings window through winapp. Dot-source it after common
 .DESCRIPTION
 Runs the WinApp CLI, finds the settings window of the companion app and reads the elements of its UI tree.
 Works only on Windows, because the WinApp CLI does.
+It switches strict mode and stopping at the first error on for the script that loads it.
 #>
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 
 function Assert-WinApp
 {
