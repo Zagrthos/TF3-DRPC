@@ -5,16 +5,24 @@
 Show what you're doing in **Transport Fever 3** in your Discord status: your company's rank, the in-game date, the game mode, whether the game is paused, and how long you've been playing.
 If you like, your network, your money or your savegame's name too.
 
-```
+[Installation](#installation) · [Documentation](docs/README.md) · [Report a bug](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) · [Request a feature](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=20-feature-request.yml)
+
+[![Downloads](https://img.shields.io/github/downloads/zagrthos/tf3-drpc/total)](https://github.com/Zagrthos/TF3-DRPC/releases/latest)
+[![Release](https://img.shields.io/github/v/release/zagrthos/tf3-drpc)](https://github.com/Zagrthos/TF3-DRPC/releases/latest)
+[![Issues](https://img.shields.io/github/issues/zagrthos/tf3-drpc)](https://github.com/Zagrthos/TF3-DRPC/issues)
+[![Pull requests](https://img.shields.io/github/issues-pr/zagrthos/tf3-drpc)](https://github.com/Zagrthos/TF3-DRPC/pulls)
+[![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
+## About
+
+```text
 Transport Fever 3
 Mechanic
 September 1905
 01:23:45 elapsed
 ```
 
-[![Downloads](https://img.shields.io/github/downloads/zagrthos/tf3-drpc/total)](https://github.com/Zagrthos/TF3-DRPC/releases/latest) [![Release](https://img.shields.io/github/v/release/zagrthos/tf3-drpc)](https://github.com/Zagrthos/TF3-DRPC/releases/latest) [![Issues](https://img.shields.io/github/issues/zagrthos/tf3-drpc)](https://github.com/Zagrthos/TF3-DRPC/issues) [![Pull Requests](https://img.shields.io/github/issues-pr/zagrthos/tf3-drpc)](https://github.com/Zagrthos/TF3-DRPC/pulls) [![License](https://img.shields.io/github/license/zagrthos/tf3-drpc)](https://github.com/Zagrthos/TF3-DRPC/blob/main/LICENSE)
-
-## What Discord shows
+### What Discord shows
 
 | When | Your status |
 |---|---|
@@ -31,7 +39,27 @@ September 1905
 The timer counts from when you started the game, and starts again when you load a savegame.
 Discord accepts a new status at most every 15 seconds, so a change can take that long to show.
 
-## Requirements
+### How it works
+
+TF3-DRPC has two parts, and you need both:
+
+- **The mod** runs inside the game.
+  Every 10 seconds it writes the game state (date, rank, mode, network and money) as one line to the game's log file.
+  It changes nothing in your game, and achievements stay available.
+- **The companion app** runs next to the game, in the Windows tray or the macOS menu bar.
+  It reads those lines and shows them in Discord.
+
+They have to be separate because a Transport Fever 3 mod can't talk to other programs such as Discord, and mods may not contain programs of their own.
+
+### State
+
+Both parts are published: the app for Windows and the Mac on the [releases page](https://github.com/Zagrthos/TF3-DRPC/releases), and the mod in the game's Mod Hub.
+The app for the Mac is [experimental](#macos-experimental), and neither app is signed yet.
+[Status](docs/400-reference/015-status.md) lists the known limits, and the [changelog](CHANGELOG.md) says what each release brings.
+
+## Get started
+
+### Requirements
 
 - **Transport Fever 3** on Steam.
 - The **Discord desktop app**, running and logged in.
@@ -41,13 +69,13 @@ Discord accepts a new status at most every 15 seconds, so a change can take that
   The Windows app needs the x86-64-v2 instruction sets (SSE4.2 and POPCNT, among others); on an older processor it stops at once with "The current CPU is missing one or more of the baseline instruction sets".
   The macOS app is experimental; see [below](#macos-experimental).
 
-## Installation
+### Installation
 
-### 1. Get the mod
+#### 1. Get the mod
 
 Subscribe to **Discord Rich Presence** in the game's **Mod Hub** (main menu → "Mod Hub").
 
-### 2. Turn the mod on for your game
+#### 2. Turn the mod on for your game
 
 Transport Fever 3 turns mods on per game, so do this once for each savegame:
 
@@ -59,9 +87,9 @@ Transport Fever 3 turns mods on per game, so do this once for each savegame:
 Campaign missions always start with only their own mods, so the mod doesn't run there.
 The app still shows that you're playing the mission.
 
-### 3. Get the companion app
+#### 3. Get the companion app
 
-1. Download the zip for your system from the [Releases](../../releases) page: `TF3-DRPC-<version>-windows-x64.zip` or `TF3-DRPC-<version>-macos-arm64.zip`.
+1. Download the zip for your system from the [Releases](https://github.com/Zagrthos/TF3-DRPC/releases) page: `TF3-DRPC-<version>-windows-x64.zip` or `TF3-DRPC-<version>-macos-arm64.zip`.
 2. Extract it to any folder you like, for example `Documents\TF3-DRPC`.
    Don't use `Program Files`, because the app saves its settings next to itself.
 3. Start it:
@@ -72,27 +100,27 @@ The app still shows that you're playing the mission.
 The app needs no installation and starts no other programs; only the **GitHub** and **mod.io** buttons in its settings window open your browser.
 Start it whenever you want to play, before or after the game.
 
-### Windows: the SmartScreen warning
+#### Windows: the SmartScreen warning
 
 > [!NOTE]
 > The app isn't code-signed yet, so Windows doesn't know who made it and shows **"Windows protected your PC"** (Microsoft Defender SmartScreen) when you start it.
-> Only continue with a download from this repository's [Releases](../../releases) page.
+> Only continue with a download from this repository's [Releases](https://github.com/Zagrthos/TF3-DRPC/releases) page.
 
 1. Click **More info**.
 2. Check that the app is `TF3-DRPC.exe`, then click **Run anyway**.
 
 To avoid the warning, right-click the downloaded zip before you extract it, choose **Properties**, tick **Unblock** and click **OK**.
 
-### macOS (experimental)
+#### macOS (experimental)
 
 > [!WARNING]
 > The macOS app is experimental.
 > Version 0.1.0 worked in our tests with the game; version 0.1.1 wasn't tested with the game on a Mac.
-> The app has had far less use there than on Windows, so expect rough edges and please [report problems](../../issues).
+> The app has had far less use there than on Windows, so expect rough edges and please [report problems](https://github.com/Zagrthos/TF3-DRPC/issues).
 >
 > The app isn't signed or notarised by Apple yet, so macOS blocks it the first time.
 > You have to allow it once by hand, as described below.
-> Only do this with a download from this repository's [Releases](../../releases) page.
+> Only do this with a download from this repository's [Releases](https://github.com/Zagrthos/TF3-DRPC/releases) page.
 
 1. Make a folder of its own for the app, for example `TF3-DRPC` in your Documents folder, and move `TF3-DRPC.app` there with Finder.
    The app keeps its settings in a `DATA` folder next to itself, so don't put it straight into Applications: that would leave a `DATA` folder in Applications, and without an administrator account the app can't write there.
@@ -106,7 +134,7 @@ To avoid the warning, right-click the downloaded zip before you extract it, choo
 
 If you prefer the Terminal, `xattr -dr com.apple.quarantine ~/Documents/TF3-DRPC/TF3-DRPC.app` does the same as steps 2 and 3 (adjust the path if you put the app elsewhere).
 
-## Using the app
+### Using the app
 
 The app lives in the **tray** (Windows, next to the clock; right-click the icon) or the **menu bar** (macOS; click the icon).
 Its menu has:
@@ -119,7 +147,7 @@ Its menu has:
 Closing the settings window keeps the app running.
 Starting the app a second time just opens the settings window of the one already running.
 
-### Settings
+#### Settings
 
 The top of the window shows what the app sees (the game's state, the game's build while the game runs, and whether Discord is connected) and a **preview** of your status.
 Below that:
@@ -144,7 +172,7 @@ Below that:
 
 At the bottom, next to **Exit**, the **GitHub** button opens this repository and the **mod.io** button the mod's page in your browser.
 
-### Your own status text
+#### Your own status text
 
 Choose **Custom** to write the two lines and the tooltip of the cover image yourself.
 Use placeholders in curly braces; the window lists them all with an explanation:
@@ -169,7 +197,7 @@ Your text is saved a second after you stop typing.
 > Placeholders marked 🔒 show personal information.
 > Everyone who can see your Discord status sees them too.
 
-## Troubleshooting
+### Troubleshooting
 
 | Problem | What to do |
 |---|---|
@@ -181,39 +209,20 @@ Your text is saved a second after you stop typing.
 | The app says it doesn't run with administrator rights | Start it again normally, without "Run as administrator". The app needs no administrator rights, and started that way it can't reach Discord. |
 | The app says it can't save its settings | Move the app's folder to a place you can write to, for example your Documents folder. |
 | A change doesn't show up at once | Discord accepts a new status at most every 15 seconds. |
-| Discord shows only "Playing", and the app's log says "The game's files were not found yet" | The app found the game but not its log file in Steam's user data folder. It keeps looking every 15 seconds and writes this line once. If it stays like this, [open a bug report](../../issues/new/choose) with the log. |
+| Discord shows only "Playing", and the app's log says "The game's files were not found yet" | The app found the game but not its log file in Steam's user data folder. It keeps looking every 15 seconds and writes this line once. If it stays like this, [open a bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) with the log. |
 
-If none of this helps, [open a bug report](../../issues/new/choose).
+If none of this helps, [open a bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml).
 It asks for the app and game versions and the app's log from the `DATA/logs` folder.
 
-## Uninstalling
+### Uninstalling
 
 Exit the app and delete its folder, which holds the app and its `DATA` folder.
 On macOS, also delete the two files the system wrote (see [Privacy](#privacy)) if you want nothing left behind.
 Unsubscribe from the mod in the Mod Hub.
 
-## How it works
+## Good to know
 
-TF3-DRPC has two parts, and you need both:
-
-- **The mod** runs inside the game.
-  Every 10 seconds it writes the game state (date, rank, mode, network and money) as one line to the game's log file.
-  It changes nothing in your game, and achievements stay available.
-- **The companion app** runs next to the game, in the Windows tray or the macOS menu bar.
-  It reads those lines and shows them in Discord.
-
-They have to be separate because a Transport Fever 3 mod can't talk to other programs such as Discord, and mods may not contain programs of their own.
-
-## Made with AI
-
-Yes, this project was built with AI, namely Claude by Anthropic, working in Claude Code: the mod, the app, the tests and the very text you're reading.
-Claude wrote the code and never once got to play the game.
-A human decided what to build, tested it in the game and said "no, not like that" a great many times.
-That human also knows their way around C# and reviewed the code, so it wasn't waved through unread.
-If that bothers you, that's fine; nobody is making you put your rank in your Discord status.
-Everyone else: enjoy the trains.
-
-## Privacy
+### Privacy
 
 - The app sends your status only to the Discord app on your own computer, which shows it to others like any other game activity.
   Nothing else leaves your computer, and there is no telemetry.
@@ -225,7 +234,7 @@ Everyone else: enjoy the trains.
   It changes nothing in the registry or your user folders, and doesn't start with your computer.
   On macOS the system itself also writes two small files the app can't prevent: the window's position in `~/Library/Preferences/com.zagrthos.tf3drpc.plist` and `~/Library/Saved Application State/com.zagrthos.tf3drpc~iosmac.savedState`.
 
-## Why the app is so big
+### Why the app is so big
 
 | | Download | Extracted |
 |---|---|---|
@@ -249,13 +258,42 @@ Most of that isn't the app's own code:
 
 A much smaller Windows app would mean writing the window without the framework the app is built on, which isn't planned.
 
-## Documentation
+### Made with AI
 
-- [docs/](docs/README.md): how the mod and the app work in detail, the project's status and decisions.
-- [CONTRIBUTING.md](CONTRIBUTING.md): building, testing and contributing.
-- [CHANGELOG.md](CHANGELOG.md): what each release brings.
+Yes, this project was built with AI, namely Claude by Anthropic, working in Claude Code: the mod, the app, the tests and the very text you're reading.
+Claude wrote the code and never once got to play the game.
+A human decided what to build, tested it in the game and said "no, not like that" a great many times.
+That human also knows their way around C# and reviewed the code, so it wasn't waved through unread.
+If that bothers you, that's fine; nobody is making you put your rank in your Discord status.
+Everyone else: enjoy the trains.
+
+## Contribute
+
+Contributions of every size are welcome, from a corrected translation to a new feature.
+[CONTRIBUTING.md](CONTRIBUTING.md) takes you from the first idea to a merged pull request, the [documentation index](docs/README.md) lists every document, and the [code of conduct](CODE_OF_CONDUCT.md) applies to everyone who takes part.
+[Releases](docs/500-operations/025-releases.md) says how a new version is published.
+
+## Get help
+
+- Look at the [troubleshooting table](#troubleshooting) first, because it solves most problems with an empty status.
+- Report a bug or suggest a feature with the [issue forms](https://github.com/Zagrthos/TF3-DRPC/issues/new/choose).
+- Report a vulnerability privately, as the [security policy](SECURITY.md) describes.
+
+## Built with
+
+- [.NET MAUI](https://learn.microsoft.com/dotnet/maui/), the framework of the app on both systems.
+- [Windows App SDK](https://learn.microsoft.com/windows/apps/windows-app-sdk/), which draws the window on Windows.
+- [WinUIEx](https://github.com/dotMorten/WinUIEx), for the tray icon on Windows.
+- [CommunityToolkit.Mvvm](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/), for the settings window.
+- [NReco.Logging.File](https://github.com/nreco/logging), which writes the log of the app.
 
 ## Licence
 
-TF3-DRPC is released under the [MIT Licence](LICENSE).
-Transport Fever 3 is a trademark of its owners; this project isn't affiliated with them or with Discord.
+Distributed under the MIT Licence.
+See [LICENSE](LICENSE) for the full text.
+Transport Fever 3 is a trademark of its owners, and this project isn't affiliated with them or with Discord.
+
+## Credits
+
+TF3-DRPC is written and maintained by [Zagrthos](https://github.com/Zagrthos).
+[CONTRIBUTORS.md](CONTRIBUTORS.md) lists everyone who contributed and everyone the project thanks.

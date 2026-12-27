@@ -1,8 +1,18 @@
 blank_issues_enabled: false
+
 contact_links:
   - name: Installation and usage
     url: https://github.com/Zagrthos/TF3-DRPC#installation
     about: How to install the mod and the app, turn the mod on and use the settings.
+
   - name: Troubleshooting
     url: https://github.com/Zagrthos/TF3-DRPC#troubleshooting
     about: Solutions for the most common problems, such as an empty Discord status.
+
+  - name: Read the documentation
+    url: https://github.com/Zagrthos/TF3-DRPC/blob/main/docs/README.md
+    about: Find the guides, the reference pages and the rules of the repository.
+
+  - name: Report a vulnerability
+    url: https://github.com/Zagrthos/TF3-DRPC/security/policy
+    about: Report a security problem privately, never in a public issue.
