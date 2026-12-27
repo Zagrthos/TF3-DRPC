@@ -1,0 +1,47 @@
+# Findings of gitleaks that are known and reviewed: one fingerprint per line, with the reason in a comment above it.
+#
+# These lists name source files with the SHA-256 checksum of each one.
+# The rule for Discord tokens takes a checksum next to a file name with "Discord" in it for a token.
+# The lists are no longer in the repository, and the history is never rewritten.
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:21
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:46
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:58
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:59
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:66
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:67
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:68
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:69
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:70
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:71
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:107
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:118
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:119
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:123
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-15/source-manifest.json:discord-api-token:135
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:26
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:30
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:60
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:61
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:69
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:70
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:71
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:72
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:73
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:74
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:122
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:136
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:137
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:143
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:145
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/companion/2026-10-17/source-manifest.json:discord-api-token:167
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:10
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:11
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:19
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:20
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:21
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:22
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:23
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:24
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:72
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:86
+cf9fc83a6da5fbf20f83d81a5b9a676dbdec8bf7:reviews/mod/2026-10-17/source-manifest.json:discord-api-token:87
