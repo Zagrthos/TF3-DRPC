@@ -85,8 +85,9 @@ The two settings are independent, but the app follows the game by default ("Same
 - **The status patterns** (`Get-PresencePatterns`) are built from the structure of what `PresenceBuilder` composes.
   What they check in every language: the app's own word "In game" exactly; the number and order of the parts, joined by ` · ` (preview lines by ` | `); digits where a count or the year stands.
   Dates are checked in the culture's year-and-month format of the app (`September 1905`, `septiembre de 1905`, `1905年9月`, `1905년 9월`; it is the culture's pattern turned into a regex, so Japanese, Korean and Chinese without spaces work), and amounts as `$` and a number with optional `K`, `M`, `B` or `T`.
-  What they cannot check: the game's own words (labels such as Lines or Paused, ranks, modes, climates, month names) stand as "words without digits", because the app takes them from the game's text files.
+  What they cannot check: the game's own words (labels such as Lines or Paused, ranks, modes, climates) stand as "words without digits", because the app takes them from the game's text files.
   A wrong translation of those is not caught here.
+  The name of a month comes from .NET, and the pattern accepts any word in its place.
 - **Click points** don't depend on the language: the main menu "Load Game" tile, the game menu entries and the Quit flyout were the same in German and English.
 
 ## The screen checks

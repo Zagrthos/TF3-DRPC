@@ -52,7 +52,7 @@ The rules are in [C# rules of this project](../../000-handbook/115-csharp.md) an
   - [TF3-DRPC.slnx](../../../companion/TF3-DRPC.slnx).
   - [Directory.Build.props](../../../companion/Directory.Build.props): the build policy, Debug and Release settings, trim analysis, our 13 satellite languages, file properties, and `EnableWindowsTargeting` so the Windows projects restore on macOS.
   - [.editorconfig](../../../companion/.editorconfig): the local analyser entries on top of the [.editorconfig](../../../.editorconfig) at the repository root.
-    They turn on again four rules of .NET that the root file turns off (CA1515, CA1707, CA2025, CS1591), because the .NET analysers ship with the framework and follow its guidance.
+    They turn on again two rules of .NET that the root file turns off (CA1515, CS1591), because the .NET analysers ship with the framework and follow its guidance.
   - [Analyzers.globalconfig](../../../companion/Analyzers.globalconfig): raises every analyser rule that is on by default and reports below a warning to a warning ([why](../../000-handbook/115-csharp.md#analysers)).
     After an analyser update, add the new rules that are on and report below a warning, except those the root `.editorconfig` configures.
   - [Directory.Build.targets](../../../companion/Directory.Build.targets): switches on [runtime async](#runtime-async) and keeps the `.xml` doc files out of the output.
