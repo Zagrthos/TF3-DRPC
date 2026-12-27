@@ -9,13 +9,17 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 using Tf3Drpc.App.Constants;
-using Tf3Drpc.App.Logging;
-using Tf3Drpc.App.Messages;
-using Tf3Drpc.App.Services.Interfaces;
+using Tf3Drpc.App.Logging.General;
+using Tf3Drpc.App.Messages.Monitor;
+using Tf3Drpc.App.Messages.Settings;
+using Tf3Drpc.App.Services.General;
+using Tf3Drpc.App.Services.Monitor;
+using Tf3Drpc.App.Services.Settings;
+using Tf3Drpc.App.Services.Translation;
 using Tf3Drpc.Core.Constants;
-using Tf3Drpc.Core.Enums;
-using Tf3Drpc.Core.Languages;
-using Tf3Drpc.Core.Structs;
+using Tf3Drpc.Core.Enums.Translation;
+using Tf3Drpc.Core.Models.Translation;
+using Tf3Drpc.Core.Structs.Monitor;
 
 using WinUIEx;
 
@@ -39,7 +43,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
     private readonly MenuFlyoutItem _exitItem = new();
     private readonly ToggleMenuFlyoutItem _sameAsGameItem = new() { Tag = LanguageConstants.GameSetting };
     private readonly ToggleMenuFlyoutItem[] _languageItems;
-    private AppStatusStruct _status;
+    private AppStatus _status;
     private TrayIcon? _icon;
     private MenuFlyout? _flyout;
 
@@ -149,7 +153,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         _exitItem.Click += OnExitClickedAsync;
     }
 
-    private void RefreshTexts(in AppStatusStruct status)
+    private void RefreshTexts(in AppStatus status)
     {
         _status = status;
         LanguageInfo language = status.Language;

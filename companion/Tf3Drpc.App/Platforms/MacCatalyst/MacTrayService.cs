@@ -8,15 +8,19 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Maui.ApplicationModel;
 
 using Tf3Drpc.App.Constants;
-using Tf3Drpc.App.Logging;
-using Tf3Drpc.App.Messages;
-using Tf3Drpc.App.Services.Interfaces;
+using Tf3Drpc.App.Logging.General;
+using Tf3Drpc.App.Messages.Monitor;
+using Tf3Drpc.App.Messages.Settings;
+using Tf3Drpc.App.Services.General;
+using Tf3Drpc.App.Services.Monitor;
+using Tf3Drpc.App.Services.Settings;
+using Tf3Drpc.App.Services.Translation;
 using Tf3Drpc.Core.Constants;
-using Tf3Drpc.Core.Enums;
-using Tf3Drpc.Core.Languages;
-using Tf3Drpc.Core.Structs;
+using Tf3Drpc.Core.Enums.Translation;
+using Tf3Drpc.Core.Models.Translation;
+using Tf3Drpc.Core.Structs.Monitor;
 
-using static Tf3Drpc.App.Utilities.ObjCRuntimeUtils;
+using static Tf3Drpc.App.Platforms.MacCatalyst.ObjCRuntimeUtils;
 
 namespace Tf3Drpc.App.Platforms.MacCatalyst;
 
@@ -41,7 +45,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     private readonly ILogger<MacTrayService> _logger;
     private readonly MenuTarget _target;
     private readonly nint[] _languageItems;
-    private AppStatusStruct _status;
+    private AppStatus _status;
     private nint _statusItem;
     private nint _languageMenuItem;
     private nint _sameAsGameItem;
@@ -234,7 +238,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         return menu;
     }
 
-    private void RefreshTexts(in AppStatusStruct status)
+    private void RefreshTexts(in AppStatus status)
     {
         _status = status;
 

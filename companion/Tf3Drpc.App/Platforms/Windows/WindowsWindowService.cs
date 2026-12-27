@@ -6,7 +6,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
-using Tf3Drpc.App.Services.Interfaces;
+using Tf3Drpc.App.Services.General;
 
 using Windows.Graphics;
 

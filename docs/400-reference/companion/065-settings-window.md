@@ -35,7 +35,7 @@ Last checked on Windows on 2026-10-22 and on the Mac on 2026-10-24 with build 40
 
 ## XAML
 
-The window, its size and its title bar are defined in [Views/SettingsWindow.xaml](../../../companion/Tf3Drpc.App/Views/SettingsWindow.xaml), the content in [Views/SettingsPage.xaml](../../../companion/Tf3Drpc.App/Views/SettingsPage.xaml).
+The window, its size and its title bar are defined in [Views/SettingsWindow.xaml](../../../companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml), the content in [Views/SettingsPage.xaml](../../../companion/Tf3Drpc.App/Views/Settings/SettingsPage.xaml).
 C# is left only where XAML has no access (DI, the backdrop, the picker handler, centring and hiding).
 On Windows the title bar is MAUI's `TitleBar`, 48 high, with the tray icon, the app name and the version as subtitle.
 macOS keeps its native title bar with the app name and the version as subtitle (`MacWindowService` sets the subtitle).

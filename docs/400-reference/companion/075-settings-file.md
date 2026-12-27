@@ -3,7 +3,7 @@ title: Settings file
 type: reference
 summary: The keys of settings.json, their values and their defaults.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.Core/Settings/**, companion/Tf3Drpc.Core/Serialization/**, companion/Tf3Drpc.App/Services/SettingsService.cs]
+covers: [companion/Tf3Drpc.Core/*/Settings/**, companion/Tf3Drpc.Core/Serialization/General/**, companion/Tf3Drpc.App/Services/Settings/SettingsService.cs]
 last_reviewed: 2026-11-13
 status: current
 ---

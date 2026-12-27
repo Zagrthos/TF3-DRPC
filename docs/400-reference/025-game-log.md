@@ -3,7 +3,7 @@ title: The game log
 type: reference
 summary: Where the game log is, how the app reads it, the lines that matter, and the samples.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.Core/GameLog/**, docs/400-reference/log-samples/**]
+covers: [companion/Tf3Drpc.Core/*/GameLog/**, docs/400-reference/log-samples/**]
 last_reviewed: 2026-12-27
 status: current
 ---

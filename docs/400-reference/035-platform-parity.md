@@ -3,7 +3,7 @@ title: Windows and macOS parity
 type: reference
 summary: What differs between Windows and the Mac, and what holds for each difference.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Platforms/**, companion/Tf3Drpc.App/App.xaml, companion/Tf3Drpc.App/Views/SettingsWindow.xaml, companion/Tf3Drpc.Core/Discord/DiscordConnector.cs]
+covers: [companion/Tf3Drpc.App/Platforms/**, companion/Tf3Drpc.App/App.xaml, companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml, companion/Tf3Drpc.Core/Services/Discord/DiscordConnector.cs]
 last_reviewed: 2026-12-24
 status: current
 ---
@@ -63,7 +63,7 @@ The theme and language pickers, which have no descriptions, work as before.
 ## Minimum window size
 
 **Checked, nothing to fix.**
-The minimum of 400 × 500 is set only as `MinimumWidth` and `MinimumHeight` in [Views/SettingsWindow.xaml](../../companion/Tf3Drpc.App/Views/SettingsWindow.xaml), and Mac Catalyst passes it on: asked for 300 × 300, the window becomes 400 × 500.
+The minimum of 400 × 500 is set only as `MinimumWidth` and `MinimumHeight` in [Views/SettingsWindow.xaml](../../companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml), and Mac Catalyst passes it on: asked for 300 × 300, the window becomes 400 × 500.
 The minimum-window check of [other checks](../500-operations/015-manual-test.md#other-checks) passes on macOS too, with the theme picker: the preview lines end in "…" after two lines and the pickers and Exit stay visible.
 
 ## Cmd+W

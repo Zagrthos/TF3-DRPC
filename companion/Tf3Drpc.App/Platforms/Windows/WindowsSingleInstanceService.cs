@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Windows.AppLifecycle;
 
-using Tf3Drpc.App.Services.Interfaces;
+using Tf3Drpc.App.Services.General;
 
 namespace Tf3Drpc.App.Platforms.Windows;
 

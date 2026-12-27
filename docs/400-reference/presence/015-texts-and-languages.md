@@ -3,7 +3,7 @@ title: Texts and languages
 type: reference
 summary: The texts of the game and of the app in 13 languages, and how each is chosen.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.Core/Resources/**, companion/Tf3Drpc.Core/Languages/**, companion/Tf3Drpc.Core/Translation/**, companion/Tf3Drpc.Core/Enums/OwnText.cs]
+covers: [companion/Tf3Drpc.Core/Resources/**, companion/Tf3Drpc.Core/*/Translation/**]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -53,7 +53,7 @@ Month names and numbers come from `CultureInfo` for the chosen language (`de` â†
 
 ## Our own texts
 
-Shipped as `.resx` in all 13 languages ([Resources/](../../../companion/Tf3Drpc.Core/Resources/), keys in the [OwnText](../../../companion/Tf3Drpc.Core/Enums/OwnText.cs) enum), ideally checked by native speakers:
+Shipped as `.resx` in all 13 languages ([Resources/](../../../companion/Tf3Drpc.Core/Resources/), keys in the [OwnText](../../../companion/Tf3Drpc.Core/Enums/Translation/OwnText.cs) enum), ideally checked by native speakers:
 
 - The presence and the tray / menu bar: "Starting the game", "In the main menu", "Playing", "In game", "Language", "Same as the game", "Settingsâ€¦", "Exit".
 - The settings window: "Transport Fever 3 isn't running", "Connected to Discord", "Not connected to Discord", "Theme" with "Same as the system", "Light mode" and "Dark mode", "Status appearance" and the preset names ("Career", "Network", "Era", "Alternating", "Minimal", "Custom").

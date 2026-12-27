@@ -3,7 +3,7 @@ title: The status line
 type: reference
 summary: The line that the mod writes to the game log, which is the interface to the companion app.
 audience: [agent, human]
-covers: [mod/zagrthos_drpc/content/drpc/drpc.script.lua, companion/Tf3Drpc.Core/Status/**]
+covers: [mod/zagrthos_drpc/content/drpc/drpc.script.lua, companion/Tf3Drpc.Core/Models/GameLog/ModStatus.cs]
 last_reviewed: 2026-12-27
 status: current
 ---

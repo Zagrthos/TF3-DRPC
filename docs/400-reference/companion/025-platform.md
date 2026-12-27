@@ -60,8 +60,8 @@ On Windows the title bar of the settings window shows the tray icon, while macOS
 
 ## Process owner check
 
-[GameProcessService](../../../companion/Tf3Drpc.App/Services/GameProcessService.cs) takes the first process called `TransportFever3` that belongs to the current user.
-It asks `PlatformProcessOwnerUtils.IsOwnedByCurrentUser(Process)`, an alias in [PlatformServices.cs](../../../companion/Tf3Drpc.App/PlatformServices.cs).
+[GameProcessService](../../../companion/Tf3Drpc.App/Services/Game/GameProcessService.cs) takes the first process called `TransportFever3` that belongs to the current user.
+It asks `PlatformProcessOwnerUtils.IsOwnedByCurrentUser(Process)`, an alias in [GlobalUsings.cs](../../../companion/Tf3Drpc.App/GlobalUsings.cs).
 A process of another account can have the name too.
 Its start time would stay unreadable, and the start time is what keeps the lines of the previous session out ([reading it](../025-game-log.md#reading-it)).
 A process of the user whose start time or path cannot be read is still accepted.
@@ -84,7 +84,7 @@ Each system asks for the owner in its own way:
 
 ## Game folder
 
-Each path service ([WindowsPathService](../../../companion/Tf3Drpc.App/Platforms/Windows/WindowsPathService.cs), [MacPathService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPathService.cs)) gives its base class [PathServiceBase](../../../companion/Tf3Drpc.App/Services/PathServiceBase.cs) the Steam folder and the rule for comparing paths.
+Each path service ([WindowsPathService](../../../companion/Tf3Drpc.App/Platforms/Windows/WindowsPathService.cs), [MacPathService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPathService.cs)) gives its base class [PathServiceBase](../../../companion/Tf3Drpc.App/Services/General/PathServiceBase.cs) the Steam folder and the rule for comparing paths.
 Paths compare as `OrdinalIgnoreCase` on Windows and `Ordinal` on macOS.
 The base class finds the game folder from Steam's library list ([the game log](../025-game-log.md#finding-the-game-and-its-log)).
 
@@ -95,7 +95,7 @@ Both behave the same, and WinUIEx has no AOT warnings, is actively maintained an
 
 ## Menu bar (macOS)
 
-[MacTrayService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacTrayService.cs) creates the `NSStatusItem`, its menu and a small Objective-C target object for the menu actions through [ObjCRuntimeUtils](../../../companion/Tf3Drpc.App/Utilities/ObjCRuntimeUtils.cs) (`objc_msgSend` through `[LibraryImport]`, one declaration per signature).
+[MacTrayService](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacTrayService.cs) creates the `NSStatusItem`, its menu and a small Objective-C target object for the menu actions through [ObjCRuntimeUtils](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/ObjCRuntimeUtils.cs) (`objc_msgSend` through `[LibraryImport]`, one declaration per signature).
 The menu matches the Windows tray.
 
 ## macOS project settings

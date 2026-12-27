@@ -3,7 +3,7 @@ title: Single instance
 type: reference
 summary: How a second start of the app hands over to the one that runs.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Platforms/Windows/WindowsSingleInstanceService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSingleInstanceService.cs, companion/Tf3Drpc.App/Services/Interfaces/ISingleInstanceService.cs]
+covers: [companion/Tf3Drpc.App/Platforms/Windows/WindowsSingleInstanceService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSingleInstanceService.cs, companion/Tf3Drpc.App/Services/General/ISingleInstanceService.cs]
 last_reviewed: 2026-11-30
 status: current
 ---

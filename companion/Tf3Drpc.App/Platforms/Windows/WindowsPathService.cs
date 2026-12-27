@@ -4,7 +4,7 @@ using System.Security;
 
 using Microsoft.Win32;
 
-using Tf3Drpc.App.Services;
+using Tf3Drpc.App.Services.General;
 
 namespace Tf3Drpc.App.Platforms.Windows;
 

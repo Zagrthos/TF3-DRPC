@@ -3,7 +3,7 @@ title: Game states
 type: reference
 summary: The states of the game that the app knows, and what Discord shows in each.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.Core/State/**, companion/Tf3Drpc.Core/Constants/GameStateConstants.cs]
+covers: [companion/Tf3Drpc.Core/Services/Game/**, companion/Tf3Drpc.Core/Constants/GameStateConstants.cs]
 last_reviewed: 2026-12-27
 status: current
 ---

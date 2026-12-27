@@ -49,7 +49,7 @@ Describe 'Get-ProjectTextPersonalDataFinding' {
         @{ Path = 'scripts/GitOrigin.psm1'; Count = 1 }
         @{ Path = 'scripts/licences/spdx/MIT.txt'; Count = 1 }
         @{ Path = 'CODE_OF_CONDUCT.md'; Count = 1 }
-        @{ Path = 'tests/Tf3Drpc.Core.Tests/Utilities/PathUtilsTests.cs'; Count = 1 }
+        @{ Path = 'tests/Tf3Drpc.Core.Tests/Utilities/General/PathUtilsTests.cs'; Count = 1 }
         @{ Path = 'scripts/Other.psm1'; Count = 2 }
     ) {
         $lines = ('anna' + '@' + 'mailbox.invalid'), ('/home/' + 'anna')

@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-using Tf3Drpc.Core.GameLog;
-using Tf3Drpc.Core.Structs;
+using Tf3Drpc.Core.Models.GameLog;
+using Tf3Drpc.Core.Services.GameLog;
+using Tf3Drpc.Core.Structs.GameLog;
 
 namespace Tf3Drpc.Core.Tests;
 
@@ -24,7 +25,7 @@ internal static class SampleFiles
 
         foreach (string line in lines)
         {
-            if (GameLogParser.TryParse(line, out GameLogEntryStruct entry) &&
+            if (GameLogParser.TryParse(line, out GameLogEntry entry) &&
                 GameLogEventClassifier.TryClassify(entry, out GameLogEvent? gameEvent))
             {
                 events.Add(new TimedEvent(entry.Timestamp, gameEvent));

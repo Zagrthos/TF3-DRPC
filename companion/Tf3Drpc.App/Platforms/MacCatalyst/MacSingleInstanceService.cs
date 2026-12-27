@@ -5,9 +5,9 @@ using Foundation;
 
 using Microsoft.Maui.ApplicationModel;
 
-using Tf3Drpc.App.Services.Interfaces;
+using Tf3Drpc.App.Services.General;
 
-using static Tf3Drpc.App.Utilities.ObjCRuntimeUtils;
+using static Tf3Drpc.App.Platforms.MacCatalyst.ObjCRuntimeUtils;
 
 namespace Tf3Drpc.App.Platforms.MacCatalyst;
 

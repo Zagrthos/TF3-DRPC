@@ -25,22 +25,23 @@ The commands are in [build and publish](../../200-development/025-build-and-publ
 
 ## Folders
 
+A folder says what kind of type it holds, and the folders in it are the areas: `Discord/`, `Game/`, `GameLog/`, `Monitor/`, `Presence/`, `Settings/`, `Translation/`, and `General/` for what several areas use.
 In both projects, as far as they apply:
 
 | Folder | Content |
 |---|---|
-| `Constants/` | `<Area>Constants` classes with shared limits and tuning values |
-| `Enums/` | enums; their texts and keys come from `Extensions/EnumExtensions.cs` |
+| `Constants/` | `<Area>Constants` classes with shared limits and tuning values, without folders for the areas |
+| `Enums/` | enums; their texts and keys come from `EnumExtensions` |
 | `Extensions/` | `ServiceCollectionExtensions` (app), `EnumExtensions`, as C# 14 `extension` blocks |
-| `Logging/` | `LogMessages.cs` with all `[LoggerMessage]` methods of the project |
+| `Logging/` | `LogMessages` with all `[LoggerMessage]` methods of the project |
 | `Messages/` | messenger records (app) |
 | `Serialization/` | the one `JsonSourceGenContext` of the project, and the lenient converters that let a value of the wrong type cost only that value (`LenientInt64Converter` for the status, `LenientStringConverter`, `LenientBooleanConverter` and `LenientTemplatesConverter` for the settings) |
-| `Services/`, `Services/Interfaces/` | services and their interfaces (app); `PathServiceBase` holds what the two path services share |
-| `Structs/` | `…Struct` result types (Core) |
-| `Utilities/` | `…Utils` static helpers, such as `RegexUtils`; `LogFileUtils` (app); `ObjCRuntimeUtils` (Mac Catalyst only) |
-| `Platforms/Windows/`, `Platforms/MacCatalyst/` | the platform implementations of the path, single instance, tray and window services, the picker and check box handlers, the process owner check and the Windows administrator check (app); `PlatformServices.cs` names them for the code of both platforms |
+| `Models/` | records with many values or a list: the settings, the status line of the mod, the events of the game log, the messages to Discord and the languages (Core) |
+| `Services/` | the work of the program, with each interface beside its implementation: in Core the reader of the log, the states, the monitor tick, the presence texts and the Discord client, in the app the services around them. `PathServiceBase` holds what the two path services share |
+| `Structs/` | small results with several values (Core) |
+| `Utilities/` | `…Utils` static helpers, such as `RegexUtils` (Core) |
+| `Platforms/Windows/`, `Platforms/MacCatalyst/` | the platform implementations of the path, single instance, tray and window services, the picker and check box handlers, the process owner check, the Windows administrator check and `ObjCRuntimeUtils` for the Mac (app). `GlobalUsings.cs` names them for the code of both platforms |
 | `Views/`, `ViewModels/` | the settings window and page in XAML, the settings view model and the picker items (`LanguageOption`, `ThemeOption`, `PresetOption`, `PlaceholderOption`, `IDescribedOption`) (app) |
-| `Discord/`, `GameLog/`, `Languages/`, `Monitor/`, `Presence/`, `Settings/`, `State/`, `Status/`, `Translation/` | the Core's parts, one folder each (Core) |
 | `Resources/` | the own texts as `.resx` (Core); the tray and menu bar icons (app) |
 
 ## Build setup

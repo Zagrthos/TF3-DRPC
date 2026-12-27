@@ -8,13 +8,15 @@ using Microsoft.Maui;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 
-using Tf3Drpc.App.Logging;
-using Tf3Drpc.App.Messages;
-using Tf3Drpc.App.Services.Interfaces;
-using Tf3Drpc.App.Views;
-using Tf3Drpc.Core.Enums;
-using Tf3Drpc.Core.Settings;
-using Tf3Drpc.Core.Utilities;
+using Tf3Drpc.App.Logging.General;
+using Tf3Drpc.App.Messages.Settings;
+using Tf3Drpc.App.Services.General;
+using Tf3Drpc.App.Services.Monitor;
+using Tf3Drpc.App.Services.Settings;
+using Tf3Drpc.App.Views.Settings;
+using Tf3Drpc.Core.Enums.Settings;
+using Tf3Drpc.Core.Services.Settings;
+using Tf3Drpc.Core.Utilities.General;
 
 namespace Tf3Drpc.App;
 

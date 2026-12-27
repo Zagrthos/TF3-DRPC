@@ -40,7 +40,7 @@ This page lists what the folders of this repository hold and where the facts of 
 | `companion/**/*.resx` | [Texts of this project](155-texts-and-translations.md), [localisation](220-localisation.md) and [texts and languages](../400-reference/presence/015-texts-and-languages.md) |
 | The presets, the templates or the settings in `Tf3Drpc.Core` | [Presets and templates](../400-reference/presence/005-presets-and-templates.md) and the [settings file](../400-reference/companion/075-settings-file.md) |
 | Reading the log or the states in `Tf3Drpc.Core` | [The game log](../400-reference/025-game-log.md) and the [states](../400-reference/companion/085-states.md) |
-| `companion/Tf3Drpc.Core/Discord/**` | [The connection to Discord](../400-reference/companion/095-discord-connection.md) |
+| `companion/Tf3Drpc.Core/*/Discord/**` | [The connection to Discord](../400-reference/companion/095-discord-connection.md) |
 | `companion/Tf3Drpc.App/Platforms/**` | [Platform](../400-reference/companion/025-platform.md), [Windows and Mac](../400-reference/035-platform-parity.md), [portable app](145-portable-app.md) and the [single instance](../400-reference/companion/055-single-instance.md) |
 | Project and build files | [Build and publish](../200-development/025-build-and-publish.md), [build pitfalls](../600-knowledge/005-build-pitfalls.md) and [projects and build](../400-reference/companion/035-projects-and-build.md) |
 | The tests of the app | [C# tests](270-csharp-tests.md) and the [test strategy](../200-development/045-test-strategy.md) |

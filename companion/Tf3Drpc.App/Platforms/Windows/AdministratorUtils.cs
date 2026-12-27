@@ -6,8 +6,8 @@ using System.Security.Principal;
 using Microsoft.Win32.SafeHandles;
 
 using Tf3Drpc.App.Constants;
-using Tf3Drpc.Core.Enums;
-using Tf3Drpc.Core.Resources;
+using Tf3Drpc.Core.Enums.Translation;
+using Tf3Drpc.Core.Services.Translation;
 
 namespace Tf3Drpc.App.Platforms.Windows;
 

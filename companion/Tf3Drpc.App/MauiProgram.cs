@@ -12,10 +12,10 @@ using Microsoft.Maui.LifecycleEvents;
 
 using NReco.Logging.File;
 
-using Tf3Drpc.App.Utilities;
 using Tf3Drpc.App.Constants;
-using Tf3Drpc.App.Extensions;
-using Tf3Drpc.App.Messages;
+using Tf3Drpc.App.Extensions.General;
+using Tf3Drpc.App.Messages.General;
+using Tf3Drpc.App.Services.General;
 
 #if WINDOWS
 using Tf3Drpc.App.Platforms.Windows;
@@ -83,7 +83,7 @@ internal static class MauiProgram
         if (!pathService.IsLogDirectoryWritable)
             return;
 
-        LogFileUtils.DeleteOldFiles(pathService.LogDirectory, DateTime.UtcNow);
+        LogFileCleaner.DeleteOldFiles(pathService.LogDirectory, DateTime.UtcNow);
         string template = System.IO.Path.Combine(pathService.LogDirectory, AppConstants.LogFilePrefix + "{0:yyyy-MM-dd}" + AppConstants.LogFileExtension);
 
         // The provider is created here, not lazily by the container, so that a failure cannot escape the start of the app.

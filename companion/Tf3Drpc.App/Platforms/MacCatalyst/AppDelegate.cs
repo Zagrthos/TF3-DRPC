@@ -8,7 +8,7 @@ using Microsoft.Maui.Hosting;
 
 using ObjCRuntime;
 
-using Tf3Drpc.App.Services.Interfaces;
+using Tf3Drpc.App.Services.General;
 
 using UIKit;
 

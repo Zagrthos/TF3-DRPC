@@ -1,8 +1,8 @@
 using System;
 using System.Globalization;
 
-using Tf3Drpc.Core.Enums;
-using Tf3Drpc.Core.Resources;
+using Tf3Drpc.Core.Enums.Translation;
+using Tf3Drpc.Core.Services.Translation;
 
 using UIKit;
 
