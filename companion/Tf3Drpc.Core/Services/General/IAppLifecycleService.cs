@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 
-namespace Tf3Drpc.App.Services.General;
+namespace Tf3Drpc.Core.Services.General;
 
 /// <summary>
 /// Ends the app in an orderly way.

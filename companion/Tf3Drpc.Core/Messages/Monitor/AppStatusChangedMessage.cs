@@ -1,6 +1,6 @@
 using Tf3Drpc.Core.Structs.Monitor;
 
-namespace Tf3Drpc.App.Messages.Monitor;
+namespace Tf3Drpc.Core.Messages.Monitor;
 
 /// <summary>
 /// Message sent when the game state, the Discord connection, the resolved language or the presence changed.

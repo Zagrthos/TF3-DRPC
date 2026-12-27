@@ -1,4 +1,4 @@
-namespace Tf3Drpc.App.ViewModels.Settings;
+namespace Tf3Drpc.Core.ViewModels.Settings;
 
 /// <summary>
 /// A picker entry that can describe itself in a tooltip.

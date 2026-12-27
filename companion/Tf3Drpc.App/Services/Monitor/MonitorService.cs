@@ -9,14 +9,14 @@ using Microsoft.Extensions.Logging;
 
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Logging.General;
-using Tf3Drpc.App.Messages.Monitor;
 using Tf3Drpc.App.Services.Discord;
 using Tf3Drpc.App.Services.Game;
-using Tf3Drpc.App.Services.General;
-using Tf3Drpc.App.Services.Presence;
-using Tf3Drpc.App.Services.Settings;
-using Tf3Drpc.App.Services.Translation;
+using Tf3Drpc.Core.Messages.Monitor;
+using Tf3Drpc.Core.Services.General;
 using Tf3Drpc.Core.Services.Monitor;
+using Tf3Drpc.Core.Services.Presence;
+using Tf3Drpc.Core.Services.Settings;
+using Tf3Drpc.Core.Services.Translation;
 using Tf3Drpc.Core.Structs.Monitor;
 
 namespace Tf3Drpc.App.Services.Monitor;

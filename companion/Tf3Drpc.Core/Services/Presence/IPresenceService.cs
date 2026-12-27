@@ -4,7 +4,7 @@ using Tf3Drpc.Core.Models.Translation;
 using Tf3Drpc.Core.Services.Monitor;
 using Tf3Drpc.Core.Structs.Presence;
 
-namespace Tf3Drpc.App.Services.Presence;
+namespace Tf3Drpc.Core.Services.Presence;
 
 /// <summary>
 /// Builds the Discord presence from the game state.

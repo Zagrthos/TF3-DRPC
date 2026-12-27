@@ -5,11 +5,11 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 
 using Tf3Drpc.App.Logging.General;
-using Tf3Drpc.App.Messages.Settings;
-using Tf3Drpc.App.Services.General;
 using Tf3Drpc.Core.Enums.Presence;
 using Tf3Drpc.Core.Enums.Settings;
+using Tf3Drpc.Core.Messages.Settings;
 using Tf3Drpc.Core.Models.Settings;
+using Tf3Drpc.Core.Services.General;
 using Tf3Drpc.Core.Services.Presence;
 using Tf3Drpc.Core.Services.Settings;
 using Tf3Drpc.Core.Services.Translation;

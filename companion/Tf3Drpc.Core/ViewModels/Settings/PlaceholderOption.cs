@@ -1,4 +1,4 @@
-namespace Tf3Drpc.App.ViewModels.Settings;
+namespace Tf3Drpc.Core.ViewModels.Settings;
 
 /// <summary>
 /// One entry of the placeholder list: a placeholder with its explanation.

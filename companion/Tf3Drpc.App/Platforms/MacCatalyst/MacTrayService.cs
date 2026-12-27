@@ -10,15 +10,16 @@ using Microsoft.Maui.ApplicationModel;
 
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Logging.General;
-using Tf3Drpc.App.Messages.Monitor;
-using Tf3Drpc.App.Messages.Settings;
 using Tf3Drpc.App.Services.General;
-using Tf3Drpc.App.Services.Monitor;
-using Tf3Drpc.App.Services.Settings;
-using Tf3Drpc.App.Services.Translation;
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Enums.Translation;
+using Tf3Drpc.Core.Messages.Monitor;
+using Tf3Drpc.Core.Messages.Settings;
 using Tf3Drpc.Core.Models.Translation;
+using Tf3Drpc.Core.Services.General;
+using Tf3Drpc.Core.Services.Monitor;
+using Tf3Drpc.Core.Services.Settings;
+using Tf3Drpc.Core.Services.Translation;
 using Tf3Drpc.Core.Structs.Monitor;
 
 using static Tf3Drpc.App.Platforms.MacCatalyst.ObjCRuntimeUtils;

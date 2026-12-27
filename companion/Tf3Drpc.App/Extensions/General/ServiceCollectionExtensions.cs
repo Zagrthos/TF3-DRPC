@@ -11,8 +11,13 @@ using Tf3Drpc.App.Services.Monitor;
 using Tf3Drpc.App.Services.Presence;
 using Tf3Drpc.App.Services.Settings;
 using Tf3Drpc.App.Services.Translation;
-using Tf3Drpc.App.ViewModels.Settings;
 using Tf3Drpc.App.Views.Settings;
+using Tf3Drpc.Core.Services.General;
+using Tf3Drpc.Core.Services.Monitor;
+using Tf3Drpc.Core.Services.Presence;
+using Tf3Drpc.Core.Services.Settings;
+using Tf3Drpc.Core.Services.Translation;
+using Tf3Drpc.Core.ViewModels.Settings;
 
 namespace Tf3Drpc.App.Extensions.General;
 
@@ -37,12 +42,15 @@ internal static class ServiceCollectionExtensions
             services.AddSingleton<ISingleInstanceService>(singleInstanceService);
             services.AddSingleton<IWindowService>(windowService);
             services.AddSingleton<ExceptionReporter>();
+            services.AddTransient<IMainThreadService, MainThreadService>();
+            services.AddTransient<ILinkService, LinkService>();
             services.AddSingleton<IGameProcessService, GameProcessService>();
             services.AddSingleton<ITranslationService, TranslationService>();
             services.AddSingleton<IDiscordService, DiscordService>();
 
             // These services depend on the above services.
             services.AddSingleton<ISettingsService, SettingsService>();
+            services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IPresenceService, PresenceService>();
 
             // IMonitorService depends on all of the above.

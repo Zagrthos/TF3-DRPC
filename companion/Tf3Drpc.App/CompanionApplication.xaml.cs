@@ -1,7 +1,5 @@
 using System;
 
-using CommunityToolkit.Mvvm.Messaging;
-
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui;
@@ -9,13 +7,11 @@ using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 
 using Tf3Drpc.App.Logging.General;
-using Tf3Drpc.App.Messages.Settings;
 using Tf3Drpc.App.Services.General;
-using Tf3Drpc.App.Services.Monitor;
 using Tf3Drpc.App.Services.Settings;
 using Tf3Drpc.App.Views.Settings;
-using Tf3Drpc.Core.Enums.Settings;
-using Tf3Drpc.Core.Services.Settings;
+using Tf3Drpc.Core.Services.General;
+using Tf3Drpc.Core.Services.Monitor;
 using Tf3Drpc.Core.Utilities.General;
 
 namespace Tf3Drpc.App;
@@ -24,7 +20,7 @@ namespace Tf3Drpc.App;
 /// The MAUI application: one hidden settings window, the tray icon and the monitor loop.
 /// </summary>
 #pragma warning disable CA1812 // MAUI creates it (2026-10-24)
-internal sealed partial class CompanionApplication : Application, IRecipient<SettingsChangedMessage>
+internal sealed partial class CompanionApplication : Application
 #pragma warning restore CA1812
 {
     private readonly IServiceProvider _services;
@@ -42,15 +38,13 @@ internal sealed partial class CompanionApplication : Application, IRecipient<Set
         ITrayService tray,
         IMonitorService monitor,
         IWindowService windows,
-        ISettingsService settings,
-        IMessenger messenger,
+        IThemeService theme,
         ISingleInstanceService singleInstance,
         ExceptionReporter exceptions,
         ILogger<CompanionApplication> logger
     )
     {
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(messenger);
+        ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(singleInstance);
         ArgumentNullException.ThrowIfNull(exceptions);
         exceptions.Attach();
@@ -61,13 +55,9 @@ internal sealed partial class CompanionApplication : Application, IRecipient<Set
         _windows = windows;
         _logger = logger;
         singleInstance.ActivationRequested += OnActivationRequested;
-        messenger.Register<SettingsChangedMessage>(this);
         InitializeComponent();
-        ApplyTheme(settings.Current.Theme);
+        theme.Attach();
     }
-
-    public void Receive(SettingsChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => ApplyTheme(message.Settings.Theme));
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
@@ -84,22 +74,6 @@ internal sealed partial class CompanionApplication : Application, IRecipient<Set
 
     private void OnActivationRequested(object? sender, EventArgs e)
         => _windows.ShowSettings();
-
-    private void ApplyTheme(string setting)
-    {
-        ThemeMode mode = (ThemeCatalog.TryParse(setting, out ThemeMode parsed)) ? parsed : ThemeMode.System;
-
-        AppTheme theme = mode switch
-        {
-            ThemeMode.Light => AppTheme.Light,
-            ThemeMode.Dark => AppTheme.Dark,
-            ThemeMode.System => AppTheme.Unspecified,
-            _ => AppTheme.Unspecified
-        };
-
-        if (UserAppTheme != theme)
-            UserAppTheme = theme;
-    }
 
     private void StartServices()
     {

@@ -1,7 +1,9 @@
+using System;
+
 namespace Tf3Drpc.Core.Constants;
 
 /// <summary>
-/// Fixed values of the settings file.
+/// Fixed values of the settings.
 /// </summary>
 internal static class SettingsConstants
 {
@@ -9,4 +11,9 @@ internal static class SettingsConstants
     public const string TemporaryExtension = ".tmp";
     public const string DefaultPreset = "career";
     public const string DefaultTheme = "system";
+
+    /// <summary>
+    /// The time without a further edit after which the templates are saved.
+    /// </summary>
+    public static readonly TimeSpan TemplateSaveDelay = TimeSpan.FromSeconds(1);
 }

@@ -3,7 +3,7 @@ using Tf3Drpc.Core.Enums.Settings;
 using Tf3Drpc.Core.Models.Settings;
 using Tf3Drpc.Core.Services.Monitor;
 
-namespace Tf3Drpc.App.Services.Settings;
+namespace Tf3Drpc.Core.Services.Settings;
 
 /// <summary>
 /// The app's settings.

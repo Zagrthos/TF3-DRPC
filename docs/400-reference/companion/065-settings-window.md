@@ -3,7 +3,7 @@ title: Settings window
 type: reference
 summary: The settings window, namely its placement, layout, theme, pickers, accessibility and its look on the Mac.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
+covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/Services/Settings/ThemeService.cs, companion/Tf3Drpc.Core/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -77,7 +77,7 @@ The game status and the preview's first line, second line and tooltip show at mo
 - The theme is a setting for this window only, because the window is the only surface of the app's own: the menus of the tray and the menu bar are drawn by the system and follow its setting.
 - "Same as the system" is the default, so the setting changes nothing for a player who never opens the picker.
 - The first picker, above the language, sets `Application.UserAppTheme`: "Same as the system" is `Unspecified`, so the window follows the system and its live switches; "Light mode" and "Dark mode" are `Light` and `Dark` whatever the system is set to.
-- `CompanionApplication` in [CompanionApplication.xaml.cs](../../../companion/Tf3Drpc.App/CompanionApplication.xaml.cs) applies it at start, before the window is shown, and on every `SettingsChangedMessage`, in shared code on both platforms.
+- [ThemeService](../../../companion/Tf3Drpc.App/Services/Settings/ThemeService.cs) applies it at start, before the window is shown, and on every `SettingsChangedMessage`, in shared code on both platforms.
 - The page's colours, the native controls, the title bar and on Windows the Mica backdrop follow it.
 - On macOS the native title bar is AppKit's and doesn't follow `UserAppTheme`, so `MacWindowService` gives the window the Aqua or DarkAqua appearance, or none for "Same as the system", when it takes the window over and on each theme change (`RequestedThemeChanged`).
   Without it "Light mode" on a dark system drew a white title on a light bar.

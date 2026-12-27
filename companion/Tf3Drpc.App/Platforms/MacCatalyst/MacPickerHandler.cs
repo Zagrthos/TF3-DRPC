@@ -4,7 +4,7 @@ using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Handlers;
 
-using Tf3Drpc.App.ViewModels.Settings;
+using Tf3Drpc.Core.ViewModels.Settings;
 
 using UIKit;
 

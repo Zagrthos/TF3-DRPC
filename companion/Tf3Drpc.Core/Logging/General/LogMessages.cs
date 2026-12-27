@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Tf3Drpc.Core.Enums.Game;
 using Tf3Drpc.Core.Services.Discord;
 using Tf3Drpc.Core.Services.Monitor;
+using Tf3Drpc.Core.ViewModels.Settings;
 
 namespace Tf3Drpc.Core.Logging.General;
 
@@ -74,12 +75,18 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Warning, "The game log {LogPath} gave no usable lines for 2 minutes, so Discord shows Playing.")]
     public static partial void GameLogUnusable(this ILogger<GameMonitor> logger, string? logPath);
 
+    [LoggerMessage(LogLevel.Warning, "The link {Url} could not be opened.")]
+    public static partial void UrlNotOpened(this ILogger<SettingsViewModel> logger, string url);
+
     #endregion Warning
 
     #region Error
 
     [LoggerMessage(LogLevel.Error, "A monitor tick failed.")]
     public static partial void MonitorTickFailed(this ILogger<GameMonitor> logger, Exception exception);
+
+    [LoggerMessage(LogLevel.Error, "The link {Url} could not be opened.")]
+    public static partial void UrlOpenFailed(this ILogger<SettingsViewModel> logger, string url, Exception exception);
 
     #endregion Error
 }

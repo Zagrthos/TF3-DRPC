@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 using System.Threading.Tasks;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,37 +9,32 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.ApplicationModel;
-using Microsoft.Maui.Dispatching;
 
-using Tf3Drpc.App.Constants;
-using Tf3Drpc.App.Logging.General;
-using Tf3Drpc.App.Messages.General;
-using Tf3Drpc.App.Messages.Monitor;
-using Tf3Drpc.App.Messages.Settings;
-using Tf3Drpc.App.Services.General;
-using Tf3Drpc.App.Services.Monitor;
-using Tf3Drpc.App.Services.Presence;
-using Tf3Drpc.App.Services.Settings;
-using Tf3Drpc.App.Services.Translation;
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Enums.Presence;
 using Tf3Drpc.Core.Enums.Settings;
 using Tf3Drpc.Core.Enums.Translation;
+using Tf3Drpc.Core.Logging.General;
+using Tf3Drpc.Core.Messages.General;
+using Tf3Drpc.Core.Messages.Monitor;
+using Tf3Drpc.Core.Messages.Settings;
 using Tf3Drpc.Core.Models.Settings;
 using Tf3Drpc.Core.Models.Translation;
+using Tf3Drpc.Core.Services.General;
+using Tf3Drpc.Core.Services.Monitor;
 using Tf3Drpc.Core.Services.Presence;
 using Tf3Drpc.Core.Services.Settings;
+using Tf3Drpc.Core.Services.Translation;
 using Tf3Drpc.Core.Structs.Monitor;
 using Tf3Drpc.Core.Structs.Presence;
 
-namespace Tf3Drpc.App.ViewModels.Settings;
+namespace Tf3Drpc.Core.ViewModels.Settings;
 
 /// <summary>
 /// The state of the settings window: language, theme and preset choice, the custom templates, the store button, a preview and a read-only status.
 /// </summary>
 #pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
-internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<AppStatusChangedMessage>, IRecipient<SettingsChangedMessage>, IRecipient<LogFileUnavailableMessage>
+internal sealed partial class SettingsViewModel : ObservableObject, IDisposable, IRecipient<AppStatusChangedMessage>, IRecipient<SettingsChangedMessage>, IRecipient<LogFileUnavailableMessage>
 #pragma warning restore CA1812
 {
     private readonly ISettingsService _settings;
@@ -46,13 +42,15 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
     private readonly IPathService _paths;
     private readonly IAppLifecycleService _lifecycle;
     private readonly IPresenceService _presence;
+    private readonly IMainThreadService _mainThread;
+    private readonly ILinkService _links;
     private readonly ILogger<SettingsViewModel> _logger;
+    private readonly ITimer _saveTimer;
     private readonly ObservableCollection<LanguageOption> _languages = [];
     private readonly ObservableCollection<ThemeOption> _themes = [];
     private readonly ObservableCollection<PresetOption> _presets = [];
     private readonly ObservableCollection<PlaceholderOption> _placeholders = [];
     private AppStatus _status;
-    private IDispatcherTimer? _saveTimer;
     private string? _builtForLanguage;
     private bool _updating;
     private bool _hasPendingEdit;
@@ -65,25 +63,31 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
         IPathService paths,
         IAppLifecycleService lifecycle,
         IPresenceService presence,
+        IMainThreadService mainThread,
+        ILinkService links,
+        TimeProvider timeProvider,
         ILogger<SettingsViewModel> logger,
         IMessenger messenger
     )
     {
-        ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(lifecycle);
+        ArgumentNullException.ThrowIfNull(timeProvider);
         _settings = settings;
         _translation = translation;
         _paths = paths;
         _lifecycle = lifecycle;
         _presence = presence;
+        _mainThread = mainThread;
+        _links = links;
         _logger = logger;
-        _status = monitor.Status;
+        _saveTimer = timeProvider.CreateTimer(OnSaveTimerTick, state: null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         messenger.Register<AppStatusChangedMessage>(this);
         messenger.Register<SettingsChangedMessage>(this);
         messenger.Register<LogFileUnavailableMessage>(this);
 
         // Both Exit routes end here, so a template edit still waiting for its save timer is kept.
         lifecycle.Exiting += OnExiting;
-        Refresh(in _status);
+        Refresh(monitor.Status);
     }
 
     #region Properties
@@ -198,16 +202,19 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
 
     #endregion Properties
 
+    public void Dispose()
+        => _saveTimer.Dispose();
+
     #region Message handling
 
     public void Receive(AppStatusChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => Refresh(message.Status));
+        => _mainThread.Post(() => Refresh(message.Status));
 
     public void Receive(SettingsChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => Refresh(in _status));
+        => _mainThread.Post(() => Refresh(in _status));
 
     public void Receive(LogFileUnavailableMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => Refresh(in _status));
+        => _mainThread.Post(() => Refresh(in _status));
 
     #endregion Message handling
 
@@ -228,7 +235,7 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
         {
             Uri uri = new(url);
 
-            if (!await Launcher.Default.OpenAsync(uri))
+            if (!await _links.OpenAsync(uri))
                 _logger.UrlNotOpened(url);
         }
         catch (Exception exception)
@@ -305,36 +312,12 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
         _hasPendingEdit = true;
         RefreshPreview();
 
-        _saveTimer ??= CreateSaveTimer();
-
-        if (_saveTimer is null)
-        {
-            FlushPendingEdit();
-
-            return;
-        }
-
-        _saveTimer.Stop();
-        _saveTimer.Start();
+        // Each edit starts the delay again, so the file is written once the user stops typing.
+        _saveTimer.Change(SettingsConstants.TemplateSaveDelay, Timeout.InfiniteTimeSpan);
     }
 
-    private IDispatcherTimer? CreateSaveTimer()
-    {
-        IDispatcher? dispatcher = Dispatcher.GetForCurrentThread();
-
-        if (dispatcher is null)
-            return null;
-
-        IDispatcherTimer timer = dispatcher.CreateTimer();
-        timer.Interval = AppConstants.TemplateSaveDelay;
-        timer.IsRepeating = false;
-        timer.Tick += OnSaveTimerTick;
-
-        return timer;
-    }
-
-    private void OnSaveTimerTick(object? sender, EventArgs e)
-        => FlushPendingEdit();
+    private void OnSaveTimerTick(object? state)
+        => _mainThread.Post(FlushPendingEdit);
 
     private void OnExiting(object? sender, EventArgs e)
         => FlushPendingEdit();
@@ -345,7 +328,7 @@ internal sealed partial class SettingsViewModel : ObservableObject, IRecipient<A
             return;
 
         _hasPendingEdit = false;
-        _saveTimer?.Stop();
+        _saveTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         _ = _settings.SetTemplates(GetEditedTemplates());
     }
 

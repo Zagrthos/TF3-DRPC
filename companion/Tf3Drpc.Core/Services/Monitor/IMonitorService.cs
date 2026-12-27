@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 using Tf3Drpc.Core.Structs.Monitor;
 
-namespace Tf3Drpc.App.Services.Monitor;
+namespace Tf3Drpc.Core.Services.Monitor;
 
 /// <summary>
 /// The one background loop that follows the game and updates Discord.

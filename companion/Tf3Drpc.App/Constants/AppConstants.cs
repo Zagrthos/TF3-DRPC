@@ -61,8 +61,6 @@ internal static class AppConstants
 
     public const int MaxLibraryFoldersBytes = 1024 * 1024;
 
-    public static readonly TimeSpan TemplateSaveDelay = TimeSpan.FromSeconds(1);
-
     public static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
 
     public static readonly TimeSpan TranslationRetryInterval = TimeSpan.FromSeconds(30);

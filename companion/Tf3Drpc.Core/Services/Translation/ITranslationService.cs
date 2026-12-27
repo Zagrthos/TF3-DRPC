@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using Tf3Drpc.Core.Enums.Translation;
 using Tf3Drpc.Core.Models.Translation;
 using Tf3Drpc.Core.Services.Monitor;
-using Tf3Drpc.Core.Services.Translation;
 
-namespace Tf3Drpc.App.Services.Translation;
+namespace Tf3Drpc.Core.Services.Translation;
 
 /// <summary>
 /// The game's texts, the app's own texts and the languages.

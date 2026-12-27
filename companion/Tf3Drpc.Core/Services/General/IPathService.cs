@@ -1,6 +1,6 @@
 using Tf3Drpc.Core.Services.Monitor;
 
-namespace Tf3Drpc.App.Services.General;
+namespace Tf3Drpc.Core.Services.General;
 
 /// <summary>
 /// Knows where the app's own files and the game's files are.

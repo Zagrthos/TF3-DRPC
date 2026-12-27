@@ -1,6 +1,6 @@
 using Microsoft.Maui.Controls;
 
-using Tf3Drpc.App.ViewModels.Settings;
+using Tf3Drpc.Core.ViewModels.Settings;
 
 namespace Tf3Drpc.App.Views.Settings;
 

@@ -1,12 +1,12 @@
 using System;
 
-using Tf3Drpc.App.Services.Settings;
-using Tf3Drpc.App.Services.Translation;
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Enums.Presence;
 using Tf3Drpc.Core.Models.Settings;
 using Tf3Drpc.Core.Models.Translation;
 using Tf3Drpc.Core.Services.Presence;
+using Tf3Drpc.Core.Services.Settings;
+using Tf3Drpc.Core.Services.Translation;
 using Tf3Drpc.Core.Structs.Game;
 using Tf3Drpc.Core.Structs.Presence;
 

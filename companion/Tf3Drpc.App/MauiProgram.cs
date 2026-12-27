@@ -16,8 +16,8 @@ using NReco.Logging.File;
 
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Extensions.General;
-using Tf3Drpc.App.Messages.General;
 using Tf3Drpc.App.Services.General;
+using Tf3Drpc.Core.Messages.General;
 
 #if WINDOWS
 using Tf3Drpc.App.Platforms.Windows;
@@ -39,6 +39,14 @@ internal static class MauiProgram
         PlatformWindowService windowService = new();
         MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<CompanionApplication>();
+
+        // A service that is missing or that a singleton captured fails the start and not one path later.
+        ServiceProviderOptions containerChecks = new()
+        {
+            ValidateScopes = true,
+            ValidateOnBuild = true
+        };
+        builder.ConfigureContainer(new DefaultServiceProviderFactory(containerChecks));
 #if WINDOWS
         builder.ConfigureMauiHandlers(static handlers => handlers.AddHandler<Microsoft.Maui.Controls.Picker, WindowsPickerHandler>());
 #elif MACCATALYST

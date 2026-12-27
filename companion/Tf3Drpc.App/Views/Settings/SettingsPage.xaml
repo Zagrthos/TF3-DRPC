@@ -5,7 +5,7 @@
     xmlns:appconstants="clr-namespace:Tf3Drpc.App.Constants"
     xmlns:constants="clr-namespace:Tf3Drpc.Core.Constants;assembly=Tf3Drpc.Core"
     xmlns:enums="clr-namespace:Tf3Drpc.Core.Enums.Presence;assembly=Tf3Drpc.Core"
-    xmlns:vm="clr-namespace:Tf3Drpc.App.ViewModels.Settings"
+    xmlns:vm="clr-namespace:Tf3Drpc.Core.ViewModels.Settings;assembly=Tf3Drpc.Core"
     x:DataType="vm:SettingsViewModel"
     Style="{StaticResource PageStyle}"
     Title="TF3-DRPC">

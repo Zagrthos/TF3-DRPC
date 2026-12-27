@@ -1,4 +1,4 @@
-namespace Tf3Drpc.App.ViewModels.Settings;
+namespace Tf3Drpc.Core.ViewModels.Settings;
 
 /// <summary>
 /// One entry of the language picker: <c language="text">game</c> or a language code with its display name.

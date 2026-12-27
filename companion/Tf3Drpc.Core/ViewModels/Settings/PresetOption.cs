@@ -2,7 +2,7 @@ using System;
 
 using Tf3Drpc.Core.Enums.Presence;
 
-namespace Tf3Drpc.App.ViewModels.Settings;
+namespace Tf3Drpc.Core.ViewModels.Settings;
 
 /// <summary>
 /// One entry of the preset picker: a preset with its display name and the description for its tooltip.

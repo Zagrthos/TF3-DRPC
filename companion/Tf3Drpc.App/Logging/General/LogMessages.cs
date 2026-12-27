@@ -6,7 +6,6 @@ using Tf3Drpc.App.Services.General;
 using Tf3Drpc.App.Services.Monitor;
 using Tf3Drpc.App.Services.Settings;
 using Tf3Drpc.App.Services.Translation;
-using Tf3Drpc.App.ViewModels.Settings;
 
 namespace Tf3Drpc.App.Logging.General;
 
@@ -60,9 +59,6 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Warning, "The settings could not be saved.")]
     public static partial void SettingsNotSaved(this ILogger<SettingsService> logger);
 
-    [LoggerMessage(LogLevel.Warning, "The link {Url} could not be opened.")]
-    public static partial void UrlNotOpened(this ILogger<SettingsViewModel> logger, string url);
-
     #endregion Warning
 
     #region Error
@@ -78,9 +74,6 @@ internal static partial class LogMessages
 
     [LoggerMessage(LogLevel.Error, "The status change could not be sent.")]
     public static partial void StatusSendFailed(this ILogger<MonitorService> logger, Exception exception);
-
-    [LoggerMessage(LogLevel.Error, "The link {Url} could not be opened.")]
-    public static partial void UrlOpenFailed(this ILogger<SettingsViewModel> logger, string url, Exception exception);
 
     #endregion Error
 

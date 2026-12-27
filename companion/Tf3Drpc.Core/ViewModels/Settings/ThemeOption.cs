@@ -1,6 +1,6 @@
 using Tf3Drpc.Core.Enums.Settings;
 
-namespace Tf3Drpc.App.ViewModels.Settings;
+namespace Tf3Drpc.Core.ViewModels.Settings;
 
 /// <summary>
 /// One entry of the theme picker: a theme with its display name.

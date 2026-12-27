@@ -1,6 +1,6 @@
 using Tf3Drpc.Core.Models.Settings;
 
-namespace Tf3Drpc.App.Messages.Settings;
+namespace Tf3Drpc.Core.Messages.Settings;
 
 /// <summary>
 /// Message sent when a setting was changed.

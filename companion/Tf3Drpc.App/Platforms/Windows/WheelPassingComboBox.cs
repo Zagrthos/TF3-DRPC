@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
-using Tf3Drpc.App.ViewModels.Settings;
+using Tf3Drpc.Core.ViewModels.Settings;
 
 namespace Tf3Drpc.App.Platforms.Windows;
 

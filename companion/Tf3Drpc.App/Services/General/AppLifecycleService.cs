@@ -8,7 +8,8 @@ using Microsoft.Maui.Controls;
 
 using Tf3Drpc.App.Logging.General;
 using Tf3Drpc.App.Services.Discord;
-using Tf3Drpc.App.Services.Monitor;
+using Tf3Drpc.Core.Services.General;
+using Tf3Drpc.Core.Services.Monitor;
 
 namespace Tf3Drpc.App.Services.General;
 

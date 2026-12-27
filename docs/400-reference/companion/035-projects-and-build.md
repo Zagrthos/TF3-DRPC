@@ -17,9 +17,9 @@ The commands are in [build and publish](../../200-development/025-build-and-publ
 
 | Project | Content |
 |---|---|
-| [Tf3Drpc.Core](../../../companion/Tf3Drpc.Core/) (`net11.0`, `IsAotCompatible`) | log reader and parser, states, the monitor tick (`GameMonitor`), presence texts, `.mo` reader, settings file, Discord IPC client |
+| [Tf3Drpc.Core](../../../companion/Tf3Drpc.Core/) (`net11.0`, `IsAotCompatible`) | log reader and parser, states, the monitor tick (`GameMonitor`), presence texts, `.mo` reader, settings file, Discord IPC client, the view model of the settings window |
 | [Tf3Drpc.App](../../../companion/Tf3Drpc.App/) (MAUI; Windows and Mac Catalyst) | settings window, tray / menu bar icon, platform code (paths, `DATA` location, single instance) |
-| [Tf3Drpc.Core.Tests](../../../tests/Tf3Drpc.Core.Tests/) (`net11.0`) | every Core part: parser and follower on the [log samples](../log-samples/), state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord) |
+| [Tf3Drpc.Core.Tests](../../../tests/Tf3Drpc.Core.Tests/) (`net11.0`) | every Core part: parser and follower on the [log samples](../log-samples/), state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord), the view model of the settings window |
 
 `Tf3Drpc.Core` needs no UI, so it builds and tests anywhere without the MAUI workload.
 
@@ -34,14 +34,15 @@ In both projects, as far as they apply:
 | `Enums/` | enums; their texts and keys come from `EnumExtensions` |
 | `Extensions/` | `ServiceCollectionExtensions` (app), `EnumExtensions`, as C# 14 `extension` blocks |
 | `Logging/` | `LogMessages` with all `[LoggerMessage]` methods of the project |
-| `Messages/` | messenger records (app) |
+| `Messages/` | messenger records (Core) |
 | `Serialization/` | the one `JsonSourceGenContext` of the project, and the lenient converters that let a value of the wrong type cost only that value (`LenientInt64Converter` for the status, `LenientStringConverter`, `LenientBooleanConverter` and `LenientTemplatesConverter` for the settings) |
 | `Models/` | records with many values or a list: the settings, the status line of the mod, the events of the game log, the messages to Discord and the languages (Core) |
-| `Services/` | the work of the program, with each interface beside its implementation: in Core the reader of the log, the states, the monitor tick, the presence texts and the Discord client, in the app the services around them. `PathServiceBase` holds what the two path services share |
+| `Services/` | the work of the program, with each interface beside its implementation: in Core the reader of the log, the states, the monitor tick, the presence texts and the Discord client, in the app the services around them. The interfaces of the app services that the view model takes are in Core. `PathServiceBase` holds what the two path services share |
 | `Structs/` | small results with several values (Core) |
 | `Utilities/` | `…Utils` static helpers, such as `RegexUtils` (Core) |
 | `Platforms/Windows/`, `Platforms/MacCatalyst/` | the platform implementations of the path, single instance, tray and window services, the picker and check box handlers, the process owner check, the Windows administrator check and `ObjCRuntimeUtils` for the Mac (app). `GlobalUsings.cs` names them for the code of both platforms |
-| `Views/`, `ViewModels/` | the settings window and page in XAML, the settings view model and the picker items (`LanguageOption`, `ThemeOption`, `PresetOption`, `PlaceholderOption`, `IDescribedOption`) (app) |
+| `Views/` | the settings window and page in XAML (app) |
+| `ViewModels/` | the settings view model and the picker items (`LanguageOption`, `ThemeOption`, `PresetOption`, `PlaceholderOption`, `IDescribedOption`) (Core) |
 | `Resources/` | the own texts as `.resx` (Core); the tray and menu bar icons (app) |
 
 ## Build setup
