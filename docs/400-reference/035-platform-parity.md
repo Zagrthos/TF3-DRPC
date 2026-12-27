@@ -4,7 +4,7 @@ type: reference
 summary: What differs between Windows and the Mac, and what holds for each difference.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.App/Platforms/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml, companion/Tf3Drpc.Core/Services/Discord/DiscordConnector.cs]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-27
 status: current
 ---
 
@@ -15,9 +15,9 @@ It is based on the code of both platforms ([Platforms/Windows/](../../companion/
 The platform design itself is in [companion app platform](companion/025-platform.md).
 Last checked on Windows on 2026-12-24 with build 40464 of the game and on the Mac on 2026-10-24 with build 40425 of the game.
 
-Mac code can't be built on Windows, so a change to it is done and checked on a Mac.
-A pull request that changes Mac code from Windows says that it wasn't built there.
-Every difference below is done or checked on a Mac (macOS 27, the Native AOT publish).
+Windows compiles the Mac code but cannot link, publish or run it, so a change to it is checked on a Mac.
+A pull request that changes Mac code from Windows says that it did not run there.
+Every difference below is done or checked on a Mac (macOS 27, the Native AOT publish), unless its entry says otherwise.
 
 ## Summary
 
@@ -33,6 +33,7 @@ Every difference below is done or checked on a Mac (macOS 27, the Native AOT pub
 | Click on the tray icon | Double-click opens the settings, right-click the menu | A click opens the menu, with Settings… in it | Keep: each follows its platform |
 | Mouse wheel over a closed picker | Scrolls the page instead of changing the setting | The pop-up button ignores the wheel | Keep: nothing to fix on macOS |
 | Window look | Mica or Acrylic, MAUI title bar with icon and version | Native title bar with the version as subtitle, grouped boxes | Keep: each looks native |
+| An exception in an event of the window or the tray menu | Logged, and the app goes on | Logged, and the app ends | Keep, not tried on a Mac ([below](#kept-different)) |
 | Cmd+Q, App Translocation, Gatekeeper | Not applicable | macOS only | Keep |
 
 ## The same on both
@@ -93,5 +94,7 @@ The macOS end-to-end test confirmed:
 - **Mouse wheel over a picker:** WinUI's combo box changes the selection with the wheel, so `WindowsPickerHandler` stops that; macOS's pop-up button doesn't, so there is nothing to match.
 - **Window look:** Mica or Acrylic and the MAUI title bar on Windows; the native title bar, grouped boxes and native controls on macOS (`MacPage`, `MacGroup`, `MacField`, `MacPickerHandler`, `MacCheckBoxHandler`).
   Both are meant to look native.
+- **Exception that nobody caught:** WinUI lets the app mark it as handled, so the app goes on after one in an event.
+  The Mac code does nothing of the kind, so the app logs it and ends.
 - **macOS only:** Cmd+Q through the exit steps, the App Translocation warning, the menu bar app without a Dock icon (`LSUIElement`), no App Sandbox.
 - **Windows only:** hiding the window from Alt+Tab while it's hidden; a macOS menu bar app isn't in the app switcher anyway.

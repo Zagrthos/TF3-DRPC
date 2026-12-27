@@ -330,6 +330,18 @@ public sealed class MoReaderTests
     }
 
     /// <summary>
+    /// Many rows that point to one long text with a wrong byte exceed the budget, so the reader gives up and does not look at the text once for each row.
+    /// </summary>
+    [Fact]
+    public void AliasedInvalidTranslationExceedsTheBudgetAndFails()
+    {
+        byte[] file = BuildAliased(4096, distinctOriginals: false);
+        file[^2] = 0xFF;
+
+        Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));
+    }
+
+    /// <summary>
     /// An entry whose original or translation is not valid UTF-8 is left out, and the entries after it are still read.
     /// </summary>
     [Theory]

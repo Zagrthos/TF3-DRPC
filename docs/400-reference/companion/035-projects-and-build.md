@@ -116,9 +116,10 @@ Without the measures below it was 305 MB.
 
 ## Extra app targets
 
-Two more app targets are needed for a working build:
+Three more app targets are needed for a working build:
 
 - `AddReferenceSatellitesToIlc`: Native AOT can't load satellite assemblies at runtime, and ILC only compiles in those of NuGet packages.
   This target adds the Core's translations.
   Without it the app's own texts are English only, while the tests still pass.
+- `KeepMauiTrimWarning`: keeps the known trim warning of MAUI from stopping the publish for Windows ([warnings of the publish](../../000-handbook/135-native-aot.md#warnings-of-the-publish)).
 - `MarkWindowsAppSdkSourcesAsGenerated`: marks the Windows App SDK's `UndockedRegFreeWinRT-AutoInitializer.cs` as generated code, so its CA5392 isn't ours.

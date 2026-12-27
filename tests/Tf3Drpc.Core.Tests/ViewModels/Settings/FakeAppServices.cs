@@ -22,12 +22,13 @@ using Tf3Drpc.Core.Structs.Presence;
 namespace Tf3Drpc.Core.Tests.ViewModels.Settings;
 
 /// <summary>
-/// Stands in for the services behind the settings window. Records what the window changes, and runs the work for the main thread only when the test says so.
+/// Stands in for the services behind the settings window. Records what the window changes. The test runs on the main thread, except inside <see cref="RunOnOtherThread"/>.
 /// </summary>
 internal sealed class FakeAppServices(IMessenger messenger) : ISettingsService, ITranslationService, IMonitorService, IPathService, IAppLifecycleService, IPresenceService, IMainThreadService, ILinkService
 {
     private readonly IMessenger _messenger = messenger;
     private readonly Queue<Action> _posted = [];
+    private bool _isOtherThread;
 
     public event EventHandler? Exiting;
 
@@ -72,7 +73,33 @@ internal sealed class FakeAppServices(IMessenger messenger) : ISettingsService, 
     public Exception? LinkException { get; set; }
 
     public void Post(Action action)
-        => _posted.Enqueue(action);
+    {
+        if (_isOtherThread)
+        {
+            _posted.Enqueue(action);
+        }
+        else
+        {
+            action();
+        }
+    }
+
+    /// <summary>
+    /// Runs the action as the timer, the monitor or the logger does, so its work for the main thread waits for <see cref="RunPosted"/>.
+    /// </summary>
+    public void RunOnOtherThread(Action action)
+    {
+        _isOtherThread = true;
+
+        try
+        {
+            action();
+        }
+        finally
+        {
+            _isOtherThread = false;
+        }
+    }
 
     /// <summary>
     /// Runs what waits for the main thread, as the message loop of the system does.

@@ -17,7 +17,7 @@ namespace Tf3Drpc.Core.Services.Translation;
 internal static class MoReader
 {
     /// <summary>
-    /// Parses .mo data. Corrupt or oversized data, or more decoded text than the file holds, gives <see langword="false"/>.
+    /// Parses .mo data. Corrupt or oversized data, or rows that name more text than the file holds, gives <see langword="false"/>.
     /// </summary>
     public static bool TryParse(ReadOnlySpan<byte> data, [NotNullWhen(true)] out IReadOnlyDictionary<string, string>? entries)
     {
@@ -45,7 +45,7 @@ internal static class MoReader
         if (((revision >> 16) is not 0) || !tablesFit)
             return false;
 
-        long decodedBytes = 0;
+        long readBytes = 0;
         Dictionary<string, string> result = [with(int.CreateChecked(uint.Min(count, TranslationConstants.MaxInitialEntryCapacity)), StringComparer.Ordinal)];
 
         for (long row = 0; row < rows; row++)
@@ -58,30 +58,34 @@ internal static class MoReader
                 return false;
             }
 
+            if (original.IsEmpty || translation.IsEmpty)
+                continue;
+
+            // Each text counts before it is looked at, because many rows can point to the same long text.
+            readBytes += original.Length;
+
+            if (readBytes > data.Length)
+                return false;
+
             // A text with a wrong byte would show a replacement character, so its entry counts as missing.
-            bool skip = original.IsEmpty
-                || translation.IsEmpty
-                || !Utf8.IsValid(original)
-                || !Utf8.IsValid(translation)
-                || (original.IndexOfAny(TranslationConstants.NulByte, TranslationConstants.ContextSeparatorByte) is >= 0);
+            bool skip = (original.IndexOfAny(TranslationConstants.NulByte, TranslationConstants.ContextSeparatorByte) is >= 0)
+                || !Utf8.IsValid(original);
 
             if (skip)
                 continue;
-
-            decodedBytes += original.Length;
-
-            if (decodedBytes > data.Length)
-                return false;
 
             string key = Encoding.UTF8.GetString(original);
 
             if (result.ContainsKey(key))
                 continue;
 
-            decodedBytes += translation.Length;
+            readBytes += translation.Length;
 
-            if (decodedBytes > data.Length)
+            if (readBytes > data.Length)
                 return false;
+
+            if (!Utf8.IsValid(translation))
+                continue;
 
             result[key] = Encoding.UTF8.GetString(translation);
         }

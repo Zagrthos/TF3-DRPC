@@ -27,7 +27,7 @@ using Xunit;
 namespace Tf3Drpc.Core.Tests.ViewModels.Settings;
 
 /// <summary>
-/// Tests of <see cref="SettingsViewModel"/> with a fake for the services, a settable clock and a main thread that the test runs by hand.
+/// Tests of <see cref="SettingsViewModel"/> with a fake for the services, a settable clock and a queue for the main thread that the test runs by hand.
 /// </summary>
 public sealed class SettingsViewModelTests : IAsyncDisposable
 {
@@ -93,7 +93,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     {
         _viewModel.StateTemplate = "a";
 
-        _clock.Advance(SettingsConstants.TemplateSaveDelay);
+        _mockServices.RunOnOtherThread(() => _clock.Advance(SettingsConstants.TemplateSaveDelay));
         int changesBefore = _mockServices.Changes.Count;
         _mockServices.RunPosted();
 
@@ -131,7 +131,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// A change that the menu of the icon made is shown, and only after the main thread ran.
+    /// A change that another thread reports is shown, and only after the main thread ran.
     /// </summary>
     [Fact]
     public void AChangeFromOutsideIsShown()
@@ -140,7 +140,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         _mockServices.Current = new AppSettings() { Language = "de", Theme = "dark", Preset = "custom", StoreButton = true, Templates = templates };
         SettingsChangedMessage message = new() { Settings = _mockServices.Current };
 
-        _messenger.Send(message);
+        _mockServices.RunOnOtherThread(() => _messenger.Send(message));
         string? codeBefore = _viewModel.SelectedLanguage?.Code;
         _mockServices.RunPosted();
 
@@ -167,7 +167,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// An edit that still waits is saved before a new preset is.
+    /// An edit that still waits is saved before a new preset is, and the new preset stays although saving the edit shows the settings again.
     /// </summary>
     [Fact]
     public void AWaitingEditIsSavedBeforeANewPreset()
@@ -177,6 +177,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         _viewModel.SelectedPreset = _viewModel.Presets.Single(static option => option.Preset is PresencePreset.Custom);
 
         Assert.Equal(["templates a", "preset custom"], _mockServices.Changes);
+        Assert.Equal(PresencePreset.Custom, _viewModel.SelectedPreset?.Preset);
     }
 
     /// <summary>
@@ -263,7 +264,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         bool visibleBefore = _viewModel.IsLogNotWritableVisible;
         _mockServices.IsLogFileAvailable = false;
 
-        _messenger.Send(new LogFileUnavailableMessage());
+        _mockServices.RunOnOtherThread(() => _messenger.Send(new LogFileUnavailableMessage()));
         _mockServices.RunPosted();
 
         Assert.False(visibleBefore);
@@ -322,14 +323,15 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
 
     private void Advance(in TimeSpan time)
     {
-        _clock.Advance(time);
+        TimeSpan step = time;
+        _mockServices.RunOnOtherThread(() => _clock.Advance(step));
         _mockServices.RunPosted();
     }
 
     private void SendStatus(in AppStatus status)
     {
         AppStatusChangedMessage message = new() { Status = status };
-        _messenger.Send(message);
+        _mockServices.RunOnOtherThread(() => _messenger.Send(message));
         _mockServices.RunPosted();
     }
 }

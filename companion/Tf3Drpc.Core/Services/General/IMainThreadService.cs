@@ -8,7 +8,7 @@ namespace Tf3Drpc.Core.Services.General;
 internal interface IMainThreadService
 {
     /// <summary>
-    /// Runs the action on the thread of the user interface later and returns at once, from any thread.
+    /// Runs the action at once on the thread of the user interface, and queues it for that thread from any other one.
     /// </summary>
     public void Post(Action action);
 }
