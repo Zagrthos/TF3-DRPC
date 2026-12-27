@@ -309,7 +309,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// An inbound frame that is oversized or has an unknown opcode makes the client drop the connection and not reconnect before the interval has passed; once it has passed, the next update reconnects and sends the presence again.
+    /// An inbound frame that is oversized or has an unknown opcode makes the client drop the connection and not reconnect before the interval has passed. Once it has passed, the next update reconnects and sends the presence again.
     /// </summary>
     [Theory]
     [InlineData(1_000_000u, 1u)]

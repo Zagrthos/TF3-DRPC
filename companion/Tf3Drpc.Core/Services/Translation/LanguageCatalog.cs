@@ -65,7 +65,7 @@ internal static class LanguageCatalog
         => string.Equals(setting, LanguageConstants.GameSetting, StringComparison.Ordinal) || TryGet(setting, out LanguageInfo _);
 
     /// <summary>
-    /// Resolves the language setting; <c language="text">game</c> uses the game language, anything unknown gives English.
+    /// Resolves the language setting. <c language="text">game</c> uses the game language, anything unknown gives English.
     /// </summary>
     public static LanguageInfo Resolve(string? setting, string? gameLanguageCode)
     {

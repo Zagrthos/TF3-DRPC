@@ -25,11 +25,8 @@ internal static class PresenceBuilder
     #region Building
 
     /// <summary>
-    /// Builds the presence; <see langword="false"/> means the presence is cleared.
+    /// Builds the presence. <see langword="false"/> means the presence is cleared.
     /// </summary>
-    /// <remarks>
-    /// A state shorter than two characters is dropped, a shorter details text is padded with a no-break space, because Discord rejects both.
-    /// </remarks>
     public static bool TryBuild
     (
         in GameStateSnapshot snapshot,
@@ -40,7 +37,7 @@ internal static class PresenceBuilder
         => TryBuild(snapshot, culture, gameTexts, new PresenceOptions() { Preset = PresencePreset.Career }, out content);
 
     /// <summary>
-    /// Builds the presence with a preset; <see langword="false"/> means the presence is cleared.
+    /// Builds the presence with a preset. <see langword="false"/> means the presence is cleared.
     /// </summary>
     /// <param name="snapshot">The game state.</param>
     /// <param name="culture">The culture of the texts and numbers.</param>
@@ -60,7 +57,7 @@ internal static class PresenceBuilder
         => TryBuild(snapshot, culture, gameTexts, new PresenceOptions() { Preset = preset, RotationStep = rotationStep }, out content);
 
     /// <summary>
-    /// Builds the presence with options; <see langword="false"/> means the presence is cleared.
+    /// Builds the presence with options. <see langword="false"/> means the presence is cleared.
     /// </summary>
     /// <param name="snapshot">The game state.</param>
     /// <param name="culture">The culture of the texts and numbers.</param>
@@ -185,7 +182,7 @@ internal static class PresenceBuilder
         // Cut the rendered text first, so that a long second line cannot push the suffix out of the limit.
         string suffix = DiscordConstants.Separator + paused;
 
-        // A label too long for the limit leaves no room for the text; the final truncation then shortens the whole.
+        // A label too long for the limit leaves no room for the text. The final truncation then shortens the whole.
         return (suffix.Length >= DiscordConstants.MaxTextLength) ? (state + suffix) : (Truncate(state, DiscordConstants.MaxTextLength - suffix.Length) + suffix);
     }
 
@@ -193,6 +190,7 @@ internal static class PresenceBuilder
 
     #region Text limits
 
+    // Discord rejects a text below the minimum length, so the first line is padded and every other one is left out.
     private static string FixDetails(string details)
     {
         string text = Truncate(details);

@@ -103,12 +103,12 @@ internal static class MauiProgram
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            // The app runs without a log file; the settings window shows the storage problem.
+            // The app runs without a log file. The settings window shows the storage problem.
             ReportLogFileFailure(pathService);
         }
     }
 
-    // Runs on the logger's thread and for every failed write; only the first report reaches the window.
+    // Runs on the logger's thread and for every failed write. Only the first report reaches the window.
     private static void ReportLogFileFailure(PlatformPathService pathService)
     {
         if (pathService.ReportLogFileFailure())

@@ -25,12 +25,12 @@ internal readonly record struct PresenceContent
     public DateTimeOffset? StartTimestamp { get; init; }
 
     /// <summary>
-    /// The hover text of the image; <see langword="null"/> means the default.
+    /// The hover text of the image. <see langword="null"/> means the default.
     /// </summary>
     public string? LargeImageText { get; init; }
 
     /// <summary>
-    /// The label of the store button; <see langword="null"/> means no button.
+    /// The label of the store button. <see langword="null"/> means no button.
     /// </summary>
     public string? ButtonLabel { get; init; }
 }

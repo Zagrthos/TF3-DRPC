@@ -13,7 +13,7 @@ namespace Tf3Drpc.Core.Services.Translation;
 internal static class OwnTexts
 {
     /// <summary>
-    /// Returns a text for an explicit culture; a missing translation falls back to English.
+    /// Returns a text for an explicit culture. A missing translation falls back to English.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The text is not defined.</exception>
     public static string Get(OwnText text, CultureInfo culture)

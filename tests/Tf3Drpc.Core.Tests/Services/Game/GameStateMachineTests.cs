@@ -484,7 +484,7 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
-    /// Stopping the game, returning to the main menu or applying another game-ready event each clear the status and the pause; the rows vary the event.
+    /// Stopping the game, returning to the main menu or applying another game-ready event each clear the status and the pause. The rows vary the event.
     /// </summary>
     [Theory]
     [InlineData(nameof(GameStoppedEvent))]

@@ -7,13 +7,11 @@ namespace Tf3Drpc.Core.Serialization.Settings;
 /// <summary>
 /// Reads a flag of the settings so that a value of the wrong type costs only that flag, never the other settings.
 /// </summary>
-/// <remarks>
-/// Anything but <see langword="true"/> and <see langword="false"/> (a string, a number, an object, <see langword="null"/>) reads as <see langword="false"/>.
-/// </remarks>
 internal sealed class LenientBooleanConverter : JsonConverter<bool>
 {
     public override bool Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
+        // Everything else, such as a text or a number, counts as false.
         bool value = reader.TokenType is JsonTokenType.True;
 
         reader.Skip();

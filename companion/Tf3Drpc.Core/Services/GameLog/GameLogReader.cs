@@ -11,7 +11,7 @@ using Tf3Drpc.Core.Structs.GameLog;
 namespace Tf3Drpc.Core.Services.GameLog;
 
 /// <summary>
-/// Reads the new lines of the game log and turns them into timed events; call it from one loop only.
+/// Reads the new lines of the game log and turns them into timed events. Call it from one loop only.
 /// </summary>
 internal sealed class GameLogReader(TimeProvider timeProvider)
 {
@@ -23,7 +23,6 @@ internal sealed class GameLogReader(TimeProvider timeProvider)
     /// <summary>
     /// Tells whether the file was last written before <paramref name="notWrittenBefore"/> (less the start tolerance) or after <paramref name="now"/> (plus a tolerance), which makes it not the running session's.
     /// </summary>
-    /// <remarks>A file dated in the future comes from a clock that was set back; it proves nothing about the running process.</remarks>
     public static bool IsStale(string path, DateTimeOffset? notWrittenBefore, in DateTimeOffset now)
     {
         if (notWrittenBefore is not DateTimeOffset limit)
@@ -31,15 +30,16 @@ internal sealed class GameLogReader(TimeProvider timeProvider)
 
         DateTimeOffset written = new(File.GetLastWriteTimeUtc(path));
 
+        // A file dated in the future comes from a clock that was set back, so it proves nothing about the running process.
         return (written < (limit - GameStateConstants.ProcessStartTolerance)) || (written > (now + GameStateConstants.FutureLogTolerance));
     }
 
     /// <summary>
-    /// Tells whether the file belongs to the previous session; a file once found current for the same limit stays current.
+    /// Tells whether the file belongs to the previous session. A file once found current for the same limit stays current.
     /// </summary>
-    /// <remarks>Without that memory a clock set back would make the running session's own file look old.</remarks>
     public bool IsPreviousSession(string path, DateTimeOffset? notWrittenBefore)
     {
+        // Without this memory a clock that is set back would make the file of the running session look old.
         if (string.Equals(_confirmedPath, path, StringComparison.Ordinal) && (_confirmedNotWrittenBefore == notWrittenBefore))
             return false;
 
@@ -63,7 +63,7 @@ internal sealed class GameLogReader(TimeProvider timeProvider)
     }
 
     /// <summary>
-    /// Reads the lines added since the last poll; a stale file is not read.
+    /// Reads the lines added since the last poll. A stale file is not read.
     /// </summary>
     public async Task<GameLogPollResult> PollAsync(string path, DateTimeOffset? notWrittenBefore, CancellationToken cancellationToken)
     {

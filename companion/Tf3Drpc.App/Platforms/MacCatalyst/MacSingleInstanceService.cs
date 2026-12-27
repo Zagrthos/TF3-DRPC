@@ -41,19 +41,19 @@ internal sealed class MacSingleInstanceService : ISingleInstanceService
     /// <summary>
     /// The handler for MAUI's <c language="csharp">SceneOnActivated</c> lifecycle hook: a start of the running app from Finder or <c language="text">open</c> sends it a reopen Apple event instead of starting a process.
     /// </summary>
-    /// <remarks>Registered here because the handler set at construction is replaced while the app finishes launching.</remarks>
     public void Attach()
     {
         if (_reopenRegistered)
             return;
 
         _reopenRegistered = true;
+        // Registered here, because a handler set at construction is replaced while the app finishes launching.
         nint manager = Send(GetClass("NSAppleEventManager"), "sharedAppleEventManager");
         Send(manager, "setEventHandler:andSelector:forEventClass:andEventID:", _target.Handle, ObjCRuntime.Selector.GetHandle(ActivationTarget.ReopenAction), AppleEventClass, ReopenEventId);
     }
 
     /// <summary>
-    /// Asks an older running process of this app to show its settings window; returns true when there is one and this process should exit.
+    /// Asks an older running process of this app to show its settings window. Returns true when there is one and this process should exit.
     /// </summary>
     public static bool HandOverToRunningInstance()
     {
@@ -86,26 +86,6 @@ internal sealed class MacSingleInstanceService : ISingleInstanceService
         return false;
     }
 
-    private void RaiseActivationRequested()
+    internal void RaiseActivationRequested()
         => MainThread.BeginInvokeOnMainThread(() => ActivationRequested?.Invoke(this, EventArgs.Empty));
-
-    /// <summary>
-    /// The Objective-C target of the distributed notification and of the reopen Apple event.
-    /// </summary>
-    [Register("Tf3DrpcActivationTarget")]
-    private sealed class ActivationTarget(MacSingleInstanceService owner) : NSObject
-    {
-        public const string NotifyAction = "showSettings:";
-        public const string ReopenAction = "handleReopen:withReplyEvent:";
-
-        [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The selector has this argument; the target ignores it.")]
-        [Export(NotifyAction)]
-        public void ShowSettings(NSNotification notification)
-            => owner.RaiseActivationRequested();
-
-        [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The selector has these arguments; the target ignores them.")]
-        [Export(ReopenAction)]
-        public void HandleReopen(NSObject eventDescriptor, NSObject replyEvent)
-            => owner.RaiseActivationRequested();
-    }
 }

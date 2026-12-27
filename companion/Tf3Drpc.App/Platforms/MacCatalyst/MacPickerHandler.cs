@@ -87,7 +87,7 @@ internal sealed class MacPickerHandler : ViewHandler<IPicker, UIButton>
         bool hasSelection = VirtualView.SelectedIndex >= 0 && VirtualView.SelectedIndex < count;
 
         // UIKit throws when a selecting pop-up gets a menu without a selected element, which happens while the
-        // items source is rebuilt; until there is one, the button only shows the menu.
+        // items source is rebuilt. Until there is one, the button only shows the menu.
         if (!hasSelection)
             PlatformView.ChangesSelectionAsPrimaryAction = false;
 

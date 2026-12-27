@@ -32,7 +32,7 @@ internal sealed class AppDelegate : MauiUIApplicationDelegate
         ArgumentNullException.ThrowIfNull(builder);
         base.BuildMenu(builder);
 
-        // The system's Quit (Cmd+Q) ends the process at once; this one leaves through the app's exit steps, like Exit.
+        // The system's Quit (Cmd+Q) ends the process at once. This one leaves through the app's exit steps, like Exit.
         string? quitMenu = UIMenuIdentifier.Quit.GetConstant();
 
         if (quitMenu is not null)
@@ -45,7 +45,7 @@ internal sealed class AppDelegate : MauiUIApplicationDelegate
     {
         _lifecycle ??= IPlatformApplication.Current?.Services.GetService<IAppLifecycleService>();
 
-        // An Objective-C action returns nothing; ExitAsync ends the app when it is done.
+        // An Objective-C action returns nothing. ExitAsync ends the app when it is done.
         if (_lifecycle is not null)
             _ = _lifecycle.ExitAsync();
     }

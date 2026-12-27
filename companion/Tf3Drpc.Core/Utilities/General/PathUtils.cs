@@ -19,7 +19,7 @@ internal static class PathUtils
         => ForLog(path, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 
     /// <summary>
-    /// Shortens a path for the app log as <see cref="ForLog(string?)"/> does, with the home folder given by the caller; <see langword="null"/> stays <see langword="null"/>.
+    /// Shortens a path for the app log as <see cref="ForLog(string?)"/> does, with the home folder given by the caller. <see langword="null"/> stays <see langword="null"/>.
     /// </summary>
     [return: NotNullIfNotNull(nameof(path))]
     public static string? ForLog(string? path, string? homeDirectory)

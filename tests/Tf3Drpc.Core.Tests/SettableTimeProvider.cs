@@ -11,7 +11,7 @@ internal sealed class SettableTimeProvider : TimeProvider
         => TimeSpan.TicksPerSecond;
 
     /// <summary>
-    /// Gets or sets the wall clock; moving it forwards advances the monotonic timestamp by the same amount.
+    /// Gets or sets the wall clock. Moving it forwards advances the monotonic timestamp by the same amount.
     /// </summary>
     public DateTimeOffset Now
     {

@@ -16,7 +16,7 @@ namespace Tf3Drpc.Core.Services.Translation;
 internal static class MoReader
 {
     /// <summary>
-    /// Parses .mo data; corrupt or oversized data, or more decoded text than the file holds, gives <see langword="false"/>.
+    /// Parses .mo data. Corrupt or oversized data, or more decoded text than the file holds, gives <see langword="false"/>.
     /// </summary>
     public static bool TryParse(ReadOnlySpan<byte> data, [NotNullWhen(true)] out IReadOnlyDictionary<string, string>? entries)
     {
@@ -87,7 +87,7 @@ internal static class MoReader
     }
 
     /// <summary>
-    /// Reads a .mo file; a missing, unreadable, oversized or corrupt file gives <see langword="false"/>.
+    /// Reads a .mo file. A missing, unreadable, oversized or corrupt file gives <see langword="false"/>.
     /// </summary>
     public static bool TryReadFile(string path, [NotNullWhen(true)] out IReadOnlyDictionary<string, string>? entries)
     {

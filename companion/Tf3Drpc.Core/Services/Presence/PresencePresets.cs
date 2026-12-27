@@ -33,7 +33,7 @@ internal static class PresencePresets
     }
 
     /// <summary>
-    /// Returns the details template of a preset; the alternating preset must be resolved first.
+    /// Returns the details template of a preset. The alternating preset must be resolved first.
     /// </summary>
     public static string GetDetails(PresencePreset preset, CultureInfo culture, GameTexts gameTexts)
         => preset switch

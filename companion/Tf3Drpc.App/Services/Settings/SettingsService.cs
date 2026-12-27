@@ -132,7 +132,7 @@ internal sealed class SettingsService(IPathService paths, IMessenger messenger, 
 
     private bool Save()
     {
-        // A repaired data folder is noticed here; a save that was not written counts as failed.
+        // A repaired data folder is noticed here. A save that was not written counts as failed.
         bool saved = (CanSave || _paths.RefreshDataWritable()) && SettingsStore.TrySave(_paths.SettingsFilePath, Current);
         LastSaveFailed = !saved;
 

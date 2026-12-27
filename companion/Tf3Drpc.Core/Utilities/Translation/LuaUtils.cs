@@ -9,11 +9,8 @@ namespace Tf3Drpc.Core.Utilities.Translation;
 internal static class LuaUtils
 {
     /// <summary>
-    /// Removes the comments of a Lua source text; quoted strings and long strings keep their content, line breaks stay.
+    /// Removes the comments of a Lua source text. Quoted strings and long strings keep their content, line breaks stay.
     /// </summary>
-    /// <remarks>
-    /// A line comment ends before its line break; an unterminated long comment runs to the end of the text.
-    /// </remarks>
     public static string StripComments(string source)
     {
         ArgumentNullException.ThrowIfNull(source);

@@ -57,7 +57,7 @@ internal static class AppConstants
 #pragma warning restore S1075
 
     /// <summary>
-    /// The button texts in the settings window's footer; names, so they need no translation.
+    /// The button texts in the settings window's footer. They are names and need no translation.
     /// </summary>
     public const string RepositoryButtonText = "GitHub";
 
@@ -66,7 +66,7 @@ internal static class AppConstants
     public const int LogRetentionDays = 7;
 
     /// <summary>
-    /// The settings window's start size in device-independent pixels; Mac Catalyst needs it in code as well as in XAML.
+    /// The settings window's start size in device-independent pixels. Mac Catalyst needs it in code as well as in XAML.
     /// </summary>
     public const double SettingsWindowWidth = 520;
 

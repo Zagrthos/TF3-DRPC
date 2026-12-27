@@ -11,7 +11,7 @@ using Xunit;
 namespace Tf3Drpc.Core.Tests.Services.Discord;
 
 /// <summary>
-/// Tests of <see cref="DiscordConnector"/> against real Unix sockets in a scratch folder; Windows pipes are not covered.
+/// Tests of <see cref="DiscordConnector"/> against real Unix sockets in a scratch folder. Windows pipes are not covered.
 /// </summary>
 public sealed class DiscordConnectorTests : IDisposable
 {

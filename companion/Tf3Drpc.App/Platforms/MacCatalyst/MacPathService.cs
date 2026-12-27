@@ -25,7 +25,7 @@ internal sealed partial class MacPathService : PathServiceBase
     [return: MarshalAs(UnmanagedType.U1)]
     private static partial bool SecTranslocateIsTranslocatedURL(nint path, [MarshalAs(UnmanagedType.U1)] out bool isTranslocated, nint error);
 
-    // A quarantined app that was not moved by the user runs from a hidden read-only copy; its URL tells.
+    // A quarantined app that was not moved by the user runs from a hidden read-only copy. Its URL tells.
     private static bool DetectTranslocation()
     {
         nint bundleUrl = NSBundle.MainBundle.BundleUrl.Handle;
@@ -33,7 +33,7 @@ internal sealed partial class MacPathService : PathServiceBase
         return SecTranslocateIsTranslocatedURL(bundleUrl, out bool isTranslocated, 0) && isTranslocated;
     }
 
-    // The folder that holds the .app bundle, never the bundle itself; the app is portable and a bundle may be replaced on update.
+    // The folder that holds the .app bundle, never the bundle itself. The app is portable and a bundle may be replaced on update.
     private static string FindPortableDirectory()
     {
         string? directory = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);

@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Logging.General;
+using Tf3Drpc.App.Models.Translation;
 using Tf3Drpc.Core.Enums.Translation;
 using Tf3Drpc.Core.Models.Translation;
 using Tf3Drpc.Core.Services.Translation;
@@ -116,16 +117,5 @@ internal sealed class TranslationService(TimeProvider timeProvider, ILogger<Tran
         ArgumentNullException.ThrowIfNull(language);
 
         return OwnTexts.Get(text, language.Culture);
-    }
-
-    private sealed class TextsCache
-    {
-        public GameTexts Texts { get; set; } = GameTexts.English;
-
-        public string? LoadedKey { get; set; }
-
-        public string? FailedKey { get; set; }
-
-        public long FailedTimestamp { get; set; }
     }
 }

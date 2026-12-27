@@ -36,25 +36,25 @@ internal static partial class RegexUtils
     private static partial Regex LanguageCode { get; }
 
     /// <summary>
-    /// Matches a game log line header; no match and a regex timeout give <see langword="null"/>.
+    /// Matches a game log line header. No match and a regex timeout give <see langword="null"/>.
     /// </summary>
     public static Match? MatchGameLogHeader(string line)
         => SafeMatch(GameLogHeader, line);
 
     /// <summary>
-    /// Matches the mission number of a <c language="text">Campaign/mission:</c> message; no match and a regex timeout give <see langword="null"/>.
+    /// Matches the mission number of a <c language="text">Campaign/mission:</c> message. No match and a regex timeout give <see langword="null"/>.
     /// </summary>
     public static Match? MatchMissionNumber(string message)
         => SafeMatch(MissionNumber, message);
 
     /// <summary>
-    /// Matches the build number of a <c language="text">Starting up build version:</c> message; no match and a regex timeout give <see langword="null"/>.
+    /// Matches the build number of a <c language="text">Starting up build version:</c> message. No match and a regex timeout give <see langword="null"/>.
     /// </summary>
     public static Match? MatchGameBuild(string message)
         => SafeMatch(GameBuild, message);
 
     /// <summary>
-    /// Matches the language code of a <c language="text">profile.lua</c>; no match and a regex timeout give <see langword="null"/>.
+    /// Matches the language code of a <c language="text">profile.lua</c>. No match and a regex timeout give <see langword="null"/>.
     /// </summary>
     public static Match? MatchLanguageCode(string profileText)
         => SafeMatch(LanguageCode, profileText);

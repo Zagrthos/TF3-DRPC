@@ -7,7 +7,7 @@ using Tf3Drpc.Core.Models.GameLog;
 namespace Tf3Drpc.Core.Structs.Game;
 
 /// <summary>
-/// The game state at one moment; equal snapshots mean nothing changed.
+/// The game state at one moment. Equal snapshots mean nothing changed.
 /// </summary>
 [StructLayout(LayoutKind.Auto)]
 internal readonly record struct GameStateSnapshot

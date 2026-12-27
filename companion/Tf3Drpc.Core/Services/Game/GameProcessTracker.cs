@@ -18,12 +18,8 @@ internal sealed class GameProcessTracker
     public DateTimeOffset? StartedAt { get; private set; }
 
     /// <summary>
-    /// Takes the result of a process check; returns whether a new process has started since the last one.
+    /// Takes the result of a process check. Returns whether a new process has started since the last one.
     /// </summary>
-    /// <remarks>
-    /// A new process is a process after none, or a different known start time. A start time read only now, or not readable
-    /// this time, is the same process.
-    /// </remarks>
     public bool Update(bool running, DateTimeOffset? startedAt)
     {
         if (running != IsRunning)
@@ -37,6 +33,7 @@ internal sealed class GameProcessTracker
         if (!running || (startedAt is null))
             return false;
 
+        // A start time that was unknown before or is unreadable now belongs to the same process.
         bool replaced = (StartedAt is DateTimeOffset known) && (known != startedAt);
         StartedAt = startedAt;
 

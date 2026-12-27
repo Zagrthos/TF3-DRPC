@@ -38,18 +38,17 @@ internal interface IPathService : IGamePathResolver
     bool IsLogDirectoryWritable { get; }
 
     /// <summary>
-    /// Tells whether the daily log file is being written; it turns false for good at the first failure.
+    /// Tells whether the daily log file is being written. It turns false for good at the first failure.
     /// </summary>
     bool IsLogFileAvailable { get; }
 
     /// <summary>
     /// Probes the data folder again and returns whether it can be written to now.
     /// </summary>
-    /// <remarks>The file logger is not created later, so <see cref="IsLogFileAvailable"/> does not recover.</remarks>
     bool RefreshDataWritable();
 
     /// <summary>
-    /// Records that the daily log file cannot be written; returns true only for the first report.
+    /// Records that the daily log file cannot be written. Returns true only for the first report.
     /// </summary>
     bool ReportLogFileFailure();
 }

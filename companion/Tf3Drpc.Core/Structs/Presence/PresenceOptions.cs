@@ -23,7 +23,7 @@ internal readonly record struct PresenceOptions
     public long RotationStep { get; init; }
 
     /// <summary>
-    /// The templates of the custom preset; <see langword="null"/> means the defaults.
+    /// The templates of the custom preset. <see langword="null"/> means the defaults.
     /// </summary>
     public PresenceTemplates? Templates { get; init; }
 
@@ -33,7 +33,7 @@ internal readonly record struct PresenceOptions
     public bool ShowStoreButton { get; init; }
 
     /// <summary>
-    /// The game's texts in the game's own language; <see langword="null"/> means unknown.
+    /// The game's texts in the game's own language. <see langword="null"/> means unknown.
     /// </summary>
     public GameTexts? GameLanguageTexts { get; init; }
 }

@@ -21,7 +21,7 @@ internal static class DiscordMessageUtils
     }
 
     /// <summary>
-    /// Builds a SET_ACTIVITY command; <see langword="null"/> content clears the activity.
+    /// Builds a SET_ACTIVITY command. <see langword="null"/> content clears the activity.
     /// </summary>
     public static byte[] BuildSetActivity(PresenceContent? content, string nonce)
     {
@@ -44,7 +44,7 @@ internal static class DiscordMessageUtils
     }
 
     /// <summary>
-    /// Reads an incoming message; anything that is not a JSON object of the expected shape gives <see langword="null"/>.
+    /// Reads an incoming message. Anything that is not a JSON object of the expected shape gives <see langword="null"/>.
     /// </summary>
     public static DiscordMessage? ParseMessage(ReadOnlySpan<byte> payload)
     {

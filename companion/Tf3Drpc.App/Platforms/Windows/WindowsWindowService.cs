@@ -38,7 +38,7 @@ internal sealed class WindowsWindowService : IWindowService
     public void ShowSettings()
         => MainThread.BeginInvokeOnMainThread(ShowOnUiThread);
 
-    // Mica needs Windows 11; Desktop Acrylic also works on Windows 10.
+    // Mica needs Windows 11. Desktop Acrylic also works on Windows 10.
     private static SystemBackdrop CreateBackdrop()
         => (MicaController.IsSupported()) ? new MicaBackdrop() : new DesktopAcrylicBackdrop();
 

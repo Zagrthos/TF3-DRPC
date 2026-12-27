@@ -7,7 +7,7 @@ namespace Tf3Drpc.App.Platforms.Windows;
 /// The WinUI application that hosts the MAUI app.
 /// </summary>
 // CA1812: Avoid uninstantiated internal classes
-// CA1515: Consider making public types internal; WinUI's generated XamlTypeInfo.g.cs declares the application class public, and WinUI XAML has no x:ClassModifier (CS0262, WMC0011)
+// CA1515: Consider making public types internal. WinUI's generated XamlTypeInfo.g.cs declares the application class public, and WinUI XAML has no x:ClassModifier (CS0262, WMC0011)
 #pragma warning disable CA1812, CA1515
 public sealed partial class WinUIApplication : MauiWinUIApplication
 #pragma warning restore CA1812, CA1515

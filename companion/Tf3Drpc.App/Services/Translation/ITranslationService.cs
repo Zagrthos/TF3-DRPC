@@ -23,7 +23,7 @@ internal interface ITranslationService : ILanguageResolver
     GameTexts GameTexts { get; }
 
     /// <summary>
-    /// The game's texts in the game's own language, as last loaded; the same instance as <see cref="GameTexts"/> when both languages are the same.
+    /// The game's texts in the game's own language, as last loaded. They are the same instance as <see cref="GameTexts"/> when both languages are the same.
     /// </summary>
     GameTexts GameLanguageTexts { get; }
 

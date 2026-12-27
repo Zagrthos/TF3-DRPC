@@ -25,12 +25,10 @@ internal static partial class AdministratorUtils
     /// <summary>
     /// Tells the user why the app does not run as administrator and ends the process, when UAC elevated it on request.
     /// </summary>
-    /// <remarks>
-    /// An elevated app would refuse a Discord that is not elevated, because the owner check of the pipe compares the elevation too.
-    /// With UAC off or on the built-in Administrator account every program, Discord included, has full rights, so the check still matches and the app runs.
-    /// </remarks>
     public static void ExitIfRunningAsAdministrator()
     {
+        // An elevated app would refuse a Discord that is not elevated, because the owner check of the pipe compares the elevation too.
+        // With UAC off or on the built-in Administrator account every program, Discord included, has full rights, so the check still matches.
         if (!IsElevatedOnRequest())
             return;
 
@@ -39,7 +37,7 @@ internal static partial class AdministratorUtils
         Environment.Exit(1);
     }
 
-    // TokenElevationTypeFull is the token of "Run as administrator" under UAC; the default type (UAC off, built-in
+    // TokenElevationTypeFull is the token of "Run as administrator" under UAC. The default type (UAC off, built-in
     // Administrator) and the limited type (a normal start) pass.
     private static bool IsElevatedOnRequest()
     {

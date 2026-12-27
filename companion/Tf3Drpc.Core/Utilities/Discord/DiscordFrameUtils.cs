@@ -26,7 +26,7 @@ internal static class DiscordFrameUtils
     }
 
     /// <summary>
-    /// Reads one frame; end of stream, an unknown opcode or an oversized length give <see langword="null"/>.
+    /// Reads one frame. End of stream, an unknown opcode or an oversized length give <see langword="null"/>.
     /// </summary>
     public static async ValueTask<DiscordFrame?> ReadAsync(Stream stream, CancellationToken cancellationToken)
     {

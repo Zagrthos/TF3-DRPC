@@ -7,9 +7,6 @@ namespace Tf3Drpc.Core.Serialization.Settings;
 /// <summary>
 /// Reads a text of the settings so that a value of the wrong type costs only that text, never the other settings.
 /// </summary>
-/// <remarks>
-/// Anything but a string (a number, a flag, an array, an object, <see langword="null"/>) reads as an empty text, which the settings normalisation replaces with the default.
-/// </remarks>
 internal sealed class LenientStringConverter : JsonConverter<string>
 {
     public override bool HandleNull
@@ -17,6 +14,7 @@ internal sealed class LenientStringConverter : JsonConverter<string>
 
     public override string Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
+        // An empty text becomes the default when the settings are normalised.
         string value = (reader.TokenType is JsonTokenType.String) ? (reader.GetString() ?? string.Empty) : string.Empty;
 
         reader.Skip();

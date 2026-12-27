@@ -10,9 +10,6 @@ namespace Tf3Drpc.Core.Serialization.Settings;
 /// <summary>
 /// Reads the templates of the settings so that a value of the wrong type costs only that value, never the other settings.
 /// </summary>
-/// <remarks>
-/// Anything that is not an object gives the default templates; a field that is not a string keeps its default.
-/// </remarks>
 internal sealed class LenientTemplatesConverter : JsonConverter<PresenceTemplates>
 {
     public override PresenceTemplates Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

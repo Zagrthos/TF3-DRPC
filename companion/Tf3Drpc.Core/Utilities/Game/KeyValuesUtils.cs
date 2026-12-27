@@ -12,7 +12,7 @@ namespace Tf3Drpc.Core.Utilities.Game;
 internal static class KeyValuesUtils
 {
     /// <summary>
-    /// Returns the value of every pair with the given key at any depth, in file order; a broken text gives what could be read before the break and never throws.
+    /// Returns the value of every pair with the given key at any depth, in file order. A broken text gives what could be read before the break and never throws.
     /// </summary>
     public static List<string> CollectValues(string text, string key)
     {
@@ -46,7 +46,7 @@ internal static class KeyValuesUtils
         return values;
     }
 
-    // A string token comes back as its text and a brace as null; false means the end of the text.
+    // A string token comes back as its text and a brace as null. False means the end of the text.
     private static bool TryReadToken(string text, ref int position, out string? token)
     {
         token = null;

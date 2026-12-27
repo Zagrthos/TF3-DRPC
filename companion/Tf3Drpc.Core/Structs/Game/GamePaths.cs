@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Tf3Drpc.Core.Structs.Game;
 
 /// <summary>
-/// The folders and files of the game that the app reads; a missing part is null.
+/// The folders and files of the game that the app reads. A missing part is null.
 /// </summary>
 [StructLayout(LayoutKind.Auto)]
 internal readonly record struct GamePaths

@@ -11,7 +11,7 @@ namespace Tf3Drpc.App.Services.Monitor;
 internal interface IMonitorService : IAsyncDisposable
 {
     /// <summary>
-    /// The latest status; also available before the first tick.
+    /// The latest status, which is also available before the first tick.
     /// </summary>
     AppStatus Status { get; }
 

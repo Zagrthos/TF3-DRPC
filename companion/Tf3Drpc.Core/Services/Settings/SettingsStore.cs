@@ -23,7 +23,7 @@ internal static class SettingsStore
     private static readonly JsonSourceGenContext IndentedContext = new(new JsonSerializerOptions() { WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull });
 
     /// <summary>
-    /// Loads the settings; a missing, empty, broken or unreadable file gives the defaults.
+    /// Loads the settings. A missing, empty, broken or unreadable file gives the defaults.
     /// </summary>
     public static AppSettings Load(string path)
     {
@@ -46,7 +46,7 @@ internal static class SettingsStore
     }
 
     /// <summary>
-    /// Saves the settings through a temporary file; <see langword="false"/> means the file could not be written.
+    /// Saves the settings through a temporary file. <see langword="false"/> means the file could not be written.
     /// </summary>
     public static bool TrySave(string path, AppSettings settings)
     {
@@ -99,14 +99,14 @@ internal static class SettingsStore
     }
 
     /// <summary>
-    /// Returns the templates themselves when they are valid; otherwise a copy with defaults for missing fields and cut texts.
+    /// Returns the templates themselves when they are valid, and otherwise a copy with defaults for missing fields and cut texts.
     /// </summary>
     public static PresenceTemplates NormalizeTemplates(PresenceTemplates? templates)
     {
         if (templates is null)
             return new PresenceTemplates();
 
-        // A null field comes from JSON null; the converter keeps the defaults for other wrong types.
+        // A null field comes from JSON null. The converter keeps the defaults for other wrong types.
         string details = CutTemplate(templates.Details) ?? PresenceConstants.DefaultDetailsTemplate;
         string state = CutTemplate(templates.State) ?? PresenceConstants.DefaultStateTemplate;
         string hover = CutTemplate(templates.Hover) ?? DiscordConstants.LargeImageText;
@@ -132,7 +132,7 @@ internal static class SettingsStore
         }
         catch (Exception exception) when (IsExpected(exception))
         {
-            // The temporary file stays behind; the next save overwrites it.
+            // The temporary file stays behind. The next save overwrites it.
         }
     }
 

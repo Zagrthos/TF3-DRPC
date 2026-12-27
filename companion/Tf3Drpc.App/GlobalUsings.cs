@@ -1,4 +1,4 @@
-// The platform implementations of the services and helpers, named once for all platforms; MauiProgram creates
+// The platform implementations of the services and helpers, named once for all platforms. MauiProgram creates
 // and ServiceCollectionExtensions registers the services through these names.
 #if WINDOWS
 global using PlatformPathService = Tf3Drpc.App.Platforms.Windows.WindowsPathService;

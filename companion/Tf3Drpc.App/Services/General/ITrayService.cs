@@ -8,7 +8,7 @@ namespace Tf3Drpc.App.Services.General;
 internal interface ITrayService : IDisposable
 {
     /// <summary>
-    /// Creates the icon; call it on the UI thread. Returns <see langword="false"/> when the icon could not be created.
+    /// Creates the icon. Call it on the UI thread. Returns <see langword="false"/> when the icon could not be created.
     /// </summary>
     bool Show();
 }

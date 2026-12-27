@@ -37,7 +37,7 @@ internal sealed class MacWindowService : IWindowService
         => Send(GetClass("NSApplication"), "sharedApplication");
 
     /// <summary>
-    /// The handler for MAUI's <c language="csharp">SceneOnActivated</c> lifecycle hook; takes over the window as soon as AppKit has created it.
+    /// The handler for MAUI's <c language="csharp">SceneOnActivated</c> lifecycle hook, which takes over the window as soon as AppKit has created it.
     /// </summary>
     public void Attach()
     {
@@ -53,7 +53,7 @@ internal sealed class MacWindowService : IWindowService
             return;
         }
 
-        // The scene is active before AppKit creates its window; every window posts this notification once per event loop pass.
+        // The scene is active before AppKit creates its window. Every window posts this notification once per event loop pass.
         using NSString name = new(WindowUpdatedNotification);
         _updateObserver = NSNotificationCenter.DefaultCenter.AddObserver(name, OnWindowUpdated);
     }
@@ -61,7 +61,7 @@ internal sealed class MacWindowService : IWindowService
     public void ShowSettings()
         => MainThread.BeginInvokeOnMainThread(ShowOnUiThread);
 
-    // The app's only window that can become the main window; the menu bar icon has a window of its own that can't.
+    // The app's only window that can become the main window. The menu bar icon has a window of its own that can't.
     private static nint FindSettingsWindow()
     {
         nint windows = Send(SharedApplication, "windows");
@@ -104,23 +104,23 @@ internal sealed class MacWindowService : IWindowService
         Send(closeButton, "setTarget:", _closeTarget.Handle);
         Send(closeButton, "setAction:", ObjCRuntime.Selector.GetHandle(CloseTarget.CloseAction));
 
-        // The game runs in a full-screen Space of its own, and macOS doesn't switch Spaces for a menu bar app; the window
+        // The game runs in a full-screen Space of its own, and macOS doesn't switch Spaces for a menu bar app. The window
         // comes to the Space the player is on, also over the game.
         nint behaviour = GetInteger(_window, "collectionBehavior") | MoveToActiveSpace | FullScreenAuxiliary;
         SendInteger(_window, "setCollectionBehavior:", behaviour);
 
-        // The title bar is AppKit's and doesn't follow UserAppTheme; a light theme on a dark system drew a white title on it.
+        // The title bar is AppKit's and doesn't follow UserAppTheme. A light theme on a dark system drew a white title on it.
         ApplyAppearance();
 
         if (Application.Current is Application application)
             application.RequestedThemeChanged += OnRequestedThemeChanged;
 
-        // The native title bar shows the window title; the version goes below it, as the Windows title bar shows it.
+        // The native title bar shows the window title. The version goes below it, as the Windows title bar shows it.
         using NSString version = new(ThisAssembly.Info.InformationalVersion);
         Send(_window, "setSubtitle:", version.Handle);
 
         // Mac Catalyst ignores the start size of the MAUI window, so it is set here.
-        SendSize(_window, "setContentSize:", new NativeSize(AppConstants.SettingsWindowWidth, AppConstants.SettingsWindowHeight));
+        SendSize(_window, "setContentSize:", new NativeSize() { Width = AppConstants.SettingsWindowWidth, Height = AppConstants.SettingsWindowHeight });
 
         CenterOnPrimaryDisplay();
 
@@ -134,22 +134,22 @@ internal sealed class MacWindowService : IWindowService
         }
     }
 
-    private void Hide()
+    internal void Hide()
         => Send(_window, "orderOut:", 0);
 
-    // As on Windows; AppKit's center uses the display of the active app. The first screen is the one with the menu bar.
+    // As on Windows, because AppKit's own method uses the display of the active app. The first screen is the one with the menu bar.
     private void CenterOnPrimaryDisplay()
     {
         nint primary = Send(Send(GetClass("NSScreen"), "screens"), "objectAtIndex:", 0);
         NativeRect display = GetRect(primary, "visibleFrame");
         NativeRect frame = GetRect(_window, "frame");
-        SendPoint(_window, "setFrameOrigin:", new NativePoint(display.X + ((display.Width - frame.Width) / 2), display.Y + ((display.Height - frame.Height) / 2)));
+        SendPoint(_window, "setFrameOrigin:", new NativePoint() { X = display.X + ((display.Width - frame.Width) / 2), Y = display.Y + ((display.Height - frame.Height) / 2) });
     }
 
     private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e)
         => ApplyAppearance();
 
-    // The window's own appearance, so the native title bar matches the theme; none follows the system.
+    // The window's own appearance, so the native title bar matches the theme. Without one it follows the system.
     private void ApplyAppearance()
     {
         string? name = Application.Current?.UserAppTheme switch
@@ -184,22 +184,8 @@ internal sealed class MacWindowService : IWindowService
         if (!GetBoolean(_window, "isVisible"))
             CenterOnPrimaryDisplay();
 
-        // A menu bar app is not active on its own; without this the window opens behind the others.
+        // A menu bar app is not active on its own. Without this the window opens behind the others.
         Send(SharedApplication, "activate");
         Send(_window, "makeKeyAndOrderFront:", 0);
-    }
-
-    /// <summary>
-    /// The Objective-C target of the window's close button: it hides the window, so the app keeps running.
-    /// </summary>
-    [Register("Tf3DrpcCloseTarget")]
-    private sealed class CloseTarget(MacWindowService owner) : NSObject
-    {
-        // AppKit also calls an action method that takes no sender.
-        public const string CloseAction = "hideWindow";
-
-        [Export(CloseAction)]
-        public void HideWindow()
-            => owner.Hide();
     }
 }

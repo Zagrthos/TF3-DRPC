@@ -21,7 +21,7 @@ internal static class ServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers the services; the platform objects are created early because MAUI's lifecycle hooks need them.
+        /// Registers the services. The platform objects are created early because MAUI's lifecycle hooks need them.
         /// </summary>
         public void AddAppServices
         (

@@ -18,7 +18,7 @@ internal interface ILanguageResolver
     string? ReadGameLanguageCode(string? profilePath);
 
     /// <summary>
-    /// Loads the game's texts for the chosen language and for the game language; without a file they are English. Does nothing if already loaded.
+    /// Loads the game's texts for the chosen language and for the game language. Without a file they are English. Does nothing if already loaded.
     /// </summary>
     void LoadGameTexts(string? gameDirectory, LanguageInfo language, LanguageInfo gameLanguage);
 }

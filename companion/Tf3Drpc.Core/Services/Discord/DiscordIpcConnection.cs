@@ -47,7 +47,7 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
         => !_dead;
 
     /// <summary>
-    /// Handshakes on the stream and waits for READY; returns <see langword="null"/> and closes the stream on failure.
+    /// Handshakes on the stream and waits for READY. Returns <see langword="null"/> and closes the stream on failure.
     /// </summary>
     public static async Task<DiscordIpcConnection?> OpenAsync
     (
@@ -114,7 +114,7 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
     #region Sending
 
     /// <summary>
-    /// Sends SET_ACTIVITY and returns its nonce; <see langword="null"/> content clears the activity.
+    /// Sends SET_ACTIVITY and returns its nonce. <see langword="null"/> content clears the activity.
     /// </summary>
     public async Task<string> SendActivityAsync(PresenceContent? content, CancellationToken cancellationToken)
     {
@@ -183,7 +183,7 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
         }
         catch (Exception exception) when (IsConnectionFailure(exception))
         {
-            // Best effort only; the stream is closed next anyway.
+            // Only best effort, because the stream is closed next anyway.
         }
     }
 
@@ -260,7 +260,7 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
         }
         catch (Exception exception) when (IsConnectionFailure(exception))
         {
-            // The connection ended; the owner notices through IsAlive.
+            // The connection ended. The owner notices through IsAlive.
         }
         finally
         {

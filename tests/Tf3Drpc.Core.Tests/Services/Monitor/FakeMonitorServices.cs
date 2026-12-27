@@ -17,10 +17,8 @@ namespace Tf3Drpc.Core.Tests.Services.Monitor;
 
 internal sealed record LoggedEntry(LogLevel Level, string Message, Exception? Exception);
 
-internal sealed record LoadedTexts(string? GameDirectory, string LanguageCode, string GameLanguageCode);
-
 /// <summary>
-/// Stands in for the six sources and sinks of the monitor; records every call and is configured through its properties.
+/// Stands in for the six sources and sinks of the monitor. Records every call and is configured through its properties.
 /// </summary>
 internal sealed class FakeMonitorServices : IGameProcessSource, IGamePathResolver, ISettingsSource, ILanguageResolver, IPresenceBuilder, IPresenceSink
 {
@@ -83,7 +81,7 @@ internal sealed class FakeMonitorServices : IGameProcessSource, IGamePathResolve
     }
 
     public void LoadGameTexts(string? gameDirectory, LanguageInfo language, LanguageInfo gameLanguage)
-        => LoadedGameTexts.Add(new LoadedTexts(gameDirectory, language.Code, gameLanguage.Code));
+        => LoadedGameTexts.Add(new LoadedTexts() { GameDirectory = gameDirectory, LanguageCode = language.Code, GameLanguageCode = gameLanguage.Code });
 
     public bool TryBuild(in GameStateSnapshot snapshot, LanguageInfo language, out PresenceContent content)
     {

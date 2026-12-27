@@ -11,7 +11,6 @@ namespace Tf3Drpc.Core.Services.Game;
 /// <summary>
 /// Derives the game state from the process check and the classified game log events.
 /// </summary>
-/// <remarks>Call <see cref="SetProcessRunning"/> before applying the events of a poll: a change of the process state clears the log state.</remarks>
 internal sealed class GameStateMachine(TimeProvider timeProvider)
 {
     private readonly TimeProvider _timeProvider = timeProvider;
@@ -33,13 +32,8 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
     #region Process state
 
     /// <summary>
-    /// Tells the machine whether the game process runs and when it started; log lines older than the start are ignored.
+    /// Tells the machine whether the game process runs and when it started. Log lines older than the start are ignored.
     /// </summary>
-    /// <remarks>
-    /// A different start time of a running process counts as a new process. Without a start time nothing is filtered. The start
-    /// time only guards against the previous session: once an event of the current one passed it, later events are accepted
-    /// whatever the clock says.
-    /// </remarks>
     public void SetProcessRunning(bool running, DateTimeOffset? startedAt = null)
     {
         bool stopped = _process.IsRunning && !running;
@@ -47,6 +41,7 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
         if (!_process.Update(running, startedAt) && !stopped)
             return;
 
+        // The start time only guards against the log of the previous session: once an event of this one passed it, later events count whatever the clock says.
         _sessionConfirmed = false;
         _eventSeen = false;
         _processSeenAt = _timeProvider.GetTimestamp();
@@ -70,7 +65,7 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
     #region Log events
 
     /// <summary>
-    /// Applies an event of the log; <paramref name="entryTimestamp"/> is the log time of its line.
+    /// Applies an event of the log. <paramref name="entryTimestamp"/> is the log time of its line.
     /// </summary>
     /// <exception cref="UnreachableException"><paramref name="gameEvent"/> is of a type this method doesn't know.</exception>
     public void Apply(GameLogEvent gameEvent, in DateTimeOffset entryTimestamp)
@@ -150,8 +145,8 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
     #region Snapshot
 
     /// <summary>
-    /// Returns the current state. In Playing the latest mod status is included once one arrived; the game counts as paused
-    /// when that status says so or is older than <see cref="GameStateConstants.PauseAfter"/>, because the mod writes nothing while the game menu is open; the map editor never counts as paused.
+    /// Returns the current state. In Playing the latest mod status is included once one arrived. The game counts as paused
+    /// when that status says so or is older than <see cref="GameStateConstants.PauseAfter"/>, because the mod writes nothing while the game menu is open. The map editor never counts as paused.
     /// A process that gave no usable log event for <see cref="GameStateConstants.LogFallbackAfter"/> counts as Playing.
     /// </summary>
     public GameStateSnapshot GetSnapshot()

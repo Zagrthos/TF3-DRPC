@@ -18,7 +18,7 @@ namespace Tf3Drpc.Core.Services.GameLog;
 internal static class GameLogEventClassifier
 {
     /// <summary>
-    /// Classifies an entry; unknown lines give <see langword="false"/>.
+    /// Classifies an entry. Unknown lines give <see langword="false"/>.
     /// </summary>
     public static bool TryClassify(in GameLogEntry entry, [NotNullWhen(true)] out GameLogEvent? gameEvent)
     {

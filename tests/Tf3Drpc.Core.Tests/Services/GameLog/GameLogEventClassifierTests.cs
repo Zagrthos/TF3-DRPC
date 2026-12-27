@@ -193,7 +193,7 @@ public sealed class GameLogEventClassifierTests
     }
 
     /// <summary>
-    /// A fractional value for an integer key is rounded toward zero, so 1.5 becomes 1 and -2.9 becomes -2.
+    /// A fractional value for an integer key is rounded towards zero, so 1.5 becomes 1 and -2.9 becomes -2.
     /// </summary>
     [Fact]
     public void StatusWithFractionalIntegerKeyIsRoundedTowardZero()

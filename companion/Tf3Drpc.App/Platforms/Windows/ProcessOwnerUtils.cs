@@ -18,11 +18,11 @@ internal static partial class ProcessOwnerUtils
     private const uint TokenQuery = 0x0008;
     private const int TokenUserClass = 1;
 
-    // TOKEN_USER is a SID_AND_ATTRIBUTES followed by the SID; 256 bytes hold the largest SID (68 bytes) with room to spare.
+    // TOKEN_USER is a SID_AND_ATTRIBUTES followed by the SID. 256 bytes hold the largest SID (68 bytes) with room to spare.
     private const int TokenUserBufferBytes = 256;
 
     /// <summary>
-    /// Returns whether the access token of the process belongs to the same user as this app's; any failure, such as a process of another account that cannot be opened, means <see langword="false"/>.
+    /// Returns whether the access token of the process belongs to the same user as this app's. Any failure, such as a process of another account that cannot be opened, means <see langword="false"/>.
     /// </summary>
     public static bool IsOwnedByCurrentUser(Process process)
     {

@@ -32,7 +32,7 @@ internal sealed class GameLogFollower
         => _pending.Length;
 
     /// <summary>
-    /// Reads the lines completed since the last poll; I/O errors give an empty result.
+    /// Reads the lines completed since the last poll. I/O errors give an empty result.
     /// </summary>
     public async Task<GameLogReadResult> PollAsync(string path, CancellationToken cancellationToken = default)
     {

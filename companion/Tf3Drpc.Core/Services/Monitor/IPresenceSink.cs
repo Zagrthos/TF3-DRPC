@@ -16,7 +16,7 @@ internal interface IPresenceSink
     bool IsConnected { get; }
 
     /// <summary>
-    /// Brings the presence in line with the desired content; <see langword="null"/> clears it.
+    /// Brings the presence in line with the desired content. <see langword="null"/> clears it.
     /// </summary>
     Task UpdateAsync(PresenceContent? desired, CancellationToken cancellationToken);
 }

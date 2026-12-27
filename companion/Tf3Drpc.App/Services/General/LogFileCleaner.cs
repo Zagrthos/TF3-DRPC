@@ -7,7 +7,7 @@ using Tf3Drpc.App.Constants;
 namespace Tf3Drpc.App.Services.General;
 
 /// <summary>
-/// Deletes old daily log files; other files in the folder are left alone.
+/// Deletes old daily log files. Other files in the folder are left alone.
 /// </summary>
 internal static class LogFileCleaner
 {
@@ -33,7 +33,7 @@ internal static class LogFileCleaner
         }
         catch (Exception exception) when (IsExpectedFailure(exception))
         {
-            // Cleaning up is best effort; the next start tries again.
+            // Cleaning up is best effort. The next start tries again.
         }
     }
 
@@ -48,7 +48,7 @@ internal static class LogFileCleaner
         }
         catch (Exception exception) when (IsExpectedFailure(exception))
         {
-            // A locked file stays; the other old files are still cleaned up.
+            // A locked file stays. The other old files are still cleaned up.
         }
     }
 

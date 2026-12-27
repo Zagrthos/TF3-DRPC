@@ -16,7 +16,7 @@ internal static class GameLogParser
     private const string TimeFormat = "yyyy-MM-dd HH:mm:ss";
 
     /// <summary>
-    /// Parses a line; continuation lines and garbage give <see langword="false"/>.
+    /// Parses a line. Continuation lines and garbage give <see langword="false"/>.
     /// </summary>
     public static bool TryParse(string line, out GameLogEntry entry)
     {

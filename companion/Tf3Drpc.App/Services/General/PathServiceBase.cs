@@ -134,7 +134,7 @@ internal abstract class PathServiceBase : IPathService
         return candidates;
     }
 
-    // The folders of Steam's library list as full paths; a file that is missing, too large or unreadable gives no library.
+    // The folders of Steam's library list as full paths. A file that is missing, too large or unreadable gives no library.
     private static List<string> ReadLibraryPaths(string steam)
     {
         string file = Path.Join(steam, AppConstants.SteamAppsFolderName, AppConstants.SteamLibraryFoldersFileName);

@@ -78,7 +78,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         lifecycle.Exiting += OnExiting;
     }
 
-    // The system-wide status bar; AppKit returns the same object every time.
+    // The system-wide status bar. AppKit returns the same object every time.
     private static nint SystemStatusBar
         => Send(GetClass("NSStatusBar"), "systemStatusBar");
 
@@ -88,7 +88,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     {
         try
         {
-            // The status bar returns an autoreleased item; it is kept until Dispose.
+            // The status bar returns an autoreleased item. It is kept until Dispose.
             nint statusItem = Send(SystemStatusBar, "statusItemWithLength:", VariableLength);
             _statusItem = Send(statusItem, "retain");
 
@@ -148,7 +148,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
     #region Menu
 
-    // The bundle's icon at 18 points, the menu bar's icon size; 36 pixels for Retina displays.
+    // The bundle's icon at 18 points, the menu bar's icon size, with 36 pixels for Retina displays.
     private static nint CreateIcon()
     {
         string? path = NSBundle.MainBundle.PathForResource(IconName, IconType);
@@ -161,7 +161,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         nint image = Send(allocated, "initWithContentsOfFile:", nativePath.Handle);
 
         if (image != 0)
-            SendSize(image, "setSize:", new NativeSize(IconPoints, IconPoints));
+            SendSize(image, "setSize:", new NativeSize() { Width = IconPoints, Height = IconPoints });
 
         return image;
     }
@@ -264,46 +264,21 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
     #region Menu events
 
-    private void OnLanguageClicked(in nint tag)
+    internal void OnLanguageClicked(in nint tag)
     {
         string code = (tag == SameAsGameTag) ? LanguageConstants.GameSetting : _translation.Languages[(int)tag].Code;
         _ = _settings.SetLanguage(code);
         RefreshTexts(_status);
     }
 
-    private void OnSettingsClicked()
+    internal void OnSettingsClicked()
         => _windows.ShowSettings();
 
-    private async void OnExitClickedAsync()
+    internal async void OnExitClickedAsync()
         => await _lifecycle.ExitAsync();
 
     private void OnExiting(object? sender, EventArgs e)
         => Dispose();
 
     #endregion Menu events
-
-    /// <summary>
-    /// The Objective-C target of the menu items; AppKit calls its exported methods.
-    /// </summary>
-    [Register("Tf3DrpcMenuTarget")]
-    private sealed class MenuTarget(MacTrayService owner) : NSObject
-    {
-        public const string LanguageAction = "languageClicked:";
-
-        // AppKit also calls an action method that takes no sender.
-        public const string SettingsAction = "settingsClicked";
-        public const string ExitAction = "exitClicked";
-
-        [Export(LanguageAction)]
-        public void LanguageClicked(NSObject sender)
-            => owner.OnLanguageClicked(GetInteger(sender.Handle, "tag"));
-
-        [Export(SettingsAction)]
-        public void SettingsClicked()
-            => owner.OnSettingsClicked();
-
-        [Export(ExitAction)]
-        public void ExitClicked()
-            => owner.OnExitClickedAsync();
-    }
 }

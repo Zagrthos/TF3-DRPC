@@ -19,7 +19,7 @@ internal static class PresenceTemplate
     private static readonly PresencePlaceholder[] Placeholders = Enum.GetValues<PresencePlaceholder>();
 
     /// <summary>
-    /// Renders the template; a part with a placeholder that has no value or is unknown, a part that renders empty, and in a Tycoon game a part with the mode but not the rank when another part shows the rank, is dropped. Returns <see langword="null"/> when no part is left.
+    /// Renders the template. A part with a placeholder that has no value or is unknown, a part that renders empty, and in a Tycoon game a part with the mode but not the rank when another part shows the rank, is dropped. Returns <see langword="null"/> when no part is left.
     /// </summary>
     public static string? Render(string template, ModStatus status, CultureInfo culture, GameTexts gameTexts)
     {

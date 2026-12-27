@@ -516,8 +516,8 @@ public sealed class GameMonitorTests : IDisposable
         Assert.Equal("de", status.Value.Language.Code);
         Assert.Equal("de", status.Value.PresenceState);
         Assert.Equal(1, _logger.Count("Language: de."));
-        Assert.Equal(new LoadedTexts(GameDirectory, "de", "fr"), _services.LoadedGameTexts[^1]);
-        Assert.Equal(new LoadedTexts(GameDirectory, "en", "fr"), _services.LoadedGameTexts[0]);
+        Assert.Equal(new LoadedTexts() { GameDirectory = GameDirectory, LanguageCode = "de", GameLanguageCode = "fr" }, _services.LoadedGameTexts[^1]);
+        Assert.Equal(new LoadedTexts() { GameDirectory = GameDirectory, LanguageCode = "en", GameLanguageCode = "fr" }, _services.LoadedGameTexts[0]);
     }
 
     /// <summary>
@@ -533,7 +533,7 @@ public sealed class GameMonitorTests : IDisposable
         Assert.NotNull(status);
         Assert.Equal("fr", status.Value.Language.Code);
         Assert.Equal(1, _logger.Count("Language: fr."));
-        Assert.Equal(new LoadedTexts(GameDirectory, "fr", "fr"), _services.LoadedGameTexts[^1]);
+        Assert.Equal(new LoadedTexts() { GameDirectory = GameDirectory, LanguageCode = "fr", GameLanguageCode = "fr" }, _services.LoadedGameTexts[^1]);
     }
 
     /// <summary>

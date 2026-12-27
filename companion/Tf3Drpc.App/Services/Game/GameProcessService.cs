@@ -8,12 +8,8 @@ using Tf3Drpc.Core.Structs.Game;
 namespace Tf3Drpc.App.Services.Game;
 
 /// <summary>
-/// Looks for the game process; call it from one loop only.
+/// Looks for the game process. Call it from one loop only.
 /// </summary>
-/// <remarks>
-/// Once a search by name has found the game with its path and start time, later checks look up only its process ID,
-/// and the start time tells the same process from a new one that got the ID again.
-/// </remarks>
 #pragma warning disable CA1812 // Avoid uninstantiated internal classes
 internal sealed class GameProcessService : IGameProcessService
 #pragma warning restore CA1812
@@ -23,6 +19,7 @@ internal sealed class GameProcessService : IGameProcessService
 
     public GameProcessInfo Check()
     {
+        // A search by name reads every process, so a found game is looked up by its ID. The start time tells it from a new process that got the ID again.
         if ((_processId is int processId) && IsStillRunning(processId))
             return _game;
 
@@ -37,7 +34,7 @@ internal sealed class GameProcessService : IGameProcessService
 
         try
         {
-            // A process of another account has the name too; the first one of the current user is the game.
+            // A process of another account has the name too. The first one of the current user is the game.
             Process? process = FindOwnedProcess(processes);
 
             if (process is null)

@@ -12,9 +12,6 @@ namespace Tf3Drpc.Core.Services.Presence;
 /// <summary>
 /// Builds a preview of the presence from the last status seen, or from an example when there was none yet.
 /// </summary>
-/// <remarks>
-/// The monitor loop remembers, the UI thread builds.
-/// </remarks>
 internal sealed class PresencePreview
 {
     // The first status line of docs/400-reference/log-samples/session.log.
@@ -49,10 +46,11 @@ internal sealed class PresencePreview
         Economy = "::/economy/tropic.eco"
     };
 
+    // The monitor loop writes it and the UI thread reads it.
     private ModStatus? _status;
 
     /// <summary>
-    /// Keeps the status of a snapshot; a snapshot without status (the main menu, for example) leaves the last one in place.
+    /// Keeps the status of a snapshot. A snapshot without status (the main menu, for example) leaves the last one in place.
     /// </summary>
     public void Remember(in GameStateSnapshot snapshot)
     {

@@ -58,7 +58,7 @@ public sealed class DiscordMessageUtilsTests
     }
 
     /// <summary>
-    /// The hover text becomes the large image text of the activity, and without a hover text the text defaults to "Transport Fever 3"; the image is always "cover".
+    /// The hover text becomes the large image text of the activity, and without a hover text the text defaults to "Transport Fever 3". The image is always "cover".
     /// </summary>
     [Theory]
     [InlineData("Archipelago2 in 1905", "Archipelago2 in 1905")]

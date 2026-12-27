@@ -12,15 +12,12 @@ internal static class MoneyUtils
 {
     private const string Units = "KMBT";
 
-    // Beyond this a decimal overflows; the display is clamped, nobody plays with more.
+    // Beyond this a decimal overflows. The display is clamped, nobody plays with more.
     private const double MaxAmount = 1e27;
 
     /// <summary>
-    /// Formats an amount compactly, such as <c language="text">$15.6M</c>; <see langword="null"/> for NaN or infinity.
+    /// Formats an amount compactly, such as <c language="text">$15.6M</c>, and gives <see langword="null"/> for NaN or infinity.
     /// </summary>
-    /// <remarks>
-    /// The unit is picked after rounding, so 999,950 gives <c language="text">$1M</c> and not <c language="text">$1000K</c>.
-    /// </remarks>
     public static string? FormatCompact(double amount, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
@@ -46,6 +43,7 @@ internal static class MoneyUtils
 
         decimal scaled = Math.Round(magnitude / divisor, 1, MidpointRounding.AwayFromZero);
 
+        // The rounding can reach the next unit: 999,950 is $1M and not $1000K.
         if (((unit + 1) < Units.Length) && (scaled >= PresenceConstants.MoneyScaleStep))
         {
             divisor *= PresenceConstants.MoneyScaleStep;

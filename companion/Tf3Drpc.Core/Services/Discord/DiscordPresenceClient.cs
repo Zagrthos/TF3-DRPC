@@ -13,18 +13,13 @@ using Tf3Drpc.Core.Structs.Presence;
 namespace Tf3Drpc.Core.Services.Discord;
 
 /// <summary>
-/// Keeps the Discord presence in line with the desired content; call it from one loop only.
+/// Keeps the Discord presence in line with the desired content. Call it from one loop only.
 /// </summary>
-/// <remarks>
-/// Connects only while there is something to show and sends at most once per update interval. Nothing to show
-/// closes the connection at once instead of sending a rate-limited clear, because Discord clears the presence
-/// of a closed connection.
-/// </remarks>
 /// <param name="connector">Opens the connection to the Discord client.</param>
 /// <param name="timeProvider">The clock of the client.</param>
 /// <param name="logger">The log of the client.</param>
-/// <param name="readyTimeout">How long to wait for Discord's ready message; <see langword="null"/> for the default.</param>
-/// <param name="writeTimeout">How long a write may take; <see langword="null"/> for the default.</param>
+/// <param name="readyTimeout">How long to wait for Discord's ready message, or <see langword="null"/> for the default.</param>
+/// <param name="writeTimeout">How long a write may take, or <see langword="null"/> for the default.</param>
 internal sealed class DiscordPresenceClient(
     IDiscordConnector connector,
     TimeProvider timeProvider,
@@ -64,7 +59,7 @@ internal sealed class DiscordPresenceClient(
         => _connection is { IsAlive: true };
 
     /// <summary>
-    /// Applies the desired presence; <see langword="null"/> means clear. Only cancellation is thrown.
+    /// Applies the desired presence. <see langword="null"/> means clear. Only cancellation is thrown.
     /// </summary>
     public async Task UpdateAsync(PresenceContent? desired, CancellationToken cancellationToken)
     {
@@ -177,6 +172,7 @@ internal sealed class DiscordPresenceClient(
     {
         if (desired is null)
         {
+            // Discord clears the presence of a closed connection at once, while a command to clear it would wait for the rate limit.
             await DropConnectionAsync();
 
             return;

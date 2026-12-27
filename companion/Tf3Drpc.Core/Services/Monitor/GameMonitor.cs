@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Logging.General;
 using Tf3Drpc.Core.Models.GameLog;
+using Tf3Drpc.Core.Models.Monitor;
 using Tf3Drpc.Core.Models.Translation;
 using Tf3Drpc.Core.Services.Game;
 using Tf3Drpc.Core.Services.GameLog;
@@ -21,7 +22,7 @@ using Tf3Drpc.Core.Utilities.General;
 namespace Tf3Drpc.Core.Services.Monitor;
 
 /// <summary>
-/// Runs one tick of the monitor: process check, log, language, presence, Discord; call it from one loop only.
+/// Runs one tick of the monitor: process check, log, language, presence, Discord. Call it from one loop only.
 /// </summary>
 /// <param name="processSource">Tells whether the game runs.</param>
 /// <param name="pathResolver">Finds the paths of the game.</param>
@@ -66,13 +67,13 @@ internal sealed class GameMonitor
     #region Public API
 
     /// <summary>
-    /// The status as of the last tick; safe to read from another thread.
+    /// The status as of the last tick, which another thread may read.
     /// </summary>
     public AppStatus Status
         => Volatile.Read(ref _statusHolder).Value;
 
     /// <summary>
-    /// Runs one tick; returns the new status if it changed, otherwise <see langword="null"/>. A failing tick is logged and returns <see langword="null"/>; only cancellation is thrown.
+    /// Runs one tick. Returns the new status if it changed, otherwise <see langword="null"/>. A failing tick is logged and returns <see langword="null"/>. Only cancellation is thrown.
     /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failing tick must never end the loop.")]
     public async Task<AppStatus?> TickAsync(CancellationToken cancellationToken)
@@ -147,7 +148,7 @@ internal sealed class GameMonitor
         if (!IsDue(_pathAttemptTimestamp, MonitorConstants.PathRetryInterval))
             return;
 
-        // A log older than the process is another account's; look again until the right one shows up.
+        // A log older than the process is another account's. Look again until the right one shows up.
         bool wrongLog = process.IsRunning && (_paths.LogPath is not null) && _logReader.IsPreviousSession(_paths.LogPath, process.StartTime);
 
         if (_paths.IsComplete && !wrongLog)
@@ -161,7 +162,7 @@ internal sealed class GameMonitor
         LogPaths(changed);
     }
 
-    // The not-found warning comes once per lost log path, not on every retry; a found log path re-arms it.
+    // The not-found warning comes once per lost log path, not on every retry. A found log path re-arms it.
     private void LogPaths(bool isChange)
     {
         if (_paths.LogPath is null)
@@ -259,12 +260,4 @@ internal sealed class GameMonitor
     }
 
     #endregion Language and status
-
-    /// <summary>
-    /// Publishes the status struct as one reference, so a reader on another thread never sees a torn value.
-    /// </summary>
-    private sealed class StatusHolder(AppStatus value)
-    {
-        public AppStatus Value { get; } = value;
-    }
 }

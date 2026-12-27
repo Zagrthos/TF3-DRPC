@@ -13,7 +13,7 @@ namespace Tf3Drpc.Core.Services.Discord;
 /// <summary>
 /// Connects to Discord through a named pipe on Windows and a Unix socket elsewhere, both only when the current user owns them.
 /// </summary>
-/// <param name="socketDirectory">The folder of the Unix sockets; <see langword="null"/> for the one Discord uses.</param>
+/// <param name="socketDirectory">The folder of the Unix sockets, or <see langword="null"/> for the one Discord uses.</param>
 internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscordConnector
 {
     private const string PipeDirectoryPrefix = @"\\.\pipe\";
@@ -70,7 +70,7 @@ internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscor
         }
     }
 
-    // A variable counts only with an absolute path; a relative one would depend on the working directory.
+    // A variable counts only with an absolute path. A relative one would depend on the working directory.
     private static string GetSocketDirectory()
     {
         string[] variables = ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"];

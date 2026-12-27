@@ -27,9 +27,6 @@ internal static class TextUtils
     /// <summary>
     /// Turns untrusted text into one plain line: drops control and direction-control characters, turns every run of white space into one space and trims both ends.
     /// </summary>
-    /// <remarks>
-    /// Other format characters stay, because emoji need the zero-width joiner.
-    /// </remarks>
     public static string ToPlainLine(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -48,6 +45,7 @@ internal static class TextUtils
                 continue;
             }
 
+            // Other format characters stay, because emoji need the zero-width joiner.
             if (char.IsControl(character) || IsDirectionControl(character))
                 continue;
 

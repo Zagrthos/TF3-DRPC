@@ -7,12 +7,9 @@ namespace Tf3Drpc.Core.Serialization.GameLog;
 /// <summary>
 /// Reads an integer that the mod may have written as a fraction or with an exponent (<c language="text">1.5</c>, <c language="text">1.44228e+07</c>).
 /// </summary>
-/// <remarks>
-/// The value is rounded toward zero; a number outside the range of <see cref="long"/> reads as <see langword="null"/>.
-/// </remarks>
 internal sealed class LenientInt64Converter : JsonConverter<long?>
 {
-    // 2^63 is exactly representable as a double; long.MaxValue is not.
+    // 2^63 is exactly representable as a double, and long.MaxValue is not.
     private const double LongRangeLimit = 9223372036854775808.0;
 
     public override long? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -26,6 +23,7 @@ internal sealed class LenientInt64Converter : JsonConverter<long?>
         if (!reader.TryGetDouble(out double number) || double.IsNaN(number))
             return null;
 
+        // Rounded towards zero, and a number outside the range of a long is no value.
         number = Math.Truncate(number);
 
         return (number is >= -LongRangeLimit and < LongRangeLimit) ? (long)number : null;

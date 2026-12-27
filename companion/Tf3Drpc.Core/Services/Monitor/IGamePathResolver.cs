@@ -8,7 +8,7 @@ namespace Tf3Drpc.Core.Services.Monitor;
 internal interface IGamePathResolver
 {
     /// <summary>
-    /// Looks for the game's log, profile and folder; <paramref name="runningExecutablePath"/> is the path of the running game, if known.
+    /// Looks for the game's log, profile and folder. <paramref name="runningExecutablePath"/> is the path of the running game, if known.
     /// </summary>
     GamePaths ResolveGamePaths(string? runningExecutablePath);
 }

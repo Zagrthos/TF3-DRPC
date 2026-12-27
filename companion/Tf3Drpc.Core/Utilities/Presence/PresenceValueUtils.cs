@@ -88,7 +88,7 @@ internal static class PresenceValueUtils
         if ((road is null) && (rail is null) && (aircraft is null) && (ships is null) && (trams is null))
             return null;
 
-        // Five counts can exceed the range of a long; a total that does not fit is no value, not an exception.
+        // Five counts can exceed the range of a long. A total that does not fit is no value, not an exception.
         Int128 total = (Int128)(road ?? 0) + (rail ?? 0) + (aircraft ?? 0) + (ships ?? 0) + (trams ?? 0);
         Int128 min = long.MinValue;
         Int128 max = long.MaxValue;

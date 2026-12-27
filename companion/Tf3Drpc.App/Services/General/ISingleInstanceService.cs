@@ -3,7 +3,7 @@ using System;
 namespace Tf3Drpc.App.Services.General;
 
 /// <summary>
-/// Makes sure only one instance runs; a second start hands over to the first.
+/// Makes sure only one instance runs. A second start hands over to the first.
 /// </summary>
 internal interface ISingleInstanceService
 {

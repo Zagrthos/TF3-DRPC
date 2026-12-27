@@ -46,7 +46,7 @@ internal sealed class GameTexts(IReadOnlyDictionary<string, string>? translation
     ];
 
     /// <summary>
-    /// The texts without a translation file; everything is English.
+    /// The texts without a translation file. Everything is English.
     /// </summary>
     public static GameTexts English { get; } = new(translations: null);
 
