@@ -46,9 +46,14 @@ internal enum OwnText
     NotWritable,
 
     /// <summary>
-    /// The own text for translocated.
+    /// The own text for not writable, for a data folder in the Library of a Mac.
     /// </summary>
-    Translocated,
+    LibraryNotWritable,
+
+    /// <summary>
+    /// The own text for the menu item of the Mac that opens the data folder.
+    /// </summary>
+    MacMenuOpenDataFolder,
 
     /// <summary>
     /// The own text for game not running.

@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC can't write to its folder, so settings won't be saved. Move the TF3-DRPC folder to a place where you can write, for example your Documents folder.</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>macOS started TF3-DRPC from a hidden temporary copy, so settings won't be saved. Move TF3-DRPC.app once with Finder, for example into another folder, then start it again.</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC can't write to its folder in your Library, so settings won't be saved. Check that your account can write to that folder.</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>Open Data Folder</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 isn't running</value>
@@ -97,7 +100,7 @@
     <value>Rank of your transport company, as shown in the game bar</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Game mode such as Tycoon or Sandbox; empty in a normal game</value>
+    <value>Game mode such as Tycoon or Sandbox, empty in a normal game</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>In-game month and year</value>
@@ -145,7 +148,7 @@
     <value>Show a button to the Steam store</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Others see the button below your status; Discord doesn't show it to you.</value>
+    <value>Others see the button below your status. Discord doesn't show it to you.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC can't write its log file, so no record is kept for troubleshooting.</value>

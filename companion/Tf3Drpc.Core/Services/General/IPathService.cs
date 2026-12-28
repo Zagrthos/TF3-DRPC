@@ -1,4 +1,5 @@
 using Tf3Drpc.Core.Services.Monitor;
+using Tf3Drpc.Core.Structs.General;
 
 namespace Tf3Drpc.Core.Services.General;
 
@@ -8,7 +9,7 @@ namespace Tf3Drpc.Core.Services.General;
 internal interface IPathService : IGamePathResolver
 {
     /// <summary>
-    /// The folder next to the executable that holds everything the app writes.
+    /// The folder that holds everything the app writes: beside the program on Windows, in the Library on the Mac.
     /// </summary>
     public string DataDirectory { get; }
 
@@ -23,9 +24,14 @@ internal interface IPathService : IGamePathResolver
     public string SettingsFilePath { get; }
 
     /// <summary>
-    /// Tells whether the OS started the app from a hidden read-only copy (macOS App Translocation), so the data folder is not next to the real app.
+    /// Tells whether the data folder is in the Library of the user (macOS) and not beside the program.
     /// </summary>
-    public bool IsTranslocated { get; }
+    public bool IsDataFolderInLibrary { get; }
+
+    /// <summary>
+    /// The take-over of the data folder that an earlier version kept beside the app, or null where no version kept one elsewhere.
+    /// </summary>
+    public DataFolderMove? DataFolderMove { get; }
 
     /// <summary>
     /// Tells whether the data folder exists and can be written to.

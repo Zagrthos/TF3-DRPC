@@ -4,7 +4,7 @@ type: rules
 summary: The patterns of the companion app, from the builder, the services and the messages to the look and the code of one system.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.App/Extensions/General/ServiceCollectionExtensions.cs, companion/Tf3Drpc.App/GlobalUsings.cs, companion/Tf3Drpc.App/CompanionApplication.xaml]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 status: current
 ---
 
@@ -22,6 +22,8 @@ How the app is built from them is in the [architecture of the app](../400-refere
 5. **A service does the work and returns identifiers and values, and the presentation turns them into text,** because only the presentation knows the language.
 6. **The registration stands in `ServiceCollectionExtensions`,** with `AddAppServices` and `AddAppViewModels`, and its comments name the level of the dependencies and not the service, because the order shows what may depend on what.
 7. **Logic that can be tested stands in `Tf3Drpc.Core`,** because the tests cannot reference the MAUI app.
+8. **The settings view model gives a new warning to `IScreenReaderService`, and the view announces nothing,** because only the view model knows when a warning is new, and a test can then check it.
+   This is an exception to the rule of *MAUI rules* that the view announces a message.
 
 ## Messages and results
 
@@ -30,6 +32,6 @@ How the app is built from them is in the [architecture of the app](../400-refere
 
 ## The look of each system
 
-1. **What looks different on the Mac comes from a handler or from a style whose name starts with `Mac`,** because the view itself then stays the same for both systems.
+1. **What looks different on the Mac comes from a handler, from a style whose name starts with `Mac`, or from a typed `OnPlatform<T>` value in a style that both systems take,** because the view itself then stays the same for both systems.
 2. **A service of one system is named once, in the global aliases of the app,** and the other code uses those names, because a condition of the compiler in every file would be missed in one of them.
 3. **A part of the project file for Windows only has the condition `'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'`,** because a comparison with the whole framework name breaks with the next version.

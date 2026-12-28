@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC 无法写入其所在文件夹，因此设置不会被保存。请将 TF3-DRPC 文件夹移到可以写入的位置，例如“文档”文件夹。</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>macOS 从一个隐藏的临时副本中启动了 TF3-DRPC，因此设置不会被保存。请使用 Finder 将 TF3-DRPC.app 移动一次（例如移至另一个文件夹），然后重新启动它。</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC 无法写入“资源库”中它的文件夹，因此设置不会被保存。请确认你的账户可以写入该文件夹。</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>打开数据文件夹</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 未运行</value>
@@ -97,7 +100,7 @@
     <value>您的运输公司在游戏栏中的排名</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>诸如“大亨”或“沙盒”之类的游戏模式；在普通游戏中为空</value>
+    <value>诸如“大亨”或“沙盒”之类的游戏模式，在普通游戏中为空</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>游戏内的月份和年份</value>
@@ -145,7 +148,7 @@
     <value>显示一个跳转至 Steam 商店的按钮</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>其他人可以看到你状态下方的按钮；Discord 不会向你显示该按钮。</value>
+    <value>其他人可以看到你状态下方的按钮。Discord 不会向你显示该按钮。</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC 无法写入日志文件，因此无法记录信息以供故障排除。</value>

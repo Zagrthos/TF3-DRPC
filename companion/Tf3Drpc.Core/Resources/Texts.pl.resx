@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC nie może zapisywać w swoim folderze, więc ustawienia nie będą zapisywane. Przenieś folder TF3-DRPC w miejsce, w którym możesz zapisywać pliki, na przykład do folderu Dokumenty.</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>System macOS uruchomił TF3-DRPC z ukrytej kopii tymczasowej, więc ustawienia nie zostaną zapisane. Przenieś plik TF3-DRPC.app raz za pomocą Findera, na przykład do innego folderu, a potem uruchom go ponownie.</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC nie może zapisywać w swoim folderze w Bibliotece, więc ustawienia nie będą zapisywane. Sprawdź, czy Twoje konto może zapisywać w tym folderze.</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>Otwórz folder z danymi</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 nie jest uruchomiony</value>
@@ -97,7 +100,7 @@
     <value>Pozycja twojej firmy transportowej, jak widać na pasku gry</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Tryby gry, takie jak „Tycoon” czy „Sandbox”; w zwykłej rozgrywce są puste</value>
+    <value>Tryby gry, takie jak „Tycoon” czy „Sandbox”, puste w zwykłej rozgrywce</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Miesiąc i rok w grze</value>
@@ -145,7 +148,7 @@
     <value>Pokaż przycisk prowadzący do sklepu Steam</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Inni widzą ten przycisk pod twoim statusem; Discord ci go nie pokazuje.</value>
+    <value>Inni widzą ten przycisk pod twoim statusem. Discord ci go nie pokazuje.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC nie może zapisać swojego pliku dziennika, więc nie są przechowywane żadne dane potrzebne do rozwiązywania problemów.</value>

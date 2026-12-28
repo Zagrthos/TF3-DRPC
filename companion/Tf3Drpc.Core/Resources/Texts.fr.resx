@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC ne peut pas écrire dans son dossier, les paramètres ne seront donc pas enregistrés. Déplacez le dossier TF3-DRPC vers un emplacement où vous pouvez écrire, par exemple votre dossier Documents.</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>macOS a lancé TF3-DRPC à partir d'une copie temporaire masquée ; les paramètres ne seront donc pas enregistrés. Déplacez une fois le fichier TF3-DRPC.app à l'aide du Finder, par exemple dans un autre dossier, puis relancez-le.</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC ne peut pas écrire dans son dossier de votre Bibliothèque, les paramètres ne seront donc pas enregistrés. Vérifiez que votre compte peut écrire dans ce dossier.</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>Ouvrir le dossier de données</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 n'est pas lancé</value>
@@ -97,7 +100,7 @@
     <value>Classement de ta société de transport, tel qu'il apparaît dans la barre de jeu</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Mode de jeu comme « Tycoon » ou « Sandbox » ; vide dans une partie normale</value>
+    <value>Mode de jeu comme « Tycoon » ou « Sandbox », vide dans une partie normale</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Mois et année dans le jeu</value>
@@ -145,7 +148,7 @@
     <value>Afficher un bouton vers la boutique Steam</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Les autres voient le bouton en dessous de ton statut ; Discord ne te le montre pas.</value>
+    <value>Les autres voient le bouton en dessous de ton statut. Discord ne te le montre pas.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC ne peut pas écrire son fichier journal, donc aucun enregistrement n'est conservé pour le dépannage.</value>

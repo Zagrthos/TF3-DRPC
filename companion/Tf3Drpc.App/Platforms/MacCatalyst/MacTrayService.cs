@@ -3,10 +3,11 @@ using System.Diagnostics.CodeAnalysis;
 
 using CommunityToolkit.Mvvm.Messaging;
 
+using CoreGraphics;
+
 using Foundation;
 
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.ApplicationModel;
 
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Logging.General;
@@ -27,7 +28,7 @@ using static Tf3Drpc.App.Platforms.MacCatalyst.ObjCRuntimeUtils;
 namespace Tf3Drpc.App.Platforms.MacCatalyst;
 
 /// <summary>
-/// The menu bar icon on macOS with its Language, Settings and Exit menu: AppKit's <c language="text">NSStatusItem</c> through the Objective-C runtime.
+/// The menu bar icon on macOS with its Language, Settings, Open Data Folder and Exit menu: AppKit's <c language="text">NSStatusItem</c> through the Objective-C runtime.
 /// </summary>
 #pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChangedMessage>, IRecipient<SettingsChangedMessage>
@@ -44,6 +45,8 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     private readonly ISettingsService _settings;
     private readonly IWindowService _windows;
     private readonly IAppLifecycleService _lifecycle;
+    private readonly IMainThreadService _mainThread;
+    private readonly IPathService _paths;
     private readonly ILogger<MacTrayService> _logger;
     private readonly MenuTarget _target;
     private readonly nint[] _languageItems;
@@ -52,6 +55,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     private nint _languageMenuItem;
     private nint _sameAsGameItem;
     private nint _settingsItem;
+    private nint _openDataFolderItem;
     private nint _exitItem;
 
     public MacTrayService
@@ -61,6 +65,8 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         IMonitorService monitor,
         IWindowService windows,
         IAppLifecycleService lifecycle,
+        IMainThreadService mainThread,
+        IPathService paths,
         IMessenger messenger,
         ILogger<MacTrayService> logger
     )
@@ -72,6 +78,8 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         _status = monitor.Status;
         _windows = windows;
         _lifecycle = lifecycle;
+        _mainThread = mainThread;
+        _paths = paths;
         _logger = logger;
         _target = new MenuTarget(this);
         _languageItems = new nint[translation.Languages.Count];
@@ -127,10 +135,10 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     }
 
     public void Receive(AppStatusChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(message.Status));
+        => _mainThread.Post(() => RefreshTexts(message.Status));
 
     public void Receive(SettingsChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(in _status));
+        => _mainThread.Post(() => RefreshTexts(in _status));
 
     public void Dispose()
     {
@@ -168,8 +176,8 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
         if (image is not 0)
         {
-            NativeSize size = new() { Width = IconPoints, Height = IconPoints };
-            SendSize(in image, "setSize:", in size);
+            CGSize size = new(IconPoints, IconPoints);
+            SendSize(in image, "setSize:", size);
         }
 
         return image;
@@ -240,6 +248,8 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         Add(in menu, in _languageMenuItem);
         _settingsItem = CreateItem(MenuTarget.SettingsAction, 0);
         Add(in menu, in _settingsItem);
+        _openDataFolderItem = CreateItem(MenuTarget.OpenDataFolderAction, 0);
+        Add(in menu, in _openDataFolderItem);
         nint separator = Send(GetClass("NSMenuItem"), "separatorItem");
         Send(in menu, "addItem:", in separator);
         _exitItem = CreateItem(MenuTarget.ExitAction, 0);
@@ -262,6 +272,7 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         string setting = _settings.Current.Language;
         SetTitle(in _languageMenuItem, _translation.GetOwnText(OwnText.Language, language));
         SetTitle(in _settingsItem, _translation.GetOwnText(OwnText.Settings, language));
+        SetTitle(in _openDataFolderItem, _translation.GetOwnText(OwnText.MacMenuOpenDataFolder, language));
         SetTitle(in _exitItem, _translation.GetOwnText(OwnText.Exit, language));
         SetTitle(in _sameAsGameItem, _translation.GetOwnText(OwnText.SameAsTheGame, language));
         SetChecked(in _sameAsGameItem, string.Equals(setting, LanguageConstants.GameSetting, StringComparison.Ordinal));
@@ -289,6 +300,14 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
     internal void OnSettingsClicked()
         => _windows.ShowSettings();
+
+    internal void OnOpenDataFolderClicked()
+    {
+        using NSString path = new(_paths.DataDirectory);
+        nint url = Send(GetClass("NSURL"), "fileURLWithPath:", path.Handle);
+        nint workspace = Send(GetClass("NSWorkspace"), "sharedWorkspace");
+        Send(in workspace, "openURL:", in url);
+    }
 
     [SuppressMessage("Naming", "RCS1046:Asynchronous method name should end with 'Async'", Justification = "The suffix promises a task, and this handler has none (2026-12-27).")]
     [SuppressMessage("Usage", "MA0155:Do not use async void methods", Justification = "The event of the menu item takes no task (2026-12-27).")]

@@ -16,6 +16,9 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Information, "TF3-DRPC {Version} started. Data folder: {DataDirectory}.")]
     public static partial void AppStarted(this ILogger<CompanionApplication> logger, string version, string dataDirectory);
 
+    [LoggerMessage(LogLevel.Information, "The settings and logs of {OldDirectory} were moved to {DataDirectory}.")]
+    public static partial void DataFolderTakenOver(this ILogger<CompanionApplication> logger, string oldDirectory, string dataDirectory);
+
     [LoggerMessage(LogLevel.Information, "TF3-DRPC is exiting.")]
     public static partial void AppExiting(this ILogger<AppLifecycleService> logger);
 
@@ -44,8 +47,11 @@ internal static partial class LogMessages
 
     #region Warning
 
-    [LoggerMessage(LogLevel.Warning, "macOS started the app from a hidden read-only copy (App Translocation), so the data folder {DataDirectory} cannot be written. Move the app once with Finder.")]
-    public static partial void AppTranslocated(this ILogger<CompanionApplication> logger, string dataDirectory);
+    [LoggerMessage(LogLevel.Warning, "The old data folder {OldDirectory} stays, because {DataDirectory} holds a file of the same name with other content.")]
+    public static partial void OldDataFolderKept(this ILogger<CompanionApplication> logger, string oldDirectory, string dataDirectory);
+
+    [LoggerMessage(LogLevel.Warning, "The data folder {OldDirectory} could not be taken over completely to {DataDirectory}, so it stays and the next start tries again.")]
+    public static partial void DataFolderNotTakenOver(this ILogger<CompanionApplication> logger, string oldDirectory, string dataDirectory);
 
     [LoggerMessage(LogLevel.Warning, "The data folder {DataDirectory} is not writable, so settings are not saved and no log file is written.")]
     public static partial void DataNotWritable(this ILogger<CompanionApplication> logger, string dataDirectory);

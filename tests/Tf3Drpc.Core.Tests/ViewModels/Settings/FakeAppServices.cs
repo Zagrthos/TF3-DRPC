@@ -16,6 +16,7 @@ using Tf3Drpc.Core.Services.Presence;
 using Tf3Drpc.Core.Services.Settings;
 using Tf3Drpc.Core.Services.Translation;
 using Tf3Drpc.Core.Structs.Game;
+using Tf3Drpc.Core.Structs.General;
 using Tf3Drpc.Core.Structs.Monitor;
 using Tf3Drpc.Core.Structs.Presence;
 
@@ -24,13 +25,14 @@ namespace Tf3Drpc.Core.Tests.ViewModels.Settings;
 /// <summary>
 /// Stands in for the services behind the settings window. Records what the window changes. The test runs on the main thread, except inside <see cref="RunOnOtherThread"/>.
 /// </summary>
-internal sealed class FakeAppServices(IMessenger messenger) : ISettingsService, ITranslationService, IMonitorService, IPathService, IAppLifecycleService, IPresenceService, IMainThreadService, ILinkService
+internal sealed class FakeAppServices(IMessenger messenger) : ISettingsService, ITranslationService, IMonitorService, IPathService, IAppLifecycleService, IPresenceService, IMainThreadService, ILinkService, IScreenReaderService
 {
     private readonly IMessenger _messenger = messenger;
     private readonly Queue<Action> _posted = [];
     private bool _isOtherThread;
 
     public event EventHandler? Exiting;
+    public event EventHandler? WindowShown;
 
     public AppSettings Current { get; set; } = new();
     public List<string> Changes { get; } = [];
@@ -60,7 +62,11 @@ internal sealed class FakeAppServices(IMessenger messenger) : ISettingsService, 
     public string SettingsFilePath
         => string.Empty;
 
-    public bool IsTranslocated { get; set; }
+    public bool IsDataFolderInLibrary { get; set; }
+
+    public DataFolderMove? DataFolderMove
+        => null;
+
     public bool IsDataWritable { get; set; } = true;
 
     public bool IsLogDirectoryWritable
@@ -71,6 +77,8 @@ internal sealed class FakeAppServices(IMessenger messenger) : ISettingsService, 
     public List<Uri> OpenedLinks { get; } = [];
     public bool OpensLinks { get; set; } = true;
     public Exception? LinkException { get; set; }
+    public bool IsWindowShown { get; set; } = true;
+    public List<string> Announcements { get; } = [];
 
     public void Post(Action action)
     {
@@ -114,6 +122,18 @@ internal sealed class FakeAppServices(IMessenger messenger) : ISettingsService, 
 
     public void RaiseExiting()
         => Exiting?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>
+    /// Puts the window on the screen, as the tray icon does.
+    /// </summary>
+    public void ShowWindow()
+    {
+        IsWindowShown = true;
+        WindowShown?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Announce(string message)
+        => Announcements.Add(message);
 
     public bool SetLanguage(string language)
         => Change("language " + language, Current with { Language = language });

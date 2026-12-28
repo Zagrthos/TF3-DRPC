@@ -3,6 +3,7 @@ using System.IO;
 using System.Security;
 
 using Tf3Drpc.App.Constants;
+using Tf3Drpc.Core.Utilities.General;
 
 namespace Tf3Drpc.App.Services.General;
 
@@ -12,7 +13,7 @@ namespace Tf3Drpc.App.Services.General;
 internal static class LogFileCleaner
 {
     /// <summary>
-    /// Deletes <c language="text">TF3-DRPC_*.log</c> files older than the retention time in <paramref name="logDirectory"/>.
+    /// Deletes the daily logs of the app in <paramref name="logDirectory"/> that are older than the retention time.
     /// </summary>
     public static void DeleteOldFiles(string logDirectory, in DateTimeOffset now)
     {
@@ -21,14 +22,14 @@ internal static class LogFileCleaner
             if (!Directory.Exists(logDirectory))
                 return;
 
-            const string Pattern = AppConstants.LogFilePrefix + "*" + AppConstants.LogFileExtension;
             DateTimeOffset limit = now.AddDays(-AppConstants.LogRetentionDays);
 
-            string[] files = Directory.GetFiles(logDirectory, Pattern);
+            string[] files = Directory.GetFiles(logDirectory);
 
             for (int i = 0; i < files.Length; i++)
             {
-                DeleteIfOlder(files[i], in limit);
+                if (LogFileUtils.IsDailyLog(Path.GetFileName(files[i])))
+                    DeleteIfOlder(files[i], in limit);
             }
         }
         catch (Exception exception) when (IsExpectedFailure(exception))

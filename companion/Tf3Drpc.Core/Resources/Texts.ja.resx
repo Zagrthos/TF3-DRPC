@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC は自分のフォルダーに書き込めないため、設定は保存されません。TF3-DRPC フォルダーを、ドキュメント フォルダーなど書き込みできる場所に移動してください。</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>macOSは、非表示の一時コピーからTF3-DRPCを起動したため、設定は保存されません。Finderを使ってTF3-DRPC.appを一度、たとえば別のフォルダなどに移動してから、再度起動してください。</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC はライブラリ内の自分のフォルダーに書き込めないため、設定は保存されません。お使いのアカウントでそのフォルダーに書き込めることを確認してください。</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>データフォルダーを開く</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 は起動していません</value>

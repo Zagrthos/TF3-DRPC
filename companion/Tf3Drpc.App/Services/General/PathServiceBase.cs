@@ -7,8 +7,10 @@ using System.Text;
 using System.Threading;
 
 using Tf3Drpc.App.Constants;
+using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Services.General;
 using Tf3Drpc.Core.Structs.Game;
+using Tf3Drpc.Core.Structs.General;
 using Tf3Drpc.Core.Utilities.Game;
 using Tf3Drpc.Core.Utilities.General;
 
@@ -22,11 +24,11 @@ internal abstract class PathServiceBase : IPathService
     private volatile bool _isDataWritable;
     private bool _logFileFailed;
 
-    protected PathServiceBase(string portableDirectory)
+    protected PathServiceBase(string dataDirectory)
     {
-        DataDirectory = Path.Join(portableDirectory, AppConstants.DataFolderName);
-        LogDirectory = Path.Join(DataDirectory, AppConstants.LogFolderName);
-        SettingsFilePath = Path.Join(DataDirectory, AppConstants.SettingsFileName);
+        DataDirectory = dataDirectory;
+        LogDirectory = Path.Join(DataDirectory, DataFolderConstants.LogFolderName);
+        SettingsFilePath = Path.Join(DataDirectory, DataFolderConstants.SettingsFileName);
         _isDataWritable = ProbeDirectory(DataDirectory);
         IsLogDirectoryWritable = _isDataWritable && ProbeDirectory(LogDirectory);
         _logFileFailed = !IsLogDirectoryWritable;
@@ -36,8 +38,11 @@ internal abstract class PathServiceBase : IPathService
     public string LogDirectory { get; }
     public string SettingsFilePath { get; }
 
-    public virtual bool IsTranslocated
+    public virtual bool IsDataFolderInLibrary
         => false;
+
+    public virtual DataFolderMove? DataFolderMove
+        => null;
 
     public bool IsDataWritable
         => _isDataWritable;
@@ -229,7 +234,7 @@ internal abstract class PathServiceBase : IPathService
 
     private static bool ProbeDirectory(string directory)
     {
-        string probe = Path.Join(directory, AppConstants.WriteProbePrefix + Guid.NewGuid().ToString("N"));
+        string probe = Path.Join(directory, DataFolderConstants.WriteProbePrefix + Guid.NewGuid().ToString("N"));
 
         try
         {

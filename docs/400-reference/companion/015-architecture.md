@@ -43,25 +43,29 @@ The rules the parts follow are in [architecture patterns](../../000-handbook/105
   | The rest of the start, until `OnLaunched` returns | Logged, and the app ends, because it would otherwise run without its window, and every later start would hand over to it and exit |
   | A click on an entry of the tray menu | Logged, and the app goes on |
   | The setter of a binding, such as that of the store button | MAUI catches it, so the app goes on without a line in the log |
+  | Work that was posted to the main thread, such as new texts of the tray menu or the window that a second start asks for | Logged by [MainThreadServiceBase](../../../companion/Tf3Drpc.Core/Services/General/MainThreadServiceBase.cs), and the app goes on, because WinUI would tell nobody about it. A test covers it, and it was not tried in the app |
   | A click on the tray icon itself | Logged, and the app ends, because the call comes from a window message and not from WinUI |
-  | Work that was posted to the main thread, and the closing of the window | The app ends without a line in the log, because WinUI tells nobody about it |
+  | The closing of the window | The app ends without a line in the log, because WinUI tells nobody about it |
 
 ## Services
 
 | Service | Does |
 |---|---|
 | `IMonitorService` | the background loop: the timer and the messenger around Core's `GameMonitor` |
-| `IPathService` | `DATA` folder (probed again on a save when it wasn't writable), Steam folder, user data (the account whose log isn't dated in the future), game log, game folder (from Steam's library list); whether the daily log file is written |
-| `ISettingsService` | `DATA/settings.json`: language, theme, preset, templates, store button |
+| `IPathService` | [data folder](045-portable-operation.md#where-the-data-folder-is) (probed again on a save when it wasn't writable), the take-over of an old one on the Mac, Steam folder, user data (the account whose log isn't dated in the future), game log, game folder (from Steam's library list); whether the daily log file is written |
+| `ISettingsService` | `settings.json` in the data folder: language, theme, preset, templates, store button |
 | `IThemeService` | the theme of the settings window, at the start and after each change |
+| `IContrastService` | whether the system asks for more contrast, and on Windows the colours that the user chose for it |
+| `IColourService` | the program's own colours in the resources, for the theme and the contrast of the moment |
 | `IGameProcessService` | whether the game runs (the first process of that name that belongs to the current user), its executable path |
 | `ITranslationService` | game texts from the `.mo` files in the chosen language and in the game's language (for "New Game"), own texts, the chosen language |
 | `IPresenceService` | builds the presence from state, status, settings and texts, and the preview from the last status (also for the preset tooltips) |
 | `IDiscordService` | Discord connection, reconnect, rate limit; closes the connection when there is nothing to show |
 | `ITrayService` | tray icon (Windows) / menu bar icon (macOS) |
 | `ISingleInstanceService` | one running instance |
-| `IWindowService` | the settings window: starts hidden, closing hides it, shown centred on the primary display |
-| `IMainThreadService` | runs work on the thread of the window |
+| `IWindowService` | the settings window: starts hidden, closing hides it, shown centred on the primary display; tells when it has come on the screen |
+| `IScreenReaderService` | gives a message to the screen reader, and tells whether the window is there |
+| `IMainThreadService` | runs work on the thread of the window, and writes its failure to the log |
 | `ILinkService` | opens a link in the browser of the system |
 | `IAppLifecycleService` | exit: stops the loop, clears the presence, raises `Exiting` (the tray icon goes, a pending template edit is saved), quits |
 
@@ -75,7 +79,7 @@ Used wherever they exist:
 | `[LoggerMessage]` | all logging, in the class `LogMessages` of each project ([App](../../../companion/Tf3Drpc.App/Logging/General/LogMessages.cs), [Core](../../../companion/Tf3Drpc.Core/Logging/General/LogMessages.cs)) |
 | `[GeneratedRegex]` (with a timeout, in [RegexUtils.cs](../../../companion/Tf3Drpc.Core/Utilities/General/RegexUtils.cs)) | log line header, the mission number of the `Campaign/mission:` line, the game build line, the language code in `profile.lua` (after `LuaUtils.StripComments` removed its Lua comments) |
 | CsWin32 | native calls on Windows: the process owner check and the administrator check with its message box. [NativeMethods.txt](../../../companion/Tf3Drpc.App/NativeMethods.txt) names the functions, and the package writes the declarations |
-| `[LibraryImport]` | native calls on macOS, for which no package writes them: the translocation check, the process owner check and the Objective-C runtime |
+| `[LibraryImport]` | native calls on macOS, for which no package writes them: the process owner check and the Objective-C runtime |
 | CommunityToolkit.Mvvm | properties and commands of the view model |
 | MAUI XAML source generation | the settings window |
 | `ThisAssembly.AssemblyInfo` | app name and version without reflection |

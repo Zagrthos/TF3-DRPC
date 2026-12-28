@@ -17,8 +17,8 @@ The commands are in [build and publish](../../200-development/025-build-and-publ
 
 | Project | Content |
 |---|---|
-| [Tf3Drpc.Core](../../../companion/Tf3Drpc.Core/) (`net11.0`, `IsAotCompatible`) | log reader and parser, states, the monitor tick (`GameMonitor`), presence texts, `.mo` reader, settings file, Discord IPC client, the view model of the settings window |
-| [Tf3Drpc.App](../../../companion/Tf3Drpc.App/) (MAUI; Windows and Mac Catalyst) | settings window, tray / menu bar icon, platform code (paths, `DATA` location, single instance) |
+| [Tf3Drpc.Core](../../../companion/Tf3Drpc.Core/) (`net11.0`, `IsAotCompatible`) | log reader and parser, states, the monitor tick (`GameMonitor`), presence texts, `.mo` reader, settings file, the take-over of an old data folder, Discord IPC client, the view model of the settings window |
+| [Tf3Drpc.App](../../../companion/Tf3Drpc.App/) (MAUI; Windows and Mac Catalyst) | settings window, tray / menu bar icon, platform code (paths, data folder, single instance) |
 | [Tf3Drpc.Core.Tests](../../../tests/Tf3Drpc.Core.Tests/) (`net11.0`) | every Core part: parser and follower on the [log samples](../log-samples/), state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord), the view model of the settings window |
 
 `Tf3Drpc.Core` needs no UI, so it builds and tests anywhere without the MAUI workload.
@@ -40,7 +40,7 @@ In both projects, as far as they apply:
 | `Services/` | the work of the program, with each interface beside its implementation: in Core the reader of the log, the states, the monitor tick, the presence texts and the Discord client, in the app the services around them. The interfaces of the app services that the view model takes are in Core. `PathServiceBase` holds what the two path services share |
 | `Structs/` | small results with several values (Core) |
 | `Utilities/` | `…Utils` static helpers, such as `RegexUtils` (Core) |
-| `Platforms/Windows/`, `Platforms/MacCatalyst/` | the platform implementations of the path, single instance, tray and window services, the picker and check box handlers, the process owner check, the Windows administrator check and `ObjCRuntimeUtils` for the Mac (app). `GlobalUsings.cs` names them for the code of both platforms |
+| `Platforms/Windows/`, `Platforms/MacCatalyst/` | the platform implementations of the path, single instance, tray, window and contrast services, the picker handlers, the switch handler of the Mac, the process owner check, the Windows administrator check and `ObjCRuntimeUtils` for the Mac (app). `GlobalUsings.cs` names them for the code of both platforms |
 | `Views/` | the settings window and page in XAML (app) |
 | `ViewModels/` | the settings view model and the picker items (`LanguageOption`, `ThemeOption`, `PresetOption`, `PlaceholderOption`, `IDescribedOption`) (Core) |
 | `Resources/` | the own texts as `.resx` (Core); the tray and menu bar icons (app) |

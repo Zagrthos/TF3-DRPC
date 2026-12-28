@@ -43,6 +43,7 @@
   <!-- Mac Catalyst Platform Needings -->
   <PropertyGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'maccatalyst'">
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- [LibraryImport] for the Objective-C runtime and the process owner check -->
+    <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling> <!-- [LibraryImport] passes the structs of CoreGraphics only without it (SYSLIB1051) -->
     <NoDSymUtil>true</NoDSymUtil> <!-- The repository is public, so no symbol file is kept anywhere, and a Native AOT build would write a .dSYM of 44 MB -->
     <RuntimeIdentifier>maccatalyst-arm64</RuntimeIdentifier>
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>

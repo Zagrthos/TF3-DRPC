@@ -4,13 +4,13 @@ type: reference
 summary: The keys of settings.json, their values and their defaults.
 audience: [agent, human]
 covers: [companion/Tf3Drpc.Core/*/Settings/**, companion/Tf3Drpc.Core/Serialization/General/**, companion/Tf3Drpc.App/Services/Settings/SettingsService.cs]
-last_reviewed: 2026-11-13
+last_reviewed: 2026-12-27
 status: current
 ---
 
 # Settings file
 
-`DATA/settings.json` (see [portable operation](045-portable-operation.md)) is read and written with a source-generated `System.Text.Json` context.
+`settings.json` in the [data folder](045-portable-operation.md#where-the-data-folder-is) is read and written with a source-generated `System.Text.Json` context.
 
 It stores:
 

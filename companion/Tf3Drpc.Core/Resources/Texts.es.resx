@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC no puede escribir en su carpeta, por lo que los ajustes no se guardarán. Mueve la carpeta de TF3-DRPC a un lugar donde puedas escribir, por ejemplo tu carpeta Documentos.</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>macOS ha iniciado TF3-DRPC desde una copia temporal oculta, así que la configuración no se guardará. Mueve TF3-DRPC.app una vez con el Finder, por ejemplo, a otra carpeta, y luego vuelve a iniciarlo.</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC no puede escribir en su carpeta de tu Biblioteca, por lo que los ajustes no se guardarán. Comprueba que tu cuenta pueda escribir en esa carpeta.</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>Abrir carpeta de datos</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 no se está ejecutando</value>
@@ -97,7 +100,7 @@
     <value>Rango de tu empresa de transporte, tal y como aparece en la barra del juego</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Modos de juego como «Tycoon» o «Sandbox»; se queda en blanco en una partida normal</value>
+    <value>Modos de juego como «Tycoon» o «Sandbox», en blanco en una partida normal</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Mes y año del juego</value>
@@ -145,7 +148,7 @@
     <value>Mostrar un botón que lleve a la tienda de Steam</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Los demás ven el botón que hay debajo de tu estado; Discord no te lo muestra a ti.</value>
+    <value>Los demás ven el botón que hay debajo de tu estado. Discord no te lo muestra a ti.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC no puede escribir su archivo de registro, así que no se guarda ningún registro para solucionar problemas.</value>

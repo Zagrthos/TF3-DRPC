@@ -18,6 +18,7 @@ Last checked on Windows on 2026-12-24 with build 40464 of the game and on the Ma
 Windows compiles the Mac code but cannot link, publish or run it, so a change to it is checked on a Mac.
 A pull request that changes Mac code from Windows says that it did not run there.
 Every difference below is done or checked on a Mac (macOS 27, the Native AOT publish), unless its entry says otherwise.
+The data folder in the Library, the take-over of the old folder and "Open Data Folder" were not checked on a Mac yet.
 
 ## Summary
 
@@ -33,16 +34,20 @@ Every difference below is done or checked on a Mac (macOS 27, the Native AOT pub
 | Click on the tray icon | Double-click opens the settings, right-click the menu | A click opens the menu, with Settings… in it | Keep: each follows its platform |
 | Mouse wheel over a closed picker | Scrolls the page instead of changing the setting | The pop-up button ignores the wheel | Keep: nothing to fix on macOS |
 | Window look | Mica or Acrylic, MAUI title bar with icon and version | Native title bar with the version as subtitle, grouped boxes | Keep: each looks native |
+| More contrast | A contrast theme: the page's own colours become the ones that the user chose | "Increase contrast": the page shows the program's own set with at least 7:1 | Keep: the Mac has no colours of the user to take. Not seen on either system yet (2026-12-28) |
+| Announcement of a warning | Given to the screen reader when the window shows it | The same, but only while VoiceOver runs | Keep: MAUI does it so. Not checked on a Mac yet (2026-12-28) |
 | An exception in an entry of the tray menu | Logged, and the app goes on | Logged, and the app ends | Keep, not tried on a Mac ([below](#kept-different)) |
 | Cmd+Q, App Translocation, Gatekeeper | Not applicable | macOS only | Keep |
+| Data folder | `DATA` beside the program | `~/Library/Application Support/com.zagrthos.tf3drpc/`, which takes over an old `DATA` folder beside the `.app` | Keep: a downloaded Mac app can run from a place where it cannot write ([portable operation](companion/045-portable-operation.md#where-the-data-folder-is)) |
+| Menu item that opens the data folder | None, because the folder is beside the program | "Open Data Folder" in the menu bar menu | Keep: Finder hides the Library |
 
 ## The same on both
 
-- **Tray / menu bar:** the same menu (Language with "Same as the game" and the 13 languages, checkmarks, Settings…, Exit), texts that follow the language at once, the tooltip "TF3-DRPC", and the settings window shown at start when the icon can't be created.
-- **Settings window:** start size 520 × 780, centred on the primary display (on macOS the one with the menu bar, also when another app on a second display is active), closing only hides it, the header's 240 height limit, the accessible names, light and dark theme, the warnings (data folder, log file, and on macOS the translocated copy), Exit.
+- **Tray / menu bar:** the same menu but for "Open Data Folder" on the Mac (Language with "Same as the game" and the 13 languages, checkmarks, Settings…, Exit), texts that follow the language at once, the tooltip "TF3-DRPC", and the settings window shown at start when the icon can't be created.
+- **Settings window:** start size 520 × 780, centred on the primary display (on macOS the one with the menu bar, also when another app on a second display is active), closing only hides it, the header's 240 height limit, the accessible names, headings and announcements, the switch of the store button, light and dark theme, the warnings (data folder, log file), Exit.
 - **Single instance:** a second start exits and the running app shows its settings window (on the desktop macOS may leave it behind the active app, over the full-screen game it comes to the front; see [single instance](companion/055-single-instance.md)).
 - **Exit:** the tray, the window's Exit and Cmd+Q all go through `IAppLifecycleService`, so a pending template edit is saved.
-- **Paths and data:** `DATA` next to the app, the Steam account choice, `profile.lua`, the `.mo` translations, the game folder (from Steam's `libraryfolders.vdf`, never from the process path alone), the file log with 7 days of retention.
+- **Paths and data:** `settings.json` and `logs/` in the data folder, the Steam account choice, `profile.lua`, the `.mo` translations, the game folder (from Steam's `libraryfolders.vdf`, never from the process path alone), the file log with 7 days of retention.
 - **Core:** the only platform check is the Discord transport in `DiscordConnector`.
 
 ## Preset tooltips
@@ -92,9 +97,9 @@ The macOS end-to-end test confirmed:
 - **Click on the tray icon:** a Windows tray icon opens its window on a double-click; a macOS menu bar icon opens its menu on a click, and the settings are one entry away.
   Adding a double-click on macOS would go against the platform.
 - **Mouse wheel over a picker:** WinUI's combo box changes the selection with the wheel, so `WindowsPickerHandler` stops that; macOS's pop-up button doesn't, so there is nothing to match.
-- **Window look:** Mica or Acrylic and the MAUI title bar on Windows; the native title bar, grouped boxes and native controls on macOS (`MacPage`, `MacGroup`, `MacField`, `MacPickerHandler`, `MacCheckBoxHandler`).
+- **Window look:** Mica or Acrylic and the MAUI title bar on Windows; the native title bar, grouped boxes and native controls on macOS (`MacPage`, `MacGroup`, `MacField`, `MacPickerHandler`, `MacSwitchHandler`).
   Both are meant to look native.
 - **Exception that nobody caught:** WinUI lets the app mark it as handled, so the app goes on after one in an entry of the tray menu ([every place](companion/015-architecture.md)).
   The Mac code does nothing of the kind, so the app logs it and ends.
-- **macOS only:** Cmd+Q through the exit steps, the App Translocation warning, the menu bar app without a Dock icon (`LSUIElement`), no App Sandbox.
+- **macOS only:** Cmd+Q through the exit steps, the take-over of the old `DATA` folder, "Open Data Folder", the menu bar app without a Dock icon (`LSUIElement`), no App Sandbox.
 - **Windows only:** hiding the window from Alt+Tab while it's hidden; a macOS menu bar app isn't in the app switcher anyway.

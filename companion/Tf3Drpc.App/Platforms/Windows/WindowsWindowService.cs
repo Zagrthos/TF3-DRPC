@@ -21,6 +21,12 @@ internal sealed class WindowsWindowService : IWindowService
     private Window? _window;
     private bool _initialised;
     private bool _showWhenReady;
+    private bool _isReadable;
+
+    public event EventHandler? Shown;
+
+    public bool IsShown
+        => _isReadable && (_window?.AppWindow.IsVisible ?? false);
 
     /// <summary>
     /// Takes over the native window right after it was created, before it is first activated.
@@ -73,6 +79,7 @@ internal sealed class WindowsWindowService : IWindowService
         if (_showWhenReady)
         {
             _window.AppWindow.Show();
+            RaiseShown();
         }
         else
         {
@@ -96,5 +103,39 @@ internal sealed class WindowsWindowService : IWindowService
         _window.AppWindow.IsShownInSwitchers = true;
         _window.AppWindow.Show();
         _window.Activate();
+        RaiseShown();
+    }
+
+    /// <summary>
+    /// Raises <see cref="Shown"/>, at the first time only once the content is loaded and has an automation peer.
+    /// MAUI's <c language="csharp">SemanticScreenReader</c> fails without one, and there is none before a screen reader has asked for it.
+    /// </summary>
+    private void RaiseShown()
+    {
+        if (_window?.Content is not FrameworkElement content)
+            return;
+
+        if (!_isReadable)
+        {
+            if (!content.IsLoaded)
+            {
+                content.Loaded += OnContentLoaded;
+
+                return;
+            }
+
+            _isReadable = AutomationPeerUtils.TryCreateBelow(content);
+        }
+
+        if (_isReadable)
+            Shown?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnContentLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement content)
+            content.Loaded -= OnContentLoaded;
+
+        RaiseShown();
     }
 }

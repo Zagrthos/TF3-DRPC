@@ -19,13 +19,8 @@ internal static class AppConstants
     public const string SteamAppManifestPrefix = "appmanifest_";
     public const string SteamAppManifestExtension = ".acf";
     public const string DataFolderName = "DATA";
-    public const string LogFolderName = "logs";
-    public const string LogFilePrefix = "TF3-DRPC_";
-    public const string LogFileExtension = ".log";
     public const long LogFileSizeLimitBytes = 5 * 1024 * 1024;
     public const int LogFilesPerDay = 2;
-    public const string SettingsFileName = "settings.json";
-    public const string WriteProbePrefix = ".write-test-";
     public const string TrayIconFileName = "tray.ico";
 
 #pragma warning disable S1075 // The project's pages are fixed addresses (2026-10-24)

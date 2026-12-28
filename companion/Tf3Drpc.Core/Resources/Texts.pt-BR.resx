@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>O TF3-DRPC não consegue gravar em sua pasta, então as configurações não serão salvas. Mova a pasta do TF3-DRPC para um local onde você possa gravar, por exemplo a pasta Documentos.</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>O macOS iniciou o TF3-DRPC a partir de uma cópia temporária oculta, então as configurações não serão salvas. Mova o TF3-DRPC.app uma vez com o Finder, por exemplo, para outra pasta, e depois inicie-o novamente.</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>O TF3-DRPC não consegue gravar na pasta dele na sua Biblioteca, então as configurações não serão salvas. Verifique se a sua conta pode gravar nessa pasta.</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>Abrir Pasta de Dados</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>O Transport Fever 3 não está em execução</value>
@@ -97,7 +100,7 @@
     <value>Classificação da sua empresa de transporte, conforme aparece na barra do jogo</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Modos de jogo como “Tycoon” ou “Sandbox”; fica vazio em uma partida normal</value>
+    <value>Modos de jogo como “Tycoon” ou “Sandbox”, vazio em uma partida normal</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Mês e ano no jogo</value>
@@ -145,7 +148,7 @@
     <value>Mostrar um botão para a loja do Steam</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Outras pessoas veem o botão embaixo do seu status; o Discord não mostra para você.</value>
+    <value>Outras pessoas veem o botão embaixo do seu status. O Discord não mostra para você.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>O TF3-DRPC não consegue gravar seu arquivo de log, então não fica nenhum registro para ajudar na solução de problemas.</value>

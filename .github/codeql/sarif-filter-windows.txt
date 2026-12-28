@@ -9,6 +9,8 @@
 
 # The settings window catches everything there on purpose, because a failing link must never throw out of the command (2026-12-28).
 -companion/Tf3Drpc.Core/ViewModels/Settings/SettingsViewModel.cs:cs/catch-of-all-exceptions =1
+# Posted work that fails would end the process without a line in the log (2026-12-28).
+-companion/Tf3Drpc.Core/Services/General/MainThreadServiceBase.cs:cs/catch-of-all-exceptions =1
 # A failing receiver must never end the loop of the monitor (2026-12-28).
 -companion/Tf3Drpc.App/Services/Monitor/MonitorService.cs:cs/catch-of-all-exceptions =1
 # An exception that leaves the async void handler of Exit would end the process without a line in the log (2026-12-28).

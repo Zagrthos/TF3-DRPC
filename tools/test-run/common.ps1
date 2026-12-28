@@ -326,7 +326,7 @@ function Get-GameLanguageCode
     if ($match.Success) { $match.Groups['code'].Value } else { $null }
 }
 
-# The folder of the running TF3-DRPC (its DATA\settings.json is the app's settings), or $null if the app doesn't run.
+# The folder of the running TF3-DRPC (on Windows its DATA\settings.json is the app's settings), or $null if the app doesn't run.
 function Get-RunningAppFolder
 {
     [CmdletBinding()]
@@ -337,10 +337,11 @@ function Get-RunningAppFolder
     if ($app -and $app.Path) { Split-Path -Parent $app.Path }
 }
 
-# The language the app and the game are tested in. In this order: -Language (a game code), then the language setting in
-# <AppFolder>\DATA\settings.json (a code, or "game": the language of profile.lua). No settings file: the app's default,
-# which is "game". -AppFolder defaults to the folder of the running app. Without a profile.lua entry: English, as the
-# app does. Returns the language entry plus Source, a text that says where it came from.
+# The language the app and the game are tested in. In this order: -Language (a game code), then the language setting of
+# the app (a code, or "game": the language of profile.lua), on Windows in <AppFolder>\DATA\settings.json and on macOS in
+# its folder in Application Support. No settings file: the app's default, which is "game". -AppFolder defaults to the
+# folder of the running app. Without a profile.lua entry: English, as the app does. Returns the language entry plus
+# Source, a text that says where it came from.
 function Resolve-TestLanguage
 {
     [CmdletBinding()]
@@ -351,15 +352,20 @@ function Resolve-TestLanguage
     if (-not $AppFolder) { $AppFolder = Get-RunningAppFolder }
     $setting = 'game'
     $source = 'the app default'
-    if ($AppFolder)
+    $file = $null
+    if ($IsMacOS)
+    {
+        $file = Join-Path -Path $HOME -ChildPath 'Library/Application Support/com.zagrthos.tf3drpc/settings.json'
+    }
+    elseif ($AppFolder)
     {
         $file = Join-Path -Path $AppFolder -ChildPath 'DATA' -AdditionalChildPath 'settings.json'
-        if (Test-Path -LiteralPath $file -PathType Leaf)
-        {
-            $settings = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
-            $value = Get-OptionalMember -InputObject $settings -Name 'language'
-            if ($value) { $setting = [string]$value; $source = $file }
-        }
+    }
+    if ($file -and (Test-Path -LiteralPath $file -PathType Leaf))
+    {
+        $settings = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+        $value = Get-OptionalMember -InputObject $settings -Name 'language'
+        if ($value) { $setting = [string]$value; $source = $file }
     }
     $code = $setting
     if ($setting -ceq 'game')

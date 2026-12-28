@@ -57,6 +57,30 @@ internal static class SettingsStore
     }
 
     /// <summary>
+    /// Returns whether the file holds settings of the app, which wrote the language and the store button in every version. A file that cannot be read throws.
+    /// </summary>
+    [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "The file is small and local, and the take-over has to end before the app uses its data folder (2026-12-28).")]
+    public static bool IsSettingsFile(string path)
+    {
+        if (new FileInfo(path).Length is > SettingsConstants.MaxFileBytes)
+            return false;
+
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+            JsonElement root = document.RootElement;
+
+            return (root.ValueKind is JsonValueKind.Object)
+                && root.TryGetProperty(SettingsConstants.LanguageKey, out _)
+                && root.TryGetProperty(SettingsConstants.StoreButtonKey, out _);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Saves the settings through a temporary file. <see langword="false"/> means the file could not be written.
     /// </summary>
     [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "The file is small and local, and the caller shows at once whether it was saved (2026-12-27).")]

@@ -1,4 +1,7 @@
+using System;
 using System.Diagnostics.CodeAnalysis;
+
+using CoreGraphics;
 
 using Foundation;
 
@@ -31,6 +34,11 @@ internal sealed class MacWindowService : IWindowService
 
     public MacWindowService()
         => _closeTarget = new CloseTarget(this);
+
+    public event EventHandler? Shown;
+
+    public bool IsShown
+        => _window is not 0 && GetBoolean(in _window, "isVisible");
 
     /// <summary>
     /// AppKit's NSApp.
@@ -124,8 +132,8 @@ internal sealed class MacWindowService : IWindowService
         Send(in _window, "setSubtitle:", version.Handle);
 
         // Mac Catalyst ignores the start size of the MAUI window, so it is set here.
-        NativeSize size = new() { Width = AppConstants.SettingsWindowWidth, Height = AppConstants.SettingsWindowHeight };
-        SendSize(in _window, "setContentSize:", in size);
+        CGSize size = new(AppConstants.SettingsWindowWidth, AppConstants.SettingsWindowHeight);
+        SendSize(in _window, "setContentSize:", size);
 
         CenterOnPrimaryDisplay();
 
@@ -148,10 +156,10 @@ internal sealed class MacWindowService : IWindowService
     private void CenterOnPrimaryDisplay()
     {
         nint primary = Send(Send(GetClass("NSScreen"), "screens"), "objectAtIndex:", 0);
-        NativeRect display = GetRect(in primary, "visibleFrame");
-        NativeRect frame = GetRect(in _window, "frame");
-        NativePoint origin = new() { X = display.X + ((display.Width - frame.Width) / 2), Y = display.Y + ((display.Height - frame.Height) / 2) };
-        SendPoint(in _window, "setFrameOrigin:", in origin);
+        CGRect display = GetRect(in primary, "visibleFrame");
+        CGRect frame = GetRect(in _window, "frame");
+        CGPoint origin = new(display.X + ((display.Width - frame.Width) / 2), display.Y + ((display.Height - frame.Height) / 2));
+        SendPoint(in _window, "setFrameOrigin:", origin);
     }
 
     private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e)
@@ -197,5 +205,6 @@ internal sealed class MacWindowService : IWindowService
         // A menu bar app is not active on its own. Without this the window opens behind the others.
         Send(SharedApplication, "activate");
         Send(in _window, "makeKeyAndOrderFront:", 0);
+        Shown?.Invoke(this, EventArgs.Empty);
     }
 }

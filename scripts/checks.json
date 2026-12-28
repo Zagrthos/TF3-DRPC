@@ -7,7 +7,7 @@
   },
   "conventions": {
     "rules": ["project-file", "sentence-case"],
-    "names": ["Discord", "Documents", "Finder", "Sandbox", "Steam", "Transport Fever", "Tycoon"],
+    "names": ["Discord", "Documents", "Finder", "Library", "Sandbox", "Steam", "Transport Fever", "Tycoon"],
     "exempt": { "*": [".claude/skills/tf3-modding/**"] }
   },
   "frameworkFirst": {

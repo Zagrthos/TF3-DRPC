@@ -43,7 +43,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     public SettingsViewModelTests()
     {
         _mockServices = new FakeAppServices(_messenger);
-        _viewModel = new SettingsViewModel(_mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _clock, _mockLogger, _messenger);
+        _viewModel = CreateViewModel(_mockServices);
     }
 
     /// <inheritdoc/>
@@ -236,16 +236,15 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// The warning about the settings appears when nothing can be saved, with a text of its own for an app that macOS runs from a hidden copy.
+    /// The warning about the settings appears when nothing can be saved, with a text of its own for a data folder in the Library of a Mac.
     /// </summary>
     [Theory]
-    [InlineData(false, true, false, false, OwnText.NotWritable)]
-    [InlineData(false, false, false, true, OwnText.NotWritable)]
     [InlineData(false, true, true, true, OwnText.NotWritable)]
-    [InlineData(true, true, false, true, OwnText.Translocated)]
-    internal void TheWarningFollowsTheDataFolder(bool translocated, bool writable, bool saveFailed, bool isVisible, OwnText expected)
+    [InlineData(true, true, false, false, OwnText.LibraryNotWritable)]
+    [InlineData(true, false, false, true, OwnText.LibraryNotWritable)]
+    internal void TheWarningFollowsTheDataFolder(bool inLibrary, bool writable, bool saveFailed, bool isVisible, OwnText expected)
     {
-        _mockServices.IsTranslocated = translocated;
+        _mockServices.IsDataFolderInLibrary = inLibrary;
         _mockServices.IsDataWritable = writable;
         _mockServices.LastSaveFailed = saveFailed;
 
@@ -269,6 +268,62 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
 
         Assert.False(visibleBefore);
         Assert.True(_viewModel.IsLogNotWritableVisible);
+    }
+
+    /// <summary>
+    /// A warning that went away is announced again when it comes back, also the one about the log.
+    /// </summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void AWarningThatComesBackIsAnnouncedAgain(bool isDataWritable, bool isLogFileAvailable)
+    {
+        _mockServices.IsDataWritable = isDataWritable;
+        _mockServices.IsLogFileAvailable = isLogFileAvailable;
+        SendStatus(_mockServices.Status);
+        _mockServices.IsDataWritable = true;
+        _mockServices.IsLogFileAvailable = true;
+        SendStatus(_mockServices.Status);
+
+        _mockServices.IsDataWritable = isDataWritable;
+        _mockServices.IsLogFileAvailable = isLogFileAvailable;
+        SendStatus(_mockServices.Status);
+
+        Assert.Equal(2, _mockServices.Announcements.Count);
+        Assert.Equal(_mockServices.Announcements[0], _mockServices.Announcements[1]);
+    }
+
+    /// <summary>
+    /// Both warnings that appear together are one announcement, so the second one cannot cut off the first one. A new status does not repeat it.
+    /// </summary>
+    [Fact]
+    public void TwoWarningsAreOneAnnouncement()
+    {
+        _mockServices.IsDataWritable = false;
+        _mockServices.IsLogFileAvailable = false;
+
+        SendStatus(_mockServices.Status);
+        SendStatus(_mockServices.Status);
+
+        Assert.Equal([_viewModel.NotWritableText + " " + _viewModel.LogNotWritableText], _mockServices.Announcements);
+    }
+
+    /// <summary>
+    /// A warning of a hidden window waits until the window is shown, and is announced only at the first showing.
+    /// </summary>
+    [Fact]
+    public void AWarningWaitsForTheWindow()
+    {
+        _mockServices.IsWindowShown = false;
+        _mockServices.IsDataWritable = false;
+        using SettingsViewModel viewModel = CreateViewModel(_mockServices);
+        int announcedBefore = _mockServices.Announcements.Count;
+
+        _mockServices.ShowWindow();
+        _mockServices.ShowWindow();
+
+        Assert.Equal(0, announcedBefore);
+        Assert.Equal([viewModel.NotWritableText], _mockServices.Announcements);
     }
 
     /// <summary>
@@ -320,6 +375,9 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         Assert.Equal(LogLevel.Error, _mockLogger.LatestRecord.Level);
         Assert.Same(_mockServices.LinkException, _mockLogger.LatestRecord.Exception);
     }
+
+    private SettingsViewModel CreateViewModel(FakeAppServices services)
+        => new(services, services, services, services, services, services, services, services, services, _clock, _mockLogger, _messenger);
 
     private void Advance(in TimeSpan time)
     {

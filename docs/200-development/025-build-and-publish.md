@@ -46,7 +46,7 @@ The macOS `.app` is in `artifacts/bin/Tf3Drpc.App/release_maccatalyst-arm64/`, a
 
 ### Start the published app
 
-Copy it outside the repository first, because the app writes its `DATA` folder next to itself.
+Copy it outside the repository first, because on Windows the app writes its `DATA` folder next to itself, and on the Mac it takes over and deletes a `DATA` folder that it finds beside the `.app`.
 
 ### Build the release zip
 

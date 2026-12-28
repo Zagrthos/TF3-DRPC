@@ -36,8 +36,11 @@
   <data name="NotWritable" xml:space="preserve">
     <value>TF3-DRPC kann nicht in seinen Ordner schreiben, daher werden Einstellungen nicht gespeichert. Verschiebe den TF3-DRPC-Ordner an einen Ort, an dem du schreiben kannst, zum Beispiel in deinen Dokumente-Ordner.</value>
   </data>
-  <data name="Translocated" xml:space="preserve">
-    <value>macOS hat TF3-DRPC aus einer versteckten temporären Kopie gestartet, daher werden die Einstellungen nicht gespeichert. Verschiebe TF3-DRPC.app einmal mit dem Finder, zum Beispiel in einen anderen Ordner, und starte es dann erneut.</value>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>TF3-DRPC kann nicht in seinen Ordner in deiner Library schreiben, daher werden Einstellungen nicht gespeichert. Prüfe, ob dein Benutzerkonto in diesen Ordner schreiben darf.</value>
+  </data>
+  <data name="MacMenuOpenDataFolder" xml:space="preserve">
+    <value>Datenordner öffnen</value>
   </data>
   <data name="GameNotRunning" xml:space="preserve">
     <value>Transport Fever 3 läuft nicht</value>
@@ -97,7 +100,7 @@
     <value>Rang deines Transportunternehmens, wie in der Spielleiste angezeigt</value>
   </data>
   <data name="PlaceholderMode" xml:space="preserve">
-    <value>Spielmodi wie „Tycoon“ oder „Sandbox“; im normalen Spiel leer</value>
+    <value>Spielmodi wie „Tycoon“ oder „Sandbox“, im normalen Spiel leer</value>
   </data>
   <data name="PlaceholderDate" xml:space="preserve">
     <value>Monat und Jahr im Spiel</value>
@@ -145,7 +148,7 @@
     <value>Schaltfläche zum Steam-Store zeigen</value>
   </data>
   <data name="StoreButtonHint" xml:space="preserve">
-    <value>Andere sehen die Schaltfläche unter deinem Status; Discord zeigt sie dir nicht an.</value>
+    <value>Andere sehen die Schaltfläche unter deinem Status. Discord zeigt sie dir nicht an.</value>
   </data>
   <data name="LogNotWritable" xml:space="preserve">
     <value>TF3-DRPC kann seine Protokolldatei nicht schreiben, daher werden keine Aufzeichnungen zur Fehlerbehebung gespeichert.</value>

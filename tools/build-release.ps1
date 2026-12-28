@@ -10,7 +10,7 @@ Runs the tests, publishes the app with Native AOT and zips the result into artif
 
 - on Windows TF3-DRPC-<version>-windows-x64.zip, a TF3-DRPC folder with TF3-DRPC.exe and its files
 - on macOS TF3-DRPC-<version>-macos-arm64.zip with TF3-DRPC.app, copied and zipped with ditto so the
-  bundle's links and signature survive.
+  bundle's links and signature survive. The copy is signed ad hoc and the signature is verified.
 
 Both zips also hold LICENSE.txt (the repository's LICENSE) and THIRD-PARTY-NOTICES.txt, which
 scripts/New-ThirdPartyNotice.ps1 generates from the restore output of the publish, next to the exe
@@ -18,7 +18,7 @@ or the .app.
 
 The platform's bin, obj and publish folders are deleted first, so no file from an earlier build ships.
 Each platform builds only its own zip, so a release needs one run on Windows and one on a Mac.
-The zips are unsigned (see docs/400-reference/companion/025-platform.md#release-zip).
+Neither zip is signed with a certificate (see docs/400-reference/companion/025-platform.md#release-zip).
 The script prints each zip's size and SHA-256 for the release notes.
 
 .PARAMETER SkipTests
@@ -138,9 +138,14 @@ else
     {
         throw "No .app below $bin"
     }
-    # The licence files go next to the .app at the top level of the zip. The signed bundle stays untouched.
+    # The licence files go next to the .app at the top level of the zip, so nothing changes the bundle after it is signed.
     $null = New-Item -ItemType Directory -Force -Path $staging
-    ditto $app.FullName (Join-Path $staging $app.Name)
+    $staged = Join-Path $staging $app.Name
+    ditto $app.FullName $staged
+    # An Apple processor starts no unsigned program, and a file that changed after the signature of the SDK breaks it.
+    # The new ad hoc signature keeps what the SDK put into its own. The bundle holds no other code, so it needs no --deep.
+    codesign --force --sign - '--preserve-metadata=identifier,entitlements,flags,runtime' $staged
+    codesign --verify --strict $staged
     Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $staging 'LICENSE.txt')
     & $noticeScript @notice -Output (Join-Path $staging 'THIRD-PARTY-NOTICES.txt')
     if ($LASTEXITCODE)
