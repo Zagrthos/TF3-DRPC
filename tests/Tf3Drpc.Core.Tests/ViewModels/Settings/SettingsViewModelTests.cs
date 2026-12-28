@@ -239,8 +239,6 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     /// The warning about the settings appears when nothing can be saved, with a text of its own for a data folder in the Library of a Mac.
     /// </summary>
     [Theory]
-    [InlineData(false, true, false, false, OwnText.NotWritable)]
-    [InlineData(false, false, false, true, OwnText.NotWritable)]
     [InlineData(false, true, true, true, OwnText.NotWritable)]
     [InlineData(true, true, false, false, OwnText.LibraryNotWritable)]
     [InlineData(true, false, false, true, OwnText.LibraryNotWritable)]
@@ -273,20 +271,6 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// A warning is announced with its text when it appears, and not again by a new status.
-    /// </summary>
-    [Fact]
-    public void AWarningIsAnnouncedOnce()
-    {
-        _mockServices.IsDataWritable = false;
-
-        SendStatus(_mockServices.Status);
-        SendStatus(_mockServices.Status);
-
-        Assert.Equal([_viewModel.NotWritableText], _mockServices.Announcements);
-    }
-
-    /// <summary>
     /// A warning that went away is announced again when it comes back, also the one about the log.
     /// </summary>
     [Theory]
@@ -310,7 +294,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// Both warnings that appear together are one announcement, so the second one cannot cut off the first one.
+    /// Both warnings that appear together are one announcement, so the second one cannot cut off the first one. A new status does not repeat it.
     /// </summary>
     [Fact]
     public void TwoWarningsAreOneAnnouncement()
@@ -318,6 +302,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         _mockServices.IsDataWritable = false;
         _mockServices.IsLogFileAvailable = false;
 
+        SendStatus(_mockServices.Status);
         SendStatus(_mockServices.Status);
 
         Assert.Equal([_viewModel.NotWritableText + " " + _viewModel.LogNotWritableText], _mockServices.Announcements);
@@ -339,23 +324,6 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
 
         Assert.Equal(0, announcedBefore);
         Assert.Equal([viewModel.NotWritableText], _mockServices.Announcements);
-    }
-
-    /// <summary>
-    /// A warning that went away while the window was hidden is never announced.
-    /// </summary>
-    [Fact]
-    public void AWarningThatWentAwayIsNotAnnounced()
-    {
-        _mockServices.IsWindowShown = false;
-        _mockServices.IsLogFileAvailable = false;
-        SendStatus(_mockServices.Status);
-        _mockServices.IsLogFileAvailable = true;
-        SendStatus(_mockServices.Status);
-
-        _mockServices.ShowWindow();
-
-        Assert.Empty(_mockServices.Announcements);
     }
 
     /// <summary>

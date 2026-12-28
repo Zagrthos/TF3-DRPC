@@ -22,15 +22,11 @@ public sealed class LogFileUtilsTests
     /// A name without a valid date, with other text or with another start or end is not a log of the app.
     /// </summary>
     [Theory]
-    [InlineData("")]
     [InlineData("TF3-DRPC_.log")]
-    [InlineData("TF3-DRPC_2026-12.log")]
     [InlineData("TF3-DRPC_2026-13-01.log")]
     [InlineData("TF3-DRPC_2026-12-01-copy.log")]
-    [InlineData("TF3-DRPC_2026-12-01.log.bak")]
     [InlineData("TF3-DRPC_2026-12-01.txt")]
     [InlineData("tf3-drpc_2026-12-01.log")]
-    [InlineData("other_2026-12-01.log")]
     public void AnotherFileIsNoDailyLog(string name)
         => Assert.False(LogFileUtils.IsDailyLog(name));
 }

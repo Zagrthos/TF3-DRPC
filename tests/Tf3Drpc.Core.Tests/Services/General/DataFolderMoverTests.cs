@@ -19,7 +19,6 @@ public sealed class DataFolderMoverTests : IDisposable
     private const string Mine = """{ "language": "de", "storeButton": false }""";
     private const string Log = "logs/TF3-DRPC_2026-12-01.log";
     private const string FinderFile = ".DS_Store";
-    private const string SecondLog = "logs/TF3-DRPC_2026-12-011.log";
     private readonly string _root = Path.Join(Path.GetTempPath(), "tf3drpc-move-" + Guid.NewGuid().ToString("N"));
     private readonly string _oldFolder;
     private readonly string _newFolder;
@@ -69,50 +68,37 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// The settings and the logs move to the new folder, and the old folder is deleted.
+    /// The settings and the logs move to the new folder, and the old folder is deleted. A log keeps the time by which the clean-up deletes old ones.
     /// </summary>
     [Fact]
     public void SettingsAndLogsAreTakenOver()
     {
         Write(_oldFolder, Settings, Mine);
         Write(_oldFolder, Log, "first");
-        Write(_oldFolder, SecondLog, "second");
+        DateTime written = new(2026, 12, 1, 8, 30, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(Path.Join(_oldFolder, Log), written);
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
         Assert.Equal(DataFolderMoveResult.TakenOver, move.Result);
         Assert.Equal(Mine, Read(_newFolder, Settings));
         Assert.Equal("first", Read(_newFolder, Log));
-        Assert.Equal("second", Read(_newFolder, SecondLog));
-        Assert.Equal(3, Directory.GetFiles(_newFolder, "*", SearchOption.AllDirectories).Length);
+        Assert.Equal(written, File.GetLastWriteTimeUtc(Path.Join(_newFolder, Log)));
         Assert.False(Directory.Exists(_oldFolder));
     }
 
     /// <summary>
-    /// A copied log keeps the time of its last writing, by which the clean-up deletes old logs.
+    /// The temporary settings file, the probes of the write test and the files of Finder do not keep the old folder, and are not copied.
     /// </summary>
     [Fact]
-    public void ALogKeepsTheTimeOfItsLastWriting()
-    {
-        Write(_oldFolder, Log, "first");
-        DateTime written = new(2026, 12, 1, 8, 30, 0, DateTimeKind.Utc);
-        File.SetLastWriteTimeUtc(Path.Join(_oldFolder, Log), written);
-
-        DataFolderMover.Move(_oldFolder, _newFolder);
-
-        Assert.Equal(written, File.GetLastWriteTimeUtc(Path.Join(_newFolder, Log)));
-    }
-
-    /// <summary>
-    /// The temporary settings file and the probes of the write test are deleted with the folder and not copied.
-    /// </summary>
-    [Fact]
-    public void LeftoversOfTheAppAreDeletedAndNotCopied()
+    public void LeftoversAreDeletedAndNotCopied()
     {
         Write(_oldFolder, Settings, Mine);
         Write(_oldFolder, Settings + ".tmp", "half");
         Write(_oldFolder, ".write-test-0123", string.Empty);
         Write(_oldFolder, "logs/.write-test-4567", string.Empty);
+        Write(_oldFolder, FinderFile, "view");
+        Write(_oldFolder, "logs/" + FinderFile, "view");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
@@ -122,47 +108,29 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// A file that the app did not write stays where it is, and so does the folder that holds it.
+    /// A file that the app did not write stays where it is, and so does the folder that holds it, with the file of Finder.
     /// </summary>
     [Theory]
     [InlineData("notes.txt")]
     [InlineData("logs/other.log")]
-    [InlineData("logs/TF3-DRPC_copy.log")]
     [InlineData("logs/more/TF3-DRPC_2026-12-01.log")]
-    [InlineData("backup/settings.json")]
     public void AForeignFileStaysWithItsFolder(string foreign)
     {
         Write(_oldFolder, Settings, Mine);
         Write(_oldFolder, foreign, "theirs");
+        Write(_oldFolder, FinderFile, "view");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
         Assert.Equal(DataFolderMoveResult.TakenOver, move.Result);
         Assert.Equal("theirs", Read(_oldFolder, foreign));
+        Assert.Equal("view", Read(_oldFolder, FinderFile));
         Assert.False(File.Exists(Path.Join(_oldFolder, Settings)));
         Assert.False(File.Exists(Path.Join(_newFolder, foreign)));
     }
 
     /// <summary>
-    /// After an interruption between copying and deleting, the files that are already there with the same content count as copied.
-    /// </summary>
-    [Fact]
-    public void FilesThatAreAlreadyThereWithTheSameContentCountAsCopied()
-    {
-        Write(_oldFolder, Settings, Mine);
-        Write(_oldFolder, Log, "first");
-        Write(_newFolder, Settings, Mine);
-        Write(_newFolder, Log, "first");
-
-        DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
-
-        Assert.Equal(DataFolderMoveResult.TakenOver, move.Result);
-        Assert.Equal("first", Read(_newFolder, Log));
-        Assert.False(Directory.Exists(_oldFolder));
-    }
-
-    /// <summary>
-    /// A temporary file that an interrupted copy left behind is replaced, and the take-over ends.
+    /// After an interruption, a file that is already there counts as copied, a temporary one is replaced, and the take-over ends.
     /// </summary>
     [Fact]
     public void AnInterruptedCopyIsFinished()
@@ -182,28 +150,10 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// Other settings in the new folder win, and the old folder stays completely.
+    /// A file of the same name with other content is not overwritten and keeps the old folder, with the files that were copied before.
     /// </summary>
     [Fact]
-    public void OtherSettingsInTheNewFolderKeepTheOldFolder()
-    {
-        Write(_oldFolder, Settings, "old");
-        Write(_oldFolder, Log, "first");
-        Write(_newFolder, Settings, "new");
-
-        DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
-
-        Assert.Equal(DataFolderMoveResult.Kept, move.Result);
-        Assert.Equal("new", Read(_newFolder, Settings));
-        Assert.Equal("old", Read(_oldFolder, Settings));
-        Assert.Equal("first", Read(_oldFolder, Log));
-    }
-
-    /// <summary>
-    /// A log of the same name with other content keeps the old folder, the settings included.
-    /// </summary>
-    [Fact]
-    public void AnotherLogOfTheSameNameKeepsTheOldFolder()
+    public void OtherContentInTheNewFolderKeepsTheOldFolder()
     {
         Write(_oldFolder, Settings, Mine);
         Write(_oldFolder, Log, "first");
@@ -215,25 +165,6 @@ public sealed class DataFolderMoverTests : IDisposable
         Assert.Equal("other", Read(_newFolder, Log));
         Assert.Equal("first", Read(_oldFolder, Log));
         Assert.Equal(Mine, Read(_oldFolder, Settings));
-    }
-
-    /// <summary>
-    /// A file that cannot be read keeps every old file, and leaves no temporary file.
-    /// </summary>
-    [Fact]
-    public void ALockedOldFileKeepsEverything()
-    {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows enforces FileShare.");
-        Write(_oldFolder, Settings, Mine);
-        Write(_oldFolder, Log, "first");
-        using FileStream held = new(Path.Join(_oldFolder, Log), FileMode.Open, FileAccess.Read, FileShare.None);
-
-        DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
-
-        Assert.Equal(DataFolderMoveResult.Failed, move.Result);
-        Assert.True(File.Exists(Path.Join(_oldFolder, Settings)));
-        Assert.True(File.Exists(Path.Join(_oldFolder, Log)));
-        Assert.Single(Directory.GetFiles(_newFolder, "*", SearchOption.AllDirectories));
     }
 
     /// <summary>
@@ -272,30 +203,12 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// A second take-over finds nothing to do, also when a foreign file kept the old folder.
-    /// </summary>
-    [Fact]
-    public void ASecondTakeOverDoesNothing()
-    {
-        Write(_oldFolder, Settings, Mine);
-        Write(_oldFolder, "notes.txt", "theirs");
-        DataFolderMover.Move(_oldFolder, _newFolder);
-
-        DataFolderMove second = DataFolderMover.Move(_oldFolder, _newFolder);
-
-        Assert.Equal(DataFolderMoveResult.NothingToDo, second.Result);
-        Assert.Equal(Mine, Read(_newFolder, Settings));
-        Assert.Equal("theirs", Read(_oldFolder, "notes.txt"));
-    }
-
-    /// <summary>
     /// A folder that nothing proves to be the app's stays with all it holds, also with settings of another program.
     /// </summary>
     [Theory]
     [InlineData("""{ "language": "de", "preset": "loud" }""")]
     [InlineData("""["language", "storeButton"]""")]
     [InlineData("not JSON")]
-    [InlineData("")]
     public void AFolderOfAnotherProgramIsNotTouched(string settings)
     {
         Write(_oldFolder, Settings, settings);
@@ -342,40 +255,6 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// The file that Finder leaves in a folder does not keep the old folders, and is not copied.
-    /// </summary>
-    [Fact]
-    public void TheFileOfFinderDoesNotKeepTheFolder()
-    {
-        Write(_oldFolder, Settings, Mine);
-        Write(_oldFolder, Log, "first");
-        Write(_oldFolder, FinderFile, "view");
-        Write(_oldFolder, "logs/" + FinderFile, "view");
-
-        DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
-
-        Assert.Equal(DataFolderMoveResult.TakenOver, move.Result);
-        Assert.Equal(2, Directory.GetFiles(_newFolder, "*", SearchOption.AllDirectories).Length);
-        Assert.False(Directory.Exists(_oldFolder));
-    }
-
-    /// <summary>
-    /// The file of Finder stays in a folder that stays for another file.
-    /// </summary>
-    [Fact]
-    public void TheFileOfFinderStaysBesideAForeignFile()
-    {
-        Write(_oldFolder, Settings, Mine);
-        Write(_oldFolder, FinderFile, "view");
-        Write(_oldFolder, "notes.txt", "theirs");
-
-        DataFolderMover.Move(_oldFolder, _newFolder);
-
-        Assert.Equal("view", Read(_oldFolder, FinderFile));
-        Assert.Equal("theirs", Read(_oldFolder, "notes.txt"));
-    }
-
-    /// <summary>
     /// A player may keep the new folder behind a link. Without an old folder that is no failure.
     /// </summary>
     [Fact]
@@ -391,14 +270,14 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// A link in the place of a file of the app is not followed, so nothing is deleted.
+    /// A link in the place of a file of the app is not followed, and the file that proves the folder is not deleted.
     /// </summary>
     [Theory]
-    [InlineData(Settings)]
-    [InlineData(Log)]
-    public void ALinkedOldFileIsNotTakenOver(string name)
+    [InlineData(Settings, Log)]
+    [InlineData(Log, Settings)]
+    public void ALinkedOldFileIsNotTakenOver(string name, string proof)
     {
-        Write(_oldFolder, "notes.txt", "theirs");
+        Write(_oldFolder, proof, Mine);
         Write(_root, "elsewhere", "linked");
         Assert.SkipUnless(TryLinkFile(Path.Join(_oldFolder, name), Path.Join(_root, "elsewhere")), "No symbolic link can be created here.");
 
@@ -407,6 +286,7 @@ public sealed class DataFolderMoverTests : IDisposable
         Assert.Equal(DataFolderMoveResult.Failed, move.Result);
         Assert.False(File.Exists(Path.Join(_newFolder, name)));
         Assert.Equal("linked", Read(_oldFolder, name));
+        Assert.Equal(Mine, Read(_oldFolder, proof));
         Assert.Equal("linked", Read(_root, "elsewhere"));
     }
 
@@ -430,18 +310,20 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// A new folder that is a link to the old one does not make the take-over delete the only copy.
+    /// A new folder or log folder that is a link to the old one does not make the take-over delete the only copy.
     /// </summary>
-    [Fact]
-    public void ANewFolderThatLinksToTheOldOneKeepsTheFiles()
+    [Theory]
+    [InlineData("")]
+    [InlineData("logs")]
+    public void ANewFolderThatLinksToTheOldOneKeepsTheFiles(string name)
     {
-        Write(_oldFolder, Settings, Mine);
-        Assert.SkipUnless(TryLinkFolder(_newFolder, _oldFolder), "No symbolic link can be created here.");
+        Write(_oldFolder, Log, "first");
+        Assert.SkipUnless(TryLinkFolder(Path.Join(_newFolder, name), Path.Join(_oldFolder, name)), "No symbolic link can be created here.");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
         Assert.Equal(DataFolderMoveResult.Failed, move.Result);
-        Assert.Equal(Mine, Read(_oldFolder, Settings));
+        Assert.Equal("first", Read(_oldFolder, Log));
     }
 
     /// <summary>

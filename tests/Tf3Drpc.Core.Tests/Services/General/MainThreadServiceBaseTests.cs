@@ -17,21 +17,7 @@ public sealed class MainThreadServiceBaseTests
     private readonly FakeLogger<ImmediateMainThreadService> _mockLogger = new();
 
     /// <summary>
-    /// Work that succeeds runs once and writes nothing to the log.
-    /// </summary>
-    [Fact]
-    public void WorkRunsOnce()
-    {
-        int runs = 0;
-
-        new ImmediateMainThreadService(_mockLogger).Post(() => runs++);
-
-        Assert.Equal(1, runs);
-        Assert.Equal(0, _mockLogger.Collector.Count);
-    }
-
-    /// <summary>
-    /// A failure of the work goes to the log as an error and not to the caller, and the next work runs.
+    /// A failure of the work goes to the log as an error and not to the caller. The next work runs once and writes nothing to the log.
     /// </summary>
     [Fact]
     public void AFailureIsLoggedAndTheNextWorkRuns()
