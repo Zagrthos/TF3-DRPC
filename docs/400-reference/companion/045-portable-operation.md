@@ -3,7 +3,7 @@ title: Portable operation
 type: reference
 summary: The data folder, what the app never writes, app translocation on the Mac, and the log files.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Services/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, companion/Tf3Drpc.App/Utilities/LogFileUtils.cs, companion/Tf3Drpc.App/Services/AppLifecycleService.cs, companion/Tf3Drpc.Core/Settings/SettingsStore.cs]
+covers: [companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, companion/Tf3Drpc.App/Services/General/LogFileCleaner.cs, companion/Tf3Drpc.App/Services/General/AppLifecycleService.cs, companion/Tf3Drpc.Core/Services/Settings/SettingsStore.cs]
 last_reviewed: 2026-12-27
 status: current
 ---

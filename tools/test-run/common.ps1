@@ -270,7 +270,7 @@ function Get-AppProcess
 
 # Code is the game's language code (<userdata>/profile.lua), Resx the culture of the app's texts file (Texts.<Resx>.resx,
 # '' is Texts.resx, English) and Culture the one the app formats numbers and dates with. It is the table of
-# companion/Tf3Drpc.Core/Languages/LanguageCatalog.cs.
+# companion/Tf3Drpc.Core/Services/Translation/LanguageCatalog.cs.
 $Tf3Languages = @(
     [pscustomobject]@{ Code = 'de'; Resx = 'de'; Culture = 'de-DE' }
     [pscustomobject]@{ Code = 'en'; Resx = ''; Culture = 'en-US' }

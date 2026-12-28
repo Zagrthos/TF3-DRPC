@@ -3,7 +3,7 @@ title: Settings window
 type: reference
 summary: The settings window, namely its placement, layout, theme, pickers, accessibility and its look on the Mac.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/App.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
+covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/Services/Settings/ThemeService.cs, companion/Tf3Drpc.Core/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -35,7 +35,7 @@ Last checked on Windows on 2026-10-22 and on the Mac on 2026-10-24 with build 40
 
 ## XAML
 
-The window, its size and its title bar are defined in [Views/SettingsWindow.xaml](../../../companion/Tf3Drpc.App/Views/SettingsWindow.xaml), the content in [Views/SettingsPage.xaml](../../../companion/Tf3Drpc.App/Views/SettingsPage.xaml).
+The window, its size and its title bar are defined in [Views/SettingsWindow.xaml](../../../companion/Tf3Drpc.App/Views/Settings/SettingsWindow.xaml), the content in [Views/SettingsPage.xaml](../../../companion/Tf3Drpc.App/Views/Settings/SettingsPage.xaml).
 C# is left only where XAML has no access (DI, the backdrop, the picker handler, centring and hiding).
 On Windows the title bar is MAUI's `TitleBar`, 48 high, with the tray icon, the app name and the version as subtitle.
 macOS keeps its native title bar with the app name and the version as subtitle (`MacWindowService` sets the subtitle).
@@ -77,7 +77,7 @@ The game status and the preview's first line, second line and tooltip show at mo
 - The theme is a setting for this window only, because the window is the only surface of the app's own: the menus of the tray and the menu bar are drawn by the system and follow its setting.
 - "Same as the system" is the default, so the setting changes nothing for a player who never opens the picker.
 - The first picker, above the language, sets `Application.UserAppTheme`: "Same as the system" is `Unspecified`, so the window follows the system and its live switches; "Light mode" and "Dark mode" are `Light` and `Dark` whatever the system is set to.
-- `CompanionApplication` in [App.xaml.cs](../../../companion/Tf3Drpc.App/App.xaml.cs) applies it at start, before the window is shown, and on every `SettingsChangedMessage`, in shared code on both platforms.
+- [ThemeService](../../../companion/Tf3Drpc.App/Services/Settings/ThemeService.cs) applies it at start, before the window is shown, and on every `SettingsChangedMessage`, in shared code on both platforms.
 - The page's colours, the native controls, the title bar and on Windows the Mica backdrop follow it.
 - On macOS the native title bar is AppKit's and doesn't follow `UserAppTheme`, so `MacWindowService` gives the window the Aqua or DarkAqua appearance, or none for "Same as the system", when it takes the window over and on each theme change (`RequestedThemeChanged`).
   Without it "Light mode" on a dark system drew a white title on a light bar.
@@ -106,4 +106,4 @@ Mica on Windows 11 and Desktop Acrylic on Windows 10, in the light or dark varia
 - The app runs in the Mac idiom (`UIDeviceFamily` 6), so UIKit draws macOS controls instead of scaled iPad ones.
 - Two Mac-only handlers replace MAUI's iPad controls: `MacPickerHandler` (a `UIButton` whose menu changes the selection, which is AppKit's pop-up button) and [MacCheckBoxHandler](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/MacCheckBoxHandler.cs) (a `UISwitch` in the check box style).
 - The page groups its two areas in rounded boxes on a grey background, like System Settings, and the template fields get a rounded border, since MAUI's text field draws none in the Mac idiom; the separator lines are hidden.
-- The styles are in [App.xaml](../../../companion/Tf3Drpc.App/App.xaml) (`MacPage`, `MacGroup`, `MacField`), chosen per platform through typed `OnPlatform<T>` resources (`PageStyle`, `GroupStyle`, `FieldStyle`); on Windows the plain variants keep the layout unchanged.
+- The styles are in [CompanionApplication.xaml](../../../companion/Tf3Drpc.App/CompanionApplication.xaml) (`MacPage`, `MacGroup`, `MacField`), chosen per platform through typed `OnPlatform<T>` resources (`PageStyle`, `GroupStyle`, `FieldStyle`); on Windows the plain variants keep the layout unchanged.

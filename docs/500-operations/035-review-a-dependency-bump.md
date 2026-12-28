@@ -3,7 +3,7 @@ title: Review a dependency bump
 type: runbook
 summary: The commands and steps of this repository for the review of a release of a dependency, from the release notes to the validation beyond the local check.
 audience: [agent, human]
-covers: [companion/Directory.Packages.props, companion/global.json, scripts/tool-pins.json, scripts/tool-pins-project.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
+covers: [Directory.Packages.props, global.json, scripts/tool-pins.json, scripts/tool-pins-project.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -13,12 +13,12 @@ status: current
 Use this runbook for the commands of the skill [review-dependency-release](../../.agents/skills/review-dependency-release/SKILL.md), whenever a dependency has a new release or Dependabot opens a pull request for one.
 Follow it from the top and skip no check.
 
-**Last run:** Not tried yet (2026-12-27).
+**Last run:** 2026-12-27 for the .NET SDK 11.0.101 with its workload set ([pull request](https://github.com/Zagrthos/TF3-DRPC/pull/41)).
 
 ## Before you start
 
 - Read [AGENTS.md](../../AGENTS.md), [CI and the workflows](005-ci.md) and the [facts for the review](../400-reference/055-dependency-review.md).
-- Run every command from the root of the repository, and the ones that start with `dotnet` from `companion/`, because its `global.json` names the SDK.
+- Run every command from the root of the repository.
 
 ## Where the release notes are
 
@@ -67,8 +67,7 @@ The project pins no tool of its own today, so a pin that the first step marks wi
 1. Find where the package sits and which version is resolved:
 
    ```bash
-   git grep -n "<package>" -- companion
-   cd companion
+   git grep -n "<package>" -- "*.props" "*.csproj"
    dotnet package list --project TF3-DRPC.slnx --include-transitive
    dotnet nuget why TF3-DRPC.slnx <package>
    ```

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 using CommunityToolkit.Mvvm.Messaging;
@@ -9,13 +10,18 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 using Tf3Drpc.App.Constants;
-using Tf3Drpc.App.Logging;
-using Tf3Drpc.App.Messages;
-using Tf3Drpc.App.Services.Interfaces;
+using Tf3Drpc.App.Logging.General;
+using Tf3Drpc.App.Services.General;
 using Tf3Drpc.Core.Constants;
-using Tf3Drpc.Core.Enums;
-using Tf3Drpc.Core.Languages;
-using Tf3Drpc.Core.Structs;
+using Tf3Drpc.Core.Enums.Translation;
+using Tf3Drpc.Core.Messages.Monitor;
+using Tf3Drpc.Core.Messages.Settings;
+using Tf3Drpc.Core.Models.Translation;
+using Tf3Drpc.Core.Services.General;
+using Tf3Drpc.Core.Services.Monitor;
+using Tf3Drpc.Core.Services.Settings;
+using Tf3Drpc.Core.Services.Translation;
+using Tf3Drpc.Core.Structs.Monitor;
 
 using WinUIEx;
 
@@ -24,7 +30,7 @@ namespace Tf3Drpc.App.Platforms.Windows;
 /// <summary>
 /// The tray icon on Windows with its Language, Settings and Exit menu.
 /// </summary>
-#pragma warning disable CA1812 // Avoid uninstantiated internal classes
+#pragma warning disable CA1812 // The container of the app creates it (2026-10-24)
 internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusChangedMessage>, IRecipient<SettingsChangedMessage>
 #pragma warning restore CA1812
 {
@@ -39,7 +45,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
     private readonly MenuFlyoutItem _exitItem = new();
     private readonly ToggleMenuFlyoutItem _sameAsGameItem = new() { Tag = LanguageConstants.GameSetting };
     private readonly ToggleMenuFlyoutItem[] _languageItems;
-    private AppStatusStruct _status;
+    private AppStatus _status;
     private TrayIcon? _icon;
     private MenuFlyout? _flyout;
 
@@ -76,7 +82,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         {
             BuildMenu();
 
-            string iconPath = Path.Combine(AppContext.BaseDirectory, AppConstants.TrayIconFileName);
+            string iconPath = Path.Join(AppContext.BaseDirectory, AppConstants.TrayIconFileName);
             _flyout = new MenuFlyout();
             _flyout.Items.Add(_languageMenu);
             _flyout.Items.Add(_settingsItem);
@@ -89,7 +95,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
             };
             _icon.LeftDoubleClick += OnTrayDoubleClick;
             _icon.ContextMenu += OnTrayContextMenu;
-            RefreshTexts(_status);
+            RefreshTexts(in _status);
             _logger.TrayCreated(_icon.IsVisible);
 
             return _icon.IsVisible;
@@ -106,7 +112,7 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(message.Status));
 
     public void Receive(SettingsChangedMessage message)
-        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(_status));
+        => MainThread.BeginInvokeOnMainThread(() => RefreshTexts(in _status));
 
     public void Dispose()
     {
@@ -146,10 +152,10 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         }
 
         _settingsItem.Click += OnSettingsClicked;
-        _exitItem.Click += OnExitClickedAsync;
+        _exitItem.Click += OnExitClicked;
     }
 
-    private void RefreshTexts(in AppStatusStruct status)
+    private void RefreshTexts(in AppStatus status)
     {
         _status = status;
         LanguageInfo language = status.Language;
@@ -175,14 +181,26 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         if (sender is FrameworkElement { Tag: string code })
             _ = _settings.SetLanguage(code);
 
-        RefreshTexts(_status);
+        RefreshTexts(in _status);
     }
 
     private void OnSettingsClicked(object sender, RoutedEventArgs e)
         => _windows.ShowSettings();
 
-    private async void OnExitClickedAsync(object sender, RoutedEventArgs e)
-        => await _lifecycle.ExitAsync();
+    [SuppressMessage("Naming", "RCS1046:Asynchronous method name should end with 'Async'", Justification = "The suffix promises a task, and this handler has none (2026-12-27).")]
+    [SuppressMessage("Usage", "MA0155:Do not use async void methods", Justification = "The event of the menu item takes no task (2026-12-27).")]
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "An exception that leaves the handler would end the process without a line in the log (2026-12-27).")]
+    private async void OnExitClicked(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await _lifecycle.ExitAsync();
+        }
+        catch (Exception exception)
+        {
+            _logger.ExitFailed(exception);
+        }
+    }
 
     #endregion Menu events
 }

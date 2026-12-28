@@ -1,60 +1,55 @@
 using System;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Security.Principal;
 
-using Microsoft.Win32.SafeHandles;
-
 using Tf3Drpc.App.Constants;
-using Tf3Drpc.Core.Enums;
-using Tf3Drpc.Core.Resources;
+using Tf3Drpc.Core.Enums.Translation;
+using Tf3Drpc.Core.Services.Translation;
+
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.Security;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Tf3Drpc.App.Platforms.Windows;
 
 /// <summary>
 /// Keeps the app from running with administrator rights that UAC granted on request on Windows.
 /// </summary>
-internal static partial class AdministratorUtils
+internal static class AdministratorUtils
 {
-    private const uint MessageBoxOk = 0x0;
-    private const uint MessageBoxIconWarning = 0x30;
-    private const int TokenElevationTypeClass = 18;
-    private const int TokenElevationTypeFull = 2;
-    private const uint TokenElevationTypeBytes = 4;
-
     /// <summary>
     /// Tells the user why the app does not run as administrator and ends the process, when UAC elevated it on request.
     /// </summary>
-    /// <remarks>
-    /// An elevated app would refuse a Discord that is not elevated, because the owner check of the pipe compares the elevation too.
-    /// With UAC off or on the built-in Administrator account every program, Discord included, has full rights, so the check still matches and the app runs.
-    /// </remarks>
     public static void ExitIfRunningAsAdministrator()
     {
+        // An elevated app would refuse a Discord that is not elevated, because the owner check of the pipe compares the elevation too.
+        // With UAC off or on the built-in Administrator account every program, Discord included, has full rights, so the check still matches.
         if (!IsElevatedOnRequest())
             return;
 
         string text = OwnTexts.Get(OwnText.RunningWithAdministratorRights, CultureInfo.CurrentUICulture);
-        _ = MessageBox(0, text, AppConstants.ApplicationName, MessageBoxOk | MessageBoxIconWarning);
+        _ = PInvoke.MessageBox(HWND.Null, text, AppConstants.ApplicationName, MESSAGEBOX_STYLE.MB_ICONWARNING);
         Environment.Exit(1);
     }
 
-    // TokenElevationTypeFull is the token of "Run as administrator" under UAC; the default type (UAC off, built-in
-    // Administrator) and the limited type (a normal start) pass.
+    /// <summary>
+    /// Tells whether the token is the one of "Run as administrator" under UAC. The default type (UAC off, built-in Administrator) and the limited type (a normal start) pass.
+    /// </summary>
     private static bool IsElevatedOnRequest()
     {
         using WindowsIdentity current = WindowsIdentity.GetCurrent();
+        TOKEN_ELEVATION_TYPE type;
+        bool isRead;
 
-        return GetTokenInformation(current.AccessToken, TokenElevationTypeClass, out int elevationType, TokenElevationTypeBytes, out _) &&
-            (elevationType is TokenElevationTypeFull);
+        // The type of the value depends on what the call asks for, so Windows takes only a pointer to it.
+#pragma warning disable S6640 // The call has no form without a pointer, and the size beside it is the size of the variable (2026-12-27)
+        unsafe
+        {
+            isRead = PInvoke.GetTokenInformation(current.AccessToken, TOKEN_INFORMATION_CLASS.TokenElevationType, &type, sizeof(TOKEN_ELEVATION_TYPE), out _);
+        }
+#pragma warning restore S6640
+
+        return isRead && (type is TOKEN_ELEVATION_TYPE.TokenElevationTypeFull);
     }
-
-    [LibraryImport("user32.dll", EntryPoint = "MessageBoxW", StringMarshalling = StringMarshalling.Utf16)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial int MessageBox(nint owner, string text, string caption, uint type);
-
-    [LibraryImport("advapi32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetTokenInformation(SafeAccessTokenHandle tokenHandle, int informationClass, out int information, uint informationLength, out uint returnLength);
 }

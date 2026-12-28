@@ -11,22 +11,13 @@ internal static partial class ProcessOwnerUtils
 {
     private const string SystemLibrary = "/usr/lib/libSystem.dylib";
 
-    // PROC_PIDTBSDINFO and sizeof(struct proc_bsdinfo) of <sys/proc_info.h>.
-    private const int ProcessBsdInfoFlavor = 3;
-    private const int ProcessBsdInfoSize = 136;
-
     /// <summary>
-    /// The start of <c language="text">struct proc_bsdinfo</c>, as far as the effective user ID of the process; the buffer has the full size the kernel expects.
+    /// The value of PROC_PIDTBSDINFO in <c language="text">sys/proc_info.h</c>.
     /// </summary>
-    [StructLayout(LayoutKind.Explicit, Size = ProcessBsdInfoSize)]
-    private struct ProcessBsdInfo
-    {
-        [FieldOffset(20)]
-        public uint EffectiveUserId;
-    }
+    private const int ProcessBsdInfoFlavor = 3;
 
     /// <summary>
-    /// Returns whether the effective user of the process is the effective user of this app; any failure means <see langword="false"/>.
+    /// Returns whether the effective user of the process is the effective user of this app. Any failure means <see langword="false"/>.
     /// </summary>
     public static bool IsOwnedByCurrentUser(Process process)
     {
@@ -34,9 +25,9 @@ internal static partial class ProcessOwnerUtils
 
         try
         {
-            int written = ProcessInfo(process.Id, ProcessBsdInfoFlavor, 0, out ProcessBsdInfo info, ProcessBsdInfoSize);
+            int written = ProcessInfo(process.Id, ProcessBsdInfoFlavor, 0, out ProcessBsdInfo info, ProcessBsdInfo.Bytes);
 
-            return (written == ProcessBsdInfoSize) && (info.EffectiveUserId == GetEffectiveUserId());
+            return (written == ProcessBsdInfo.Bytes) && (info.EffectiveUserId == GetEffectiveUserId());
         }
         catch (Exception exception) when (exception is InvalidOperationException or NotSupportedException or EntryPointNotFoundException or DllNotFoundException)
         {

@@ -16,28 +16,16 @@ internal static class PresenceConstants
     /// The longest template that is kept.
     /// </summary>
     public const int MaxTemplateLength = 512;
-
     internal const string DefaultDetailsTemplate = "{rank} · {mode}";
-
     internal const string DefaultStateTemplate = "{date}";
-
     internal const char PartSeparator = '·';
-
     internal const char PlaceholderStart = '{';
-
     internal const char PlaceholderEnd = '}';
-
     internal const int AlternatingLayoutCount = 3;
-
     internal const int MinYear = 1;
-
     internal const int MaxYear = 9999;
-
     internal const string NumberFormat = "N0";
-
     internal const string CurrencySymbol = "$";
-
     internal const decimal MoneyScaleStep = 1000m;
-
     internal const string MoneyDecimalFormat = "0.#";
 }

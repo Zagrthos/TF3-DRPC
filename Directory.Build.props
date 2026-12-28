@@ -1,0 +1,22 @@
+<Project>
+  <!-- The settings that every project shares come first, so the values below win -->
+  <Import Project="$(MSBuildThisFileDirectory)Shared.Build.props" />
+
+  <!-- Build stuff -->
+  <PropertyGroup>
+    <DebuggerSupport Condition="'$(Configuration)' == 'Release'">false</DebuggerSupport>
+    <DebugType>embedded</DebugType> <!-- In Release too, because the app then writes the lines of the code into its log -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting> <!-- Needed for macOS development -->
+    <SatelliteResourceLanguages>de;en;es;fr;it;ja;ko;nl;pl;pt-BR;ru;zh-CN;zh-TW</SatelliteResourceLanguages> <!-- Our 13 languages. The Windows App SDK ships 119 -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn> <!-- Show every trim warning instead of one per assembly -->
+  </PropertyGroup>
+
+  <!-- File Properties -->
+  <PropertyGroup>
+    <Authors>Zagrthos</Authors>
+    <Copyright>© {year} $(Authors). MIT Licence.</Copyright> <!-- Shared.Build.targets writes the year of the commit in place of {year} -->
+    <NeutralLanguage>en</NeutralLanguage>
+    <Product>TF3-DRPC</Product>
+    <VersionPrefix>0.1.1</VersionPrefix>
+  </PropertyGroup>
+</Project>

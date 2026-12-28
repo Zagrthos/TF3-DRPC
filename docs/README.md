@@ -38,7 +38,7 @@ Change the title or the summary in the document and never here ([the index](000-
 | [C# language features](000-handbook/100-csharp-language.md) | The C# language version, the language features the code uses and where, collection arguments, labelled jumps, closed hierarchies and unions, and the form of records and structs. |
 | [Architecture patterns](000-handbook/105-architecture-patterns.md) | The patterns of the companion app, from the builder, the services and the messages to the look and the code of one system. |
 | [C# coding rules](000-handbook/110-csharp-coding.md) | Types and names, one type per file, braces, patterns, collections, expressions, texts, events, comments, constants, points in time, files, argument validation, logging and tests. |
-| [C# rules of this project](000-handbook/115-csharp.md) | The C# rules that only this project has, about the access of types, the severity of the analysers and the layout of a class. |
+| [C# rules of this project](000-handbook/115-csharp.md) | The C# rules that only this project has, about the access of types, the settings of the analysers and the layout of a class. |
 | [C# rules for JSON, Native AOT and analysers](000-handbook/120-csharp-json-aot-and-analysers.md) | Source-generated JSON, Native AOT and trimming, invariant formatting, analysers and warnings, suppressions, banned symbols, reproducible builds, targets of our own and Runtime Async. |
 | [Lua rules](000-handbook/125-lua.md) | The Lua rules of the mod, about scope, safe reads of the game, numbers and what it writes to the log. |
 | [Native AOT in this project](000-handbook/135-native-aot.md) | Where the generated code of the companion app lives, what the publish prints without a fault, and how the translations get into the program. |

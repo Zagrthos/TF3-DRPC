@@ -3,7 +3,7 @@ title: Portable app
 type: rules
 summary: Where the companion app may write, on Windows and on the Mac, and what it never touches.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Services/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs]
+covers: [companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs]
 last_reviewed: 2026-12-27
 status: current
 ---

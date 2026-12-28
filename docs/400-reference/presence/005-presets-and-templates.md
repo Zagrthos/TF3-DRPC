@@ -3,7 +3,7 @@ title: Presets and templates
 type: reference
 summary: What Discord shows, namely the presets, the templates with their placeholders and the store button.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.Core/Presence/**, companion/Tf3Drpc.Core/Constants/PresenceConstants.cs, companion/Tf3Drpc.Core/Settings/PresenceTemplates.cs]
+covers: [companion/Tf3Drpc.Core/*/Presence/**, companion/Tf3Drpc.Core/Constants/PresenceConstants.cs, companion/Tf3Drpc.Core/Models/Settings/PresenceTemplates.cs]
 last_reviewed: 2026-12-27
 status: current
 ---

@@ -3,7 +3,7 @@ title: Discord connection
 type: reference
 summary: The Discord application, the transport, the limits of an update and the reconnects.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.Core/Discord/**, companion/Tf3Drpc.Core/Constants/Discord*.cs, companion/Tf3Drpc.Core/Utilities/Discord*.cs, companion/Tf3Drpc.App/Services/DiscordService.cs]
+covers: [companion/Tf3Drpc.Core/*/Discord/**, companion/Tf3Drpc.Core/Constants/Discord*.cs, companion/Tf3Drpc.App/Services/Discord/DiscordService.cs]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -28,7 +28,7 @@ How the [companion app](005-overview.md) talks to the Discord desktop client; wh
   A socket file that nothing listens on any more costs the connect timeout of 300 ms.
 - **Protocol:** frames of `opcode:uint32 LE, length:uint32 LE, JSON`.
   Handshake (opcode 0, `{"v":1,"client_id":"…"}`), then `SET_ACTIVITY` (opcode 1); answer `PING` with `PONG`; handle `CLOSE`.
-- **Client:** our own, in [Tf3Drpc.Core/Discord/](../../../companion/Tf3Drpc.Core/Discord/): `NamedPipeClientStream` on both systems (on macOS with the socket's absolute path, which makes it a Unix socket client), frames serialised through the source-generated JSON context.
+- **Client:** our own, in [Tf3Drpc.Core/Services/Discord/](../../../companion/Tf3Drpc.Core/Services/Discord/): `NamedPipeClientStream` on both systems (on macOS with the socket's absolute path, which makes it a Unix socket client), frames serialised through the source-generated JSON context.
   The app has its own client, because third-party libraries such as Lachee's `DiscordRichPresence` depend on Newtonsoft.Json and aren't Native AOT compatible.
 
 ## Updates

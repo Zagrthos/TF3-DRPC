@@ -1,0 +1,4 @@
+<Project>
+  <!-- The settings that depend on the project files and that every project shares -->
+  <Import Project="$(MSBuildThisFileDirectory)Shared.Build.targets" />
+</Project>

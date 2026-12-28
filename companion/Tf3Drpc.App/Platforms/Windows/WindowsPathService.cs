@@ -4,18 +4,19 @@ using System.Security;
 
 using Microsoft.Win32;
 
-using Tf3Drpc.App.Services;
+using Tf3Drpc.App.Services.General;
 
 namespace Tf3Drpc.App.Platforms.Windows;
 
 /// <summary>
-/// Finds the app's data folder and the game's files on Windows; the registry is only read.
+/// Finds the app's data folder and the game's files on Windows. The registry is only read.
 /// </summary>
 internal sealed class WindowsPathService : PathServiceBase
 {
-    private const string SteamRegistryKey = @"HKEY_CURRENT_USER\Software\Valve\Steam";
+    private const string SteamRegistryKey = """HKEY_CURRENT_USER\Software\Valve\Steam""";
 
-    public WindowsPathService() : base(AppContext.BaseDirectory)
+    public WindowsPathService()
+        : base(AppContext.BaseDirectory)
     { }
 
     protected override StringComparison PathComparison

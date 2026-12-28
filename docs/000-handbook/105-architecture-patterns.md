@@ -3,7 +3,7 @@ title: Architecture patterns
 type: rules
 summary: The patterns of the companion app, from the builder, the services and the messages to the look and the code of one system.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Extensions/ServiceCollectionExtensions.cs, companion/Tf3Drpc.App/PlatformServices.cs, companion/Tf3Drpc.App/App.xaml]
+covers: [companion/Tf3Drpc.App/Extensions/General/ServiceCollectionExtensions.cs, companion/Tf3Drpc.App/GlobalUsings.cs, companion/Tf3Drpc.App/CompanionApplication.xaml]
 last_reviewed: 2026-12-27
 status: current
 ---

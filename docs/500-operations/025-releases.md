@@ -3,7 +3,7 @@ title: Releases
 type: runbook
 summary: The version scheme, and how a release of the app and the mod is prepared, published and checked, and how a failed run is repeated.
 audience: [agent, human]
-covers: [.github/workflows/release.yml, companion/Directory.Build.props, tools/build-release.ps1, tools/New-ReleaseText.ps1, CHANGELOG.md]
+covers: [.github/workflows/release.yml, Directory.Build.props, tools/build-release.ps1, tools/New-ReleaseText.ps1, CHANGELOG.md]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -21,7 +21,7 @@ The rules behind it are in the [working rules](../000-handbook/010-working-rules
 | Fact | Here |
 |---|---|
 | Scheme of the app | [Semantic versioning](https://semver.org) |
-| Home of its version | `VersionPrefix` in [companion/Directory.Build.props](../../companion/Directory.Build.props) |
+| Home of its version | `VersionPrefix` in [Directory.Build.props](../../Directory.Build.props) |
 | Version of the mod | A revision that counts up, `revision` in [mod.json](../../mod/zagrthos_drpc/mod.json) |
 | Tag | `v<version>`, for the app only |
 | Released from | `main` |

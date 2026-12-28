@@ -54,8 +54,8 @@ $script:Exemptions = @(
     @{
         # The tests of the app read and shorten paths of invented users
         Glob = @(
-            'companion/Tf3Drpc.Core.Tests/Utilities/KeyValuesUtilsTests.cs',
-            'companion/Tf3Drpc.Core.Tests/Utilities/PathUtilsTests.cs')
+            'tests/Tf3Drpc.Core.Tests/Utilities/Game/KeyValuesUtilsTests.cs',
+            'tests/Tf3Drpc.Core.Tests/Utilities/General/PathUtilsTests.cs')
         Kind = @('user-folder')
     }
 )

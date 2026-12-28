@@ -12,6 +12,13 @@ on:
   pull_request:
     paths: &paths
       - 'companion/**'
+      - 'Directory.*.props'
+      - 'Directory.Build.targets'
+      - 'Shared.Build.props'
+      - 'Shared.Build.targets'
+      - 'src/CodeRules.Analyzers/**'
+      - 'NuGet.config'
+      - 'global.json'
       - '.github/workflows/codeql-csharp.yml'
       - '.github/codeql/**'
       - 'scripts/SarifFilter.psm1'
@@ -48,7 +55,7 @@ jobs:
             os: windows-2025
             workload: maui-windows
             build-mode: manual
-            # Drops the findings in generated code
+            # Drops the findings in generated code and the listed results that are no findings
             sarif-filter: .github/codeql/sarif-filter-windows.txt
           # The workload and the restore give buildless extraction the Mac Catalyst references. Nothing is
           # built, so Xcode 27.2 and the xcode-27 preview image aren't needed: a regular image does.
@@ -56,7 +63,7 @@ jobs:
             os: macos-26
             workload: maui-maccatalyst
             build-mode: none
-            # Keeps only the findings in the code of the Mac
+            # Keeps only the findings in the code of the Mac, without the listed results that are no findings
             sarif-filter: .github/codeql/sarif-filter-macos.txt
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
@@ -68,11 +75,9 @@ jobs:
     defaults:
       run:
         shell: pwsh
-        working-directory: companion
     steps:
       # .editorconfig wants CRLF. Without this, macOS checks out LF and the analysers warn on every line.
       - name: Check out with CRLF line endings
-        working-directory: .
         run: git config --global core.autocrlf true
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,16 +86,16 @@ jobs:
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          global-json-file: companion/global.json
+          global-json-file: global.json
 
-      # Run in companion/, so the workload set pinned in global.json is the one installed.
+      # global.json pins the workload set that is installed.
       - name: Install the MAUI workload
         env:
           WORKLOAD: ${{ matrix.workload }}
         run: dotnet workload install $env:WORKLOAD
 
       - name: Restore
-        run: dotnet restore Tf3Drpc.App/Tf3Drpc.App.csproj
+        run: dotnet restore companion/Tf3Drpc.App/Tf3Drpc.App.csproj
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -102,7 +107,7 @@ jobs:
 
       - name: Build
         if: matrix.build-mode == 'manual'
-        run: dotnet build Tf3Drpc.App/Tf3Drpc.App.csproj -c Release --no-restore --no-incremental
+        run: dotnet build companion/Tf3Drpc.App/Tf3Drpc.App.csproj -c Release --no-restore --no-incremental
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -112,7 +117,6 @@ jobs:
           upload: failure-only
 
       - name: Filter the SARIF results
-        working-directory: .
         env:
           SARIF_FILTER: ${{ matrix.sarif-filter }}
         run: |

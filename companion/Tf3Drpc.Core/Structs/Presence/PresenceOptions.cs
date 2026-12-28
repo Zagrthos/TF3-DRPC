@@ -1,0 +1,39 @@
+using System.Runtime.InteropServices;
+
+using Tf3Drpc.Core.Enums.Presence;
+using Tf3Drpc.Core.Models.Settings;
+using Tf3Drpc.Core.Services.Translation;
+
+namespace Tf3Drpc.Core.Structs.Presence;
+
+/// <summary>
+/// What shapes the presence besides the game state: the layout while playing, the custom templates, the store button and the game language's texts.
+/// </summary>
+[StructLayout(LayoutKind.Auto)]
+internal readonly record struct PresenceOptions
+{
+    /// <summary>
+    /// The layout while playing.
+    /// </summary>
+    public PresencePreset Preset { get; init; }
+
+    /// <summary>
+    /// The step of the alternating preset, counted in <see cref="Tf3Drpc.Core.Constants.PresenceConstants.AlternatingInterval"/>.
+    /// </summary>
+    public long RotationStep { get; init; }
+
+    /// <summary>
+    /// The templates of the custom preset. <see langword="null"/> means the defaults.
+    /// </summary>
+    public PresenceTemplates? Templates { get; init; }
+
+    /// <summary>
+    /// Tells whether every presence carries the store button.
+    /// </summary>
+    public bool ShowStoreButton { get; init; }
+
+    /// <summary>
+    /// The game's texts in the game's own language. <see langword="null"/> means unknown.
+    /// </summary>
+    public GameTexts? GameLanguageTexts { get; init; }
+}

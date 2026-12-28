@@ -28,10 +28,10 @@ updates:
         patterns:
           - "*"
 
-  # The SDK of companion/global.json. A new major version is a move of its own.
+  # The SDK of global.json. A new major version is a move of its own.
   # The same file names the workload set in workloadVersion, so check it in the same pull request.
   - package-ecosystem: "dotnet-sdk"
-    directory: "/companion"
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "wednesday"
@@ -52,7 +52,12 @@ updates:
   # One pull request for the patches and one for the minor versions, each of which is reviewed as a task of its own.
   # A package with both a new patch and a new minor version comes only in the second one, so raise its patch by hand while that one waits.
   - package-ecosystem: "nuget"
-    directory: "/companion"
+    # The folder of every project, and of each new one, or its packages stay as they are. The versions of Directory.Packages.props in the root are found from there.
+    # Only the general analysers and their tests are missing, because their next version brings the new packages. exclude-paths has no effect for NuGet.
+    directories:
+      - "/companion/Tf3Drpc.App"
+      - "/companion/Tf3Drpc.Core"
+      - "/tests/Tf3Drpc.Core.Tests"
     schedule:
       interval: "weekly"
       day: "wednesday"
@@ -69,6 +74,9 @@ updates:
       - dependency-name: "*"
         update-types:
           - "version-update:semver-major"
+      # The packages of the general analysers, which every project references, so Dependabot finds them from each folder
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp"
+      - dependency-name: "PolySharp"
     groups:
       patch:
         applies-to: version-updates

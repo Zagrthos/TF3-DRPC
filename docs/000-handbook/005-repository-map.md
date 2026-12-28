@@ -3,7 +3,7 @@ title: Repository map
 type: reference
 summary: What each folder of the repository holds, what to read before a change of a part, and where each fact of the project lives.
 audience: [agent, human]
-covers: [companion/TF3-DRPC.slnx, tools/*.ps1, .luarc.json]
+covers: [TF3-DRPC.slnx, tools/*.ps1, .luarc.json]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -16,14 +16,14 @@ This page lists what the folders of this repository hold and where the facts of 
 
 | Path | What it is |
 |---|---|
-| [companion/](../../companion/) | The companion app: `Tf3Drpc.Core` with the logic, `Tf3Drpc.App` with the window for Windows and the Mac, `Tf3Drpc.Core.Tests`, the solution, `global.json` and the build files |
+| [companion/](../../companion/) | The companion app: `Tf3Drpc.Core` with the logic and `Tf3Drpc.App` with the window for Windows and the Mac. The solution, `global.json` and the build files are at the root |
 | [mod/zagrthos_drpc/](../../mod/zagrthos_drpc/) | The game mod in Lua. `_metadata/0.png` is its cover in the Mod Hub, and the pictures after it are its gallery, 1920 by 1080 |
 | [assets/discord/](../../assets/discord/) | The pictures of the Discord application. `cover.png` is also the source of the app icon |
 | [tools/](../../tools/) | `install-mod.ps1` links the mod into the game, `build-release.ps1` builds the zip of a release, and `New-ReleaseText.ps1` writes the text for GitHub and the Mod Hub |
 | [tools/test-run/](../../tools/test-run/README.md) | The scripts that drive the game and the app in a test run |
 | [scripts/](../../scripts/) | The [local check](../500-operations/030-local-check.md), the checks of the texts and the script for the [third-party notices](../500-operations/070-third-party-notices.md) |
 | [src/CodeRules.Analyzers/](../../src/CodeRules.Analyzers/) | The [analysers](240-rul-analysers.md) for our C# rules, with their tests in `tests/CodeRules.Analyzers.Tests/` |
-| [tests/](../../tests/) | The tests of the scripts, the Git hooks and the analysers |
+| [tests/](../../tests/) | The tests of the app in `Tf3Drpc.Core.Tests/`, and those of the scripts, the Git hooks and the analysers |
 | [docs/](../README.md) | The documents, and in `docs/400-reference/log-samples/` real lines of the game log that the tests read |
 | [reviews/](../../reviews/README.md) | Reviews of the code with their evidence |
 | [.github/](../../.github/) | The workflows, the issue forms, and the settings of Dependabot and CodeQL |
@@ -40,9 +40,9 @@ This page lists what the folders of this repository hold and where the facts of 
 | `companion/**/*.resx` | [Texts of this project](155-texts-and-translations.md), [localisation](220-localisation.md) and [texts and languages](../400-reference/presence/015-texts-and-languages.md) |
 | The presets, the templates or the settings in `Tf3Drpc.Core` | [Presets and templates](../400-reference/presence/005-presets-and-templates.md) and the [settings file](../400-reference/companion/075-settings-file.md) |
 | Reading the log or the states in `Tf3Drpc.Core` | [The game log](../400-reference/025-game-log.md) and the [states](../400-reference/companion/085-states.md) |
-| `companion/Tf3Drpc.Core/Discord/**` | [The connection to Discord](../400-reference/companion/095-discord-connection.md) |
+| `companion/Tf3Drpc.Core/*/Discord/**` | [The connection to Discord](../400-reference/companion/095-discord-connection.md) |
 | `companion/Tf3Drpc.App/Platforms/**` | [Platform](../400-reference/companion/025-platform.md), [Windows and Mac](../400-reference/035-platform-parity.md), [portable app](145-portable-app.md) and the [single instance](../400-reference/companion/055-single-instance.md) |
-| Project and build files in `companion/` | [Build and publish](../200-development/025-build-and-publish.md), [build pitfalls](../600-knowledge/005-build-pitfalls.md) and [projects and build](../400-reference/companion/035-projects-and-build.md) |
+| Project and build files | [Build and publish](../200-development/025-build-and-publish.md), [build pitfalls](../600-knowledge/005-build-pitfalls.md) and [projects and build](../400-reference/companion/035-projects-and-build.md) |
 | The tests of the app | [C# tests](270-csharp-tests.md) and the [test strategy](../200-development/045-test-strategy.md) |
 | `mod/**` | [Lua rules](125-lua.md), [the mod](../400-reference/mod/005-mod.md) and the skill `tf3-modding` |
 | The status line, on either side | [The status line](../400-reference/mod/015-status-line.md) |
@@ -56,8 +56,8 @@ This page lists what the folders of this repository hold and where the facts of 
 | Fact | Home |
 |---|---|
 | The version and how it is chosen | [The version scheme](../500-operations/025-releases.md#the-version-scheme) |
-| Versions of the dependencies | [Directory.Packages.props](../../companion/Directory.Packages.props) and [global.json](../../companion/global.json), and [what moves together](../400-reference/055-dependency-review.md#placement) |
-| Code style and severities | [.editorconfig](../../.editorconfig) and the files in `companion/` that [the C# rules](115-csharp.md#analysers) name |
+| Versions of the dependencies | [Directory.Packages.props](../../Directory.Packages.props) and [global.json](../../global.json), and [what moves together](../400-reference/055-dependency-review.md#placement) |
+| Code style and severities | [.editorconfig](../../.editorconfig) and the files that [the C# rules](115-csharp.md#analysers) name |
 | The systems that the app runs on | [Platform](../400-reference/companion/025-platform.md), and for players the [readme](../../README.md#requirements) |
 | The state of the project and its known limits | [Status](../400-reference/015-status.md) |
 | Open work | The [issues](https://github.com/Zagrthos/TF3-DRPC/issues) |

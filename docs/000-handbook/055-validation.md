@@ -3,7 +3,7 @@ title: Validation of a change
 type: rules
 summary: What a change of the app, the mod, the documents or the tools is checked with, and what a pull request says about it.
 audience: [agent, human]
-covers: [companion/TF3-DRPC.slnx]
+covers: [TF3-DRPC.slnx]
 last_reviewed: 2026-12-27
 status: current
 ---

@@ -39,4 +39,4 @@ A document uses the term as it is written here.
 | store button | the optional "Get Transport Fever 3" button below the presence |
 | translocation | macOS starting a quarantined app from a hidden read-only copy |
 | user data | the game's folder of profiles, settings and the game log in Steam's user data |
-| workload set | the pinned set of .NET workload versions in [global.json](../../companion/global.json) |
+| workload set | the pinned set of .NET workload versions in [global.json](../../global.json) |

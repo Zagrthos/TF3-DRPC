@@ -3,7 +3,7 @@ title: Set up a Mac
 type: guide
 summary: The extra steps of the set-up on a Mac.
 audience: [agent, human]
-covers: [companion/global.json, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, .gitattributes, tools/test-run/.swift-format, tools/test-run/tf3mac.swift]
+covers: [global.json, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, .gitattributes, tools/test-run/.swift-format, tools/test-run/tf3mac.swift]
 last_reviewed: 2026-12-24
 status: current
 ---
@@ -29,7 +29,7 @@ A `brew upgrade` that brings a new SDK feature band needs them installed again.
 ### Install the workloads
 
 Install the pinned workload set and the Mac Catalyst workload from a folder outside the repository, because `dotnet workload` refuses `--version` inside a folder whose `global.json` already pins one.
-The version is `sdk.workloadVersion` in [companion/global.json](../../companion/global.json):
+The version is `sdk.workloadVersion` in [global.json](../../global.json):
 
 ```sh
 cd ~
@@ -79,7 +79,6 @@ Give the app that runs them (Terminal, VS Code) Accessibility and Screen Recordi
 The Mac Catalyst app builds:
 
 ```sh
-cd companion
 dotnet build TF3-DRPC.slnx
 ```
 

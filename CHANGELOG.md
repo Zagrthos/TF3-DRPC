@@ -8,6 +8,10 @@ The section of a version is also the text of its GitHub release and of the Mod H
 
 ## [Unreleased]
 
+- On Windows the app keeps running when an entry of its tray menu fails, and writes the error to its log.
+- The app's log names the place in the code where an error happened, which makes a report easier to follow.
+- A power cut while the app saves no longer leaves an empty settings file.
+
 ## [0.1.1] - 2026-12-24
 
 An update of the companion app.

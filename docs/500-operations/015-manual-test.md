@@ -17,7 +17,7 @@ Follow it from the top and skip no check.
 **Last run:** 2026-12-24 on Windows 11 with build 40464 of the game and the release zip of 0.1.1 ([record](../700-records/015-release-0-1-1.md)).
 
 What differs on macOS is in [test by hand on macOS](045-manual-test-macos.md).
-The automated tests (`dotnet test` in `companion/`) cover the Core, including the monitor's tick (`GameMonitor`).
+The automated tests (`dotnet test TF3-DRPC.slnx`) cover the Core, including the monitor's tick (`GameMonitor`).
 They can't cover the game, Discord or the MAUI app (its timer loop and UI).
 [Validation of a change](../000-handbook/055-validation.md) says which change needs this run, and the scripted version of these steps is in [scripted test runs](065-scripted-runs.md).
 
@@ -37,7 +37,7 @@ They can't cover the game, Discord or the MAUI app (its timer loop and UI).
 - The app is published ([build and publish](../200-development/025-build-and-publish.md#steps)):
 
   ```sh
-  (cd companion && dotnet publish Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64)
+  dotnet publish companion/Tf3Drpc.App/Tf3Drpc.App.csproj -c Release -r win-x64
   ```
 
 - A copy of the publish folder outside the repository, without a `DATA` folder, has its `TF3-DRPC.exe` started from there.

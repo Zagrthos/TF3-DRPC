@@ -6,3 +6,16 @@
 -**/*.g.cs
 -**/*.g.i.cs
 -**/*.Designer.cs
+
+# The settings window catches everything there on purpose, because a failing link must never throw out of the command (2026-12-28).
+-companion/Tf3Drpc.Core/ViewModels/Settings/SettingsViewModel.cs:cs/catch-of-all-exceptions =1
+# A failing receiver must never end the loop of the monitor (2026-12-28).
+-companion/Tf3Drpc.App/Services/Monitor/MonitorService.cs:cs/catch-of-all-exceptions =1
+# An exception that leaves the async void handler of Exit would end the process without a line in the log (2026-12-28).
+-companion/Tf3Drpc.App/Platforms/Windows/WindowsTrayService.cs:cs/catch-of-all-exceptions =1
+# The second start has no log and no window, and it ends in any case (2026-12-28).
+-companion/Tf3Drpc.App/Platforms/Windows/WindowsSingleInstanceService.cs:cs/catch-of-all-exceptions =1
+# The finally block releases every process of the array, which a using statement cannot do (2026-12-28).
+-companion/Tf3Drpc.App/Services/Game/GameProcessService.cs:cs/missed-using-statement =1
+# The provider of the log file is handed to the container of the services and lives as long as the app (2026-12-28).
+-companion/Tf3Drpc.App/MauiProgram.cs:cs/local-not-disposed =1

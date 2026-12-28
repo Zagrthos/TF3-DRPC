@@ -54,9 +54,9 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          $props = [xml](Get-Content companion/Directory.Build.props -Raw)
+          $props = [xml](Get-Content Directory.Build.props -Raw)
           $version = @($props.Project.PropertyGroup.VersionPrefix | Where-Object { $_ })[0]
-          if ($env:TAG -ne "v$version") { throw "Tag $env:TAG doesn't match VersionPrefix $version in companion/Directory.Build.props." }
+          if ($env:TAG -ne "v$version") { throw "Tag $env:TAG doesn't match VersionPrefix $version in Directory.Build.props." }
           git merge-base --is-ancestor $env:GITHUB_SHA origin/main
           if ($LASTEXITCODE -ne 0) { throw "Tag $env:TAG is on a commit that isn't on main; merge first, then tag main." }
           # Fails when the section is missing, empty, undated or has a relative link.
@@ -108,10 +108,9 @@ jobs:
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          global-json-file: companion/global.json
+          global-json-file: global.json
 
       - name: Install the MAUI workload
-        working-directory: companion
         env:
           WORKLOAD: ${{ matrix.workload }}
         run: dotnet workload install $env:WORKLOAD

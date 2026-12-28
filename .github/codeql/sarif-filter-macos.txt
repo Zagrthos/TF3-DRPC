@@ -5,3 +5,7 @@
 -**/*
 # Only the code of the Mac is kept, because no other analysis reads it (2026-12-27).
 +companion/Tf3Drpc.App/Platforms/MacCatalyst/**/*
+
+# An exception that leaves the async void handler of Exit or Quit would end the process in the middle of its exit (2026-12-28).
+-companion/Tf3Drpc.App/Platforms/MacCatalyst/MacTrayService.cs:cs/catch-of-all-exceptions =1
+-companion/Tf3Drpc.App/Platforms/MacCatalyst/AppDelegate.cs:cs/catch-of-all-exceptions =1

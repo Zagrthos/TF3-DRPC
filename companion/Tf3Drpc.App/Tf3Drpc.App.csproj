@@ -3,10 +3,11 @@
   <!-- Build stuff -->
   <PropertyGroup>
     <AssemblyName>TF3-DRPC</AssemblyName>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory> <!-- The linker writes a .pdb of about 150 MB for the program. The repository is public, so no symbol file ships or is kept -->
     <OutputType>Exe</OutputType>
     <PublishAot>true</PublishAot>
+    <PublishSelfContained>true</PublishSelfContained>
     <RootNamespace>Tf3Drpc.App</RootNamespace>
-    <SelfContained>true</SelfContained>
     <ThisAssemblyNamespace>Tf3Drpc.App</ThisAssemblyNamespace>
     <TargetFramework Condition="$([MSBuild]::IsOSPlatform('windows'))">net11.0-windows10.0.19041.0</TargetFramework>
     <TargetFramework Condition="$([MSBuild]::IsOSPlatform('osx'))">net11.0-maccatalyst</TargetFramework>
@@ -22,17 +23,18 @@
     <MauiXamlInflator>SourceGen</MauiXamlInflator>
     <SingleProject>true</SingleProject>
     <UseMaui>true</UseMaui>
-    <WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0023;XC0024;XC0025</WarningsAsErrors> <!-- Every binding must be compiled -->
+    <WarningsAsErrors>$(WarningsAsErrors);MAUIG2024;MAUIG2045;IL2026</WarningsAsErrors> <!-- Every binding must be compiled -->
   </PropertyGroup>
 
   <!-- Windows Platform Needings -->
   <PropertyGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- [LibraryImport] for the Windows API -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- The code that CsWin32 writes needs it -->
+    <CsWin32RunAsBuildTask>true</CsWin32RunAsBuildTask> <!-- Writes calls that need no marshalling at run time, which Native AOT requires -->
+    <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
-    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <!-- The optimised AOT publish skips PrepareForRun, where the MSIX tooling of the Windows App SDK writes the .pri of an
          unpackaged app, so the publish fails with MSB3030 (Microsoft.Windows.SDK.BuildTools.MSIX 1.7.251221100 to 1.7.261102100).
-         Windows only: on Mac Catalyst the full build first fills the .app with the CoreCLR runtime and a 70 MB R2R image. -->
+         Mac Catalyst keeps the default of the SDK, which is the full build too. -->
     <UseOptimizedPublish>false</UseOptimizedPublish>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <WindowsPackageType>None</WindowsPackageType>
@@ -41,16 +43,14 @@
   <!-- Mac Catalyst Platform Needings -->
   <PropertyGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'maccatalyst'">
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- [LibraryImport] for the Objective-C runtime and the process owner check -->
-    <NoDSymUtil>true</NoDSymUtil> <!-- Since .NET 11 a Native AOT build writes a 44 MB .dSYM next to the .app; Release has no symbols -->
+    <NoDSymUtil>true</NoDSymUtil> <!-- The repository is public, so no symbol file is kept anywhere, and a Native AOT build would write a .dSYM of 44 MB -->
     <RuntimeIdentifier>maccatalyst-arm64</RuntimeIdentifier>
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
   <!-- Security options of the Native AOT executable -->
   <PropertyGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'">
-    <CetCompat>true</CetCompat> <!-- https://learn.microsoft.com/dotnet/core/deploying/native-aot/security#control-flow-enforcement-technology-shadow-stack-net-9 -->
     <ControlFlowGuard>Guard</ControlFlowGuard> <!-- https://learn.microsoft.com/dotnet/core/deploying/native-aot/security#control-flow-guard -->
-    <HighEntropyVA>true</HighEntropyVA> <!-- https://learn.microsoft.com/dotnet/csharp/language-reference/compiler-options/security#highentropyva -->
   </PropertyGroup>
 
   <!-- C#/WinRT size saving options -->
@@ -63,7 +63,7 @@
 
   <!-- AOT Compilation w/ Trimming options -->
   <PropertyGroup Condition="'$(Optimize)'=='true' AND '$(PublishAot)'=='true'">
-    <AutoreleasePoolSupport Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'">false</AutoreleasePoolSupport> <!-- Apple platforms need the pools on .NET threads; the Mac Catalyst SDK default is true -->
+    <AutoreleasePoolSupport Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'">false</AutoreleasePoolSupport> <!-- Apple platforms need the pools on .NET threads, and the default of the Mac Catalyst SDK is true -->
     <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
     <EnableUnsafeUTF7Encoding>false</EnableUnsafeUTF7Encoding>
     <EventSourceSupport>false</EventSourceSupport>
@@ -72,8 +72,7 @@
     <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
     <MetricsSupport>false</MetricsSupport>
     <OptimizationPreference>Size</OptimizationPreference>
-    <StackTraceSupport>true</StackTraceSupport>
-    <TrimMode Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'">Full</TrimMode>
+    <StackTraceLineNumberSupport>true</StackTraceLineNumberSupport> <!-- An exception in the log names the file and the line. No symbol file ships -->
     <UseSystemResourceKeys>false</UseSystemResourceKeys>
   </PropertyGroup>
 
@@ -108,6 +107,9 @@
 
   <!-- Windows NuGets -->
   <ItemGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'">
+    <PackageReference Include="Microsoft.Windows.CsWin32">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <!-- Unused parts of MAUI and of the Windows App SDK meta package: web view, AI, machine learning, search and widgets add about 43 MB -->
     <PackageReference Include="Microsoft.Web.WebView2">
       <ExcludeAssets>all</ExcludeAssets>
@@ -148,18 +150,21 @@
     MAUI makes tile and logo images of the app icon for packaged apps. The unpackaged app takes its icon from the
     generated .ico, so only the .ico stays in the output.
   -->
+  <!-- conventions-check: allow project-file - The images are known only between these two steps of MAUI. Without the name the folder of the app holds a few MB of images more, and nothing breaks. -->
   <Target Name="RemoveWindowsTileImages" Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'" AfterTargets="_ResizetizeInjectPlatformItems">
     <ItemGroup>
+      <!-- conventions-check: allow project-file - The only list of these images. Without the name the images stay. -->
       <_TileImage Include="@(_ResizetizerCollectedImages)" Condition="'%(Extension)' == '.png'" />
       <ContentWithTargetPath Remove="@(_TileImage)" />
     </ItemGroup>
   </Target>
 
   <!--
-    Native AOT can't load satellite assemblies at runtime; ILC compiles them in, but only takes those of
+    Native AOT can't load satellite assemblies at runtime. ILC compiles them in, but only takes those of
     NuGet packages (AssetType "resources"). This adds the ones of our project references, such as the
     translated texts of Tf3Drpc.Core.
   -->
+  <!-- conventions-check: allow project-file - The SDK fills the list of satellites in this step. Without the name the texts of the app are English only, which the step "Build the release zip" does not notice. -->
   <Target Name="AddReferenceSatellitesToIlc" AfterTargets="_ComputeIlcCompileInputs" BeforeTargets="ComputeIlcCompileInputs">
     <ItemGroup>
       <IlcSatelliteAssembly Include="@(ReferenceSatellitePaths)" Exclude="@(IlcSatelliteAssembly)" />
@@ -167,8 +172,20 @@
   </Target>
 
   <!--
+    The publish finds one IL2070 in Microsoft.Maui.Controls 11.0.0, in the drag and drop of a CollectionView,
+    which the app does not use. Only the Native AOT compiler lets it stay a warning: as a property of the whole
+    project the setting would also let one in our own code pass every build.
+  -->
+  <!-- conventions-check: allow project-file - The compiler reads the setting right after this step. Without the name the publish fails, so it is noticed at once. -->
+  <Target Name="KeepMauiTrimWarning" Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'" BeforeTargets="ComputeIlcCompileInputs">
+    <PropertyGroup>
+      <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2070</WarningsNotAsErrors>
+    </PropertyGroup>
+  </Target>
+
+  <!--
     The Windows App SDK adds UndockedRegFreeWinRT-AutoInitializer.cs from the NuGet cache to every self-contained
-    build. It is not our code, so its path is declared as generated code for the analysers. A global analyzer
+    build. It is not our code, so its path is declared as generated code for the analysers. A global analyser
     config needs the absolute path, which differs per machine, so the file is written at build time.
   -->
   <Target Name="MarkWindowsAppSdkSourcesAsGenerated" Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows'" AfterTargets="GenerateUndockedRegFreeWinRTCS" BeforeTargets="CoreCompile">
@@ -184,9 +201,11 @@
       Condition="'$(_WindowsAppSdkSourcePath)' != ''"
       File="$(_WindowsAppSdkConfigPath)"
       Lines="is_global = true;[$(_WindowsAppSdkSourceIdentity.Replace('%5C', '/'))];generated_code = true;dotnet_diagnostic.CA5392.severity = none;[$(_WindowsAppSdkSourcePath.Replace('%5C', '/'))];generated_code = true;dotnet_diagnostic.CA5392.severity = none"
-      Overwrite="true" />
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
     <ItemGroup Condition="'$(_WindowsAppSdkSourcePath)' != ''">
       <EditorConfigFiles Include="$(_WindowsAppSdkConfigPath)" />
+      <FileWrites Include="$(_WindowsAppSdkConfigPath)" />
     </ItemGroup>
   </Target>
 

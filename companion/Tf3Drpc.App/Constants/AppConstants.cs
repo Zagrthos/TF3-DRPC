@@ -8,46 +8,27 @@ namespace Tf3Drpc.App.Constants;
 internal static class AppConstants
 {
     public const string ApplicationName = "TF3-DRPC";
-
     public const string GameProcessName = "TransportFever3";
-
     public const string GameSteamAppId = "3493540";
-
     public const string GameFolderName = "Transport Fever 3";
-
     public const string SteamAppsFolderName = "steamapps";
-
     public const string SteamCommonFolderName = "common";
-
     public const string SteamUserDataFolderName = "userdata";
-
     public const string SteamLibraryFoldersFileName = "libraryfolders.vdf";
-
     public const string SteamLibraryPathKey = "path";
-
     public const string SteamAppManifestPrefix = "appmanifest_";
-
     public const string SteamAppManifestExtension = ".acf";
-
     public const string DataFolderName = "DATA";
-
     public const string LogFolderName = "logs";
-
     public const string LogFilePrefix = "TF3-DRPC_";
-
     public const string LogFileExtension = ".log";
-
     public const long LogFileSizeLimitBytes = 5 * 1024 * 1024;
-
     public const int LogFilesPerDay = 2;
-
     public const string SettingsFileName = "settings.json";
-
     public const string WriteProbePrefix = ".write-test-";
-
     public const string TrayIconFileName = "tray.ico";
 
-#pragma warning disable S1075 // The project's pages are fixed addresses
+#pragma warning disable S1075 // The project's pages are fixed addresses (2026-10-24)
     public const string RepositoryUrl = "https://github.com/Zagrthos/TF3-DRPC";
 
     /// <summary>
@@ -57,7 +38,7 @@ internal static class AppConstants
 #pragma warning restore S1075
 
     /// <summary>
-    /// The button texts in the settings window's footer; names, so they need no translation.
+    /// The button texts in the settings window's footer. They are names and need no translation.
     /// </summary>
     public const string RepositoryButtonText = "GitHub";
 
@@ -66,7 +47,7 @@ internal static class AppConstants
     public const int LogRetentionDays = 7;
 
     /// <summary>
-    /// The settings window's start size in device-independent pixels; Mac Catalyst needs it in code as well as in XAML.
+    /// The settings window's start size in device-independent pixels. Mac Catalyst needs it in code as well as in XAML.
     /// </summary>
     public const double SettingsWindowWidth = 520;
 
@@ -79,8 +60,6 @@ internal static class AppConstants
     public const int MaxProfileBytes = 1024 * 1024;
 
     public const int MaxLibraryFoldersBytes = 1024 * 1024;
-
-    public static readonly TimeSpan TemplateSaveDelay = TimeSpan.FromSeconds(1);
 
     public static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
 
