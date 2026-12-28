@@ -290,12 +290,10 @@
             Padding="24,12"
             ColumnDefinitions="*,Auto">
             <HorizontalStackLayout Spacing="8">
-                <!-- Each button repeats its text as its description, because MAUI does not find the text for a screen reader on Windows in a Native AOT build (2026-12-28). -->
                 <Button
                     AutomationId="RepositoryButton"
                     Command="{Binding OpenUrlCommand}"
                     CommandParameter="{x:Static appconstants:AppConstants.RepositoryUrl}"
-                    SemanticProperties.Description="{x:Static appconstants:AppConstants.RepositoryButtonText}"
                     SemanticProperties.Hint="{x:Static appconstants:AppConstants.RepositoryUrl}"
                     Text="{x:Static appconstants:AppConstants.RepositoryButtonText}"
                     ToolTipProperties.Text="{x:Static appconstants:AppConstants.RepositoryUrl}" />
@@ -303,7 +301,6 @@
                     AutomationId="ModIoButton"
                     Command="{Binding OpenUrlCommand}"
                     CommandParameter="{x:Static appconstants:AppConstants.ModIoUrl}"
-                    SemanticProperties.Description="{x:Static appconstants:AppConstants.ModIoButtonText}"
                     SemanticProperties.Hint="{x:Static appconstants:AppConstants.ModIoUrl}"
                     Text="{x:Static appconstants:AppConstants.ModIoButtonText}"
                     ToolTipProperties.Text="{x:Static appconstants:AppConstants.ModIoUrl}" />
@@ -312,7 +309,6 @@
                 Grid.Column="1"
                 AutomationId="ExitButton"
                 Command="{Binding ExitCommand}"
-                SemanticProperties.Description="{Binding ExitText}"
                 Text="{Binding ExitText}" />
         </Grid>
     </Grid>
