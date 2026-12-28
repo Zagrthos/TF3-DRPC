@@ -54,7 +54,10 @@ internal sealed class AppDelegate : MauiUIApplicationDelegate
         _services ??= IPlatformApplication.Current?.Services;
         IServiceProvider? services = _services;
 
-        if (services?.GetService<IAppLifecycleService>() is not IAppLifecycleService lifecycle)
+        if (services is null)
+            return;
+
+        if (services.GetService<IAppLifecycleService>() is not IAppLifecycleService lifecycle)
             return;
 
         try
