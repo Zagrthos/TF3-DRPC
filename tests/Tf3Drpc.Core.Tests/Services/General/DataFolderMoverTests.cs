@@ -112,7 +112,7 @@ public sealed class DataFolderMoverTests : IDisposable
     /// </summary>
     [Theory]
     [InlineData("notes.txt")]
-    [InlineData("logs/other.log")]
+    [InlineData("logs/TF3-DRPC_copy.log")]
     [InlineData("logs/more/TF3-DRPC_2026-12-01.log")]
     public void AForeignFileStaysWithItsFolder(string foreign)
     {
@@ -150,19 +150,21 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// A file of the same name with other content is not overwritten and keeps the old folder, with the files that were copied before.
+    /// A file of the same name with other content is not overwritten and keeps the old folder, with the files before and after it.
     /// </summary>
-    [Fact]
-    public void OtherContentInTheNewFolderKeepsTheOldFolder()
+    [Theory]
+    [InlineData(Settings)]
+    [InlineData(Log)]
+    public void OtherContentInTheNewFolderKeepsTheOldFolder(string name)
     {
         Write(_oldFolder, Settings, Mine);
         Write(_oldFolder, Log, "first");
-        Write(_newFolder, Log, "other");
+        Write(_newFolder, name, "other");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
         Assert.Equal(DataFolderMoveResult.Kept, move.Result);
-        Assert.Equal("other", Read(_newFolder, Log));
+        Assert.Equal("other", Read(_newFolder, name));
         Assert.Equal("first", Read(_oldFolder, Log));
         Assert.Equal(Mine, Read(_oldFolder, Settings));
     }

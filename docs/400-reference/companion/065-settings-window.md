@@ -3,7 +3,7 @@ title: Settings window
 type: reference
 summary: The settings window, namely its placement, layout, theme, colours, pickers, accessibility and its look on the Mac.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/Services/Settings/ThemeService.cs, companion/Tf3Drpc.App/Services/General/ColourService.cs, companion/Tf3Drpc.App/Services/General/ScreenReaderService.cs, companion/Tf3Drpc.App/Constants/ColourConstants.cs, companion/Tf3Drpc.Core/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSwitchHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacContrastService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsContrastService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs]
+covers: [companion/Tf3Drpc.App/Views/**, companion/Tf3Drpc.App/CompanionApplication.xaml, companion/Tf3Drpc.App/Constants/AppConstants.cs, companion/Tf3Drpc.App/Services/Settings/ThemeService.cs, companion/Tf3Drpc.App/Services/General/ColourService.cs, companion/Tf3Drpc.App/Services/General/ScreenReaderService.cs, companion/Tf3Drpc.App/Constants/ColourConstants.cs, companion/Tf3Drpc.Core/ViewModels/**, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacWindowService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPickerHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacSwitchHandler.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacContrastService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsContrastService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsWindowService.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPickerHandler.cs, companion/Tf3Drpc.App/Platforms/Windows/AutomationPeerUtils.cs]
 last_reviewed: 2026-12-28
 status: current
 ---
@@ -105,7 +105,7 @@ The game status and the preview's first line, second line and tooltip show at mo
 
 - The pickers, the three template entries and the switch have no text of their own, so each has an accessible name (`SemanticProperties.Description`, bound to the translated text of its label).
 - The "GitHub", "mod.io" and Exit buttons are named by their text, and the first two have their URL as hint.
-  MAUI finds that text through a type that Native AOT drops ([MauiButtonAutomationPeer](https://github.com/dotnet/maui/blob/11.0.0/src/Core/src/Platform/Windows/MauiButtonAutomationPeer.cs)), so `AutomationPeerUtils` keeps the type with `DynamicWindowsRuntimeCast`.
+  MAUI finds that text through a type that Native AOT drops ([MauiButtonAutomationPeer](https://github.com/dotnet/maui/blob/11.0.0/src/Core/src/Platform/Windows/MauiButtonAutomationPeer.cs)), so [AutomationPeerUtils](../../../companion/Tf3Drpc.App/Platforms/Windows/AutomationPeerUtils.cs) keeps the type with `DynamicWindowsRuntimeCast`.
   Only the published app shows whether the names are there.
 - The titles of the preview, the theme, the language and the preset are headings (`SemanticProperties.HeadingLevel`).
   They take the style `Emphasis`: semibold on Windows, bold on the Mac.
@@ -115,7 +115,7 @@ The game status and the preview's first line, second line and tooltip show at mo
   A warning that went away and came back is announced again, and a refresh of the status announces nothing.
   The settings view model decides this and calls [ScreenReaderService](../../../companion/Tf3Drpc.App/Services/General/ScreenReaderService.cs) through `IScreenReaderService`.
 - MAUI's `Announce` on Windows takes the first automation peer below the window's content and ends in a `NullReferenceException` without one, and WinUI creates a peer only when somebody asks for it.
-  So `WindowsWindowService` reports the window as shown only once its content is loaded and [AutomationPeerUtils](../../../companion/Tf3Drpc.App/Platforms/Windows/AutomationPeerUtils.cs) has created a peer.
+  So `WindowsWindowService` reports the window as shown only once its content is loaded and `AutomationPeerUtils` has created a peer.
 - On the Mac, MAUI announces only while VoiceOver runs.
 
 ## Backdrop
