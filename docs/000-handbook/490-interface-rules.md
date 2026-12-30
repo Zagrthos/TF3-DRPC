@@ -146,7 +146,7 @@ It has the same views and texts as on Windows, and only what stands here differs
 
 1. **Run the application and use what you changed.**
    A build does not show a binding that fails, a resource that is missing or a text that is cut off.
-   The pull request says what was tried and what was not, and shows [the screenshots](040-commits-and-prs.md#pull-requests).
+   The pull request says what was tried and what was not, and shows [the screenshots](040-commits-and-prs.md#reports).
 2. **Look at the light and the dark theme and at one for high contrast, and at a small and a large window,** because most faults of a layout are visible only in one of them.
 3. **Go through the main uses of a new or changed screen with the keyboard alone, with an inspector and with the screen reader, each time,** because a missing name and a wrong order show only there.
    On Windows these are [Accessibility Insights](https://accessibilityinsights.io/docs/windows/overview/) and Narrator, and on the Mac the Accessibility Inspector and VoiceOver.
