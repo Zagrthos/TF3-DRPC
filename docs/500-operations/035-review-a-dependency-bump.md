@@ -143,13 +143,13 @@ The project pins no tool of its own today, so a pin that the first step marks wi
 
 ## Validation
 
-1. Run the [local check](030-local-check.md):
+1. Push the branch, open its pull request and wait for [the checks](005-ci.md#the-gate-of-main), which run the [local check](030-local-check.md) on GitHub:
 
    ```bash
-   pwsh scripts/Invoke-LocalCheck.ps1
+   gh pr checks <number> --watch
    ```
 
-   **Expect:** `Local check OK.`
+   **Expect:** every check passes.
    **Otherwise:** fix the finding that the failed step names.
 2. Check what the local check does not:
    - For a package that the app ships, [publish](../200-development/025-build-and-publish.md) the base branch and the branch, and compare the files and the size.

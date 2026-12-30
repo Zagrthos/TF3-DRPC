@@ -1,7 +1,7 @@
 ---
 title: Documentation of this project
 type: rules
-summary: What this project adds to the documentation standard, namely its placeholders, what a screenshot may show, its images, the changelog as release text and its own check.
+summary: What this project adds to the documentation standard, namely its placeholders, what a screenshot may show, its images, the readme and guides for players, the release text and its own check.
 audience: [agent, human]
 covers: [scripts/Test-ProjectText.ps1, tools/New-ReleaseText.ps1]
 last_reviewed: 2026-12-27
@@ -28,8 +28,13 @@ Artwork of others can have terms that are not clear, and nobody can take a publi
 
 ## Texts for players
 
-1. **The section of a version in [CHANGELOG.md](../../CHANGELOG.md) has no relative link,** because it is also the text of the GitHub release and of the Mod Hub, which cannot resolve one.
-2. **The text for the Mod Hub comes from the script and is never joined by hand,** because the Mod Hub and a GitHub release show every line break, and the file has one sentence per line:
+1. **The readme is the start page of a player and holds only the installation, the first use and links,** because a player reads it once and looks the rest up later.
+   The heading *Requirements* and the third step of the installation keep their words, because the published releases link them.
+2. **A guide in `docs/300-guides/` is for a player who reads it on GitHub, so it has 150 to 500 words and none of the fixed parts of a guide,** because around a short page they are longer than its content.
+   It starts with what the player does, shows every way that the app offers, and leaves out how the app works inside.
+3. **A guide names the version when a published one still behaves differently,** because a player reads the guides of `main` and uses a release.
+4. **The section of a version in [CHANGELOG.md](../../CHANGELOG.md) has no relative link,** because it is also the text of the GitHub release and of the Mod Hub, which cannot resolve one.
+5. **The text for the Mod Hub comes from the script and is never joined by hand,** because the Mod Hub and a GitHub release show every line break, and the file has one sentence per line:
 
    ```bash
    pwsh tools/New-ReleaseText.ps1 -Version <version>

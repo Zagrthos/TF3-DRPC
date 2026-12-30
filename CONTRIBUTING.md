@@ -10,7 +10,7 @@ Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 | You want to | Do this |
 |---|---|
-| Get help | Look at the [troubleshooting table](README.md#troubleshooting) first, then open a [bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) |
+| Get help | Look at [Troubleshooting](docs/300-guides/troubleshooting.md) first, then open a [bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) |
 | Report something that does not work | Fill in the [bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) |
 | Suggest something new | Fill in the [feature request](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=20-feature-request.yml) |
 | Report a page that is wrong, missing or unclear | Fill in the [documentation form](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=30-documentation.yml) |
@@ -73,14 +73,14 @@ For the mod you need no build, only the game ([work on the mod](docs/200-develop
 
 ## Check and push
 
-Run the local check before you push, so that you find a failure before the reviewer does.
-It runs the parts that your change needs and pushes your branch when everything passes:
+Push your branch with `git push`.
+GitHub Actions then checks your pull request and builds and tests it on Windows and on a Mac, and its result decides ([the gate](docs/000-handbook/045-git-workflow.md#the-gate)).
 
-```bash
-pwsh scripts/Invoke-LocalCheck.ps1 -Push
-```
+You find a mistake sooner when you run what is quick before the push:
 
-GitHub Actions then builds and tests your pull request on Windows and on a Mac, and its result decides ([the gate](docs/000-handbook/045-git-workflow.md#the-gate)).
+- The Git hooks, which check every commit once they are switched on
+- `dotnet test TF3-DRPC.slnx` for a change of the app
+- `pwsh scripts/Test-Documentation.ps1` and `pwsh scripts/Test-BritishSpelling.ps1` for a change of the documents
 
 ## Open the pull request
 
