@@ -4,7 +4,7 @@ type: reference
 summary: The labels for the parts of this product, next to the four general ones, and which issue types exist here.
 audience: [agent, human]
 covers: [.github/dependabot.yml, .github/ISSUE_TEMPLATE/*.yml]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-30
 status: current
 ---
 
@@ -29,5 +29,5 @@ The labels `good first issue` and `help wanted` invite people from outside.
 
 ## Issue types
 
-GitHub offers only `Task`, `Bug` and `Feature` in this repository (checked on 2026-12-27).
+GitHub offers only `Task`, `Bug` and `Feature` in this repository (checked on 2026-12-30).
 So work on code structure, documents and dependencies has the type `Task`, and its label says what it is about.
