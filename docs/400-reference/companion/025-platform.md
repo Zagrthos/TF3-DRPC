@@ -52,7 +52,7 @@ For the Mac the script signs its copy of the `.app` ad hoc and verifies the sign
 The new signature keeps the identifier, the entitlements, the flags and the runtime version that the .NET SDK gave its own.
 
 Releases 0.1.0 and 0.1.1 are signed with no certificate on either platform, because a code-signing certificate and the Apple Developer account cost money every year, before anyone uses the app.
-So the [README](../../../README.md#windows-the-smartscreen-warning) walks players through the SmartScreen warning, and through [Open Anyway](../../../README.md#macos-experimental) on the Mac.
+So the [README](../../../README.md#first-start-on-windows) walks players through the SmartScreen warning, and through [Open Anyway](../../../README.md#first-start-on-a-mac-experimental) on the Mac.
 
 ## Icons
 

@@ -26,7 +26,7 @@ Change the title or the summary in the document and never here ([the index](000-
 | [Issues and labels](000-handbook/020-issues-and-labels.md) | The six issue types, the four general area labels, and the GitHub relationships that link related issues, with their commands. |
 | [Labels of this project](000-handbook/025-labels.md) | The labels for the parts of this product, next to the four general ones, and which issue types exist here. |
 | [Documentation standard](000-handbook/030-documentation.md) | Where each kind of document lives, the document types, the front matter and writing rules, the size limits, the entry points and the documentation pass after every change. |
-| [Documentation of this project](000-handbook/035-documentation.md) | What this project adds to the documentation standard, namely its placeholders, what a screenshot may show, its images, the changelog as release text and its own check. |
+| [Documentation of this project](000-handbook/035-documentation.md) | What this project adds to the documentation standard, namely its placeholders, what a screenshot may show, its images, the readme and guides for players, the release text and its own check. |
 | [Commits and pull requests](000-handbook/040-commits-and-prs.md) | How commit subjects and pull request descriptions are written, which prefixes are left to bots, how pull requests merge, and why no text names a coding assistant. |
 | [Git workflow of this project](000-handbook/045-git-workflow.md) | The checks that decide a merge here, stacked pull requests, and the one change that goes to main without a pull request, the update of the modding skill. |
 | [Writing style and comments](000-handbook/050-writing-style.md) | British English, no em or en dashes, no semicolons in user texts and comments, the capitals of interface text, the spellings an identifier keeps, and when to comment. |
@@ -81,6 +81,16 @@ Change the title or the summary in the document and never here ([the index](000-
 | [Build and publish](200-development/025-build-and-publish.md) | Build, test and publish the companion app, and build the release zip. |
 | [Work on the mod](200-development/035-mod-development.md) | Run the mod from the checkout and see what it writes. |
 | [Testing strategy](200-development/045-test-strategy.md) | What is tested automatically, what needs a person, and how the tests of the companion app are built. |
+
+## Guides
+
+| Document | Summary |
+|---|---|
+| [Privacy](300-guides/privacy.md) | See what your Discord status tells others, what the app reads and writes on your computer, and what never leaves it. |
+| [Settings](300-guides/settings.md) | Open the settings window and choose the look of your status, the language, the theme and the button to the Steam store. |
+| [Troubleshooting](300-guides/troubleshooting.md) | What to do when Discord shows nothing or too little, when the app does not start or cannot save its settings, and how to report a problem. |
+| [Update and remove](300-guides/update-and-remove.md) | Bring the companion app to a new version without losing your settings, or remove the app and the mod completely. |
+| [Your own status text](300-guides/your-own-status-text.md) | Write the two lines of your Discord status and the tooltip of the image yourself, with placeholders for the values of your game. |
 
 ## Reference
 

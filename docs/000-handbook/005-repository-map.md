@@ -38,7 +38,7 @@ This page lists what the folders of this repository hold and where the facts of 
 | `companion/**/*.cs` | [C# rules of this project](115-csharp.md), [Native AOT](135-native-aot.md), [architecture patterns](105-architecture-patterns.md), the general C# pages and the [architecture of the app](../400-reference/companion/015-architecture.md) |
 | `companion/**/*.xaml` | [Interface rules](490-interface-rules.md), [MAUI rules](480-maui.md), [architecture patterns](105-architecture-patterns.md#the-look-of-each-system) and the [settings window](../400-reference/companion/065-settings-window.md) |
 | `companion/**/*.resx` | [Texts of this project](155-texts-and-translations.md), [localisation](220-localisation.md) and [texts and languages](../400-reference/presence/015-texts-and-languages.md) |
-| The presets, the templates or the settings in `Tf3Drpc.Core` | [Presets and templates](../400-reference/presence/005-presets-and-templates.md) and the [settings file](../400-reference/companion/075-settings-file.md) |
+| The presets, the templates or the settings in `Tf3Drpc.Core` | [Presets and templates](../400-reference/presence/005-presets-and-templates.md), the [settings file](../400-reference/companion/075-settings-file.md) and what the [guides for players](../300-guides/) say about them |
 | Reading the log or the states in `Tf3Drpc.Core` | [The game log](../400-reference/025-game-log.md) and the [states](../400-reference/companion/085-states.md) |
 | `companion/Tf3Drpc.Core/*/Discord/**` | [The connection to Discord](../400-reference/companion/095-discord-connection.md) |
 | `companion/Tf3Drpc.App/Platforms/**` | [Platform](../400-reference/companion/025-platform.md), [Windows and Mac](../400-reference/035-platform-parity.md), [portable app](145-portable-app.md) and the [single instance](../400-reference/companion/055-single-instance.md) |
@@ -58,6 +58,7 @@ This page lists what the folders of this repository hold and where the facts of 
 | The version and how it is chosen | [The version scheme](../500-operations/025-releases.md#the-version-scheme) |
 | Versions of the dependencies | [Directory.Packages.props](../../Directory.Packages.props) and [global.json](../../global.json), and [what moves together](../400-reference/055-dependency-review.md#placement) |
 | Code style and severities | [.editorconfig](../../.editorconfig) and the files that [the C# rules](115-csharp.md#analysers) name |
+| What a player does with the app | The guides in [docs/300-guides/](../300-guides/), and the installation in the [readme](../../README.md#installation) |
 | The systems that the app runs on | [Platform](../400-reference/companion/025-platform.md), and for players the [readme](../../README.md#requirements) |
 | The state of the project and its known limits | [Status](../400-reference/015-status.md) |
 | Open work | The [issues](https://github.com/Zagrthos/TF3-DRPC/issues) |

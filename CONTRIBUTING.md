@@ -10,7 +10,7 @@ Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 | You want to | Do this |
 |---|---|
-| Get help | Look at the [troubleshooting table](README.md#troubleshooting) first, then open a [bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) |
+| Get help | Look at [Troubleshooting](docs/300-guides/troubleshooting.md) first, then open a [bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) |
 | Report something that does not work | Fill in the [bug report](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=10-bug-report.yml) |
 | Suggest something new | Fill in the [feature request](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=20-feature-request.yml) |
 | Report a page that is wrong, missing or unclear | Fill in the [documentation form](https://github.com/Zagrthos/TF3-DRPC/issues/new?template=30-documentation.yml) |

@@ -1,12 +1,12 @@
 name: Bug report
-description: Something doesn't work as described in the readme.
+description: Something doesn't work as described in the readme or a guide.
 type: Bug
 body:
   - type: markdown
     attributes:
       value: |
         Thank you for taking the time to report a bug in TF3-DRPC.
-        Please check the [troubleshooting table](https://github.com/Zagrthos/TF3-DRPC#troubleshooting) first, because it solves most problems with an empty status.
+        Please check the [troubleshooting guide](https://github.com/Zagrthos/TF3-DRPC/blob/main/docs/300-guides/troubleshooting.md) first, because it solves most problems with an empty status.
         For anything other than a bug, pick another form in the [chooser](https://github.com/Zagrthos/TF3-DRPC/issues/new/choose).
 
         **An issue is public.** Remove your user name in paths, account IDs and other personal details from everything that you paste.
