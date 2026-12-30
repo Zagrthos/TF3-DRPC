@@ -15,9 +15,12 @@ These rules complete the [working rules](010-working-rules.md) and the rules for
 ## The gate
 
 1. **GitHub Actions decides whether a pull request can be merged:** the checks `Windows`, `macOS`, `Docs`, `Pull request check` and `Pull request text` have to pass ([CI and the workflows](../500-operations/005-ci.md)).
-   The [local check](../500-operations/030-local-check.md) finds a failure before the push, and a contributor without a Mac still gets the result for the Mac.
-2. **Read the result of each check before a merge,** because `gh pr checks` can end with exit code 0 although a check was cancelled.
-3. **A job for the Mac that has no runner after 3 minutes is started again later and not waited for,** because GitHub often has none and cancels the job after about 15 minutes without a log.
+   A contributor without a Mac still gets the result for the Mac.
+2. **A plain `git push` is enough, and nobody has to run the whole [local check](../500-operations/030-local-check.md) before it.**
+   This differs from [the general rule](010-working-rules.md#the-gate-and-the-push), because GitHub runs the same script on every pull request, which costs a public repository nothing.
+   What is quick is still worth a run before the push, such as the hooks, the text checks and the tests of the changed code.
+3. **Read the result of each check before a merge,** because `gh pr checks` can end with exit code 0 although a check was cancelled.
+4. **A job for the Mac that has no runner after 3 minutes is started again later and not waited for,** because GitHub often has none and cancels the job after about 15 minutes without a log.
    A pull request can be merged without it only when the job is not one of the three above.
 
 ## Stacked pull requests

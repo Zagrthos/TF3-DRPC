@@ -13,7 +13,7 @@ When the code and a document disagree, trust the code and correct the document t
 
 Run every command from the root of the repository.
 
-- Before every push: `pwsh scripts/Invoke-LocalCheck.ps1 -Push` runs the checks that the change needs and pushes ([the gate](docs/000-handbook/045-git-workflow.md#the-gate)).
+- Push with a plain `git push`: GitHub Actions runs the checks that the change needs on the pull request ([the gate](docs/000-handbook/045-git-workflow.md#the-gate)).
 - Once in each clone: `git config core.hooksPath .githooks`
 - Build the app: `dotnet build TF3-DRPC.slnx`
 - Test the app: `dotnet test TF3-DRPC.slnx`
