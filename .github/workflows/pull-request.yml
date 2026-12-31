@@ -17,8 +17,7 @@ jobs:
   check:
     name: Pull request check
     runs-on: ubuntu-latest
-    # A change of many scripts runs the tests of all of them
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
