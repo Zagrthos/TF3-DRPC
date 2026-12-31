@@ -19,8 +19,6 @@ internal static class DataFolderMover
 {
     private const string CopySuffix = ".moving";
 
-    #region Take-over
-
     /// <summary>
     /// Moves the files that the app wrote from <paramref name="oldDirectory"/> to <paramref name="newDirectory"/>. A file error ends in the result and is not thrown.
     /// </summary>
@@ -87,10 +85,6 @@ internal static class DataFolderMover
 
         return DataFolderMoveResult.TakenOver;
     }
-
-    #endregion Take-over
-
-    #region Finding the files
 
     /// <summary>
     /// Returns whether the app wrote the folder: it holds a daily log, whose name carries the name of the app, or settings with the keys of the app.
@@ -183,10 +177,6 @@ internal static class DataFolderMover
 
         return isComplete;
     }
-
-    #endregion Finding the files
-
-    #region Copying and deleting
 
     /// <summary>
     /// Copies one file through a temporary one, reads it back and only then gives it its name. A file that already has the name is never overwritten.
@@ -282,10 +272,6 @@ internal static class DataFolderMover
         }
     }
 
-    #endregion Copying and deleting
-
-    #region Checks
-
     /// <summary>
     /// The Mac does not tell the case of letters apart, and taking two folders for one only does nothing.
     /// </summary>
@@ -297,6 +283,4 @@ internal static class DataFolderMover
 
     private static bool IsExpected(Exception exception)
         => exception is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException;
-
-    #endregion Checks
 }

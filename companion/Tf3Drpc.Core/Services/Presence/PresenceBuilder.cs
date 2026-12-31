@@ -22,8 +22,6 @@ internal static class PresenceBuilder
 {
     private static readonly PresenceTemplates DefaultTemplates = new();
 
-    #region Building
-
     /// <summary>
     /// Builds the presence. <see langword="false"/> means the presence is cleared.
     /// </summary>
@@ -152,10 +150,6 @@ internal static class PresenceBuilder
         return true;
     }
 
-    #endregion Building
-
-    #region Playing
-
     private static string BuildMissionDetails(int? missionNumber, GameTexts gameTexts)
     {
         string campaign = gameTexts.GetLabel(GameLabel.Campaign);
@@ -198,10 +192,6 @@ internal static class PresenceBuilder
             ? (state + suffix)
             : (Truncate(state, DiscordConstants.MaxTextLength - suffix.Length) + suffix);
     }
-
-    #endregion Playing
-
-    #region Text limits
 
     /// <summary>
     /// Discord rejects a text below the minimum length, so the first line is padded and every other one is left out.
@@ -263,6 +253,4 @@ internal static class PresenceBuilder
 
         return string.Concat(text.AsSpan(0, length), DiscordConstants.Ellipsis);
     }
-
-    #endregion Text limits
 }

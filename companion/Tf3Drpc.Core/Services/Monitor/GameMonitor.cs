@@ -64,8 +64,6 @@ internal sealed class GameMonitor
     private LanguageInfo _language = LanguageCatalog.Resolve(LanguageConstants.DefaultCode, gameLanguageCode: null);
     private StatusHolder _statusHolder = new(new AppStatus() { Language = LanguageCatalog.Resolve(LanguageConstants.DefaultCode, gameLanguageCode: null) });
 
-    #region Public API
-
     /// <summary>
     /// The status as of the last tick, which another thread may read.
     /// </summary>
@@ -89,10 +87,6 @@ internal sealed class GameMonitor
             return null;
         }
     }
-
-    #endregion Public API
-
-    #region Tick
 
     private async Task<AppStatus?> RunTickAsync(CancellationToken cancellationToken)
     {
@@ -209,10 +203,6 @@ internal sealed class GameMonitor
         _logger.GameLogPolled(result.Events.Count, result.Restarted);
     }
 
-    #endregion Tick
-
-    #region Language and status
-
     private void UpdateLanguage(bool running)
     {
         bool profileDue = IsDue(_profileReadTimestamp, in MonitorConstants.ProfileReadInterval) && (running || (_gameLanguageCode is null));
@@ -263,6 +253,4 @@ internal sealed class GameMonitor
 
         return status;
     }
-
-    #endregion Language and status
 }

@@ -11,8 +11,6 @@ namespace Tf3Drpc.Core.Logging.General;
 
 internal static partial class LogMessages
 {
-    #region Debug
-
     [LoggerMessage(LogLevel.Debug, "Discord is not running.")]
     public static partial void DiscordNotAvailable(this ILogger<DiscordPresenceClient> logger);
 
@@ -21,10 +19,6 @@ internal static partial class LogMessages
 
     [LoggerMessage(LogLevel.Debug, "Game log: {Count} new event(s), restarted: {Restarted}.")]
     public static partial void GameLogPolled(this ILogger<GameMonitor> logger, int count, bool restarted);
-
-    #endregion Debug
-
-    #region Information
 
     [LoggerMessage(LogLevel.Information, "Connected to Discord.")]
     public static partial void DiscordConnected(this ILogger<DiscordPresenceClient> logger);
@@ -53,10 +47,6 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Information, "Discord connection: {Connected}.")]
     public static partial void DiscordConnectionChanged(this ILogger<GameMonitor> logger, bool connected);
 
-    #endregion Information
-
-    #region Warning
-
     [LoggerMessage(LogLevel.Warning, "The Discord handshake failed.")]
     public static partial void DiscordHandshakeFailed(this ILogger<DiscordPresenceClient> logger);
 
@@ -78,10 +68,6 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Warning, "The link {Url} could not be opened.")]
     public static partial void UrlNotOpened(this ILogger<SettingsViewModel> logger, string url);
 
-    #endregion Warning
-
-    #region Error
-
     [LoggerMessage(LogLevel.Error, "A monitor tick failed.")]
     public static partial void MonitorTickFailed(this ILogger<GameMonitor> logger, Exception exception);
 
@@ -90,6 +76,4 @@ internal static partial class LogMessages
 
     [LoggerMessage(LogLevel.Error, "Work on the main thread failed, and the app keeps running.")]
     public static partial void PostedWorkFailed(this ILogger logger, Exception exception);
-
-    #endregion Error
 }

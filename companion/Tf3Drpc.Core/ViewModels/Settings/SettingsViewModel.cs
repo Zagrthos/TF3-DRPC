@@ -110,8 +110,6 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
         Messenger.Register<LogFileUnavailableMessage>(this);
     }
 
-    #region Properties
-
     public ReadOnlyObservableCollection<LanguageOption> Languages
         => field ??= new ReadOnlyObservableCollection<LanguageOption>(_languages);
 
@@ -220,12 +218,8 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
     [ObservableProperty]
     public partial string DiscordStatus { get; set; } = string.Empty;
 
-    #endregion Properties
-
     public void Dispose()
         => _saveTimer.Dispose();
-
-    #region Message handling
 
     public void Receive(AppStatusChangedMessage message)
         => _mainThread.Post(() => Refresh(message.Status));
@@ -235,10 +229,6 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
 
     public void Receive(LogFileUnavailableMessage message)
         => _mainThread.Post(() => Refresh(in _status));
-
-    #endregion Message handling
-
-    #region Commands
 
     [RelayCommand]
     private async Task ExitAsync()
@@ -264,29 +254,17 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
         }
     }
 
-    #endregion Commands
-
-    #region Language selection
-
     partial void OnSelectedLanguageChanged(LanguageOption? value)
     {
         if (!_updating && (value is not null))
             _ = _settings.SetLanguage(value.Code);
     }
 
-    #endregion Language selection
-
-    #region Theme selection
-
     partial void OnSelectedThemeChanged(ThemeOption? value)
     {
         if (!_updating && (value is not null))
             _ = _settings.SetTheme(value.Theme);
     }
-
-    #endregion Theme selection
-
-    #region Preset selection
 
     partial void OnSelectedPresetChanged(PresetOption? value)
     {
@@ -298,10 +276,6 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
         RefreshPreview();
     }
 
-    #endregion Preset selection
-
-    #region Store button
-
     partial void OnShowStoreButtonChanged(bool value)
     {
         if (_updating)
@@ -310,10 +284,6 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
         _ = _settings.SetStoreButton(value);
         RefreshPreview();
     }
-
-    #endregion Store button
-
-    #region Template editing
 
     partial void OnDetailsTemplateChanged(string value)
         => OnTemplateEdited();
@@ -355,10 +325,6 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
     private PresenceTemplates GetEditedTemplates()
         => new() { Details = DetailsTemplate, State = StateTemplate, Hover = HoverTemplate };
 
-    #endregion Template editing
-
-    #region Preview
-
     private void RefreshPreview()
     {
         PresencePreset preset = SelectedPreset?.Preset ?? PresencePreset.Career;
@@ -377,10 +343,6 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
 
         return PresenceDescription.Describe(preset, shown => _presence.BuildPreview(_status.Language, shown, templates, out _));
     }
-
-    #endregion Preview
-
-    #region Status refresh
 
     private void Refresh(in AppStatus status)
     {
@@ -573,6 +535,4 @@ internal sealed partial class SettingsViewModel : ObservableRecipient, IDisposab
 
         return null;
     }
-
-    #endregion Status refresh
 }
