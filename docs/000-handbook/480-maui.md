@@ -13,6 +13,7 @@ These rules apply to an application with .NET MAUI 11 or later for Windows and t
 
 ## Building
 
+<!-- conventions-check: allow link-first-mention - The file can be missing -->
 1. **`global.json` holds `workloadVersion` beside the version of the SDK, and the packages of MAUI have the version `$(MauiVersion)`,** because two computers otherwise build the same commit with different versions of MAUI.
    Both then move in one change.
 2. **`PublishAot` is `true` without a condition, and nothing sets `TrimMode`,** because the switches of MAUI [follow `PublishAot`](https://learn.microsoft.com/en-us/dotnet/maui/deployment/nativeaot), and the program should behave alike in each configuration.
@@ -102,6 +103,9 @@ These rules apply to an application with .NET MAUI 11 or later for Windows and t
 ## Screen readers
 
 1. **A control without a text of its own has `SemanticProperties.Description`, bound to the text of its label,** and a `Label` or a button with a text has none, because the description [replaces the text](https://learn.microsoft.com/en-us/dotnet/maui/fundamentals/accessibility) that is spoken.
+   With Native AOT on Windows a button with a text still has an empty name for a screen reader (2026-12-28), because [MAUI reads the text](https://github.com/dotnet/maui/blob/main/src/Core/src/Platform/Windows/MauiButtonAutomationPeer.cs) through a cast to `TextBlockAutomationPeer`, which the trimmer drops.
+   A method that the program runs names this cast with [`[DynamicWindowsRuntimeCast(typeof(TextBlockAutomationPeer))]`](https://github.com/microsoft/CsWinRT/blob/master/src/WinRT.Runtime/Attributes.cs), and a comment says that MAUI makes it.
+   The same holds for every cast of a library to a class of the Windows Runtime.
 2. **The title of a section has `SemanticProperties.HeadingLevel`,** because a person with a screen reader jumps from heading to heading.
 3. **Every interactive control has an `AutomationId`,** because a script finds it by that and not by its text.
 4. **A message that appears without a move of the focus is also given to `SemanticScreenReader.Default.Announce`,** because MAUI has no `LiveSetting`.
@@ -134,6 +138,7 @@ So [Enter destroys nothing](490-interface-rules.md#dialogues).
 
 **`UIDeviceFamily` has the value 6 in the `Info.plist` of the Mac,** because the program is otherwise [a scaled tablet application](https://learn.microsoft.com/en-us/dotnet/maui/mac-catalyst/user-interface-idiom).
 In this form `Stepper` and `RefreshView` end the program with an exception, so no view has them, and `Picker` needs a handler of the project that shows a button with a menu.
+A `Switch` has a grey box behind it while it is off, until a release holds [the correction of MAUI](https://github.com/dotnet/maui/pull/40936) (merged, but in no release on 2026-12-31).
 
 ## Validating a change of the interface
 
