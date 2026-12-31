@@ -76,8 +76,6 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         lifecycle.Exiting += OnExiting;
     }
 
-    #region Showing and disposing
-
     public bool Show()
     {
         try
@@ -122,10 +120,6 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         _icon = null;
     }
 
-    #endregion Showing and disposing
-
-    #region Tray events
-
     private void OnTrayDoubleClick(TrayIcon sender, TrayIconEventArgs e)
         => _windows.ShowSettings();
 
@@ -134,10 +128,6 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
 
     private void OnExiting(object? sender, EventArgs e)
         => Dispose();
-
-    #endregion Tray events
-
-    #region Menu
 
     private void BuildMenu()
     {
@@ -174,10 +164,6 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
         }
     }
 
-    #endregion Menu
-
-    #region Menu events
-
     private void OnLanguageClicked(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: string code })
@@ -203,6 +189,4 @@ internal sealed class WindowsTrayService : ITrayService, IRecipient<AppStatusCha
             _logger.ExitFailed(exception);
         }
     }
-
-    #endregion Menu events
 }

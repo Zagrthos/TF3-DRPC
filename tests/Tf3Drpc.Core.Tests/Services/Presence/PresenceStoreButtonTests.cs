@@ -58,8 +58,6 @@ public sealed class PresenceStoreButtonTests
         return content.Details;
     }
 
-    #region Store button
-
     /// <summary>
     /// With the store button on, the presence carries, also in the main menu, while loading and in a mission, the label "Get Transport Fever 3", or "Hol dir Transport Fever 3" in German.
     /// </summary>
@@ -104,10 +102,6 @@ public sealed class PresenceStoreButtonTests
         Assert.Null(off.ButtonLabel);
     }
 
-    #endregion Store button
-
-    #region New Game
-
     /// <summary>
     /// A save name equal to the game's "New Game" text in the game language is shown with the "New Game" text of the chosen language, in English and French.
     /// </summary>
@@ -138,6 +132,4 @@ public sealed class PresenceStoreButtonTests
     [Fact]
     public void MissingSaveNameGivesThePlayingFallback()
         => Assert.Equal("Playing", RenderSaveName(saveName: null, GameTexts.English, Texts("Neues Spiel"), English));
-
-    #endregion New Game
 }

@@ -38,8 +38,6 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
         _writeTimeout = writeTimeout;
     }
 
-    #region Opening and disposing
-
     /// <summary>
     /// Tells whether the connection is still usable.
     /// </summary>
@@ -108,10 +106,6 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
         _readCancellation.Dispose();
         _writeLock.Dispose();
     }
-
-    #endregion Opening and disposing
-
-    #region Sending
 
     /// <summary>
     /// Sends SET_ACTIVITY and returns its nonce. <see langword="null"/> content clears the activity.
@@ -186,10 +180,6 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
             // Only best effort, because the stream is closed next anyway.
         }
     }
-
-    #endregion Sending
-
-    #region Handshake and reading
 
     private static bool IsConnectionFailure(Exception exception)
         => exception is IOException or ObjectDisposedException or OperationCanceledException or InvalidOperationException
@@ -290,6 +280,4 @@ internal sealed class DiscordIpcConnection : IAsyncDisposable
 
         _onError(message.Data?.Code, text);
     }
-
-    #endregion Handshake and reading
 }

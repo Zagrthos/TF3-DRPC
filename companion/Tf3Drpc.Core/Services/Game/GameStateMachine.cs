@@ -29,8 +29,6 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
     private TimeSpan _statusInitialAge;
     private long _statusAppliedAt;
 
-    #region Process state
-
     /// <summary>
     /// Tells the machine whether the game process runs and when it started. Log lines older than the start are ignored.
     /// </summary>
@@ -59,10 +57,6 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
         _gameBuild = null;
         ClearGame();
     }
-
-    #endregion Process state
-
-    #region Log events
 
     /// <summary>
     /// Applies an event of the log. <paramref name="entryTimestamp"/> is the log time of its line.
@@ -140,10 +134,6 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
         }
     }
 
-    #endregion Log events
-
-    #region Snapshot
-
     /// <summary>
     /// Returns the current state. In Playing the latest mod status is included once one arrived. The game counts as paused
     /// when that status says so or is older than <see cref="GameStateConstants.PauseAfter"/>, because the mod writes nothing while the game menu is open. The map editor never counts as paused.
@@ -176,6 +166,4 @@ internal sealed class GameStateMachine(TimeProvider timeProvider)
         _pendingMissionNumber = null;
         _status = null;
     }
-
-    #endregion Snapshot
 }

@@ -44,8 +44,6 @@ public sealed class PresenceTemplateTests
     private static string? Render(string template, ModStatus? status = null, CultureInfo? culture = null, GameTexts? texts = null)
         => PresenceTemplate.Render(template, status ?? Full(), culture ?? English, texts ?? GameTexts.English);
 
-    #region Engine
-
     /// <summary>
     /// Placeholders in a template are replaced by the values of the status.
     /// </summary>
@@ -172,10 +170,6 @@ public sealed class PresenceTemplateTests
         Assert.Equal("Mechanic", Render("{rank} · {saveName}", status));
     }
 
-    #endregion Engine
-
-    #region Values
-
     /// <summary>
     /// The month placeholder renders the month name in the culture, and nothing for a month outside 1 to 12 or without a month.
     /// </summary>
@@ -296,6 +290,4 @@ public sealed class PresenceTemplateTests
         Assert.Equal("$7.6M", Render("{balance}", Full() with { InfiniteMoney = false }));
         Assert.Null(Render("{balance}", Full() with { Balance = null }));
     }
-
-    #endregion Values
 }

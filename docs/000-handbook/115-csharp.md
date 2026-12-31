@@ -35,5 +35,4 @@ What Native AOT asks for is in [Native AOT in this project](135-native-aot.md).
 ## Layout
 
 1. **The private fields of a class form one block without blank lines,** because they are read together.
-2. **A view model, and a class of more than about 150 lines, groups its members in regions,** with a blank line around each `#region` and `#endregion`, because the outline then shows the parts of a long class.
-3. **The lines after the first one of an expression body are indented one level below the arrow,** because they otherwise look like the next member.
+2. **The lines after the first one of an expression body are indented one level below the arrow,** because they otherwise look like the next member.

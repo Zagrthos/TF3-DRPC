@@ -11,8 +11,6 @@ namespace Tf3Drpc.App.Logging.General;
 
 internal static partial class LogMessages
 {
-    #region Information
-
     [LoggerMessage(LogLevel.Information, "TF3-DRPC {Version} started. Data folder: {DataDirectory}.")]
     public static partial void AppStarted(this ILogger<CompanionApplication> logger, string version, string dataDirectory);
 
@@ -43,10 +41,6 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Information, "Template settings changed.")]
     public static partial void TemplatesSettingChanged(this ILogger<SettingsService> logger);
 
-    #endregion Information
-
-    #region Warning
-
     [LoggerMessage(LogLevel.Warning, "The old data folder {OldDirectory} stays, because {DataDirectory} holds a file of the same name with other content.")]
     public static partial void OldDataFolderKept(this ILogger<CompanionApplication> logger, string oldDirectory, string dataDirectory);
 
@@ -65,10 +59,6 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Warning, "The settings could not be saved.")]
     public static partial void SettingsNotSaved(this ILogger<SettingsService> logger);
 
-    #endregion Warning
-
-    #region Error
-
     [LoggerMessage(LogLevel.Error, "An operation failed, and the app keeps running.")]
     public static partial void OperationFailed(this ILogger<ExceptionReporter> logger, Exception exception);
 
@@ -81,12 +71,6 @@ internal static partial class LogMessages
     [LoggerMessage(LogLevel.Error, "The status change could not be sent.")]
     public static partial void StatusSendFailed(this ILogger<MonitorService> logger, Exception exception);
 
-    #endregion Error
-
-    #region Critical
-
     [LoggerMessage(LogLevel.Critical, "The app ends because of an exception that nobody caught.")]
     public static partial void UnhandledException(this ILogger<ExceptionReporter> logger, Exception exception);
-
-    #endregion Critical
 }

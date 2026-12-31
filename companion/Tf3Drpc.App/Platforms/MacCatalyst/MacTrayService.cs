@@ -94,8 +94,6 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
     private static nint SystemStatusBar
         => Send(GetClass("NSStatusBar"), "systemStatusBar");
 
-    #region Showing and disposing
-
     public bool Show()
     {
         try
@@ -155,10 +153,6 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         Send(in _statusItem, "release");
         _statusItem = 0;
     }
-
-    #endregion Showing and disposing
-
-    #region Menu
 
     /// <summary>
     /// The bundle's icon at 18 points, the menu bar's icon size, with 36 pixels for Retina displays.
@@ -284,10 +278,6 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
         }
     }
 
-    #endregion Menu
-
-    #region Menu events
-
     internal void OnLanguageClicked(in nint tag)
     {
         string code = (tag == SameAsGameTag)
@@ -326,6 +316,4 @@ internal sealed class MacTrayService : ITrayService, IRecipient<AppStatusChanged
 
     private void OnExiting(object? sender, EventArgs e)
         => Dispose();
-
-    #endregion Menu events
 }

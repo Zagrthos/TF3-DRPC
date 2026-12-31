@@ -51,8 +51,6 @@ internal sealed class DiscordPresenceClient
         : this(new DiscordConnector(), timeProvider, logger)
     { }
 
-    #region Public API
-
     /// <summary>
     /// Tells whether a handshaken connection to Discord exists.
     /// </summary>
@@ -84,10 +82,6 @@ internal sealed class DiscordPresenceClient
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
         => await DropConnectionAsync();
-
-    #endregion Public API
-
-    #region Connection handling
 
     private static bool IsExpectedFailure(Exception exception)
         => exception is IOException or ObjectDisposedException or SocketException or InvalidOperationException
@@ -167,10 +161,6 @@ internal sealed class DiscordPresenceClient
         return null;
     }
 
-    #endregion Connection handling
-
-    #region Synchronisation
-
     private async Task SynchroniseAsync(DiscordIpcConnection connection, PresenceContent? desired, CancellationToken cancellationToken)
     {
         if (desired is null)
@@ -246,6 +236,4 @@ internal sealed class DiscordPresenceClient
         _rejectedContent = null;
         _rejectedInterval = DiscordIpcConstants.UpdateInterval;
     }
-
-    #endregion Synchronisation
 }

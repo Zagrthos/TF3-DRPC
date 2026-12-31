@@ -17,7 +17,7 @@ These rules complete the general ones on [Native AOT and trimming](120-csharp-js
 ## Generated code
 
 1. **Each project has one `JsonSourceGenContext`,** and other options, such as indented output, come from a second instance with its own `JsonSerializerOptions`, because two contexts would generate the same code twice.
-2. **Every log message is a method in `LogMessages`,** in a region for its level and there by class, so that all texts of the log can be read in one place.
+2. **Every log message is a method in `LogMessages`,** ordered by level and there by class, so that all texts of the log can be read in one place.
 3. **Every regular expression is a property in `RegexUtils`, and other code calls its helper methods,** because its time limit is then set in one place.
 4. **The name and the version of the app come from `ThisAssembly.Info`, and the text of an enum value from a `switch` in `EnumExtensions`,** because both would otherwise need reflection.
 
