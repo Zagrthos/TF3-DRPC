@@ -44,6 +44,16 @@ Rules 2 to 6 hold for a new screen and for the part of an old one that a change 
 6. **A recipient of messages derives from [`ObservableRecipient`](https://learn.microsoft.com/en-us/dotnet/communitytoolkit/mvvm/observablerecipient), registers in `OnActivated` and unregisters in `OnDeactivated`,** because one that nobody needs otherwise still gets messages.
    It reads the present state again when it is activated, because it missed the messages before.
    A service that lives as long as the application is active from its start to its end.
+7. **With Native AOT a recipient registers each message by itself and does not call `base.OnActivated()`,** because the base method registers by reflection.
+   - The override carries `RequiresUnreferencedCode` and `RequiresDynamicCode` like the base method, because the build otherwise reports IL2046 and IL3051.
+   - One method of the project sets `IsActive` for all recipients and [suppresses](120-csharp-json-aot-and-analysers.md#analysers-and-warnings) IL2026 and IL3050 with this reason, so each warning is judged in one place.
+
+   ```csharp
+   [RequiresUnreferencedCode(RecipientActivation.Requirement)]
+   [RequiresDynamicCode(RecipientActivation.Requirement)]
+   protected override void OnActivated()
+       => Messenger.Register<SettingsChangedMessage>(this);
+   ```
 
 ## Start and errors
 
