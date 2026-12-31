@@ -19,6 +19,7 @@ public sealed class MoneyUtilsTests
     [Theory]
     [InlineData(0, "$0")]
     [InlineData(1000, "$1K")]
+    [InlineData(3_400_000_000, "$3.4B")]
     [InlineData(1_200_000_000_000_000, "$1200T")]
     [InlineData(999_950_000_000, "$1T")]
     public void PositiveUsesTheUnitAfterRounding(double amount, string expected)
@@ -34,11 +35,14 @@ public sealed class MoneyUtilsTests
         => Assert.Equal(expected, MoneyUtils.FormatCompact(amount, English));
 
     /// <summary>
-    /// An amount that is not finite has no representation, so the result is <see langword="null"/>.
+    /// NaN and both infinities have no representation, so the result is <see langword="null"/>.
     /// </summary>
-    [Fact]
-    public void NotFiniteGivesNull()
-        => Assert.Null(MoneyUtils.FormatCompact(double.NegativeInfinity, English));
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void NotFiniteGivesNull(double amount)
+        => Assert.Null(MoneyUtils.FormatCompact(amount, English));
 
     /// <summary>
     /// The largest double is formatted instead of throwing, giving a non-null result.

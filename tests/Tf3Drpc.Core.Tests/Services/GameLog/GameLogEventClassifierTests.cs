@@ -110,14 +110,17 @@ public sealed class GameLogEventClassifierTests
     }
 
     /// <summary>
-    /// Messages with another case or more text than a known one, and status lines without a version, with a wrong value type or with JSON null, are not classified and give no event.
+    /// An empty message, a message with another case or more text than a known one, and a status line with another version or none, with a wrong value type, with JSON null or without JSON, are not classified and give no event.
     /// </summary>
     [Theory]
+    [InlineData("")]
     [InlineData("game is ready")]
     [InlineData("Game is ready.")]
+    [InlineData("""[drpc-status] {"v":2,"year":1900}""")]
     [InlineData("""[drpc-status] {"year":1900}""")]
     [InlineData("""[drpc-status] {"v":1,"year":"text"}""")]
     [InlineData("[drpc-status] null")]
+    [InlineData("[drpc-status] ")]
     public void UnknownOrBrokenMessagesGiveNoEvent(string message)
     {
         GameLogEntry entry = Entry(message);
@@ -143,17 +146,19 @@ public sealed class GameLogEventClassifierTests
     }
 
     /// <summary>
-    /// A save name, which any mod can write, that holds nothing but line breaks, control characters and spaces counts as missing.
+    /// The save name, which any mod can write, is read as one plain line: control and direction characters are dropped, line breaks become a space, and a name without visible text counts as missing.
     /// </summary>
-    [Fact]
-    public void StatusSaveNameWithoutVisibleTextIsMissing()
+    [Theory]
+    [InlineData("""\u202Egpj.evas\u202C\nJoin discord.gg/example\u0007""", "gpj.evas Join discord.gg/example")]
+    [InlineData("""\n\u0007 """, null)]
+    public void StatusSaveNameIsReadAsOnePlainLine(string json, string? expected)
     {
-        GameLogEntry entry = Entry("""[drpc-status] {"v":1,"saveName":"\n\u0007 "}""");
+        GameLogEntry entry = Entry("[drpc-status] {\"v\":1,\"saveName\":\"" + json + "\"}");
 
         bool classified = GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent);
 
         Assert.True(classified);
-        Assert.Null(Assert.IsType<StatusEvent>(gameEvent).Status.SaveName);
+        Assert.Equal(expected, Assert.IsType<StatusEvent>(gameEvent).Status.SaveName);
     }
 
     /// <summary>

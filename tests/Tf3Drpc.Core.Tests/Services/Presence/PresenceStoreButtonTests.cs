@@ -49,9 +49,9 @@ public sealed class PresenceStoreButtonTests
         return content;
     }
 
-    private static string RenderSaveName(string? saveName, GameTexts chosen, GameTexts? gameLanguage, CultureInfo culture, PresencePreset preset = PresencePreset.Custom)
+    private static string RenderSaveName(string? saveName, GameTexts chosen, GameTexts gameLanguage, CultureInfo culture)
     {
-        PresenceOptions options = new() { Preset = preset, Templates = new PresenceTemplates() { Details = "{saveName}" }, GameLanguageTexts = gameLanguage };
+        PresenceOptions options = new() { Preset = PresencePreset.Custom, Templates = new PresenceTemplates() { Details = "{saveName}" }, GameLanguageTexts = gameLanguage };
 
         Assert.True(PresenceBuilder.TryBuild(Snapshot(GameState.Playing, saveName), culture, chosen, in options, out PresenceContent content));
 
@@ -96,6 +96,13 @@ public sealed class PresenceStoreButtonTests
     #region New Game
 
     /// <summary>
+    /// A save name equal to the game's "New Game" text in the game language, here German, is shown with the "New Game" text of the chosen language, here French.
+    /// </summary>
+    [Fact]
+    public void NewGameOfTheGameLanguageIsShownInTheChosenLanguage()
+        => Assert.Equal("Nouvelle partie", RenderSaveName("Neues Spiel", Texts("Nouvelle partie"), Texts("Neues Spiel"), CultureInfo.GetCultureInfo("fr-FR")));
+
+    /// <summary>
     /// When the game language is English, the save name "New Game" is shown with the German "Neues Spiel" of the chosen language.
     /// </summary>
     [Fact]
@@ -108,6 +115,13 @@ public sealed class PresenceStoreButtonTests
     [Fact]
     public void NewGameComparisonIsCaseSensitive()
         => Assert.Equal("neues spiel", RenderSaveName("neues spiel", GameTexts.English, Texts("Neues Spiel"), English));
+
+    /// <summary>
+    /// A missing save name gives the "Playing" fallback as details.
+    /// </summary>
+    [Fact]
+    public void MissingSaveNameGivesThePlayingFallback()
+        => Assert.Equal("Playing", RenderSaveName(saveName: null, GameTexts.English, Texts("Neues Spiel"), English));
 
     #endregion New Game
 }

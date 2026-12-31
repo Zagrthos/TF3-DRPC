@@ -25,6 +25,16 @@ public sealed class PresencePresetTests
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
     private static readonly DateTimeOffset Timer = new(2026, 10, 13, 21, 15, 24, TimeSpan.Zero);
 
+    private static readonly GameTexts GermanTexts = new(new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["Lines"] = "Linien",
+        ["Vehicles"] = "Fahrzeuge",
+        ["Stations"] = "Stationen",
+        ["Year"] = "Jahr",
+        ["Tropical"] = "Tropisch",
+        ["Mechanic"] = "Mechaniker"
+    });
+
     private static ModStatus Status(long? speedup = 1)
         => new()
         {
@@ -52,15 +62,55 @@ public sealed class PresencePresetTests
     }
 
     /// <summary>
-    /// The alternating preset wraps a negative step to its last layout, which is the era.
+    /// The network preset shows lines and vehicles as details and stations and the year as the state line, with the labels of the chosen language.
     /// </summary>
     [Fact]
-    public void AlternatingWrapsANegativeStep()
+    public void NetworkShowsLinesVehiclesStationsAndYear()
     {
-        PresenceContent content = Build(Status(), PresencePreset.Alternating, step: -1);
+        PresenceContent content = Build(Status(), PresencePreset.Network, German, GermanTexts);
 
-        Assert.Equal("Year 1905 · Tropical", content.Details);
-        Assert.Equal("Mechanic", content.State);
+        Assert.Equal("Linien 44 · Fahrzeuge 118", content.Details);
+        Assert.Equal("Stationen 74 · 1905", content.State);
+    }
+
+    /// <summary>
+    /// The era preset shows the year and climate as details and the rank name as the state line, in the chosen language.
+    /// </summary>
+    [Fact]
+    public void EraShowsYearClimateAndRank()
+    {
+        PresenceContent content = Build(Status(), PresencePreset.Era, German, GermanTexts);
+
+        Assert.Equal("Jahr 1905 · Tropisch", content.Details);
+        Assert.Equal("Mechaniker", content.State);
+    }
+
+    /// <summary>
+    /// The minimal preset says in the chosen language that a game runs, here in German.
+    /// </summary>
+    [Fact]
+    public void MinimalShowsInGameInTheChosenLanguage()
+        => Assert.Equal("Im Spiel · 1905", Build(Status(), PresencePreset.Minimal, German).Details);
+
+    /// <summary>
+    /// The minimal preset has no state line of its own, so a paused game shows the "Paused" label alone.
+    /// </summary>
+    [Fact]
+    public void PausedMinimalShowsTheLabelAlone()
+        => Assert.Equal("Paused", Build(Status(speedup: 0), PresencePreset.Minimal).State);
+
+    /// <summary>
+    /// The alternating preset starts again with the career layout after its three layouts, and a negative step wraps to the last one, the era.
+    /// </summary>
+    [Theory]
+    [InlineData(3, "Mechanic · Tycoon", "September 1905")]
+    [InlineData(-1, "Year 1905 · Tropical", "Mechanic")]
+    public void AlternatingCyclesByStep(long step, string details, string state)
+    {
+        PresenceContent content = Build(Status(), PresencePreset.Alternating, step: step);
+
+        Assert.Equal(details, content.Details);
+        Assert.Equal(state, content.State);
     }
 
     /// <summary>
@@ -92,7 +142,7 @@ public sealed class PresencePresetTests
         ModStatus empty = new() { Version = 1 };
 
         Assert.Equal("Playing", Build(empty, PresencePreset.Network).Details);
-        Assert.Equal("Spielt", Build(empty, PresencePreset.Network, German).Details);
+        Assert.Equal("Spielt", Build(empty, PresencePreset.Career, German).Details);
     }
 
     /// <summary>

@@ -38,9 +38,10 @@ public sealed class KeyValuesUtilsTests
         );
 
     /// <summary>
-    /// A text that ends within an escape or holds only a comment gives no value and does not throw.
+    /// A text that is empty, ends within an escape or holds only a comment gives no value and does not throw.
     /// </summary>
     [Theory]
+    [InlineData("")]
     [InlineData("""\\\""")]
     [InlineData("// only a comment")]
     public void CollectValuesWithoutAPairGivesNothing(string text)

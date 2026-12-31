@@ -73,6 +73,22 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// The timer runs on a thread of its own, so the save waits for the main thread.
+    /// </summary>
+    [Fact]
+    public void ASaveWaitsForTheMainThread()
+    {
+        _viewModel.StateTemplate = "a";
+
+        _mockServices.RunOnOtherThread(() => _clock.Advance(SettingsConstants.TemplateSaveDelay));
+        int changesBefore = _mockServices.Changes.Count;
+        _mockServices.RunPosted();
+
+        Assert.Equal(0, changesBefore);
+        Assert.Single(_mockServices.Changes);
+    }
+
+    /// <summary>
     /// An edit that still waits is saved when the app exits, and not a second time by the timer.
     /// </summary>
     [Fact]
@@ -319,6 +335,19 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
 
         Assert.Equal([new Uri("https://example.com/")], _mockServices.OpenedLinks);
         Assert.Empty(_mockLogger.Collector.GetSnapshot());
+    }
+
+    /// <summary>
+    /// A link that no program takes is a warning in the log.
+    /// </summary>
+    [Fact]
+    public async Task ALinkThatNoProgramTakesIsLoggedAsync()
+    {
+        _mockServices.OpensLinks = false;
+
+        await _viewModel.OpenUrlCommand.ExecuteAsync("https://example.com/");
+
+        Assert.Equal(LogLevel.Warning, _mockLogger.LatestRecord.Level);
     }
 
     /// <summary>

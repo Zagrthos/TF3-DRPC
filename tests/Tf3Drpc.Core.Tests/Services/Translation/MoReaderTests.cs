@@ -198,6 +198,18 @@ public sealed class MoReaderTests
     }
 
     /// <summary>
+    /// A file that claims the maximum entry count fails to parse instead of reading past the data.
+    /// </summary>
+    [Fact]
+    public void HugeEntryCountFails()
+    {
+        byte[] file = Build(SampleEntries, bigEndian: false);
+        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(8), uint.MaxValue);
+
+        Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));
+    }
+
+    /// <summary>
     /// A file whose string table offset points to the end of the data fails to parse.
     /// </summary>
     [Fact]
@@ -233,7 +245,7 @@ public sealed class MoReaderTests
         Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));
     }
 
-    private static byte[] BuildAliased(int count, bool distinctOriginals)
+    private static byte[] BuildAliased(int count)
     {
         const int OriginalTable = 28;
         int tableBytes = count * 8;
@@ -241,25 +253,21 @@ public sealed class MoReaderTests
         int strings = translationTable + tableBytes;
         byte[] translation = new byte[64 * 1024];
         Array.Fill(translation, "t"u8[0]);
-        byte[] originals = new byte[count * 8];
-        byte[] file = new byte[strings + originals.Length + translation.Length + 1];
-        int translationOffset = strings + originals.Length;
+        byte[] name = Encoding.ASCII.GetBytes("same");
+        byte[] file = new byte[strings + name.Length + translation.Length + 1];
+        int translationOffset = strings + name.Length;
 
         WriteUInt32(file.AsSpan(0), 0x950412de, bigEndian: false);
         WriteUInt32(file.AsSpan(8), uint.CreateChecked(count), bigEndian: false);
         WriteUInt32(file.AsSpan(12), OriginalTable, bigEndian: false);
         WriteUInt32(file.AsSpan(16), uint.CreateChecked(translationTable), bigEndian: false);
+        name.CopyTo(file, strings);
         translation.CopyTo(file, translationOffset);
 
         for (int i = 0; i < count; i++)
         {
-            string original = (distinctOriginals) ? i.ToString("D7", CultureInfo.InvariantCulture) : "same";
-            byte[] name = Encoding.ASCII.GetBytes(original);
-            int nameOffset = strings + (i * 8);
-            name.CopyTo(file, nameOffset);
-
             WriteUInt32(file.AsSpan(OriginalTable + (i * 8)), uint.CreateChecked(name.Length), bigEndian: false);
-            WriteUInt32(file.AsSpan(OriginalTable + (i * 8) + 4), uint.CreateChecked(nameOffset), bigEndian: false);
+            WriteUInt32(file.AsSpan(OriginalTable + (i * 8) + 4), uint.CreateChecked(strings), bigEndian: false);
             WriteUInt32(file.AsSpan(translationTable + (i * 8)), uint.CreateChecked(translation.Length), bigEndian: false);
             WriteUInt32(file.AsSpan(translationTable + (i * 8) + 4), uint.CreateChecked(translationOffset), bigEndian: false);
         }
@@ -273,7 +281,7 @@ public sealed class MoReaderTests
     [Fact]
     public void AliasedTranslationUnderOneOriginalIsDecodedOnceAndStaysCheap()
     {
-        byte[] file = BuildAliased(4096, distinctOriginals: false);
+        byte[] file = BuildAliased(4096);
 
         long before = GC.GetAllocatedBytesForCurrentThread();
         bool parsed = MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? entries);
@@ -291,7 +299,7 @@ public sealed class MoReaderTests
     [Fact]
     public void AliasedInvalidTranslationExceedsTheBudgetAndFails()
     {
-        byte[] file = BuildAliased(4096, distinctOriginals: false);
+        byte[] file = BuildAliased(4096);
         file[^2] = 0xFF;
 
         Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));

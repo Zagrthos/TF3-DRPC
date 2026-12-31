@@ -367,16 +367,15 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
-    /// Leaving a game and starting the next one clears the status and the pause.
+    /// A game that becomes ready clears the status and the pause of the game before, also when the log says nothing about the end of that one.
     /// </summary>
     [Fact]
-    public void LeavingTheGameClearsTheStatus()
+    public void ANewGameClearsTheStatusOfTheOneBefore()
     {
         _machine.Apply(new GameReadyEvent(), At(10, 0, 0));
         _machine.Apply(CreateStatusEvent(4), At(10, 0, 10));
         _stubClock.SetUtcNow(At(10, 5, 0));
 
-        _machine.Apply(new GameStoppedEvent(), At(10, 4, 59));
         _machine.Apply(new GameReadyEvent(), At(10, 4, 59));
 
         GameStateSnapshot snapshot = _machine.GetSnapshot();

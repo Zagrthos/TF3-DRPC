@@ -109,6 +109,13 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
+    /// Loading from a path where no file exists gives the default settings.
+    /// </summary>
+    [Fact]
+    public void MissingFileGivesDefaults()
+        => Assert.Equal("game", SettingsStore.Load(Path.Join(_directory, "nothing.json")).Language);
+
+    /// <summary>
     /// Loading content that is no JSON or JSON null gives the default settings.
     /// </summary>
     [Theory]
@@ -173,13 +180,15 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Templates that are null give the default templates, while the language is kept.
+    /// Templates that are absent or null give the default templates, while the language is kept.
     /// </summary>
-    [Fact]
-    public async Task NullTemplatesGiveTheDefaultsAsync()
+    [Theory]
+    [InlineData("""{"language": "ko"}""")]
+    [InlineData("""{"language": "ko", "templates": null}""")]
+    public async Task MissingTemplatesGiveTheDefaultsAsync(string content)
     {
         string path = Path.Join(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, """{"language": "ko", "templates": null}""", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path, content, TestContext.Current.CancellationToken);
 
         AppSettings loaded = SettingsStore.Load(path);
 
@@ -294,11 +303,12 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// A store button value that is a string, a number or an array loads as off, while the language, preset and templates are kept.
+    /// A store button value that is a string, a number, null or an array loads as off, while the language, preset and templates are kept.
     /// </summary>
     [Theory]
     [InlineData("\"true\"")]
     [InlineData("1")]
+    [InlineData("null")]
     [InlineData("[true]")]
     public async Task WrongStoreButtonTypeIsOffAndKeepsTheOtherSettingsAsync(string value)
     {

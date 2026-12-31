@@ -67,18 +67,18 @@ public sealed class PresenceBuilderTests
     }
 
     /// <summary>
-    /// The starting and main menu states show their own text as details, with no state line and the timer start as the timestamp.
+    /// The starting and main menu states show their own text in the chosen language as details, with no state line and the timer start as the timestamp.
     /// </summary>
     [Fact]
     public void StartingAndMainMenuUseOwnTexts()
     {
-        PresenceContent first = Build(Snapshot(GameState.Starting), English);
-        PresenceContent second = Build(Snapshot(GameState.MainMenu), English);
+        PresenceContent first = Build(Snapshot(GameState.Starting), German);
+        PresenceContent second = Build(Snapshot(GameState.MainMenu), German);
 
-        Assert.Equal("Starting the game", first.Details);
+        Assert.Equal("Spiel wird gestartet", first.Details);
         Assert.Null(first.State);
         Assert.Equal(Timer, first.StartTimestamp);
-        Assert.Equal("In the main menu", second.Details);
+        Assert.Equal("Im Hauptmenü", second.Details);
         Assert.Null(second.State);
         Assert.Equal(Timer, second.StartTimestamp);
     }
@@ -180,6 +180,18 @@ public sealed class PresenceBuilderTests
 
         Assert.Equal("Mechanic", content.Details);
         Assert.Null(content.State);
+    }
+
+    /// <summary>
+    /// In design A a status flagged as stale is shown as paused even though its speed-up is still 4.
+    /// </summary>
+    [Fact]
+    public void DesignAStaleStatusIsShownAsPaused()
+    {
+        PresenceContent content = Build(Snapshot(GameState.Playing, status: Career(speedup: 4), paused: true), English);
+
+        Assert.Equal("Mechanic", content.Details);
+        Assert.Equal("September 1905 \u00B7 Paused", content.State);
     }
 
     /// <summary>

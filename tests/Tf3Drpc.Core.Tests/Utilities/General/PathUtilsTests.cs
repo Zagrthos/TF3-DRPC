@@ -29,6 +29,15 @@ public sealed class PathUtilsTests
         => Assert.Equal("/Users/annabel/DATA", PathUtils.ForLog("/Users/annabel/DATA", "/Users/anna"));
 
     /// <summary>
+    /// An empty home folder or the root replaces nothing, because every path starts with it.
+    /// </summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("/")]
+    public void ForLogWithoutAHomeFolderKeepsThePath(string home)
+        => Assert.Equal("/Users/anna/DATA", PathUtils.ForLog("/Users/anna/DATA", home));
+
+    /// <summary>
     /// The all-digit folder under <c language="text">userdata</c>, the Steam account, becomes <c language="text">&lt;steam-account&gt;</c>, at the end of a path and without regard to letter case.
     /// </summary>
     [Theory]
@@ -47,6 +56,34 @@ public sealed class PathUtilsTests
     [InlineData("/Steam/userdata")]
     public void ForLogKeepsWhatIsNoSteamAccount(string path)
         => Assert.Equal(path, PathUtils.ForLog(path, homeDirectory: null));
+
+    /// <summary>
+    /// A missing path stays <see langword="null"/> and an empty one stays empty.
+    /// </summary>
+    [Fact]
+    public void ForLogKeepsNullAndEmpty()
+    {
+        Assert.Null(PathUtils.ForLog(path: null, "/Users/anna"));
+        Assert.Equal(string.Empty, PathUtils.ForLog(string.Empty, "/Users/anna"));
+    }
+
+    /// <summary>
+    /// The short overload uses the home folder of the current user.
+    /// </summary>
+    [Fact]
+    public void ForLogUsesTheCurrentUsersHomeFolderByDefault()
+    {
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        Assert.Equal(PathUtils.ForLog(home + "/DATA", home), PathUtils.ForLog(home + "/DATA"));
+    }
+
+    /// <summary>
+    /// A path below a directory that ends in a separator is inside it.
+    /// </summary>
+    [Fact]
+    public void IsInsideFindsAPathBelowADirectoryWithASeparatorAtItsEnd()
+        => Assert.True(PathUtils.IsInside("/games/Transport Fever 3/TransportFever3", "/games/Transport Fever 3/", StringComparison.Ordinal));
 
     /// <summary>
     /// A sibling folder with the same start, the directory itself and a path that leaves the directory with dots are not inside.

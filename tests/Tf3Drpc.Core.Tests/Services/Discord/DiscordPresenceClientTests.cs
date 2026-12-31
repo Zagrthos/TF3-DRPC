@@ -282,6 +282,33 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// An inbound frame that cannot be read, here an oversized one, makes the client drop the connection and not reconnect before the interval has passed. Once it has passed, the next update reconnects and sends the presence again.
+    /// </summary>
+    [Fact]
+    public async Task UnreadableInboundFrameDropsTheConnectionAsync()
+    {
+        await UpdateAsync(Content("A"));
+        byte[] header = new byte[8];
+        BitConverter.TryWriteBytes(header.AsSpan(0, 4), 1u);
+        BitConverter.TryWriteBytes(header.AsSpan(4, 4), 1_000_000u);
+
+        await _mockConnector.Current.SendRawAsync(header);
+        await WaitUntilAsync(() => !_client.IsConnected);
+        await UpdateAsync(Content("A"));
+
+        Assert.False(_client.IsConnected);
+        Assert.Equal(1, _mockConnector.Calls);
+
+        Advance(TimeSpan.FromSeconds(15));
+        await UpdateAsync(Content("A"));
+
+        Assert.Equal(2, _mockConnector.Calls);
+        Assert.True(_client.IsConnected);
+        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
+        Assert.Contains("\"details\":\"A\"", frame.Json, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Inbound frames that contain invalid JSON or JSON that is not an object are ignored, and the client stays connected and still answers a ping.
     /// </summary>
     [Fact]
@@ -505,6 +532,22 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
 
         Assert.False(_client.IsConnected);
         Assert.Equal(1, _mockConnector.Calls);
+    }
+
+    /// <summary>
+    /// Disposing a connected client sends a close frame and leaves it disconnected.
+    /// </summary>
+    [Fact]
+    public async Task DisposeSendsACloseFrameAsync()
+    {
+        await UpdateAsync(Content("A"));
+        _ = await _mockConnector.Current.ReadFrameAsync(Token);
+
+        await _client.DisposeAsync();
+
+        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
+        Assert.Equal(DiscordOpcode.Close, frame.Opcode);
+        Assert.False(_client.IsConnected);
     }
 
     /// <summary>

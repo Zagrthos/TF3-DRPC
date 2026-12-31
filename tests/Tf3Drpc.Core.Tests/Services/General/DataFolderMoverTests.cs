@@ -40,6 +40,20 @@ public sealed class DataFolderMoverTests : IDisposable
         => Directory.Delete(_root, recursive: true);
 
     /// <summary>
+    /// Without an old folder nothing happens, and the new folder is not created.
+    /// </summary>
+    [Fact]
+    public void NothingHappensWithoutAnOldFolder()
+    {
+        DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
+
+        Assert.Equal(DataFolderMoveResult.NothingToDo, move.Result);
+        Assert.Equal(_oldFolder, move.OldDirectory);
+        Assert.Equal(_newFolder, move.NewDirectory);
+        Assert.False(Directory.Exists(_newFolder));
+    }
+
+    /// <summary>
     /// A folder that is both the old and the new one, also when written with another case of letters, keeps its files.
     /// </summary>
     [Fact]
@@ -207,6 +221,22 @@ public sealed class DataFolderMoverTests : IDisposable
 
         Assert.Equal(DataFolderMoveResult.NothingToDo, move.Result);
         Assert.True(Directory.Exists(Path.Join(_oldFolder, "logs")));
+    }
+
+    /// <summary>
+    /// A daily log proves the folder, so settings that a player broke by hand are taken over too.
+    /// </summary>
+    [Fact]
+    public void ALogProvesTheFolder()
+    {
+        Write(_oldFolder, Settings, "broken");
+        Write(_oldFolder, Log, "first");
+
+        DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
+
+        Assert.Equal(DataFolderMoveResult.TakenOver, move.Result);
+        Assert.Equal("broken", Read(_newFolder, Settings));
+        Assert.False(Directory.Exists(_oldFolder));
     }
 
     /// <summary>

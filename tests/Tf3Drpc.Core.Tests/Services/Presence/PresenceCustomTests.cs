@@ -19,7 +19,7 @@ using Xunit;
 namespace Tf3Drpc.Core.Tests.Services.Presence;
 
 /// <summary>
-/// Tests of the custom preset, in which <see cref="PresenceBuilder"/> renders user-written details, state and hover templates, together with the preset's catalogue entry and the option types.
+/// Tests of the custom preset, in which <see cref="PresenceBuilder"/> renders user-written details, state and hover templates, together with the preset's catalogue entry.
 /// </summary>
 public sealed class PresenceCustomTests
 {
@@ -42,10 +42,9 @@ public sealed class PresenceCustomTests
             CompanyNumberOfLines = 44
         };
 
-    private static PresenceContent Build(PresenceTemplates? templates, PresencePreset preset = PresencePreset.Custom, long? speedup = 1, GameState state = GameState.Playing, bool withStatus = true)
+    private static PresenceContent Build(PresenceTemplates? templates, PresencePreset preset = PresencePreset.Custom, long? speedup = 1)
     {
-        ModStatus? status = (withStatus) ? Status(speedup) : null;
-        GameStateSnapshot snapshot = new() { State = state, TimerStart = Timer, Status = status, IsPaused = speedup is 0 };
+        GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = Status(speedup), IsPaused = speedup is 0 };
         PresenceOptions options = new() { Preset = preset, Templates = templates };
 
         Assert.True(PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, in options, out PresenceContent content));
@@ -67,12 +66,14 @@ public sealed class PresenceCustomTests
     }
 
     /// <summary>
-    /// An empty details template falls back to "Playing".
+    /// Details templates that are empty or blank fall back to "Playing".
     /// </summary>
-    [Fact]
-    public void CustomEmptyDetailsFallBackToPlaying()
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void CustomEmptyDetailsFallBackToPlaying(string details)
     {
-        PresenceTemplates templates = new() { Details = string.Empty };
+        PresenceTemplates templates = new() { Details = details };
 
         Assert.Equal("Playing", Build(templates).Details);
     }

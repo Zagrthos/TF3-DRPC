@@ -90,13 +90,15 @@ public sealed class DiscordFrameUtilsTests
     }
 
     /// <summary>
-    /// A stream that ends within the payload yields <see langword="null"/>.
+    /// A stream that ends before the frame is complete, whether empty or within the payload (0 or 10 bytes of a 17-byte frame), yields <see langword="null"/>.
     /// </summary>
-    [Fact]
-    public async Task TruncatedFrameGivesNullAsync()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(10)]
+    public async Task TruncatedFrameGivesNullAsync(int length)
     {
         byte[] bytes = DiscordFrameUtils.Encode(DiscordOpcode.Frame, """{"abc":1}"""u8);
-        await using MemoryStream stream = new(bytes[..^1]);
+        await using MemoryStream stream = new(bytes[..length]);
 
         Assert.Null(await DiscordFrameUtils.ReadAsync(stream, TestContext.Current.CancellationToken));
     }

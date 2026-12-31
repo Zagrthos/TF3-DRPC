@@ -24,7 +24,7 @@ This page lists what the folders of this repository hold and where the facts of 
 | [scripts/](../../scripts/) | The [local check](../500-operations/030-local-check.md), the checks of the texts and the script for the [third-party notices](../500-operations/070-third-party-notices.md) |
 | [src/CodeRules.Analyzers/](../../src/CodeRules.Analyzers/) | The [analysers](240-rul-analysers.md) for our C# rules, with their tests in `tests/CodeRules.Analyzers.Tests/` |
 | [tests/](../../tests/) | The tests of the app in `Tf3Drpc.Core.Tests/`, and those of the scripts, the Git hooks and the analysers |
-| [docs/](../README.md) | The documents, and in `docs/400-reference/log-samples/` real lines of the game log that the tests read |
+| [docs/](../README.md) | The documents, and in `docs/400-reference/log-samples/` real lines of the game log, most of them for the tests |
 | [reviews/](../../reviews/README.md) | Reviews of the code with their evidence |
 | [.github/](../../.github/) | The workflows, the issue forms, and the settings of Dependabot and CodeQL |
 | [.githooks/](../../.githooks/) | The [Git hooks](../500-operations/050-hooks.md) |

@@ -38,9 +38,12 @@ public sealed class LanguageCatalogTests
     }
 
     /// <summary>
-    /// A setting that is missing or wrongly capitalised falls back to English, whatever the language of the game is.
+    /// A game language that is unknown, missing or empty falls back to English, and so does a setting that is missing or wrongly capitalised, whatever the language of the game is.
     /// </summary>
     [Theory]
+    [InlineData("game", "xx")]
+    [InlineData("game", null)]
+    [InlineData("game", "")]
     [InlineData(null, "de")]
     [InlineData("DE", "fr")]
     public void ResolveFallsBackToEnglish(string? setting, string? gameCode)
@@ -51,11 +54,12 @@ public sealed class LanguageCatalogTests
     }
 
     /// <summary>
-    /// The setting "game" is valid, while the name of a culture is not.
+    /// The setting "game" is valid, while the name of a culture and <see langword="null"/> are not.
     /// </summary>
     [Theory]
     [InlineData("game", true)]
     [InlineData("zh-CN", false)]
+    [InlineData(null, false)]
     public void IsValidSetting(string? setting, bool expected)
         => Assert.Equal(expected, LanguageCatalog.IsValidSetting(setting));
 
@@ -75,12 +79,15 @@ public sealed class LanguageCatalogTests
     }
 
     /// <summary>
-    /// A language block whose code is no string gives no code and an empty result.
+    /// An empty text, and a language block without a code or with one that is no string, give no code and an empty result.
     /// </summary>
-    [Fact]
-    public void ProfileTextWithoutLanguageCode()
+    [Theory]
+    [InlineData("")]
+    [InlineData("""language = { mod = { "" } }""")]
+    [InlineData("language = { code = 5 }")]
+    public void ProfileTextWithoutLanguageCode(string text)
     {
-        Assert.False(LanguageCatalog.TryReadLanguageCode("language = { code = 5 }", out string code));
+        Assert.False(LanguageCatalog.TryReadLanguageCode(text, out string code));
         Assert.Empty(code);
     }
 

@@ -19,6 +19,24 @@ public sealed class UserDataUtilsTests
         => new() { Folder = folder, LogWritten = written };
 
     /// <summary>
+    /// With no accounts there is no folder to choose, so the result is <see langword="null"/>.
+    /// </summary>
+    [Fact]
+    public void NoAccountsGiveNull()
+        => Assert.Null(UserDataUtils.ChooseFolder([], in Now));
+
+    /// <summary>
+    /// An account that has a log is chosen over accounts that have none.
+    /// </summary>
+    [Fact]
+    public void AccountWithLogBeatsAccountsWithout()
+    {
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", written: null), Candidate("b", Noon), Candidate("c", written: null)], in Now);
+
+        Assert.Equal("b", chosen);
+    }
+
+    /// <summary>
     /// When no account has a log, the first account is chosen.
     /// </summary>
     [Fact]

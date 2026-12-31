@@ -79,6 +79,7 @@ public sealed class OwnTextsTests
     [InlineData("ja-JP", OwnText.Settings, "設定…")]
     [InlineData("zh-TW", OwnText.Exit, "結束")]
     [InlineData("pt-BR", OwnText.SameAsTheGame, "Igual ao jogo")]
+    [InlineData("de-DE", OwnText.PresetAlternating, "Abwechselnd")]
     [InlineData("de-DE", OwnText.StatusAppearance, "Statusanzeige")]
     [InlineData("en-US", OwnText.PresetCareer, "Career")]
     [InlineData("de-DE", OwnText.PresetCustom, "Benutzerdefiniert")]

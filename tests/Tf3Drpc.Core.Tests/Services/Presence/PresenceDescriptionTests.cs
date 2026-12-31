@@ -23,11 +23,13 @@ public sealed class PresenceDescriptionTests
         };
 
     /// <summary>
-    /// A preset whose state is empty is described by its details line alone.
+    /// A preset whose state is null (minimal) or empty (custom) is described by its details line alone.
     /// </summary>
-    [Fact]
-    public void APresetWithoutAStateHasOneLine()
-        => Assert.Equal("Custom details", PresenceDescription.Describe(PresencePreset.Custom, Render));
+    [Theory]
+    [InlineData(PresencePreset.Minimal, "Minimal details")]
+    [InlineData(PresencePreset.Custom, "Custom details")]
+    internal void APresetWithoutAStateHasOneLine(PresencePreset preset, string expected)
+        => Assert.Equal(expected, PresenceDescription.Describe(preset, Render));
 
     /// <summary>
     /// The alternating preset is described as the career, network and era layouts in rotation order, each as two lines and separated by a blank line.

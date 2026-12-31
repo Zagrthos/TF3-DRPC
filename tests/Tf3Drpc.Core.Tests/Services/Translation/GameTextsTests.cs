@@ -101,13 +101,14 @@ public sealed class GameTextsTests
     }
 
     /// <summary>
-    /// A climate resource name gives its display name for a known climate, and gives <see langword="null"/> for a wrong file name.
+    /// A climate resource name gives its display name for a known climate, and gives <see langword="null"/> for a wrong file name and an empty text.
     /// </summary>
     [Theory]
     [InlineData("::/climates/temperate/temperate.clima", "Temperate")]
     [InlineData("::/climates/subarctic/subarctic.clima", "Subarctic")]
     [InlineData("::/climates/dry/dry.clima", "Dry")]
     [InlineData("::/climates/tropical/other.clima", null)]
+    [InlineData("", null)]
     public void ClimateNames(string? resource, string? expected)
         => Assert.Equal(expected, GameTexts.English.GetClimateName(resource));
 }

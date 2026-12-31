@@ -63,4 +63,11 @@ public sealed class TextUtilsTests
 
         Assert.Equal(new StringBuilder().Insert(0, "e\u0301", 10).ToString(), cut);
     }
+
+    /// <summary>
+    /// An empty text is cut to an empty text.
+    /// </summary>
+    [Fact]
+    public void CutToUtf8BytesOfAnEmptyTextIsEmpty()
+        => Assert.Equal(string.Empty, TextUtils.CutToUtf8Bytes(string.Empty, 31));
 }
