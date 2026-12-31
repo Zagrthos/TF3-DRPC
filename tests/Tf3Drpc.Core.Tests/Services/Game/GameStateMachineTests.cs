@@ -229,6 +229,19 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
+    /// A status whose timestamp is already more than 20 seconds old when it is applied counts as paused immediately.
+    /// </summary>
+    [Fact]
+    public void StatusThatWasAlreadyOldWhenAppliedCountsAsPausedAtOnce()
+    {
+        _stubClock.SetUtcNow(At(10, 0, 35));
+        _machine.Apply(new GameReadyEvent(), At(10, 0, 0));
+        _machine.Apply(CreateStatusEvent(4), At(10, 0, 10));
+
+        Assert.True(_machine.GetSnapshot().IsPaused);
+    }
+
+    /// <summary>
     /// A status stamped five minutes in the future counts as fresh and is paused only after 20 real seconds, rather than being treated as negatively aged.
     /// </summary>
     [Fact]
@@ -367,6 +380,22 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
+    /// Without a status, no pause is reported even five minutes after the game became ready, and the state is playing.
+    /// </summary>
+    [Fact]
+    public void WithoutAStatusNothingIsPaused()
+    {
+        _machine.Apply(new GameReadyEvent(), At(10, 0, 0));
+        _stubClock.SetUtcNow(At(10, 5, 0));
+
+        GameStateSnapshot snapshot = _machine.GetSnapshot();
+
+        Assert.Equal(GameState.Playing, snapshot.State);
+        Assert.Null(snapshot.Status);
+        Assert.False(snapshot.IsPaused);
+    }
+
+    /// <summary>
     /// A game that becomes ready clears the status and the pause of the game before, also when the log says nothing about the end of that one.
     /// </summary>
     [Fact]
@@ -423,6 +452,20 @@ public sealed class GameStateMachineTests
         ClosingEvent closing = new() { IsCrash = false };
         _machine.Apply(closing, At(11, 59, 0));
         Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
+    }
+
+    /// <summary>
+    /// Resetting keeps the start time filter, so an event stamped before the process start is still ignored afterwards.
+    /// </summary>
+    [Fact]
+    public void ResetKeepsTheStartTimeFilter()
+    {
+        _machine.SetProcessRunning(running: true, At(12, 0, 10));
+        _machine.Reset();
+
+        _machine.Apply(new MainMenuEvent(), At(12, 0, 0));
+
+        Assert.Equal(GameState.Starting, _machine.GetSnapshot().State);
     }
 
     /// <summary>
@@ -488,6 +531,47 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
+    /// Resetting clears the game build until another build event arrives, and stopping the process clears it again so that a restart starts without one.
+    /// </summary>
+    [Fact]
+    public void GameBuildIsClearedByResetAndGoneAfterTheProcessStops()
+    {
+        _machine.SetProcessRunning(running: true, At(10, 0, 0));
+        _machine.Apply(BuildEvent(40420), At(10, 0, 1));
+
+        Assert.Equal(40420, _machine.GetSnapshot().GameBuild);
+
+        _machine.Reset();
+
+        Assert.Null(_machine.GetSnapshot().GameBuild);
+
+        _machine.Apply(BuildEvent(40420), At(10, 0, 2));
+
+        Assert.Equal(40420, _machine.GetSnapshot().GameBuild);
+
+        _machine.SetProcessRunning(running: false);
+
+        Assert.Null(_machine.GetSnapshot().GameBuild);
+
+        _machine.SetProcessRunning(running: true, At(11, 0, 0));
+
+        Assert.Null(_machine.GetSnapshot().GameBuild);
+    }
+
+    /// <summary>
+    /// Reporting a new process start time clears the game build.
+    /// </summary>
+    [Fact]
+    public void GameBuildIsClearedByANewProcess()
+    {
+        _machine.SetProcessRunning(running: true, At(12, 0, 0));
+        _machine.Apply(BuildEvent(40420), At(12, 0, 1));
+        _machine.SetProcessRunning(running: true, At(13, 0, 0));
+
+        Assert.Null(_machine.GetSnapshot().GameBuild);
+    }
+
+    /// <summary>
     /// A build event stamped before the process start is ignored, while one of the current session is applied.
     /// </summary>
     [Fact]
@@ -501,5 +585,22 @@ public sealed class GameStateMachineTests
         _machine.Apply(BuildEvent(40421), At(23, 0, 3));
 
         Assert.Equal(40421, _machine.GetSnapshot().GameBuild);
+    }
+
+    /// <summary>
+    /// Two snapshots that differ only in the game build are not equal, with the same state and timer start.
+    /// </summary>
+    [Fact]
+    public void SnapshotsDifferWhenOnlyTheGameBuildDiffers()
+    {
+        _machine.Apply(new MainMenuEvent(), At(10, 0, 0));
+        GameStateSnapshot before = _machine.GetSnapshot();
+        _machine.Apply(BuildEvent(40420), At(10, 0, 1));
+        GameStateSnapshot after = _machine.GetSnapshot();
+
+        Assert.NotEqual(before, after);
+        Assert.True(before != after);
+        Assert.Equal(before.State, after.State);
+        Assert.Equal(before.TimerStart, after.TimerStart);
     }
 }

@@ -14,22 +14,25 @@ public sealed class MoneyUtilsTests
     private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
     /// <summary>
-    /// A positive amount, from $0 to beyond $1000T, gets its unit after rounding, so 999,950,000,000 is $1T and not $1000B.
+    /// A positive amount, from $0 to beyond $1000T, gets its unit after rounding, so 999,949 is $999.9K, and 999,950,000,000 is $1T and not $1000B.
     /// </summary>
     [Theory]
     [InlineData(0, "$0")]
     [InlineData(1000, "$1K")]
     [InlineData(3_400_000_000, "$3.4B")]
     [InlineData(1_200_000_000_000_000, "$1200T")]
+    [InlineData(999_949, "$999.9K")]
     [InlineData(999_950_000_000, "$1T")]
     public void PositiveUsesTheUnitAfterRounding(double amount, string expected)
         => Assert.Equal(expected, MoneyUtils.FormatCompact(amount, English));
 
     /// <summary>
-    /// A negative amount puts the minus sign before the currency symbol, so -999 is -$999, and -0.2 rounds to $0 without a sign.
+    /// A negative amount puts the minus sign before the currency symbol, so -999 is -$999 and -1500 is -$1.5K, and -0.2 rounds to $0 without a sign.
     /// </summary>
     [Theory]
     [InlineData(-999, "-$999")]
+    [InlineData(-999_950, "-$1M")]
+    [InlineData(-1500, "-$1.5K")]
     [InlineData(-0.2, "$0")]
     public void NegativePutsTheSignBeforeTheCurrency(double amount, string expected)
         => Assert.Equal(expected, MoneyUtils.FormatCompact(amount, English));

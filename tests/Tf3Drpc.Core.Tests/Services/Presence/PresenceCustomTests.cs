@@ -42,14 +42,30 @@ public sealed class PresenceCustomTests
             CompanyNumberOfLines = 44
         };
 
-    private static PresenceContent Build(PresenceTemplates? templates, PresencePreset preset = PresencePreset.Custom, long? speedup = 1)
+    private static PresenceContent Build(PresenceTemplates? templates, PresencePreset preset = PresencePreset.Custom, long? speedup = 1, GameState state = GameState.Playing, bool withStatus = true)
     {
-        GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = Status(speedup), IsPaused = speedup is 0 };
+        ModStatus? status = (withStatus) ? Status(speedup) : null;
+        GameStateSnapshot snapshot = new() { State = state, TimerStart = Timer, Status = status, IsPaused = speedup is 0 };
         PresenceOptions options = new() { Preset = preset, Templates = templates };
 
         Assert.True(PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, in options, out PresenceContent content));
 
         return content;
+    }
+
+    /// <summary>
+    /// The custom preset renders the details and state templates against the status, here "Mechanic · Lines 44" over "September 1905", with the timer start as the timestamp.
+    /// </summary>
+    [Fact]
+    public void CustomRendersTheDetailsAndStateTemplates()
+    {
+        PresenceTemplates templates = new() { Details = "{rank} · Lines {lines}", State = "{date}" };
+
+        PresenceContent content = Build(templates);
+
+        Assert.Equal("Mechanic · Lines 44", content.Details);
+        Assert.Equal("September 1905", content.State);
+        Assert.Equal(Timer, content.StartTimestamp);
     }
 
     /// <summary>
@@ -109,6 +125,19 @@ public sealed class PresenceCustomTests
     }
 
     /// <summary>
+    /// The paused suffix is appended to a custom state template, and stands alone as "Paused" when the template is empty.
+    /// </summary>
+    [Fact]
+    public void CustomPauseSuffixIsAppendedToTheStateTemplate()
+    {
+        PresenceTemplates templates = new() { State = "Year {year}" };
+        PresenceTemplates empty = new() { State = string.Empty };
+
+        Assert.Equal("Year 1905 · Paused", Build(templates, speedup: 0).State);
+        Assert.Equal("Paused", Build(empty, speedup: 0).State);
+    }
+
+    /// <summary>
     /// An unknown or wrongly capitalised placeholder renders as nothing, so its part of the template is dropped and a template with no remaining text gives no state.
     /// </summary>
     [Fact]
@@ -120,6 +149,20 @@ public sealed class PresenceCustomTests
 
         Assert.Equal("Mechanic", content.Details);
         Assert.Null(content.State);
+    }
+
+    /// <summary>
+    /// The hover template is rendered only for the custom preset while playing with a status, and gives no hover with no status or in the main menu and loading states.
+    /// </summary>
+    [Fact]
+    public void HoverIsRenderedOnlyForCustomWhilePlayingWithAStatus()
+    {
+        PresenceTemplates templates = new() { Hover = "{saveName} in {year}" };
+
+        Assert.Equal("Archipelago2 in 1905", Build(templates).LargeImageText);
+        Assert.Null(Build(templates, withStatus: false).LargeImageText);
+        Assert.Null(Build(templates, state: GameState.MainMenu).LargeImageText);
+        Assert.Null(Build(templates, state: GameState.Loading).LargeImageText);
     }
 
     /// <summary>
@@ -153,9 +196,10 @@ public sealed class PresenceCustomTests
     }
 
     /// <summary>
-    /// A hover template that is a single character or only an unknown placeholder sets no hover text, so the SET_ACTIVITY payload falls back to the default "Transport Fever 3".
+    /// A hover template that is empty, a single character or only an unknown placeholder sets no hover text, so the SET_ACTIVITY payload falls back to the default "Transport Fever 3".
     /// </summary>
     [Theory]
+    [InlineData("")]
     [InlineData("a")]
     [InlineData("{unknown}")]
     public void HoverShortOrWithoutAValueSetsNoHoverText(string hover)

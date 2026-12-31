@@ -25,6 +25,11 @@ Describe 'New-ReleaseText.ps1' {
         @(& $script:ReleaseText -Version '0.1.0') | Should-BeCollection @($expected)
     }
 
+    It 'joins the sentences of a paragraph and keeps the blank lines' {
+        $text = Get-Text '', 'One.', 'Two.', '', 'Three.', ''
+        $text | Should-BeCollection @('One. Two.', '', 'Three.')
+    }
+
     It 'joins the lines of each list item, also of a nested one' {
         $text = Get-Text '- One.', '  Two.', '  - Three.', '    Four.', '- Five.', '1. Six.', '   Seven.'
         $text | Should-BeCollection @('- One. Two.', '  - Three. Four.', '- Five.', '1. Six. Seven.')

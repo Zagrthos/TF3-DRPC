@@ -3,8 +3,10 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 
+using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Models.GameLog;
 using Tf3Drpc.Core.Services.GameLog;
+using Tf3Drpc.Core.Structs.GameLog;
 
 using Xunit;
 
@@ -50,6 +52,19 @@ public sealed class GameLogReaderTests : IDisposable
         => await _reader.PollAsync(path, notWrittenBefore, TestContext.Current.CancellationToken);
 
     /// <summary>
+    /// Without a process start time, a log file is read even if it was last written a year before the reference start.
+    /// </summary>
+    [Fact]
+    public async Task WithoutStartTimeTheFileIsAlwaysReadAsync()
+    {
+        string path = WriteLog(ReadyLine, Start.AddYears(-1));
+
+        GameLogPollResult result = await PollAsync(path, notWrittenBefore: null);
+
+        Assert.Single(result.Events);
+    }
+
+    /// <summary>
     /// A file that has been read once stays accepted when a later poll finds its write time rolled back to before the process start.
     /// </summary>
     [Fact]
@@ -82,6 +97,34 @@ public sealed class GameLogReaderTests : IDisposable
         _reader.Restart();
 
         Assert.True(_reader.IsPreviousSession(path, Start));
+    }
+
+    /// <summary>
+    /// A run of blank lines longer than one poll's read limit delays the first event by one poll, so the first poll yields nothing and the second poll yields the event.
+    /// </summary>
+    [Fact]
+    public async Task ManyBlankLinesBeforeAnEventStillYieldTheEventAcrossPollsAsync()
+    {
+        string path = WriteLog(new string('\n', GameLogConstants.MaxReadBytesPerPoll * 3 / 2) + ReadyLine, Start.AddMinutes(5));
+
+        GameLogPollResult first = await PollAsync(path, Start);
+        GameLogPollResult second = await PollAsync(path, Start);
+
+        Assert.Empty(first.Events);
+        TimedGameLogEvent item = Assert.Single(second.Events);
+        Assert.IsType<GameReadyEvent>(item.GameEvent);
+    }
+
+    /// <summary>
+    /// A file that does not exist yields an empty result that is not marked as restarted.
+    /// </summary>
+    [Fact]
+    public async Task MissingFileGivesAnEmptyResultAsync()
+    {
+        GameLogPollResult result = await PollAsync(Path.Join(_directory, "missing.txt"), notWrittenBefore: null);
+
+        Assert.Empty(result.Events);
+        Assert.False(result.Restarted);
     }
 
     /// <summary>

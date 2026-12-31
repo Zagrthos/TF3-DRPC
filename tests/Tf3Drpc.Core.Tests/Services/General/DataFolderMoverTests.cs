@@ -150,19 +150,21 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// A file of the same name with other content is not overwritten and keeps the old folder with all its files.
+    /// A file of the same name with other content is not overwritten and keeps the old folder, with the files before and after it.
     /// </summary>
-    [Fact]
-    public void OtherContentInTheNewFolderKeepsTheOldFolder()
+    [Theory]
+    [InlineData(Settings)]
+    [InlineData(Log)]
+    public void OtherContentInTheNewFolderKeepsTheOldFolder(string name)
     {
         Write(_oldFolder, Settings, Mine);
         Write(_oldFolder, Log, "first");
-        Write(_newFolder, Settings, "other");
+        Write(_newFolder, name, "other");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
         Assert.Equal(DataFolderMoveResult.Kept, move.Result);
-        Assert.Equal("other", Read(_newFolder, Settings));
+        Assert.Equal("other", Read(_newFolder, name));
         Assert.Equal("first", Read(_oldFolder, Log));
         Assert.Equal(Mine, Read(_oldFolder, Settings));
     }
@@ -185,6 +187,21 @@ public sealed class DataFolderMoverTests : IDisposable
         Assert.True(stayed);
         Assert.Equal(DataFolderMoveResult.TakenOver, second.Result);
         Assert.False(Directory.Exists(_oldFolder));
+    }
+
+    /// <summary>
+    /// A new folder that cannot be created keeps every old file.
+    /// </summary>
+    [Fact]
+    public void ANewFolderThatCannotBeCreatedKeepsEverything()
+    {
+        Write(_oldFolder, Settings, Mine);
+        Write(_root, "blocker", "a file, not a folder");
+
+        DataFolderMove move = DataFolderMover.Move(_oldFolder, Path.Join(_root, "blocker", "companion"));
+
+        Assert.Equal(DataFolderMoveResult.Failed, move.Result);
+        Assert.Equal(Mine, Read(_oldFolder, Settings));
     }
 
     /// <summary>

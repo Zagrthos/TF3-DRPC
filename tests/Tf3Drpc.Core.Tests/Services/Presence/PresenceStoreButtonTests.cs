@@ -74,6 +74,18 @@ public sealed class PresenceStoreButtonTests
     }
 
     /// <summary>
+    /// With the store button off, the presence of every game state from starting to playing carries no label.
+    /// </summary>
+    [Theory]
+    [InlineData(GameState.Starting)]
+    [InlineData(GameState.MainMenu)]
+    [InlineData(GameState.Loading)]
+    [InlineData(GameState.Mission)]
+    [InlineData(GameState.Playing)]
+    internal void ButtonOffNoPresenceCarriesALabel(GameState state)
+        => Assert.Null(Build(state, English, showButton: false).ButtonLabel);
+
+    /// <summary>
     /// The presence preview carries the store button label when the option is on and none when it is off.
     /// </summary>
     [Fact]

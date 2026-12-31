@@ -8,10 +8,10 @@ BeforeAll {
     {
         [CmdletBinding()]
         [OutputType([object[]])]
-        param([string[]]$Body, [switch]$NoFrontMatter)
+        param([string[]]$Body, [string]$Path = 'docs/400-reference/005-a.md', [switch]$NoFrontMatter)
 
         $head = if ($NoFrontMatter) { @() } else { @('---', 'title: A', '---') }
-        $document = ConvertTo-DocsCheckDocument -Path 'docs/400-reference/005-a.md' -Text ((@($head) + $Body) -join "`n")
+        $document = ConvertTo-DocsCheckDocument -Path $Path -Text ((@($head) + $Body) -join "`n")
         return @(Get-ProjectTextHeadingFinding -Document $document | ForEach-Object { "$($_.Line) $($_.Message)" })
     }
 }
@@ -50,5 +50,9 @@ Describe 'Get-ProjectTextHeadingFinding' {
 
     It 'leaves out a file without front matter' {
         @(Get-Finding '# A', '# B' -NoFrontMatter).Count | Should-Be 0
+    }
+
+    It 'checks a general page of docs/ too' {
+        @(Get-Finding '# A', '# B' -Path 'docs/000-handbook/030-a.md').Count | Should-Be 1
     }
 }

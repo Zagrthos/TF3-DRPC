@@ -274,6 +274,22 @@ public sealed class GameMonitorTests : IDisposable
     }
 
     /// <summary>
+    /// When no game runs and no paths are found, they are still resolved at every retry interval and the not-found warning is logged only once.
+    /// </summary>
+    [Fact]
+    public async Task PathsMissingFromTheStartWithoutTheGameLogTheNotFoundWarningOnceAsync()
+    {
+        _mockServices.Process = default;
+        _mockServices.Paths = default;
+
+        await TickRepeatedlyAfterAsync(PathRetry, 10);
+
+        Assert.Equal(10, _mockServices.ResolvedExecutables.Count);
+        Assert.Equal(1, CountMessages("The game's files were not found yet"));
+        Assert.Equal(0, CountMessages("Game paths: log"));
+    }
+
+    /// <summary>
     /// Paths found after being missing and then lost again log the not-found warning a second time and log the found paths once.
     /// </summary>
     [Fact]
@@ -424,6 +440,23 @@ public sealed class GameMonitorTests : IDisposable
         LoadedTexts english = new() { GameDirectory = GameDirectory, LanguageCode = "en", GameLanguageCode = "fr" };
         Assert.Equal(german, _mockServices.LoadedGameTexts[^1]);
         Assert.Equal(english, _mockServices.LoadedGameTexts[0]);
+    }
+
+    /// <summary>
+    /// When the language setting follows the game, the language of the profile is used for the status, the log and the loaded game texts.
+    /// </summary>
+    [Fact]
+    public async Task GameLanguageSettingFollowsTheLanguageOfTheProfileAsync()
+    {
+        _mockServices.GameLanguageCode = "fr";
+
+        AppStatus? status = await TickAsync();
+
+        Assert.NotNull(status);
+        Assert.Equal("fr", status.Value.Language.Code);
+        Assert.Equal(1, CountMessages("Language: fr."));
+        LoadedTexts french = new() { GameDirectory = GameDirectory, LanguageCode = "fr", GameLanguageCode = "fr" };
+        Assert.Equal(french, _mockServices.LoadedGameTexts[^1]);
     }
 
     /// <summary>

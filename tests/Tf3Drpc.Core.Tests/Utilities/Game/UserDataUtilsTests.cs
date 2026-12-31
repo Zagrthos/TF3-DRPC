@@ -26,6 +26,13 @@ public sealed class UserDataUtilsTests
         => Assert.Null(UserDataUtils.ChooseFolder([], in Now));
 
     /// <summary>
+    /// A single account is chosen even when it has no log.
+    /// </summary>
+    [Fact]
+    public void SingleAccountWithoutLogIsChosen()
+        => Assert.Equal("a", UserDataUtils.ChooseFolder([Candidate("a", written: null)], in Now));
+
+    /// <summary>
     /// An account that has a log is chosen over accounts that have none.
     /// </summary>
     [Fact]
@@ -67,6 +74,17 @@ public sealed class UserDataUtilsTests
         string? chosen = UserDataUtils.ChooseFolder([Candidate("old", Now.AddHours(1)), Candidate("active", Now.AddMinutes(-5))], in Now);
 
         Assert.Equal("active", chosen);
+    }
+
+    /// <summary>
+    /// A log dated an hour in the future also loses against an account that has no log.
+    /// </summary>
+    [Fact]
+    public void FutureDatedLogLosesAgainstAnAccountWithoutLog()
+    {
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("old", Now.AddHours(1)), Candidate("empty", written: null)], in Now);
+
+        Assert.Equal("empty", chosen);
     }
 
     /// <summary>

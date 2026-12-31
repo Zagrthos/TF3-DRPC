@@ -67,18 +67,22 @@ public sealed class PresenceBuilderTests
     }
 
     /// <summary>
-    /// The starting and main menu states show their own text in the chosen language as details, with no state line and the timer start as the timestamp.
+    /// The starting and main menu states show their own localised text as details, with no state line and the timer start as the timestamp, in English and German.
     /// </summary>
-    [Fact]
-    public void StartingAndMainMenuUseOwnTexts()
+    [Theory]
+    [InlineData("en-US", "Starting the game", "In the main menu")]
+    [InlineData("de-DE", "Spiel wird gestartet", "Im Hauptmenü")]
+    public void StartingAndMainMenuUseOwnTexts(string culture, string starting, string mainMenu)
     {
-        PresenceContent first = Build(Snapshot(GameState.Starting), German);
-        PresenceContent second = Build(Snapshot(GameState.MainMenu), German);
+        CultureInfo info = CultureInfo.GetCultureInfo(culture);
 
-        Assert.Equal("Spiel wird gestartet", first.Details);
+        PresenceContent first = Build(Snapshot(GameState.Starting), info);
+        PresenceContent second = Build(Snapshot(GameState.MainMenu), info);
+
+        Assert.Equal(starting, first.Details);
         Assert.Null(first.State);
         Assert.Equal(Timer, first.StartTimestamp);
-        Assert.Equal("Im Hauptmenü", second.Details);
+        Assert.Equal(mainMenu, second.Details);
         Assert.Null(second.State);
         Assert.Equal(Timer, second.StartTimestamp);
     }
@@ -143,16 +147,20 @@ public sealed class PresenceBuilderTests
     }
 
     /// <summary>
-    /// In design A the game mode is appended to the rank name in the language of the game texts, and the map editor comes before the other modes.
+    /// In design A the game mode is appended to the rank name in the language of the game texts, each mode has its own name, and the map editor comes before the other modes.
     /// </summary>
     [Fact]
     public void DesignAAppendsTheModeByPriority()
     {
         Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Map Editor"] = "Karteneditor" };
         ModStatus status = Career() with { IsMapEditor = true, IsSandbox = true, IsTycoon = true };
+        ModStatus editor = Career() with { IsMapEditor = true };
+        ModStatus sandbox = Career() with { IsSandbox = true };
 
         Assert.Equal("Mechanic · Map Editor", Build(Snapshot(GameState.Playing, status: status), English).Details);
         Assert.Equal("Mechanic · Karteneditor", Build(Snapshot(GameState.Playing, status: status), German, new GameTexts(translations)).Details);
+        Assert.Equal("Mechanic · Map Editor", Build(Snapshot(GameState.Playing, status: editor), English).Details);
+        Assert.Equal("Mechanic · Sandbox Mode", Build(Snapshot(GameState.Playing, status: sandbox), English).Details);
     }
 
     /// <summary>
@@ -216,6 +224,22 @@ public sealed class PresenceBuilderTests
         Assert.Equal("Paused", pausedWithoutDate.State);
         Assert.Equal("September 1905", running.State);
         Assert.Equal("September 1905", unknownSpeed.State);
+    }
+
+    /// <summary>
+    /// Text of exactly 128 characters is kept whole, with no ellipsis added.
+    /// </summary>
+    [Fact]
+    public void TextExactlyAtTheLimitIsKept()
+    {
+        string name = new('x', 128 - "Campaign · ".Length);
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["MISSION_01_NAME"] = name };
+        GameTexts texts = new(translations);
+
+        PresenceContent content = Build(Snapshot(GameState.Mission, 1), English, texts);
+
+        Assert.Equal(128, content.Details.Length);
+        Assert.DoesNotContain("…", content.Details, StringComparison.Ordinal);
     }
 
     /// <summary>

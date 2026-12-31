@@ -189,6 +189,30 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// While the rate limit holds, intermediate changes are deferred and only the newest content is sent once the interval after the previous send has passed.
+    /// </summary>
+    [Fact]
+    public async Task RateLimitDefersChangesAndKeepsTheNewestAsync()
+    {
+        await UpdateAsync(Content("A"));
+        Assert.Equal("A", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
+
+        Advance(TimeSpan.FromSeconds(1));
+        await UpdateAsync(Content("B"));
+        Advance(TimeSpan.FromSeconds(1));
+        await UpdateAsync(Content("C"));
+        Advance(TimeSpan.FromSeconds(12));
+        await UpdateAsync(Content("C"));
+        Assert.False(_mockConnector.Current.HasPendingInput);
+
+        Advance(TimeSpan.FromSeconds(1));
+        await UpdateAsync(Content("C"));
+
+        Assert.Equal("C", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
+        Assert.False(_mockConnector.Current.HasPendingInput);
+    }
+
+    /// <summary>
     /// The rate limit interval is measured from the previous send, so a change made exactly one interval later is sent at once and the next one has to wait a full interval.
     /// </summary>
     [Fact]

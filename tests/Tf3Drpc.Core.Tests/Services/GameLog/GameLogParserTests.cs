@@ -34,6 +34,20 @@ public sealed class GameLogParserTests
     }
 
     /// <summary>
+    /// A session log message with non-ASCII characters (an umlaut in a place name) parses with those characters intact.
+    /// </summary>
+    [Fact]
+    public void SessionLogNonAsciiMessageIsKept()
+    {
+        string[] lines = SampleFiles.ReadLines("session.log");
+
+        bool parsed = GameLogParser.TryParse(lines[14], out GameLogEntry entry);
+
+        Assert.True(parsed);
+        Assert.Contains("Holzfällerlager", entry.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// The error entry of the crash sample log parses as a multi-line entry with the message "Ungraceful exit", and the continuation line after it does not parse.
     /// </summary>
     [Fact]
@@ -78,10 +92,11 @@ public sealed class GameLogParserTests
     }
 
     /// <summary>
-    /// A line that is not a header (empty, wrong spacing after the bracket, an impossible date or an unknown level) is rejected and leaves a default entry.
+    /// A line that is not a header (empty, a continuation, wrong spacing after the bracket, an impossible date or an unknown level) is rejected and leaves a default entry.
     /// </summary>
     [Theory]
     [InlineData("")]
+    [InlineData("    | continuation")]
     [InlineData("[2026-10-13 21:15:24Z - MESSAGE  - Main Thread      - Main           ] Game is ready")]
     [InlineData("[2026-13-45 99:99:99Z - MESSAGE  - Main Thread      - Main           ]  Game is ready")]
     [InlineData("[2026-10-13 21:15:24Z - LOUD     - Main Thread      - Main           ]  Game is ready")]

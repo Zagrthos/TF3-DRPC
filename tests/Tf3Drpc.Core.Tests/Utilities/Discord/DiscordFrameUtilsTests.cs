@@ -16,6 +16,17 @@ namespace Tf3Drpc.Core.Tests.Utilities.Discord;
 public sealed class DiscordFrameUtilsTests
 {
     /// <summary>
+    /// Encoding a frame writes the opcode and then the payload length as little-endian 32-bit integers, followed by the payload bytes.
+    /// </summary>
+    [Fact]
+    public void EncodeWritesLittleEndianHeader()
+    {
+        byte[] frame = DiscordFrameUtils.Encode(DiscordOpcode.Pong, "{}"u8);
+
+        Assert.Equal(new byte[] { 4, 0, 0, 0, 2, 0, 0, 0, "{"u8[0], "}"u8[0] }, frame);
+    }
+
+    /// <summary>
     /// A frame that is encoded and then read from a stream comes back with the same opcode and payload.
     /// </summary>
     [Fact]

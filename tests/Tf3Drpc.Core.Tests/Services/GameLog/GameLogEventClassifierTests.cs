@@ -110,12 +110,14 @@ public sealed class GameLogEventClassifierTests
     }
 
     /// <summary>
-    /// An empty message, a message with another case or more text than a known one, and a status line with another version or none, with a wrong value type, with JSON null or without JSON, are not classified and give no event.
+    /// An empty message, a message with another case or more text than a known one, another message of the mod, and a status line that breaks off, with another version or none, with a wrong value type, with JSON null or without JSON, are not classified and give no event.
     /// </summary>
     [Theory]
     [InlineData("")]
     [InlineData("game is ready")]
     [InlineData("Game is ready.")]
+    [InlineData("[drpc] reading year failed")]
+    [InlineData("""[drpc-status] {"v":1,"year":1900""")]
     [InlineData("""[drpc-status] {"v":2,"year":1900}""")]
     [InlineData("""[drpc-status] {"year":1900}""")]
     [InlineData("""[drpc-status] {"v":1,"year":"text"}""")]
@@ -198,11 +200,13 @@ public sealed class GameLogEventClassifierTests
     }
 
     /// <summary>
-    /// A game build line whose version is too large or that has no build name is not classified.
+    /// A game build line whose version is too large or negative or that has no build name is not classified, and neither is the other line with the build number.
     /// </summary>
     [Theory]
     [InlineData("Starting up build version: 99999999999, build name \"Build\"")]
+    [InlineData("Starting up build version: -5, build name \"Build\"")]
     [InlineData("Starting up build version: 40420")]
+    [InlineData("Build: Build 40420 Windows 64-bit")]
     public void GameBuildLineWithoutAUsableNumberIsNotClassified(string message)
     {
         bool classified = GameLogEventClassifier.TryClassify(Entry(message), out GameLogEvent? gameEvent);

@@ -62,6 +62,21 @@ public sealed class PresencePresetTests
     }
 
     /// <summary>
+    /// The short <see cref="PresenceBuilder"/> overload without a preset builds the career layout, here "Mechanic · Tycoon" above "September 1905".
+    /// </summary>
+    [Fact]
+    public void CareerIsTheDefaultOfTheShortOverload()
+    {
+        GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = Status() };
+
+        PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, out PresenceContent shortOverload);
+
+        Assert.Equal(Build(Status(), PresencePreset.Career), shortOverload);
+        Assert.Equal("Mechanic · Tycoon", shortOverload.Details);
+        Assert.Equal("September 1905", shortOverload.State);
+    }
+
+    /// <summary>
     /// The network preset shows lines and vehicles as details and stations and the year as the state line, with the labels of the chosen language.
     /// </summary>
     [Fact]
@@ -104,6 +119,7 @@ public sealed class PresencePresetTests
     /// </summary>
     [Theory]
     [InlineData(3, "Mechanic · Tycoon", "September 1905")]
+    [InlineData(4, "Lines 44 · Vehicles 118", "Stations 74 · 1905")]
     [InlineData(-1, "Year 1905 · Tropical", "Mechanic")]
     public void AlternatingCyclesByStep(long step, string details, string state)
     {
@@ -112,6 +128,17 @@ public sealed class PresencePresetTests
         Assert.Equal(details, content.Details);
         Assert.Equal(state, content.State);
     }
+
+    /// <summary>
+    /// The career, network, era and minimal presets build the same content whatever the step, which only matters for the alternating preset.
+    /// </summary>
+    [Theory]
+    [InlineData(PresencePreset.Career, 0)]
+    [InlineData(PresencePreset.Network, 1)]
+    [InlineData(PresencePreset.Era, 2)]
+    [InlineData(PresencePreset.Minimal, 2)]
+    internal void FixedPresetsIgnoreTheStep(PresencePreset preset, long step)
+        => Assert.Equal(Build(Status(), preset), Build(Status(), preset, step: step));
 
     /// <summary>
     /// The alternating interval is 45 seconds.
@@ -134,15 +161,29 @@ public sealed class PresencePresetTests
     }
 
     /// <summary>
-    /// A status with no data falls back to "Playing" as details, translated to "Spielt" for German.
+    /// A paused alternating preset appends the label to whichever layout the step selects, here career, network and era for steps 0 to 2.
     /// </summary>
     [Fact]
-    public void EmptyDetailsFallBackToPlaying()
+    public void PausedOnTheAlternatingPresetFollowsTheShownLayout()
+    {
+        Assert.Equal("September 1905 · Paused", Build(Status(speedup: 0), PresencePreset.Alternating, step: 0).State);
+        Assert.Equal("Stations 74 · 1905 · Paused", Build(Status(speedup: 0), PresencePreset.Alternating, step: 1).State);
+        Assert.Equal("Mechanic · Paused", Build(Status(speedup: 0), PresencePreset.Alternating, step: 2).State);
+    }
+
+    /// <summary>
+    /// A status with no data falls back to "Playing" as details in the career, network and era presets, translated to "Spielt" for German.
+    /// </summary>
+    [Theory]
+    [InlineData(PresencePreset.Career)]
+    [InlineData(PresencePreset.Network)]
+    [InlineData(PresencePreset.Era)]
+    internal void EmptyDetailsFallBackToPlaying(PresencePreset preset)
     {
         ModStatus empty = new() { Version = 1 };
 
-        Assert.Equal("Playing", Build(empty, PresencePreset.Network).Details);
-        Assert.Equal("Spielt", Build(empty, PresencePreset.Career, German).Details);
+        Assert.Equal("Playing", Build(empty, preset).Details);
+        Assert.Equal("Spielt", Build(empty, preset, German).Details);
     }
 
     /// <summary>
@@ -195,7 +236,21 @@ public sealed class PresencePresetTests
 
         Assert.Equal(6, PresetCatalog.All.Count);
         Assert.Equal("career", PresetCatalog.ToSetting(PresencePreset.Career));
+        Assert.Equal("network", PresetCatalog.ToSetting(PresencePreset.Network));
+        Assert.Equal("minimal", PresetCatalog.ToSetting(PresencePreset.Minimal));
         Assert.Equal("alternating", PresetCatalog.ToSetting(PresencePreset.Alternating));
+    }
+
+    /// <summary>
+    /// A missing or wrongly capitalised setting value does not parse and leaves the career preset as the result.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Network")]
+    public void UnknownSettingDoesNotParse(string? setting)
+    {
+        Assert.False(PresetCatalog.TryParse(setting, out PresencePreset preset));
+        Assert.Equal(PresencePreset.Career, preset);
     }
 
     // The game's load dialogue showed 44 lines, 74 stations and 118 vehicles for this save.

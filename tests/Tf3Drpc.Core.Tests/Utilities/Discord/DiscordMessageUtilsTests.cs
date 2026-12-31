@@ -51,6 +51,19 @@ public sealed class DiscordMessageUtilsTests
     }
 
     /// <summary>
+    /// A button label with non-ASCII characters (Japanese text) is written to the frame and read back unchanged.
+    /// </summary>
+    [Fact]
+    public void TheLabelIsWrittenAsUtf8()
+    {
+        PresenceContent content = new() { Details = "Test", ButtonLabel = "Transport Fever 3を入手" };
+
+        JsonElement activity = Activity(in content, out _);
+
+        Assert.Equal("Transport Fever 3を入手", activity.GetProperty("buttons")[0].GetProperty("label").GetString());
+    }
+
+    /// <summary>
     /// The hover text becomes the large image text of the activity, whose image is "cover".
     /// </summary>
     [Fact]
@@ -64,5 +77,20 @@ public sealed class DiscordMessageUtilsTests
 
         Assert.Equal("Archipelago2 in 1905", assets.GetProperty("large_text").GetString());
         Assert.Equal("cover", assets.GetProperty("large_image").GetString());
+    }
+
+    /// <summary>
+    /// Building a clear payload produces a SET_ACTIVITY command with the process id but without an activity.
+    /// </summary>
+    [Fact]
+    public void ClearPayloadOmitsTheActivity()
+    {
+        byte[] payload = DiscordMessageUtils.BuildSetActivity(content: null, "nonce");
+        using JsonDocument document = JsonDocument.Parse(payload);
+        JsonElement arguments = document.RootElement.GetProperty("args");
+
+        Assert.Equal("SET_ACTIVITY", document.RootElement.GetProperty("cmd").GetString());
+        Assert.Equal(Environment.ProcessId, arguments.GetProperty("pid").GetInt32());
+        Assert.False(arguments.TryGetProperty("activity", out JsonElement _));
     }
 }

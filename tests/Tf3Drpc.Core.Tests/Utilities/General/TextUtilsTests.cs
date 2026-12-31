@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 
 using Tf3Drpc.Core.Utilities.General;
@@ -44,11 +45,37 @@ public sealed class TextUtilsTests
     }
 
     /// <summary>
+    /// A text of exactly 31 bytes is returned unchanged.
+    /// </summary>
+    [Fact]
+    public void CutToUtf8BytesKeepsATextOfExactlyTheLimit()
+        => Assert.Equal(new string('a', 31), TextUtils.CutToUtf8Bytes(new string('a', 31), 31));
+
+    /// <summary>
     /// An ASCII text of 40 characters is cut to its first 31 characters.
     /// </summary>
     [Fact]
     public void CutToUtf8BytesCutsAsciiAtTheLimit()
         => Assert.Equal(new string('a', 31), TextUtils.CutToUtf8Bytes(new string('a', 40), 31));
+
+    /// <summary>
+    /// A text of three- or four-byte characters is cut after the last whole character that fits in 31 bytes, so the result never exceeds 31 bytes and never ends in half a character.
+    /// </summary>
+    [Theory]
+    [InlineData("日", 3)]
+    [InlineData("😀", 4)]
+    public void CutToUtf8BytesNeverSplitsACharacter(string character, int bytes)
+    {
+        ArgumentNullException.ThrowIfNull(character);
+
+        string text = new StringBuilder().Insert(0, character, 20).ToString();
+
+        string cut = TextUtils.CutToUtf8Bytes(text, 31);
+
+        Assert.Equal(31 / bytes, cut.Length / character.Length);
+        Assert.True(Encoding.UTF8.GetByteCount(cut) is <= 31);
+        Assert.Equal(new StringBuilder().Insert(0, character, 31 / bytes).ToString(), cut);
+    }
 
     /// <summary>
     /// A letter with a combining accent, which takes 3 bytes, is never split from its accent, so 31 bytes of such elements give exactly 10 of them.

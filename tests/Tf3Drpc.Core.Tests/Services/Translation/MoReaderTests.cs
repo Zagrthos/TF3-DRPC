@@ -306,13 +306,15 @@ public sealed class MoReaderTests
     }
 
     /// <summary>
-    /// An entry whose original is not valid UTF-8 is left out, and the entries after it are still read.
+    /// An entry whose original or translation is not valid UTF-8 is left out, and the entries after it are still read.
     /// </summary>
-    [Fact]
-    public void AnEntryWithInvalidUtf8IsSkippedAndTheNextOneIsRead()
+    [Theory]
+    [InlineData("Broken")]
+    [InlineData("Kaputt")]
+    public void AnEntryWithInvalidUtf8IsSkippedAndTheNextOneIsRead(string damaged)
     {
         byte[] file = Build([("Broken", "Kaputt"), ("Mechanic", "Mechaniker")], bigEndian: false);
-        file[file.AsSpan().IndexOf("Broken"u8)] = 0xFF;
+        file[file.AsSpan().IndexOf(Encoding.UTF8.GetBytes(damaged))] = 0xFF;
 
         Assert.True(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? entries));
         Assert.NotNull(entries);

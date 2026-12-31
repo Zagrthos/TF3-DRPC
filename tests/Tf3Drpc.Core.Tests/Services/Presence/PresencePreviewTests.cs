@@ -103,6 +103,22 @@ public sealed class PresencePreviewTests
     }
 
     /// <summary>
+    /// Custom templates are rendered against the example status, giving "Year 1905", "Tropical" and the hover "Hover 44".
+    /// </summary>
+    [Fact]
+    public void CustomTemplatesAreApplied()
+    {
+        PresencePreview preview = new();
+        PresenceTemplates templates = new() { Details = "Year {year}", State = "{climate}", Hover = "Hover {lines}" };
+
+        PresenceContent content = Build(preview, PresencePreset.Custom, out _, templates);
+
+        Assert.Equal("Year 1905", content.Details);
+        Assert.Equal("Tropical", content.State);
+        Assert.Equal("Hover 44", content.LargeImageText);
+    }
+
+    /// <summary>
     /// The alternating preset in the preview follows the rotation step, showing the career, network and era layouts for steps 0, 1 and 2.
     /// </summary>
     [Fact]

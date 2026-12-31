@@ -47,6 +47,28 @@ public sealed class PresenceTemplateTests
     #region Engine
 
     /// <summary>
+    /// A part that contains an unknown placeholder (an unrecognised name, a name with different capitalisation or an empty one) is dropped.
+    /// </summary>
+    [Fact]
+    public void PartWithUnknownPlaceholderIsDropped()
+    {
+        Assert.Equal("Mechanic", Render("{rank} · {nothing}"));
+        Assert.Equal("Mechanic", Render("{rank} · {Rank}"));
+        Assert.Equal("Mechanic", Render("{rank} · {}"));
+    }
+
+    /// <summary>
+    /// A part with several placeholders is dropped as a whole when one of them has no value.
+    /// </summary>
+    [Fact]
+    public void PartWithOneMissingPlaceholderIsDroppedAsAWhole()
+    {
+        ModStatus status = Full() with { Month = null };
+
+        Assert.Equal("Mechanic", Render("{rank} · Year {year} {month}", status));
+    }
+
+    /// <summary>
     /// With the tycoon rank, a mode part that would only repeat the rank text is dropped, so the output shows "Tycoon" once.
     /// </summary>
     [Fact]
@@ -85,6 +107,13 @@ public sealed class PresenceTemplateTests
         => Assert.Equal("Tycoon · Sandbox Mode", Render("{rank} · {mode}", Full() with { Rank = 15, IsSandbox = true }));
 
     /// <summary>
+    /// Whitespace around each part is trimmed.
+    /// </summary>
+    [Fact]
+    public void PartsAreTrimmed()
+        => Assert.Equal("Hello · Mechanic", Render("   Hello   ·\t{rank}  "));
+
+    /// <summary>
     /// Empty parts caused by leading, trailing or repeated separators are ignored.
     /// </summary>
     [Fact]
@@ -97,13 +126,37 @@ public sealed class PresenceTemplateTests
     }
 
     /// <summary>
-    /// A brace that is not part of a complete placeholder is kept as literal text, before and after a complete one.
+    /// A placeholder at the start or end of a part, or directly next to another placeholder or to literal characters, is replaced correctly.
+    /// </summary>
+    [Fact]
+    public void PlaceholderAtThePartEdgesWorks()
+    {
+        Assert.Equal("Mechanic", Render("{rank}"));
+        Assert.Equal("MechanicTycoon", Render("{rank}{mode}"));
+        Assert.Equal("<Mechanic>", Render("<{rank}>"));
+    }
+
+    /// <summary>
+    /// A brace that is not part of a complete placeholder is kept as literal text, alone and before and after a complete one.
     /// </summary>
     [Theory]
+    [InlineData("{rank", "{rank")]
+    [InlineData("rank}", "rank}")]
     [InlineData("{ {rank}", "{ Mechanic")]
     [InlineData("{rank} {", "Mechanic {")]
     public void UnclosedBraceIsLiteralText(string template, string expected)
         => Assert.Equal(expected, Render(template));
+
+    /// <summary>
+    /// A part whose rendered text is blank (a save name of spaces) is dropped.
+    /// </summary>
+    [Fact]
+    public void PartThatRendersEmptyIsDropped()
+    {
+        ModStatus status = Full() with { SaveName = "  " };
+
+        Assert.Equal("Mechanic", Render("{rank} · {saveName}", status));
+    }
 
     #endregion Engine
 
@@ -163,6 +216,22 @@ public sealed class PresenceTemplateTests
         Assert.Equal("1,234,567", Render("{passengers}"));
         Assert.Equal("1.234.567", Render("{passengers}", culture: German));
         Assert.Equal("89", Render("{cargo}"));
+    }
+
+    /// <summary>
+    /// A placeholder for a count renders nothing when the status has no value for it.
+    /// </summary>
+    [Fact]
+    public void MissingCountsDropThePart()
+    {
+        ModStatus status = new();
+
+        Assert.Null(Render("{lines}", status));
+        Assert.Null(Render("{stations}", status));
+        Assert.Null(Render("{trains}", status));
+        Assert.Null(Render("{vehicles}", status));
+        Assert.Null(Render("{passengers}", status));
+        Assert.Null(Render("{cargo}", status));
     }
 
     /// <summary>
