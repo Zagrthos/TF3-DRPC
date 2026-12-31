@@ -170,7 +170,9 @@ public sealed class PresenceCustomTests
     /// </summary>
     [Theory]
     [InlineData(PresencePreset.Network)]
+    [InlineData(PresencePreset.Era)]
     [InlineData(PresencePreset.Alternating)]
+    [InlineData(PresencePreset.Minimal)]
     internal void HoverIsNullForOtherPresets(PresencePreset preset)
     {
         PresenceTemplates templates = new() { Hover = "Hover text" };

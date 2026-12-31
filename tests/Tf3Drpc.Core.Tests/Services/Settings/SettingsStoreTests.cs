@@ -355,8 +355,10 @@ public sealed class SettingsStoreTests : IDisposable
     /// A store button value that is a string, a number, null, an object or an array loads as off, while the language, preset and templates are kept.
     /// </summary>
     [Theory]
+    [InlineData("\"yes\"")]
     [InlineData("\"true\"")]
     [InlineData("1")]
+    [InlineData("0")]
     [InlineData("null")]
     [InlineData("""{"on": true}""")]
     [InlineData("[true]")]

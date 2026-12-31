@@ -86,11 +86,12 @@ public sealed class DiscordFrameUtilsTests
     }
 
     /// <summary>
-    /// A frame with an opcode outside the known range (5 or -1) is rejected by returning <see langword="null"/>.
+    /// A frame with an opcode outside the known range (5, -1 or the largest number) is rejected by returning <see langword="null"/>.
     /// </summary>
     [Theory]
     [InlineData(5)]
     [InlineData(-1)]
+    [InlineData(int.MaxValue)]
     public async Task UnknownOpcodeIsRejectedAsync(int opcode)
     {
         byte[] header = new byte[8];

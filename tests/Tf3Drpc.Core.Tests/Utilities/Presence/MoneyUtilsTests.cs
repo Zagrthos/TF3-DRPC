@@ -14,7 +14,7 @@ public sealed class MoneyUtilsTests
     private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
     /// <summary>
-    /// A positive amount, from $0 to beyond $1000T, gets its unit after rounding, so 999,949 is $999.9K, and 999,950,000,000 is $1T and not $1000B.
+    /// A positive amount, from $0 to beyond $1000T, gets its unit after rounding, so 999,949 is $999.9K, but 999,950,000 is $1B and not $1000M.
     /// </summary>
     [Theory]
     [InlineData(0, "$0")]
@@ -24,6 +24,7 @@ public sealed class MoneyUtilsTests
     [InlineData(3_400_000_000, "$3.4B")]
     [InlineData(1_200_000_000_000_000, "$1200T")]
     [InlineData(999_949, "$999.9K")]
+    [InlineData(999_950_000, "$1B")]
     [InlineData(999_950_000_000, "$1T")]
     public void PositiveUsesTheUnitAfterRounding(double amount, string expected)
         => Assert.Equal(expected, MoneyUtils.FormatCompact(amount, English));

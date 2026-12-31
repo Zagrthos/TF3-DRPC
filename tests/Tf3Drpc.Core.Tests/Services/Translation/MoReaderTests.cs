@@ -224,13 +224,15 @@ public sealed class MoReaderTests
     }
 
     /// <summary>
-    /// A string length of 4,294,967,295 fails to parse instead of reading or allocating that much.
+    /// A string length of 4,294,967,295 or 2,147,483,647 fails to parse instead of reading or allocating that much.
     /// </summary>
-    [Fact]
-    public void HugeStringLengthFails()
+    [Theory]
+    [InlineData(uint.MaxValue)]
+    [InlineData(int.MaxValue)]
+    public void HugeStringLengthFails(uint length)
     {
         byte[] file = Build(SampleEntries, bigEndian: false);
-        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(28 + 8), uint.MaxValue);
+        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(28 + 8), length);
 
         Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));
     }

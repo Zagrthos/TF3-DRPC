@@ -158,7 +158,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// A handshake that is answered with an error instead of ready leaves the client disconnected after a single connection attempt.
+    /// A handshake that is answered with an error instead of ready leaves the client disconnected after a single connection attempt and logs that the handshake failed.
     /// </summary>
     [Fact]
     public async Task ReadyIsRequiredAsync()
@@ -169,6 +169,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
 
         Assert.False(_client.IsConnected);
         Assert.Equal(1, _mockConnector.Calls);
+        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static record => record.Message.Contains("handshake failed", StringComparison.Ordinal));
     }
 
     /// <summary>
