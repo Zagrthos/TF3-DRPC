@@ -282,7 +282,24 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
-    /// Resetting after a log event, which happens when the log file restarts, does not rearm the fallback, so the starting state stays after ten minutes.
+    /// After the playing fallback has been used, a recognised event such as the main menu returns to the normal state and ends the fallback.
+    /// </summary>
+    [Fact]
+    public void FallbackThenARecognisedEventReturnsToTheNormalStates()
+    {
+        _machine.SetProcessRunning(running: true, At(12, 0, 0));
+        _stubClock.Advance(TimeSpan.FromMinutes(3));
+        Assert.True(_machine.GetSnapshot().UsesLogFallback);
+
+        _machine.Apply(new MainMenuEvent(), At(12, 3, 0));
+
+        GameStateSnapshot snapshot = _machine.GetSnapshot();
+        Assert.Equal(GameState.MainMenu, snapshot.State);
+        Assert.False(snapshot.UsesLogFallback);
+    }
+
+    /// <summary>
+    /// Resetting after a log event, which happens when the log file restarts, clears the timer and does not rearm the fallback, so the starting state stays after ten minutes.
     /// </summary>
     [Fact]
     public void LogRestartDoesNotRearmTheFallback()
@@ -293,6 +310,7 @@ public sealed class GameStateMachineTests
 
         _stubClock.Advance(TimeSpan.FromMinutes(10));
 
+        Assert.Null(_machine.GetSnapshot().TimerStart);
         Assert.Equal(GameState.Starting, _machine.GetSnapshot().State);
         Assert.False(_machine.GetSnapshot().UsesLogFallback);
     }
@@ -469,6 +487,26 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
+    /// Once an event of the current session has been accepted, later events with earlier timestamps, such as after a clock set back, are still applied.
+    /// </summary>
+    [Fact]
+    public void ConfirmedSessionKeepsAcceptingEventsWhenTheClockIsSetBack()
+    {
+        _machine.SetProcessRunning(running: true, At(12, 0, 0));
+        _machine.Apply(new GameReadyEvent(), At(12, 1, 0));
+        StatusEvent secondRank = new() { Status = new ModStatus() { Version = 1, Speedup = 1, Rank = 2 } };
+        _machine.Apply(secondRank, At(12, 1, 10));
+        Assert.Equal(2, _machine.GetSnapshot().Status?.Rank);
+
+        StatusEvent thirdRank = new() { Status = new ModStatus() { Version = 1, Speedup = 1, Rank = 3 } };
+        _machine.Apply(thirdRank, At(11, 0, 0));
+        Assert.Equal(3, _machine.GetSnapshot().Status?.Rank);
+
+        _machine.Apply(new MainMenuEvent(), At(11, 0, 20));
+        Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
+    }
+
+    /// <summary>
     /// A confirmed session survives a reset, which happens when the log restarts, but a new start time or a stop and restart makes older timestamps be ignored again.
     /// </summary>
     [Fact]
@@ -504,6 +542,29 @@ public sealed class GameStateMachineTests
 
         _machine.Apply(new MainMenuEvent(), At(12, 0, 1));
         Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
+    }
+
+    /// <summary>
+    /// Replaying the sample session log from an earlier session leaves the state at starting, and the events of the current session that follow then drive the state and the timer start.
+    /// </summary>
+    [Fact]
+    public void ReplayOfThePreviousSessionDoesNotDriveTheState()
+    {
+        List<TimedGameLogEvent> old = SampleFiles.ReadEvents("session.log");
+        _machine.SetProcessRunning(running: true, At(23, 0, 0));
+
+        Assert.All(old, timed =>
+        {
+            _machine.Apply(timed.GameEvent, timed.Timestamp);
+            Assert.Equal(GameState.Starting, _machine.GetSnapshot().State);
+        });
+
+        _machine.Apply(new StartupEvent(), At(23, 0, 3));
+        _machine.Apply(new MainMenuEvent(), At(23, 0, 9));
+
+        GameStateSnapshot snapshot = _machine.GetSnapshot();
+        Assert.Equal(GameState.MainMenu, snapshot.State);
+        Assert.Equal(At(23, 0, 3), snapshot.TimerStart);
     }
 
     private static GameBuildEvent BuildEvent(int build)

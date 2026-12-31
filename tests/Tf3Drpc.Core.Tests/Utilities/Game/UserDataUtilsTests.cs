@@ -33,6 +33,17 @@ public sealed class UserDataUtilsTests
         => Assert.Equal("a", UserDataUtils.ChooseFolder([Candidate("a", written: null)], in Now));
 
     /// <summary>
+    /// With several accounts the one with the newest log is chosen.
+    /// </summary>
+    [Fact]
+    public void SeveralAccountsNewestLogWins()
+    {
+        string? chosen = UserDataUtils.ChooseFolder([Candidate("a", Noon), Candidate("b", Noon.AddHours(2)), Candidate("c", Noon.AddHours(1))], in Now);
+
+        Assert.Equal("b", chosen);
+    }
+
+    /// <summary>
     /// An account that has a log is chosen over accounts that have none.
     /// </summary>
     [Fact]

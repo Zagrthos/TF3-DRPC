@@ -47,6 +47,13 @@ public sealed class PresenceTemplateTests
     #region Engine
 
     /// <summary>
+    /// Placeholders in a template are replaced by the values of the status.
+    /// </summary>
+    [Fact]
+    public void PlaceholdersAreReplaced()
+        => Assert.Equal("Mechanic · Tycoon", Render("{rank} · {mode}"));
+
+    /// <summary>
     /// A part that contains an unknown placeholder (an unrecognised name, a name with different capitalisation or an empty one) is dropped.
     /// </summary>
     [Fact]
@@ -98,6 +105,13 @@ public sealed class PresenceTemplateTests
     [Fact]
     public void TycoonPartWithRankAndModeIsKeptAsWritten()
         => Assert.Equal("Tycoon (Tycoon)", Render("{rank} ({mode})", Full() with { Rank = 15 }));
+
+    /// <summary>
+    /// The tycoon mode is shown when the template has no rank placeholder at all.
+    /// </summary>
+    [Fact]
+    public void TycoonModeIsKeptWithoutTheRank()
+        => Assert.Equal("Tycoon · 1905", Render("{mode} · {year}", Full() with { Rank = 15 }));
 
     /// <summary>
     /// A mode other than tycoon, such as sandbox, is shown next to the tycoon rank.

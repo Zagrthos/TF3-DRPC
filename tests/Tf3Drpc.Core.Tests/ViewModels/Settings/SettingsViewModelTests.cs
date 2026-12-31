@@ -54,6 +54,19 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// Creating the view model shows the saved settings and changes none of them.
+    /// </summary>
+    [Fact]
+    public void TheSavedSettingsAreShownAndNotSavedAgain()
+    {
+        Assert.Equal(LanguageConstants.GameSetting, _viewModel.SelectedLanguage?.Code);
+        Assert.Equal(ThemeMode.System, _viewModel.SelectedTheme?.Theme);
+        Assert.Equal(PresencePreset.Career, _viewModel.SelectedPreset?.Preset);
+        Assert.Equal(_mockServices.Current.Templates.Details, _viewModel.DetailsTemplate);
+        Assert.Empty(_mockServices.Changes);
+    }
+
+    /// <summary>
     /// Several edits in a row are saved once, a second after the last one.
     /// </summary>
     [Fact]
@@ -230,6 +243,7 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     [Theory]
     [InlineData(false, true, true, true, OwnText.NotWritable)]
     [InlineData(true, true, false, false, OwnText.LibraryNotWritable)]
+    [InlineData(true, false, false, true, OwnText.LibraryNotWritable)]
     internal void TheWarningFollowsTheDataFolder(bool inLibrary, bool writable, bool saveFailed, bool isVisible, OwnText expected)
     {
         _mockServices.IsDataFolderInLibrary = inLibrary;

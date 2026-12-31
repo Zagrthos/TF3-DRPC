@@ -61,10 +61,11 @@ public sealed class PresenceStoreButtonTests
     #region Store button
 
     /// <summary>
-    /// With the store button on, the presence carries, also while loading and in a mission, the label "Get Transport Fever 3", or "Hol dir Transport Fever 3" in German.
+    /// With the store button on, the presence carries, also in the main menu, while loading and in a mission, the label "Get Transport Fever 3", or "Hol dir Transport Fever 3" in German.
     /// </summary>
     [Theory]
     [InlineData(GameState.Starting)]
+    [InlineData(GameState.MainMenu)]
     [InlineData(GameState.Loading)]
     [InlineData(GameState.Mission)]
     internal void ButtonOnThePresenceCarriesTheLabelInTheChosenLanguage(GameState state)
@@ -108,11 +109,14 @@ public sealed class PresenceStoreButtonTests
     #region New Game
 
     /// <summary>
-    /// A save name equal to the game's "New Game" text in the game language, here German, is shown with the "New Game" text of the chosen language, here French.
+    /// A save name equal to the game's "New Game" text in the game language is shown with the "New Game" text of the chosen language, in English and French.
     /// </summary>
     [Fact]
     public void NewGameOfTheGameLanguageIsShownInTheChosenLanguage()
-        => Assert.Equal("Nouvelle partie", RenderSaveName("Neues Spiel", Texts("Nouvelle partie"), Texts("Neues Spiel"), CultureInfo.GetCultureInfo("fr-FR")));
+    {
+        Assert.Equal("New Game", RenderSaveName("Neues Spiel", GameTexts.English, Texts("Neues Spiel"), English));
+        Assert.Equal("Nouvelle partie", RenderSaveName("Neues Spiel", Texts("Nouvelle partie"), Texts("Neues Spiel"), CultureInfo.GetCultureInfo("fr-FR")));
+    }
 
     /// <summary>
     /// When the game language is English, the save name "New Game" is shown with the German "Neues Spiel" of the chosen language.

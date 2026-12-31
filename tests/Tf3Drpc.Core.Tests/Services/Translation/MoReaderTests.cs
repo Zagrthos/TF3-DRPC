@@ -87,12 +87,14 @@ public sealed class MoReaderTests
     }
 
     /// <summary>
-    /// A valid file, here with the big-endian byte order, yields only the plain entries, leaving out the header entry with the empty original, plural entries and entries with a context.
+    /// A valid file in either byte order yields only the plain entries, leaving out the header entry with the empty original, plural entries and entries with a context.
     /// </summary>
-    [Fact]
-    public void ValidFileYieldsOnlyPlainEntries()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ValidFileYieldsOnlyPlainEntries(bool bigEndian)
     {
-        byte[] file = Build(SampleEntries, bigEndian: true);
+        byte[] file = Build(SampleEntries, bigEndian);
 
         bool parsed = MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? entries);
 
@@ -245,7 +247,7 @@ public sealed class MoReaderTests
         Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));
     }
 
-    private static byte[] BuildAliased(int count)
+    private static byte[] BuildAliased(int count, bool distinctOriginals)
     {
         const int OriginalTable = 28;
         int tableBytes = count * 8;
@@ -253,21 +255,25 @@ public sealed class MoReaderTests
         int strings = translationTable + tableBytes;
         byte[] translation = new byte[64 * 1024];
         Array.Fill(translation, "t"u8[0]);
-        byte[] name = Encoding.ASCII.GetBytes("same");
-        byte[] file = new byte[strings + name.Length + translation.Length + 1];
-        int translationOffset = strings + name.Length;
+        byte[] originals = new byte[count * 8];
+        byte[] file = new byte[strings + originals.Length + translation.Length + 1];
+        int translationOffset = strings + originals.Length;
 
         WriteUInt32(file.AsSpan(0), 0x950412de, bigEndian: false);
         WriteUInt32(file.AsSpan(8), uint.CreateChecked(count), bigEndian: false);
         WriteUInt32(file.AsSpan(12), OriginalTable, bigEndian: false);
         WriteUInt32(file.AsSpan(16), uint.CreateChecked(translationTable), bigEndian: false);
-        name.CopyTo(file, strings);
         translation.CopyTo(file, translationOffset);
 
         for (int i = 0; i < count; i++)
         {
+            string original = (distinctOriginals) ? i.ToString("D7", CultureInfo.InvariantCulture) : "same";
+            byte[] name = Encoding.ASCII.GetBytes(original);
+            int nameOffset = strings + (i * 8);
+            name.CopyTo(file, nameOffset);
+
             WriteUInt32(file.AsSpan(OriginalTable + (i * 8)), uint.CreateChecked(name.Length), bigEndian: false);
-            WriteUInt32(file.AsSpan(OriginalTable + (i * 8) + 4), uint.CreateChecked(strings), bigEndian: false);
+            WriteUInt32(file.AsSpan(OriginalTable + (i * 8) + 4), uint.CreateChecked(nameOffset), bigEndian: false);
             WriteUInt32(file.AsSpan(translationTable + (i * 8)), uint.CreateChecked(translation.Length), bigEndian: false);
             WriteUInt32(file.AsSpan(translationTable + (i * 8) + 4), uint.CreateChecked(translationOffset), bigEndian: false);
         }
@@ -281,7 +287,7 @@ public sealed class MoReaderTests
     [Fact]
     public void AliasedTranslationUnderOneOriginalIsDecodedOnceAndStaysCheap()
     {
-        byte[] file = BuildAliased(4096);
+        byte[] file = BuildAliased(4096, distinctOriginals: false);
 
         long before = GC.GetAllocatedBytesForCurrentThread();
         bool parsed = MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? entries);
@@ -294,12 +300,28 @@ public sealed class MoReaderTests
     }
 
     /// <summary>
+    /// 4,096 distinct originals that all point to one 64 KiB translation exceed the decoding budget and fail to parse, allocating under 8 MiB before giving up.
+    /// </summary>
+    [Fact]
+    public void AliasedTranslationUnderDistinctOriginalsExceedsTheDecodingBudgetAndFails()
+    {
+        byte[] file = BuildAliased(4096, distinctOriginals: true);
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        bool parsed = MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.False(parsed);
+        Assert.True(allocated is < 8L * 1024 * 1024, string.Create(CultureInfo.InvariantCulture, $"Allocated {allocated} bytes."));
+    }
+
+    /// <summary>
     /// Many rows that point to one long text with a wrong byte exceed the budget, so the reader gives up and does not look at the text once for each row.
     /// </summary>
     [Fact]
     public void AliasedInvalidTranslationExceedsTheBudgetAndFails()
     {
-        byte[] file = BuildAliased(4096);
+        byte[] file = BuildAliased(4096, distinctOriginals: false);
         file[^2] = 0xFF;
 
         Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));

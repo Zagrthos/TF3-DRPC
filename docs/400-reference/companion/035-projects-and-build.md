@@ -19,7 +19,7 @@ The commands are in [build and publish](../../200-development/025-build-and-publ
 |---|---|
 | [Tf3Drpc.Core](../../../companion/Tf3Drpc.Core/) (`net11.0`, `IsAotCompatible`) | log reader and parser, states, the monitor tick (`GameMonitor`), presence texts, `.mo` reader, settings file, the take-over of an old data folder, Discord IPC client, the view model of the settings window |
 | [Tf3Drpc.App](../../../companion/Tf3Drpc.App/) (MAUI; Windows and Mac Catalyst) | settings window, tray / menu bar icon, platform code (paths, data folder, single instance) |
-| [Tf3Drpc.Core.Tests](../../../tests/Tf3Drpc.Core.Tests/) (`net11.0`) | every Core part: parser and follower on the [log samples](../log-samples/), state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord), the view model of the settings window |
+| [Tf3Drpc.Core.Tests](../../../tests/Tf3Drpc.Core.Tests/) (`net11.0`) | every Core part: the parser of the game log on the [log samples](../log-samples/), its follower, state machine, the monitor tick (`GameMonitor`, with fakes for its services), presence texts, `.mo` reader, languages, settings, Discord frames and client (with an in-memory fake Discord), the view model of the settings window |
 
 `Tf3Drpc.Core` needs no UI, so it builds and tests anywhere without the MAUI workload.
 

@@ -147,6 +147,25 @@ public sealed class PresenceBuilderTests
     }
 
     /// <summary>
+    /// In design A the career shows the translated rank name as details and the culture-formatted month and year as the state line, for English, German and Japanese.
+    /// </summary>
+    [Theory]
+    [InlineData("en-US", "Mechanic", "September 1905")]
+    [InlineData("de-DE", "Mechaniker", "September 1905")]
+    [InlineData("ja-JP", "Mechaniker", "1905年9月")]
+    public void DesignAShowsRankAndDate(string culture, string rankName, string date)
+    {
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = rankName };
+        GameTexts texts = new(translations);
+
+        PresenceContent content = Build(Snapshot(GameState.Playing, status: Career()), CultureInfo.GetCultureInfo(culture), texts);
+
+        Assert.Equal(rankName, content.Details);
+        Assert.Equal(date, content.State);
+        Assert.Equal(Timer, content.StartTimestamp);
+    }
+
+    /// <summary>
     /// In design A the game mode is appended to the rank name in the language of the game texts, each mode has its own name, and the map editor comes before the other modes.
     /// </summary>
     [Fact]
@@ -161,6 +180,21 @@ public sealed class PresenceBuilderTests
         Assert.Equal("Mechanic · Karteneditor", Build(Snapshot(GameState.Playing, status: status), German, new GameTexts(translations)).Details);
         Assert.Equal("Mechanic · Map Editor", Build(Snapshot(GameState.Playing, status: editor), English).Details);
         Assert.Equal("Mechanic · Sandbox Mode", Build(Snapshot(GameState.Playing, status: sandbox), English).Details);
+    }
+
+    /// <summary>
+    /// In design A without a usable rank (missing, 0 or 16) the details show the mode name or "Playing", localised for German.
+    /// </summary>
+    [Fact]
+    public void DesignAWithoutRankShowsTheModeOrPlaying()
+    {
+        ModStatus sandbox = Career(rank: null) with { IsSandbox = true };
+
+        Assert.Equal("Sandbox Mode", Build(Snapshot(GameState.Playing, status: sandbox), English).Details);
+        Assert.Equal("Playing", Build(Snapshot(GameState.Playing, status: Career(rank: null)), English).Details);
+        Assert.Equal("Playing", Build(Snapshot(GameState.Playing, status: Career(rank: 0)), English).Details);
+        Assert.Equal("Playing", Build(Snapshot(GameState.Playing, status: Career(rank: 16)), English).Details);
+        Assert.Equal("Spielt", Build(Snapshot(GameState.Playing, status: Career(rank: null)), German).Details);
     }
 
     /// <summary>
@@ -224,6 +258,21 @@ public sealed class PresenceBuilderTests
         Assert.Equal("Paused", pausedWithoutDate.State);
         Assert.Equal("September 1905", running.State);
         Assert.Equal("September 1905", unknownSpeed.State);
+    }
+
+    /// <summary>
+    /// Details longer than the 128-character limit are cut to exactly 128 characters and end with an ellipsis.
+    /// </summary>
+    [Fact]
+    public void LongDetailsAreShortenedWithAnEllipsis()
+    {
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["MISSION_01_NAME"] = new string('x', 300) };
+        GameTexts texts = new(translations);
+
+        PresenceContent content = Build(Snapshot(GameState.Mission, 1), English, texts);
+
+        Assert.Equal(128, content.Details.Length);
+        Assert.EndsWith("…", content.Details, StringComparison.Ordinal);
     }
 
     /// <summary>

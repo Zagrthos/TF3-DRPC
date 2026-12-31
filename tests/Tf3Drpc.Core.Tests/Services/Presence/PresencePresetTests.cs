@@ -187,6 +187,17 @@ public sealed class PresencePresetTests
     }
 
     /// <summary>
+    /// The minimal preset shows "In game" even for a status with no data.
+    /// </summary>
+    [Fact]
+    public void MinimalWithoutAnyDataStillShowsInGame()
+    {
+        ModStatus empty = new() { Version = 1 };
+
+        Assert.Equal("In game", Build(empty, PresencePreset.Minimal).Details);
+    }
+
+    /// <summary>
     /// The network preset drops the vehicle count when the road and rail totals overflow a long, but keeps the lines and year.
     /// </summary>
     [Fact]
@@ -223,7 +234,7 @@ public sealed class PresencePresetTests
     }
 
     /// <summary>
-    /// Every preset in the catalogue has a setting value that parses back to the same preset, there are six presets, and career and alternating use their lower-case names.
+    /// Every preset in the catalogue has a setting value that parses back to the same preset, there are six presets, and career, network, minimal and alternating use their lower-case names.
     /// </summary>
     [Fact]
     public void PresetsHaveSettingValuesThatParseBack()

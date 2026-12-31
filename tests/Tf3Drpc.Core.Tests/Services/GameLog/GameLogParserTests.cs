@@ -34,6 +34,21 @@ public sealed class GameLogParserTests
     }
 
     /// <summary>
+    /// A session log line whose category is written in full-width characters parses, and its message is kept.
+    /// </summary>
+    [Fact]
+    public void SessionLogFullWidthCategoryParses()
+    {
+        string[] lines = SampleFiles.ReadLines("session.log");
+
+        bool parsed = GameLogParser.TryParse(lines[7], out GameLogEntry entry);
+
+        Assert.True(parsed);
+        Assert.StartsWith("new ModHubMod was installed", entry.Message, StringComparison.Ordinal);
+        Assert.False(entry.StartsMultiLine);
+    }
+
+    /// <summary>
     /// A session log message with non-ASCII characters (an umlaut in a place name) parses with those characters intact.
     /// </summary>
     [Fact]

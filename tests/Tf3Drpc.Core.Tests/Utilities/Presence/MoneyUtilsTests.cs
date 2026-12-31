@@ -18,6 +18,8 @@ public sealed class MoneyUtilsTests
     /// </summary>
     [Theory]
     [InlineData(0, "$0")]
+    [InlineData(1, "$1")]
+    [InlineData(999, "$999")]
     [InlineData(1000, "$1K")]
     [InlineData(3_400_000_000, "$3.4B")]
     [InlineData(1_200_000_000_000_000, "$1200T")]

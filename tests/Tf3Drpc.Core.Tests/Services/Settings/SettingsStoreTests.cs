@@ -207,7 +207,7 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Saving and loading keeps custom templates, including quotes and an emoji, together with the preset, and writes them as a "templates" object.
+    /// Saving and loading keeps custom templates, including quotes and an emoji, together with the preset and the theme, and writes them as a "templates" object.
     /// </summary>
     [Fact]
     public void RoundTripKeepsTheTemplates()
@@ -215,21 +215,23 @@ public sealed class SettingsStoreTests : IDisposable
         string path = Path.Join(_directory, "settings.json");
         PresenceTemplates templates = new() { Details = """{saveName} "quoted" 🚂""", State = "{balance}", Hover = "Hover" };
 
-        AppSettings settings = new() { Preset = "custom", Templates = templates };
+        AppSettings settings = new() { Preset = "custom", Theme = "dark", Templates = templates };
         SettingsStore.TrySave(path, settings);
         AppSettings loaded = SettingsStore.Load(path);
 
         Assert.Equal(templates, loaded.Templates);
         Assert.Equal("custom", loaded.Preset);
+        Assert.Equal("dark", loaded.Theme);
         Assert.Contains("\"templates\": {", File.ReadAllText(path), StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// Templates that are absent or null give the default templates, while the language is kept.
+    /// Templates that are absent, null or an empty object give the default templates, while the language is kept.
     /// </summary>
     [Theory]
     [InlineData("""{"language": "ko"}""")]
     [InlineData("""{"language": "ko", "templates": null}""")]
+    [InlineData("""{"language": "ko", "templates": {}}""")]
     public async Task MissingTemplatesGiveTheDefaultsAsync(string content)
     {
         string path = Path.Join(_directory, "settings.json");
@@ -399,9 +401,10 @@ public sealed class SettingsStoreTests : IDisposable
         => Assert.Equal("system", new AppSettings().Theme);
 
     /// <summary>
-    /// A theme in the wrong case or as a number becomes "system", while the language, preset and store button are kept.
+    /// A theme that is empty, in the wrong case or a number becomes "system", while the language, preset and store button are kept.
     /// </summary>
     [Theory]
+    [InlineData("\"\"")]
     [InlineData("\"Dark\"")]
     [InlineData("0")]
     public async Task UnknownOrWrongTypeThemeBecomesSystemAndKeepsTheOtherSettingsAsync(string value)

@@ -10,7 +10,7 @@ using Xunit;
 namespace Tf3Drpc.Core.Tests.Utilities.Discord;
 
 /// <summary>
-/// Tests of the SET_ACTIVITY frame built by <see cref="Tf3Drpc.Core.Utilities.Discord.DiscordMessageUtils"/>, covering the store button and the hover text.
+/// Tests of the SET_ACTIVITY frame built by <see cref="Tf3Drpc.Core.Utilities.Discord.DiscordMessageUtils"/>, covering the store button, the hover text and the clear payload.
 /// </summary>
 public sealed class DiscordMessageUtilsTests
 {

@@ -36,8 +36,7 @@ public sealed class GameTextsTests
             ["MISSION_01_NAME"] = "Mardi Gras retten",
             ["Loading..."] = "Laden...",
             ["Paused"] = "Pausiert",
-            ["Campaign"] = "Kampagne",
-            ["Tropical"] = "Tropisch"
+            ["Campaign"] = "Kampagne"
         };
 
         return new(translations);
@@ -51,11 +50,12 @@ public sealed class GameTextsTests
         => Assert.Equal<string?>(EnglishRanks, Enumerable.Range(1, 15).Select(GameTexts.English.GetRankName), StringComparer.Ordinal);
 
     /// <summary>
-    /// A rank outside 1 to 15 (0 or 16) has no name, in both the English and a translated set of texts.
+    /// A rank outside 1 to 15 (0, 16 or -1) has no name, in both the English and a translated set of texts.
     /// </summary>
     [Theory]
     [InlineData(0)]
     [InlineData(16)]
+    [InlineData(-1)]
     public void RankOutsideTheRangeIsNull(int rank)
     {
         Assert.Null(GameTexts.English.GetRankName(rank));

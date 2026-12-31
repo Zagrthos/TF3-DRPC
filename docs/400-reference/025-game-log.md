@@ -102,7 +102,7 @@ The states are in [game states](companion/085-states.md).
 ## Samples
 
 Real lines from the Windows test runs, kept byte for byte ([.gitattributes](../../.gitattributes) protects their line endings); timestamps come from several runs.
-The parser tests read every file except `startup.log`:
+The tests read every file except `startup.log`:
 
 | File | Content |
 |---|---|

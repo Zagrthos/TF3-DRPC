@@ -12,11 +12,12 @@ namespace Tf3Drpc.Core.Tests.Utilities.General;
 public sealed class PathUtilsTests
 {
     /// <summary>
-    /// A path in the user's home folder starts with <c language="text">~</c> instead, without regard to letter case and also when the home folder ends in a separator or is the whole path.
+    /// A path in the user's home folder starts with <c language="text">~</c> instead, with Windows and Unix separators alike, without regard to letter case and also when the home folder ends in a separator or is the whole path.
     /// </summary>
     [Theory]
     [InlineData("""C:\Users\Anna\Games\TF3\DATA""", """C:\Users\Anna\""", """~\Games\TF3\DATA""")]
     [InlineData("""c:\users\anna\DATA""", """C:\Users\Anna""", """~\DATA""")]
+    [InlineData("/Users/anna/Library/Application Support/Steam", "/Users/anna", "~/Library/Application Support/Steam")]
     [InlineData("/Users/anna", "/Users/anna", "~")]
     public void ForLogReplacesTheHomeFolder(string path, string home, string expected)
         => Assert.Equal(expected, PathUtils.ForLog(path, home));

@@ -282,6 +282,23 @@ public sealed class GameLogFollowerTests : IDisposable
     }
 
     /// <summary>
+    /// A line over the maximum length that is split across two polls is skipped, and the line after it is delivered with no bytes left pending.
+    /// </summary>
+    [Fact]
+    public async Task OversizedLineSpanningTwoPollsIsStillSkippedAsync()
+    {
+        string path = PathOf("log.txt");
+        await AppendFillerUpToTheCapMinusAsync(path, 64);
+        await AppendAsync(path, new string('z', GameLogConstants.MaxLineBytes + 10) + "\nafter\n");
+
+        _ = await PollAsync(path);
+        GameLogReadResult second = await PollAsync(path);
+
+        Assert.Equal(["after"], second.Lines);
+        Assert.Equal(0, _follower.PendingBytes);
+    }
+
+    /// <summary>
     /// An over-long line that begins just before the per-poll read limit and ends several polls later is skipped, so that only the preceding filler lines and the final line are returned.
     /// </summary>
     [Fact]

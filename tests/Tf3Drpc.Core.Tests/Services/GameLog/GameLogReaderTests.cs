@@ -52,6 +52,21 @@ public sealed class GameLogReaderTests : IDisposable
         => await _reader.PollAsync(path, notWrittenBefore, TestContext.Current.CancellationToken);
 
     /// <summary>
+    /// A log file written after the process start is read into an event that carries the timestamp of its log line.
+    /// </summary>
+    [Fact]
+    public async Task FileWrittenAfterTheProcessStartIsReadIntoTimedEventsAsync()
+    {
+        string path = WriteLog(ReadyLine, Start.AddMinutes(5));
+
+        GameLogPollResult result = await PollAsync(path, Start);
+
+        TimedGameLogEvent item = Assert.Single(result.Events);
+        Assert.IsType<GameReadyEvent>(item.GameEvent);
+        Assert.Equal(new DateTimeOffset(2026, 10, 13, 21, 15, 24, TimeSpan.Zero), item.Timestamp);
+    }
+
+    /// <summary>
     /// Without a process start time, a log file is read even if it was last written a year before the reference start.
     /// </summary>
     [Fact]
@@ -125,6 +140,22 @@ public sealed class GameLogReaderTests : IDisposable
 
         Assert.Empty(result.Events);
         Assert.False(result.Restarted);
+    }
+
+    /// <summary>
+    /// When the file shrinks to less than what was read, the poll reports a restart and yields the events of the new content.
+    /// </summary>
+    [Fact]
+    public async Task ShrinkingFileIsReportedAsRestartedAsync()
+    {
+        string path = WriteLog(ReadyLine + ReadyLine, Start.AddMinutes(5));
+        _ = await PollAsync(path, Start);
+        WriteLog(ReadyLine, Start.AddMinutes(6));
+
+        GameLogPollResult result = await PollAsync(path, Start);
+
+        Assert.True(result.Restarted);
+        Assert.Single(result.Events);
     }
 
     /// <summary>

@@ -181,6 +181,21 @@ public sealed class GameLogEventClassifierTests
     }
 
     /// <summary>
+    /// A value written with an exponent for an integer key is expanded to the whole number, so 1.44228e+07 is read as 14,422,800.
+    /// </summary>
+    [Fact]
+    public void StatusWithExponentIntegerKeyIsExpanded()
+    {
+        GameLogEntry entry = Entry("""[drpc-status] {"v":1,"balance":1.44228e+07}""");
+
+        bool classified = GameLogEventClassifier.TryClassify(in entry, out GameLogEvent? gameEvent);
+
+        Assert.True(classified);
+        ModStatus status = Assert.IsType<StatusEvent>(gameEvent).Status;
+        Assert.Equal(14_422_800, status.Balance);
+    }
+
+    /// <summary>
     /// An integer key whose value is out of range (-1e30, 1e999 or 9223372036854775808) is read as null while the other keys of the same status line are kept.
     /// </summary>
     [Theory]
