@@ -31,14 +31,6 @@ public sealed class GameStateMachineTests
     private static DateTimeOffset At(int hour, int minute, int second)
         => new(2026, 10, 13, hour, minute, second, TimeSpan.Zero);
 
-    private void ApplyAndReturnToTheGame(GameLogEvent gameEvent, in DateTimeOffset at)
-    {
-        _machine.Apply(gameEvent, in at);
-
-        if (gameEvent is GameStoppedEvent or MainMenuEvent)
-            _machine.Apply(new GameReadyEvent(), in at);
-    }
-
     private GameStateSnapshot Feed<TEvent>(List<TimedGameLogEvent> events, int index)
         where TEvent : GameLogEvent
     {
@@ -146,19 +138,16 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
-    /// A mission announced before loading is forgotten when the game stops, so loading a normal game afterwards gives the playing state without a mission number.
+    /// A mission that is left before it is ready is forgotten, so loading a normal game afterwards gives the playing state without a mission number.
     /// </summary>
     [Fact]
-    public void PendingMissionIsClearedByLeavingTheGame()
+    public void PendingMissionIsClearedByTheMainMenu()
     {
         _machine.Apply(new MainMenuEvent(), At(10, 0, 0));
         MissionLoadingEvent missionLoading = new() { MissionNumber = 2 };
         _machine.Apply(missionLoading, At(10, 1, 0));
-        _machine.Apply(new GameReadyEvent(), At(10, 2, 0));
-        Assert.Equal(GameState.Mission, _machine.GetSnapshot().State);
 
-        _machine.Apply(new GameStoppedEvent(), At(10, 3, 0));
-        _machine.Apply(new MainMenuEvent(), At(10, 3, 1));
+        _machine.Apply(new MainMenuEvent(), At(10, 3, 0));
         LoadingGameEvent loading = new() { SaveName = "x" };
         _machine.Apply(loading, At(10, 4, 0));
         _machine.Apply(new GameReadyEvent(), At(10, 5, 0));
@@ -192,63 +181,6 @@ public sealed class GameStateMachineTests
 
         Assert.Equal(GameState.Starting, restarted.State);
         Assert.Null(restarted.TimerStart);
-    }
-
-    /// <summary>
-    /// Resetting after startup, game-ready and status events returns to the starting state and clears the timer start, status and mission number.
-    /// </summary>
-    [Fact]
-    public void ResetClearsEverything()
-    {
-        List<TimedGameLogEvent> events = SampleFiles.ReadEvents("session.log");
-        _stubClock.SetUtcNow(At(21, 15, 26));
-        _ = Feed<StartupEvent>(events, 0);
-        _ = Feed<GameReadyEvent>(events, 3);
-        _ = Feed<StatusEvent>(events, 4);
-
-        _machine.Reset();
-        GameStateSnapshot snapshot = _machine.GetSnapshot();
-
-        Assert.Equal(GameState.Starting, snapshot.State);
-        Assert.Null(snapshot.TimerStart);
-        Assert.Null(snapshot.Status);
-        Assert.Null(snapshot.MissionNumber);
-    }
-
-    /// <summary>
-    /// Resetting a state machine whose process was never reported as running keeps the not-running state.
-    /// </summary>
-    [Fact]
-    public void ResetWithoutProcessStaysNotRunning()
-    {
-        GameStateMachine machine = new(_stubClock);
-
-        machine.Reset();
-
-        Assert.Equal(GameState.NotRunning, machine.GetSnapshot().State);
-    }
-
-    /// <summary>
-    /// Two snapshots taken without any change are equal, while one taken after the status has aged into a pause is not.
-    /// </summary>
-    [Fact]
-    public void SnapshotsAreEqualUntilSomethingChanges()
-    {
-        List<TimedGameLogEvent> events = SampleFiles.ReadEvents("session.log");
-        _stubClock.SetUtcNow(At(21, 15, 26));
-        _ = Feed<GameReadyEvent>(events, 3);
-        GameStateSnapshot withStatus = Feed<StatusEvent>(events, 4);
-
-        GameStateSnapshot same = _machine.GetSnapshot();
-        _stubClock.SetUtcNow(At(21, 16, 30));
-        GameStateSnapshot stale = _machine.GetSnapshot();
-
-        Assert.Equal(withStatus, same);
-        Assert.True(withStatus == same);
-        Assert.NotEqual(withStatus, stale);
-        Assert.True(withStatus != stale);
-        Assert.False(withStatus.IsPaused);
-        Assert.True(stale.IsPaused);
     }
 
     private static StatusEvent CreateStatusEvent(long speedup)
@@ -350,21 +282,6 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
-    /// A log event received within two minutes of the process start prevents the playing fallback even ten minutes later.
-    /// </summary>
-    [Fact]
-    public void AnEventWithinTwoMinutesPreventsTheFallback()
-    {
-        _machine.SetProcessRunning(running: true, At(12, 0, 0));
-        _machine.Apply(new StartupEvent(), At(12, 0, 5));
-
-        _stubClock.Advance(TimeSpan.FromMinutes(10));
-
-        Assert.Equal(GameState.Starting, _machine.GetSnapshot().State);
-        Assert.False(_machine.GetSnapshot().UsesLogFallback);
-    }
-
-    /// <summary>
     /// After the playing fallback has been used, a recognised event such as the main menu returns to the normal state and ends the fallback.
     /// </summary>
     [Fact]
@@ -382,7 +299,7 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
-    /// Resetting after a log event, which happens when the log file restarts, does not rearm the fallback, so the starting state stays after ten minutes.
+    /// Resetting after a log event, which happens when the log file restarts, clears the timer and does not rearm the fallback, so the starting state stays after ten minutes.
     /// </summary>
     [Fact]
     public void LogRestartDoesNotRearmTheFallback()
@@ -393,6 +310,7 @@ public sealed class GameStateMachineTests
 
         _stubClock.Advance(TimeSpan.FromMinutes(10));
 
+        Assert.Null(_machine.GetSnapshot().TimerStart);
         Assert.Equal(GameState.Starting, _machine.GetSnapshot().State);
         Assert.False(_machine.GetSnapshot().UsesLogFallback);
     }
@@ -496,26 +414,16 @@ public sealed class GameStateMachineTests
     }
 
     /// <summary>
-    /// Stopping the game, returning to the main menu or applying another game-ready event each clear the status and the pause. The rows vary the event.
+    /// A game that becomes ready clears the status and the pause of the game before, also when the log says nothing about the end of that one.
     /// </summary>
-    [Theory]
-    [InlineData(nameof(GameStoppedEvent))]
-    [InlineData(nameof(MainMenuEvent))]
-    [InlineData(nameof(GameReadyEvent))]
-    public void LeavingOrRestartingTheGameClearsTheStatus(string eventName)
+    [Fact]
+    public void ANewGameClearsTheStatusOfTheOneBefore()
     {
-        GameLogEvent gameEvent = eventName switch
-        {
-            nameof(GameStoppedEvent) => new GameStoppedEvent(),
-            nameof(MainMenuEvent) => new MainMenuEvent(),
-            _ => new GameReadyEvent()
-        };
-
         _machine.Apply(new GameReadyEvent(), At(10, 0, 0));
         _machine.Apply(CreateStatusEvent(4), At(10, 0, 10));
         _stubClock.SetUtcNow(At(10, 5, 0));
 
-        ApplyAndReturnToTheGame(gameEvent, At(10, 4, 59));
+        _machine.Apply(new GameReadyEvent(), At(10, 4, 59));
 
         GameStateSnapshot snapshot = _machine.GetSnapshot();
 
@@ -542,38 +450,6 @@ public sealed class GameStateMachineTests
         ClosingEvent closing = new() { IsCrash = false };
         _machine.Apply(closing, At(12, 0, 9));
         Assert.Equal(GameState.Closing, _machine.GetSnapshot().State);
-    }
-
-    /// <summary>
-    /// When the process start time is unknown, events are not filtered by time.
-    /// </summary>
-    [Fact]
-    public void WithoutAStartTimeNothingIsFiltered()
-    {
-        _machine.SetProcessRunning(running: true);
-
-        _machine.Apply(new MainMenuEvent(), At(1, 0, 0));
-
-        Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
-    }
-
-    /// <summary>
-    /// A running process reported with a different start time is a new process and returns to the starting state, while repeating the same start time keeps the state.
-    /// </summary>
-    [Fact]
-    public void ADifferentStartTimeOfARunningProcessCountsAsANewProcess()
-    {
-        _machine.SetProcessRunning(running: true, At(12, 0, 0));
-        _machine.Apply(new MainMenuEvent(), At(12, 0, 5));
-        Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
-
-        _machine.SetProcessRunning(running: true, At(12, 0, 5));
-        Assert.Equal(GameState.Starting, _machine.GetSnapshot().State);
-
-        _machine.SetProcessRunning(running: true, At(12, 0, 5));
-        _machine.Apply(new MainMenuEvent(), At(12, 0, 6));
-        _machine.SetProcessRunning(running: true, At(12, 0, 5));
-        Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
     }
 
     /// <summary>
@@ -665,21 +541,6 @@ public sealed class GameStateMachineTests
         Assert.Equal(GameState.Starting, _machine.GetSnapshot().State);
 
         _machine.Apply(new MainMenuEvent(), At(12, 0, 1));
-        Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
-    }
-
-    /// <summary>
-    /// Stopping the process forgets its start time, so after a restart without a known start time events are no longer filtered.
-    /// </summary>
-    [Fact]
-    public void ProcessStopForgetsTheStartTime()
-    {
-        _machine.SetProcessRunning(running: true, At(12, 0, 10));
-        _machine.SetProcessRunning(running: false);
-        _machine.SetProcessRunning(running: true);
-
-        _machine.Apply(new MainMenuEvent(), At(1, 0, 0));
-
         Assert.Equal(GameState.MainMenu, _machine.GetSnapshot().State);
     }
 

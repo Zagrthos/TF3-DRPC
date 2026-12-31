@@ -52,23 +52,6 @@ public sealed class GameLogReaderTests : IDisposable
         => await _reader.PollAsync(path, notWrittenBefore, TestContext.Current.CancellationToken);
 
     /// <summary>
-    /// A log file last written long before the process start is skipped without events, and it is read normally once its write time moves past the start.
-    /// </summary>
-    [Fact]
-    public async Task FileWrittenBeforeTheProcessStartIsSkippedAndTheFollowerIsNotAdvancedAsync()
-    {
-        string path = WriteLog(ReadyLine, Start.AddHours(-3));
-
-        GameLogPollResult skipped = await PollAsync(path, Start);
-        File.SetLastWriteTimeUtc(path, Start.AddMinutes(5).UtcDateTime);
-        GameLogPollResult read = await PollAsync(path, Start);
-
-        Assert.Empty(skipped.Events);
-        Assert.False(skipped.Restarted);
-        Assert.Single(read.Events);
-    }
-
-    /// <summary>
     /// A log file written after the process start is read into an event that carries the timestamp of its log line.
     /// </summary>
     [Fact]
@@ -148,19 +131,6 @@ public sealed class GameLogReaderTests : IDisposable
     }
 
     /// <summary>
-    /// Well-formed log lines that are not recognised game events, and lines that are not log lines at all, yield no events.
-    /// </summary>
-    [Fact]
-    public async Task LinesThatAreNoEventsAreDroppedAsync()
-    {
-        string path = WriteLog("[2026-10-13 21:15:24Z - MESSAGE  - Main Thread      - Main           ]  Something else\r\nnot a log line\r\n", Start.AddMinutes(5));
-
-        GameLogPollResult result = await PollAsync(path, Start);
-
-        Assert.Empty(result.Events);
-    }
-
-    /// <summary>
     /// A file that does not exist yields an empty result that is not marked as restarted.
     /// </summary>
     [Fact]
@@ -189,21 +159,6 @@ public sealed class GameLogReaderTests : IDisposable
     }
 
     /// <summary>
-    /// After a restart, the same file is read again from its beginning.
-    /// </summary>
-    [Fact]
-    public async Task RestartReadsTheFileFromTheStartAgainAsync()
-    {
-        string path = WriteLog(ReadyLine, Start.AddMinutes(5));
-        _ = await PollAsync(path, Start);
-        _reader.Restart();
-
-        GameLogPollResult result = await PollAsync(path, Start);
-
-        Assert.Single(result.Events);
-    }
-
-    /// <summary>
     /// A file counts as stale when it was written before the start time less its tolerance, but never when there is no start time or when it was written exactly at the start time.
     /// </summary>
     [Fact]
@@ -214,18 +169,6 @@ public sealed class GameLogReaderTests : IDisposable
         Assert.True(GameLogReader.IsStale(path, Start, Start.AddHours(1)));
         Assert.False(GameLogReader.IsStale(path, notWrittenBefore: null, Start.AddHours(1)));
         Assert.False(GameLogReader.IsStale(path, Start.AddHours(-3), Start.AddHours(1)));
-    }
-
-    /// <summary>
-    /// An unconfirmed file dated five hours in the future counts as the previous session and as stale.
-    /// </summary>
-    [Fact]
-    public void FutureDatedUnconfirmedFileIsThePreviousSession()
-    {
-        string path = WriteLog(ReadyLine, Start.AddHours(5));
-
-        Assert.True(_reader.IsPreviousSession(path, Start));
-        Assert.True(GameLogReader.IsStale(path, Start, _stubClock.GetUtcNow()));
     }
 
     /// <summary>

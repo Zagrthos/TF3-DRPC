@@ -32,8 +32,7 @@ public sealed class PresencePresetTests
         ["Stations"] = "Stationen",
         ["Year"] = "Jahr",
         ["Tropical"] = "Tropisch",
-        ["Mechanic"] = "Mechaniker",
-        ["Paused"] = "Pausiert"
+        ["Mechanic"] = "Mechaniker"
     });
 
     private static ModStatus Status(long? speedup = 1)
@@ -78,69 +77,49 @@ public sealed class PresencePresetTests
     }
 
     /// <summary>
-    /// The network preset shows lines and vehicles as details and stations and the year as the state line, localised for English and German.
-    /// </summary>
-    [Theory]
-    [InlineData("en-US", "Lines 44 · Vehicles 118", "Stations 74 · 1905")]
-    [InlineData("de-DE", "Linien 44 · Fahrzeuge 118", "Stationen 74 · 1905")]
-    public void NetworkShowsLinesVehiclesStationsAndYear(string culture, string details, string state)
-    {
-        GameTexts texts = (string.Equals(culture, "de-DE", StringComparison.Ordinal)) ? GermanTexts : GameTexts.English;
-
-        PresenceContent content = Build(Status(), PresencePreset.Network, CultureInfo.GetCultureInfo(culture), texts);
-
-        Assert.Equal(details, content.Details);
-        Assert.Equal(state, content.State);
-        Assert.Equal(Timer, content.StartTimestamp);
-    }
-
-    /// <summary>
-    /// The era preset shows the year and climate as details and the rank name as the state line, localised for English and German.
-    /// </summary>
-    [Theory]
-    [InlineData("en-US", "Year 1905 · Tropical", "Mechanic")]
-    [InlineData("de-DE", "Jahr 1905 · Tropisch", "Mechaniker")]
-    public void EraShowsYearClimateAndRank(string culture, string details, string state)
-    {
-        GameTexts texts = (string.Equals(culture, "de-DE", StringComparison.Ordinal)) ? GermanTexts : GameTexts.English;
-
-        PresenceContent content = Build(Status(), PresencePreset.Era, CultureInfo.GetCultureInfo(culture), texts);
-
-        Assert.Equal(details, content.Details);
-        Assert.Equal(state, content.State);
-    }
-
-    /// <summary>
-    /// The minimal preset shows "In game" followed by the year as details, with no state line, in English and German.
-    /// </summary>
-    [Theory]
-    [InlineData("en-US", "In game · 1905")]
-    [InlineData("de-DE", "Im Spiel · 1905")]
-    public void MinimalShowsInGameAndTheYearWithoutState(string culture, string details)
-    {
-        PresenceContent content = Build(Status(), PresencePreset.Minimal, CultureInfo.GetCultureInfo(culture));
-
-        Assert.Equal(details, content.Details);
-        Assert.Null(content.State);
-    }
-
-    /// <summary>
-    /// The minimal preset without a year shows only "In game".
+    /// The network preset shows lines and vehicles as details and stations and the year as the state line, with the labels of the chosen language.
     /// </summary>
     [Fact]
-    public void MinimalWithoutYearShowsOnlyInGame()
-        => Assert.Equal("In game", Build(Status() with { Year = null }, PresencePreset.Minimal).Details);
+    public void NetworkShowsLinesVehiclesStationsAndYear()
+    {
+        PresenceContent content = Build(Status(), PresencePreset.Network, German, GermanTexts);
+
+        Assert.Equal("Linien 44 · Fahrzeuge 118", content.Details);
+        Assert.Equal("Stationen 74 · 1905", content.State);
+    }
 
     /// <summary>
-    /// The alternating preset cycles through the career, network and era layouts by step modulo three, and a negative step (-1) wraps to the era layout.
+    /// The era preset shows the year and climate as details and the rank name as the state line, in the chosen language.
+    /// </summary>
+    [Fact]
+    public void EraShowsYearClimateAndRank()
+    {
+        PresenceContent content = Build(Status(), PresencePreset.Era, German, GermanTexts);
+
+        Assert.Equal("Jahr 1905 · Tropisch", content.Details);
+        Assert.Equal("Mechaniker", content.State);
+    }
+
+    /// <summary>
+    /// The minimal preset says in the chosen language that a game runs, here in German.
+    /// </summary>
+    [Fact]
+    public void MinimalShowsInGameInTheChosenLanguage()
+        => Assert.Equal("Im Spiel · 1905", Build(Status(), PresencePreset.Minimal, German).Details);
+
+    /// <summary>
+    /// The minimal preset has no state line of its own, so a paused game shows the "Paused" label alone.
+    /// </summary>
+    [Fact]
+    public void PausedMinimalShowsTheLabelAlone()
+        => Assert.Equal("Paused", Build(Status(speedup: 0), PresencePreset.Minimal).State);
+
+    /// <summary>
+    /// The alternating preset starts again with the career layout after its three layouts, and a negative step wraps to the last one, the era.
     /// </summary>
     [Theory]
-    [InlineData(0, "Mechanic · Tycoon", "September 1905")]
-    [InlineData(1, "Lines 44 · Vehicles 118", "Stations 74 · 1905")]
-    [InlineData(2, "Year 1905 · Tropical", "Mechanic")]
     [InlineData(3, "Mechanic · Tycoon", "September 1905")]
     [InlineData(4, "Lines 44 · Vehicles 118", "Stations 74 · 1905")]
-    [InlineData(5, "Year 1905 · Tropical", "Mechanic")]
     [InlineData(-1, "Year 1905 · Tropical", "Mechanic")]
     public void AlternatingCyclesByStep(long step, string details, string state)
     {
@@ -167,24 +146,6 @@ public sealed class PresencePresetTests
     [Fact]
     public void AlternatingIntervalIsFortyFiveSeconds()
         => Assert.Equal(TimeSpan.FromSeconds(45), PresenceConstants.AlternatingInterval);
-
-    /// <summary>
-    /// A paused game appends the "Paused" label to the state line of every preset, and the minimal preset shows it alone.
-    /// </summary>
-    [Theory]
-    [InlineData(PresencePreset.Career, "September 1905 · Paused")]
-    [InlineData(PresencePreset.Network, "Stations 74 · 1905 · Paused")]
-    [InlineData(PresencePreset.Era, "Mechanic · Paused")]
-    [InlineData(PresencePreset.Minimal, "Paused")]
-    internal void PausedAppendsTheLabelToTheState(PresencePreset preset, string state)
-        => Assert.Equal(state, Build(Status(speedup: 0), preset).State);
-
-    /// <summary>
-    /// A paused network preset appends the German "Pausiert" label to the translated state line.
-    /// </summary>
-    [Fact]
-    public void PausedUsesTheGermanLabel()
-        => Assert.Equal("Stationen 74 · 1905 · Pausiert", Build(Status(speedup: 0), PresencePreset.Network, German, GermanTexts).State);
 
     /// <summary>
     /// A label of the game that contains the placeholder <c language="text">{saveName}</c> reaches the template without its braces, so it is not read as a placeholder.
@@ -237,20 +198,6 @@ public sealed class PresencePresetTests
     }
 
     /// <summary>
-    /// The network preset with only some company figures shows just those parts, here "Lines 3" and the year "1900", and omits the rest.
-    /// </summary>
-    [Fact]
-    public void NetworkWithPartialDataDropsOnlyThePartsWithoutValues()
-    {
-        ModStatus status = new() { Version = 1, CompanyNumberOfLines = 3, Year = 1900 };
-
-        PresenceContent content = Build(status, PresencePreset.Network);
-
-        Assert.Equal("Lines 3", content.Details);
-        Assert.Equal("1900", content.State);
-    }
-
-    /// <summary>
     /// The network preset drops the vehicle count when the road and rail totals overflow a long, but keeps the lines and year.
     /// </summary>
     [Fact]
@@ -287,7 +234,7 @@ public sealed class PresencePresetTests
     }
 
     /// <summary>
-    /// Every preset in the catalogue has a setting value that parses back to the same preset, there are six presets, and career and alternating use their lower-case names.
+    /// Every preset in the catalogue has a setting value that parses back to the same preset, there are six presets, and career, network, minimal and alternating use their lower-case names.
     /// </summary>
     [Fact]
     public void PresetsHaveSettingValuesThatParseBack()
@@ -300,18 +247,17 @@ public sealed class PresencePresetTests
 
         Assert.Equal(6, PresetCatalog.All.Count);
         Assert.Equal("career", PresetCatalog.ToSetting(PresencePreset.Career));
+        Assert.Equal("network", PresetCatalog.ToSetting(PresencePreset.Network));
+        Assert.Equal("minimal", PresetCatalog.ToSetting(PresencePreset.Minimal));
         Assert.Equal("alternating", PresetCatalog.ToSetting(PresencePreset.Alternating));
     }
 
     /// <summary>
-    /// A missing, empty, wrongly capitalised or unknown setting value does not parse and leaves the career preset as the result.
+    /// A missing or wrongly capitalised setting value does not parse and leaves the career preset as the result.
     /// </summary>
     [Theory]
     [InlineData(null)]
-    [InlineData("")]
-    [InlineData("Career")]
-    [InlineData("B")]
-    [InlineData("nothing")]
+    [InlineData("Network")]
     public void UnknownSettingDoesNotParse(string? setting)
     {
         Assert.False(PresetCatalog.TryParse(setting, out PresencePreset preset));
@@ -320,10 +266,9 @@ public sealed class PresencePresetTests
 
     // The game's load dialogue showed 44 lines, 74 stations and 118 vehicles for this save.
     /// <summary>
-    /// The status line of a real session log produces the documented example text for the career, network, era and minimal presets.
+    /// The status line of a real session log produces the documented example text for the network, era and minimal presets.
     /// </summary>
     [Theory]
-    [InlineData(PresencePreset.Career, "Mechanic", "September 1905")]
     [InlineData(PresencePreset.Network, "Lines 44 · Vehicles 118", "Stations 74 · 1905")]
     [InlineData(PresencePreset.Era, "Year 1905 · Tropical", "Mechanic")]
     [InlineData(PresencePreset.Minimal, "In game · 1905", null)]

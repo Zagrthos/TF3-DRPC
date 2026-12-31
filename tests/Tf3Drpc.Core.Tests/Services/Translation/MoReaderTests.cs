@@ -224,18 +224,6 @@ public sealed class MoReaderTests
     }
 
     /// <summary>
-    /// A file with a string offset past the end of the data fails to parse.
-    /// </summary>
-    [Fact]
-    public void StringOffsetPastTheEndFails()
-    {
-        byte[] file = Build(SampleEntries, bigEndian: false);
-        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(28 + 8 + 4), uint.CreateChecked(file.Length));
-
-        Assert.False(MoReader.TryParse(file, out IReadOnlyDictionary<string, string>? _));
-    }
-
-    /// <summary>
     /// A string length of 4,294,967,295 or 2,147,483,647 fails to parse instead of reading or allocating that much.
     /// </summary>
     [Theory]

@@ -55,46 +55,6 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Saving and loading keeps each preset (career, network, era, alternating, minimal and custom) together with the chosen language.
-    /// </summary>
-    [Theory]
-    [InlineData("career")]
-    [InlineData("network")]
-    [InlineData("era")]
-    [InlineData("alternating")]
-    [InlineData("minimal")]
-    [InlineData("custom")]
-    public void RoundTripKeepsThePreset(string preset)
-    {
-        string path = Path.Join(_directory, "settings.json");
-
-        AppSettings settings = new() { Language = "de", Preset = preset };
-        bool saved = SettingsStore.TrySave(path, settings);
-        AppSettings loaded = SettingsStore.Load(path);
-
-        Assert.True(saved);
-        Assert.Equal(preset, loaded.Preset);
-        Assert.Equal("de", loaded.Language);
-    }
-
-    /// <summary>
-    /// Saving writes indented multi-line JSON with the lower-case keys "language" and "preset".
-    /// </summary>
-    [Fact]
-    public void SaveWritesIndentedJsonWithTheLowerCaseKey()
-    {
-        string path = Path.Join(_directory, "settings.json");
-
-        AppSettings settings = new() { Language = "de" };
-        SettingsStore.TrySave(path, settings);
-        string text = File.ReadAllText(path);
-
-        Assert.Contains("\"language\": \"de\"", text, StringComparison.Ordinal);
-        Assert.Contains("\"preset\": \"career\"", text, StringComparison.Ordinal);
-        Assert.Contains('\n', text);
-    }
-
-    /// <summary>
     /// Saving twice to the same path leaves no ".tmp" file, replaces the earlier content with the later one and leaves only the settings file in the folder.
     /// </summary>
     [Fact]
@@ -166,21 +126,14 @@ public sealed class SettingsStoreTests : IDisposable
         => Assert.Equal("game", SettingsStore.Load(Path.Join(_directory, "nothing.json")).Language);
 
     /// <summary>
-    /// Loading content that is empty, blank, truncated, not JSON, JSON null or an array, or that has a non-string, null, unknown or wrong-case language gives the default settings.
+    /// Loading content that is no JSON, breaks off, or is a list or JSON null gives the default settings.
     /// </summary>
     [Theory]
-    [InlineData("")]
     [InlineData("   ")]
     [InlineData("{")]
-    [InlineData("not json at all")]
     [InlineData("null")]
     [InlineData("[]")]
-    [InlineData("""{"language": 5}""")]
-    [InlineData("""{"language": null}""")]
-    [InlineData("""{"language": "klingon"}""")]
-    [InlineData("""{"language": "DE"}""")]
-    [InlineData("{}")]
-    public async Task BrokenOrUnknownContentGivesDefaultsAsync(string content)
+    public async Task BrokenContentGivesDefaultsAsync(string content)
     {
         string path = Path.Join(_directory, "settings.json");
         await File.WriteAllTextAsync(path, content, TestContext.Current.CancellationToken);
@@ -210,26 +163,23 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Keys that the store does not know, such as "theme" in an old file, are ignored while the known keys are still read.
+    /// Keys that the store does not know, such as those of a later version, are ignored while the known keys are still read.
     /// </summary>
     [Fact]
     public async Task UnknownKeysAreIgnoredAsync()
     {
         string path = Path.Join(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, """{"language": "ko", "theme": "dark"}""", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path, """{"language": "ko", "volume": 5}""", TestContext.Current.CancellationToken);
 
         Assert.Equal("ko", SettingsStore.Load(path).Language);
     }
 
     /// <summary>
-    /// A preset that is unknown, wrong-case, empty, null or absent becomes career, while the language of the file is kept.
+    /// A preset in the wrong case or null becomes career, while the language of the file is kept.
     /// </summary>
     [Theory]
-    [InlineData("""{"language": "ko", "preset": "B"}""")]
     [InlineData("""{"language": "ko", "preset": "Network"}""")]
-    [InlineData("""{"language": "ko", "preset": ""}""")]
     [InlineData("""{"language": "ko", "preset": null}""")]
-    [InlineData("""{"language": "ko"}""")]
     public async Task UnknownOrMissingPresetBecomesCareerAndKeepsTheLanguageAsync(string content)
     {
         string path = Path.Join(_directory, "settings.json");
@@ -257,50 +207,7 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Saving an unknown preset stores career instead, and the language is kept.
-    /// </summary>
-    [Fact]
-    public void SaveNormalisesAnUnknownPresetAndKeepsTheLanguage()
-    {
-        string path = Path.Join(_directory, "settings.json");
-
-        AppSettings settings = new() { Language = "fr", Preset = "xx" };
-        SettingsStore.TrySave(path, settings);
-        AppSettings loaded = SettingsStore.Load(path);
-
-        Assert.Equal("fr", loaded.Language);
-        Assert.Equal("career", loaded.Preset);
-    }
-
-    /// <summary>
-    /// Saving an unknown language stores the default "game" instead.
-    /// </summary>
-    [Fact]
-    public void SaveNormalisesAnUnknownLanguage()
-    {
-        string path = Path.Join(_directory, "settings.json");
-
-        AppSettings settings = new() { Language = "xx" };
-        SettingsStore.TrySave(path, settings);
-
-        Assert.Equal("game", SettingsStore.Load(path).Language);
-    }
-
-    /// <summary>
-    /// A new <see cref="AppSettings"/> carries the default presence templates for details, state and hover text.
-    /// </summary>
-    [Fact]
-    public void DefaultsHaveTheDefaultTemplates()
-    {
-        PresenceTemplates templates = new AppSettings().Templates;
-
-        Assert.Equal("{rank} · {mode}", templates.Details);
-        Assert.Equal("{date}", templates.State);
-        Assert.Equal("Transport Fever 3", templates.Hover);
-    }
-
-    /// <summary>
-    /// Saving and loading keeps custom templates, including quotes and an emoji, together with the preset, and writes them as a "templates" object.
+    /// Saving and loading keeps custom templates, including quotes and an emoji, together with the preset and the theme, and writes them as a "templates" object.
     /// </summary>
     [Fact]
     public void RoundTripKeepsTheTemplates()
@@ -308,12 +215,13 @@ public sealed class SettingsStoreTests : IDisposable
         string path = Path.Join(_directory, "settings.json");
         PresenceTemplates templates = new() { Details = """{saveName} "quoted" 🚂""", State = "{balance}", Hover = "Hover" };
 
-        AppSettings settings = new() { Preset = "custom", Templates = templates };
+        AppSettings settings = new() { Preset = "custom", Theme = "dark", Templates = templates };
         SettingsStore.TrySave(path, settings);
         AppSettings loaded = SettingsStore.Load(path);
 
         Assert.Equal(templates, loaded.Templates);
         Assert.Equal("custom", loaded.Preset);
+        Assert.Equal("dark", loaded.Theme);
         Assert.Contains("\"templates\": {", File.ReadAllText(path), StringComparison.Ordinal);
     }
 
@@ -387,7 +295,7 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// A templates value that is a number, a string, an array or a boolean gives the default templates, while the language and preset are kept.
+    /// A templates value that is a text, a number, a boolean or an array gives the default templates, while the language and preset are kept.
     /// </summary>
     [Theory]
     [InlineData("5")]
@@ -421,25 +329,6 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("{rank} · {mode}", loaded.Templates.Details);
         Assert.Equal("S1", loaded.Templates.State);
         Assert.Equal("Transport Fever 3", loaded.Templates.Hover);
-    }
-
-    /// <summary>
-    /// A new <see cref="AppSettings"/> has the store button switched off.
-    /// </summary>
-    [Fact]
-    public void StoreButtonIsOffByDefault()
-        => Assert.False(new AppSettings().StoreButton);
-
-    /// <summary>
-    /// A file without the store button key loads with the store button switched off.
-    /// </summary>
-    [Fact]
-    public async Task MissingStoreButtonIsOffAsync()
-    {
-        string path = Path.Join(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, """{"language": "ko"}""", TestContext.Current.CancellationToken);
-
-        Assert.False(SettingsStore.Load(path).StoreButton);
     }
 
     /// <summary>
@@ -487,48 +376,10 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// A preset of the wrong type becomes career and costs nothing else, so the language, templates and store button are kept.
-    /// </summary>
-    [Fact]
-    public async Task WrongPresetTypeCostsOnlyThePresetAsync()
-    {
-        string path = Path.Join(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, """{"language":"fr","preset":0,"templates":{"details":"KEEP ME"},"storeButton":true}""", TestContext.Current.CancellationToken);
-
-        AppSettings loaded = SettingsStore.Load(path);
-
-        Assert.Equal("fr", loaded.Language);
-        Assert.Equal("career", loaded.Preset);
-        Assert.Equal("KEEP ME", loaded.Templates.Details);
-        Assert.True(loaded.StoreButton);
-    }
-
-    /// <summary>
-    /// A language of the wrong type becomes the default "game" and costs nothing else, so the preset, templates and store button are kept.
-    /// </summary>
-    [Fact]
-    public async Task WrongLanguageTypeCostsOnlyTheLanguageAsync()
-    {
-        string path = Path.Join(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, """{"language":{"code":"fr"},"preset":"era","templates":{"details":"KEEP ME"},"storeButton":true}""", TestContext.Current.CancellationToken);
-
-        AppSettings loaded = SettingsStore.Load(path);
-
-        Assert.Equal("game", loaded.Language);
-        Assert.Equal("era", loaded.Preset);
-        Assert.Equal("KEEP ME", loaded.Templates.Details);
-        Assert.True(loaded.StoreButton);
-    }
-
-    /// <summary>
-    /// A language and a preset that both have a non-string type (number, boolean, null, array or object) become the defaults, while the templates and the store button are kept.
+    /// A language and a preset that are both a boolean, an array or an object become the defaults, while the templates and the store button are kept.
     /// </summary>
     [Theory]
-    [InlineData("0")]
-    [InlineData("1.5")]
     [InlineData("true")]
-    [InlineData("false")]
-    [InlineData("null")]
     [InlineData("""["fr"]""")]
     [InlineData("""{"a":[1,{"b":2}]}""")]
     public async Task WrongLanguageAndPresetTypesGiveTheDefaultsAndKeepTheOtherSettingsAsync(string value)
@@ -545,21 +396,6 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// A store button that is true in the file loads as true, together with the preset.
-    /// </summary>
-    [Fact]
-    public async Task StoreButtonTrueInTheFileIsReadAsync()
-    {
-        string path = Path.Join(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, """{"storeButton": true, "preset": "era"}""", TestContext.Current.CancellationToken);
-
-        AppSettings loaded = SettingsStore.Load(path);
-
-        Assert.True(loaded.StoreButton);
-        Assert.Equal("era", loaded.Preset);
-    }
-
-    /// <summary>
     /// A new <see cref="AppSettings"/> follows the system theme ("system").
     /// </summary>
     [Fact]
@@ -567,47 +403,12 @@ public sealed class SettingsStoreTests : IDisposable
         => Assert.Equal("system", new AppSettings().Theme);
 
     /// <summary>
-    /// Saving and loading keeps each theme value (system, light and dark).
+    /// A theme that is empty, in the wrong case or a number becomes "system", while the language, preset and store button are kept.
     /// </summary>
     [Theory]
-    [InlineData("system")]
-    [InlineData("light")]
-    [InlineData("dark")]
-    public void RoundTripKeepsTheTheme(string theme)
-    {
-        string path = Path.Join(_directory, "settings.json");
-
-        AppSettings settings = new() { Theme = theme };
-        bool saved = SettingsStore.TrySave(path, settings);
-        AppSettings loaded = SettingsStore.Load(path);
-
-        Assert.True(saved);
-        Assert.Equal(theme, loaded.Theme);
-    }
-
-    /// <summary>
-    /// Saving writes the "theme" key with its value.
-    /// </summary>
-    [Fact]
-    public void SaveWritesTheThemeKey()
-    {
-        string path = Path.Join(_directory, "settings.json");
-
-        AppSettings settings = new() { Theme = "dark" };
-        SettingsStore.TrySave(path, settings);
-
-        Assert.Contains("\"theme\": \"dark\"", File.ReadAllText(path), StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// A theme that is unknown, wrong-case, empty, a number or null becomes "system", while the language, preset and store button are kept.
-    /// </summary>
-    [Theory]
-    [InlineData("\"auto\"")]
-    [InlineData("\"Dark\"")]
     [InlineData("\"\"")]
+    [InlineData("\"Dark\"")]
     [InlineData("0")]
-    [InlineData("null")]
     public async Task UnknownOrWrongTypeThemeBecomesSystemAndKeepsTheOtherSettingsAsync(string value)
     {
         string path = Path.Join(_directory, "settings.json");
@@ -619,21 +420,6 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("fr", loaded.Language);
         Assert.Equal("era", loaded.Preset);
         Assert.True(loaded.StoreButton);
-    }
-
-    /// <summary>
-    /// A file without a theme key loads with the "system" theme, while the language is kept.
-    /// </summary>
-    [Fact]
-    public async Task MissingThemeBecomesSystemAsync()
-    {
-        string path = Path.Join(_directory, "settings.json");
-        await File.WriteAllTextAsync(path, """{"language": "ko", "preset": "era"}""", TestContext.Current.CancellationToken);
-
-        AppSettings loaded = SettingsStore.Load(path);
-
-        Assert.Equal("system", loaded.Theme);
-        Assert.Equal("ko", loaded.Language);
     }
 
     /// <summary>

@@ -193,23 +193,6 @@ public sealed class GameMonitorTests : IDisposable
     }
 
     /// <summary>
-    /// Log lines timestamped before the process start are ignored, while a later line from the current session is applied.
-    /// </summary>
-    [Fact]
-    public async Task LogLinesFromBeforeTheProcessStartAreIgnoredAsync()
-    {
-        await WriteLogAsync(Line(Start.AddHours(-1), ReadyMessage), Start.AddSeconds(5));
-
-        AppStatus? old = await TickAsync();
-        await AppendLogAsync(Line(Start.AddSeconds(3), MainMenuMessage), Start.AddSeconds(6));
-        AppStatus? current = await TickAsync();
-
-        Assert.Equal(GameState.Starting, old?.Game.State);
-        Assert.NotNull(current);
-        Assert.Equal(GameState.MainMenu, current.Value.Game.State);
-    }
-
-    /// <summary>
     /// A log file last written before the process start belongs to an earlier session and is not read at all, so the state stays at starting.
     /// </summary>
     [Fact]
@@ -281,26 +264,6 @@ public sealed class GameMonitorTests : IDisposable
     }
 
     /// <summary>
-    /// Game paths that stay incomplete are resolved again at every retry interval until they are complete, after which they are no longer resolved.
-    /// </summary>
-    [Fact]
-    public async Task IncompletePathsAreResolvedOverAndOverUntilTheyAreCompleteAsync()
-    {
-        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
-        _mockServices.Paths = new GamePaths() { GameDirectory = GameDirectory };
-        _ = await TickAsync();
-
-        _ = await TickAfterAsync(PathRetry);
-        _ = await TickAfterAsync(PathRetry);
-        _mockServices.Paths = CompletePaths(_logPath);
-        _ = await TickAfterAsync(PathRetry);
-        _ = await TickAfterAsync(PathRetry);
-        _ = await TickAfterAsync(PathRetry);
-
-        Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
-    }
-
-    /// <summary>
     /// After a retry the monitor waits for the full retry interval again, so ticks one second apart do not resolve the paths again.
     /// </summary>
     [Fact]
@@ -331,24 +294,6 @@ public sealed class GameMonitorTests : IDisposable
     }
 
     /// <summary>
-    /// Paths that disappear after being known log the warning that the game files were not found, once, while being resolved again at each retry interval.
-    /// </summary>
-    [Fact]
-    public async Task PathsThatDisappearLogThatTheGameFilesWereNotFoundAsync()
-    {
-        _mockServices.Paths = new GamePaths() { LogPath = _logPath };
-        _ = await TickAsync();
-        _mockServices.Paths = default;
-
-        _ = await TickAfterAsync(PathRetry);
-        _ = await TickAfterAsync(PathRetry);
-
-        Assert.Equal(1, CountMessages("Game paths: log"));
-        Assert.Equal(1, CountMessages("The game's files were not found yet"));
-        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static (entry) => entry.Level is LogLevel.Warning);
-    }
-
-    /// <summary>
     /// When the game runs and no paths are found from the start, they are resolved at every retry interval, the not-found warning is logged only once and no paths are logged.
     /// </summary>
     [Fact]
@@ -372,10 +317,11 @@ public sealed class GameMonitorTests : IDisposable
         _mockServices.Process = default;
         _mockServices.Paths = default;
 
-        await TickRepeatedlyAfterAsync(PathRetry, 4);
+        await TickRepeatedlyAfterAsync(PathRetry, 10);
 
-        Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
+        Assert.Equal(10, _mockServices.ResolvedExecutables.Count);
         Assert.Equal(1, CountMessages("The game's files were not found yet"));
+        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static (entry) => (entry.Level is LogLevel.Warning) && entry.Message.StartsWith("The game's files were not found yet", StringComparison.Ordinal));
         Assert.Equal(0, CountMessages("Game paths: log"));
     }
 

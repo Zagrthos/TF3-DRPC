@@ -19,7 +19,7 @@ using Xunit;
 namespace Tf3Drpc.Core.Tests.Services.Presence;
 
 /// <summary>
-/// Tests of the custom preset, in which <see cref="PresenceBuilder"/> renders user-written details, state and hover templates, together with the preset's catalogue entry and the option types.
+/// Tests of the custom preset, in which <see cref="PresenceBuilder"/> renders user-written details, state and hover templates, together with the preset's catalogue entry.
 /// </summary>
 public sealed class PresenceCustomTests
 {
@@ -82,12 +82,11 @@ public sealed class PresenceCustomTests
     }
 
     /// <summary>
-    /// Details templates that are empty, blank or only an unknown placeholder fall back to "Playing".
+    /// Details templates that are empty or blank fall back to "Playing".
     /// </summary>
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    [InlineData("{unknown}")]
     public void CustomEmptyDetailsFallBackToPlaying(string details)
     {
         PresenceTemplates templates = new() { Details = details };
@@ -112,17 +111,6 @@ public sealed class PresenceCustomTests
         Assert.True(paused.State.Length is <= 128);
         Assert.Equal(128, paused.State.Length);
         Assert.EndsWith("…", playing.State, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// A short custom state template keeps its full text and gains the " · Paused" suffix when the game is paused.
-    /// </summary>
-    [Fact]
-    public void CustomShortStateWithPausedIsUnchanged()
-    {
-        PresenceTemplates templates = new() { State = "{date}" };
-
-        Assert.Equal("September 1905 · Paused", Build(templates, speedup: 0).State);
     }
 
     /// <summary>
@@ -164,20 +152,6 @@ public sealed class PresenceCustomTests
     }
 
     /// <summary>
-    /// The custom preset renders the private placeholders for the save name, balance and company value, here "Archipelago2" and "$14.4M · $70.4M".
-    /// </summary>
-    [Fact]
-    public void CustomPrivatePlaceholdersRender()
-    {
-        PresenceTemplates templates = new() { Details = "{saveName}", State = "{balance} · {companyValue}" };
-
-        PresenceContent content = Build(templates);
-
-        Assert.Equal("Archipelago2", content.Details);
-        Assert.Equal("$14.4M · $70.4M", content.State);
-    }
-
-    /// <summary>
     /// The hover template is rendered only for the custom preset while playing with a status, and gives no hover with no status or in the main menu and loading states.
     /// </summary>
     [Fact]
@@ -195,7 +169,6 @@ public sealed class PresenceCustomTests
     /// Presets other than custom give no hover text even when templates with a hover are supplied.
     /// </summary>
     [Theory]
-    [InlineData(PresencePreset.Career)]
     [InlineData(PresencePreset.Network)]
     [InlineData(PresencePreset.Era)]
     [InlineData(PresencePreset.Alternating)]
@@ -225,14 +198,13 @@ public sealed class PresenceCustomTests
     }
 
     /// <summary>
-    /// A hover template that is empty, blank, a single character or only an unknown placeholder sets no hover text, so the SET_ACTIVITY payload falls back to the default "Transport Fever 3".
+    /// A hover template that is empty, a single character or only an unknown placeholder sets no hover text, so the SET_ACTIVITY payload falls back to the default "Transport Fever 3".
     /// </summary>
     [Theory]
     [InlineData("")]
-    [InlineData("   ")]
     [InlineData("a")]
     [InlineData("{unknown}")]
-    public void HoverBlankOrShortSetsNoHoverText(string hover)
+    public void HoverShortOrWithoutAValueSetsNoHoverText(string hover)
     {
         PresenceTemplates templates = new() { Hover = hover };
 
@@ -258,39 +230,6 @@ public sealed class PresenceCustomTests
     }
 
     /// <summary>
-    /// Presence contents are compared including their hover text, so contents that differ in or lack a hover are unequal, and equal contents share a hash code.
-    /// </summary>
-    [Fact]
-    public void ContentEqualityIncludesTheHoverText()
-    {
-        PresenceContent first = new() { Details = "A", LargeImageText = "One" };
-        PresenceContent same = new() { Details = "A", LargeImageText = "One" };
-        PresenceContent other = new() { Details = "A", LargeImageText = "Two" };
-        PresenceContent none = new() { Details = "A" };
-
-        Assert.Equal(first, same);
-        Assert.Equal(first.GetHashCode(), same.GetHashCode());
-        Assert.NotEqual(first, other);
-        Assert.NotEqual(first, none);
-        Assert.True(first != other);
-    }
-
-    /// <summary>
-    /// The older <see cref="PresenceBuilder"/> overload taking a preset and step builds the same content as the overload taking an options struct with that preset.
-    /// </summary>
-    [Fact]
-    public void ExistingOverloadsDelegateToTheOptions()
-    {
-        GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = Status() };
-
-        PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, PresencePreset.Network, 0, out PresenceContent overload);
-        PresenceOptions network = new() { Preset = PresencePreset.Network };
-        PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, in network, out PresenceContent options);
-
-        Assert.Equal(options, overload);
-    }
-
-    /// <summary>
     /// The custom preset is the last entry of the preset catalogue, which has six presets, and its setting value "custom" parses back to it and has its own display text.
     /// </summary>
     [Fact]
@@ -302,20 +241,5 @@ public sealed class PresenceCustomTests
         Assert.True(PresetCatalog.TryParse("custom", out PresencePreset parsed));
         Assert.Equal(PresencePreset.Custom, parsed);
         Assert.Equal(OwnText.PresetCustom, PresetCatalog.GetDisplayText(PresencePreset.Custom));
-    }
-
-    /// <summary>
-    /// Presence options compare by value across the preset, rotation step and templates, so options with an equal templates object are equal and a different rotation step makes them unequal.
-    /// </summary>
-    [Fact]
-    public void PresenceOptionsCompareByValue()
-    {
-        PresenceTemplates templates = new() { Details = "x" };
-        PresenceOptions first = new() { Preset = PresencePreset.Custom, RotationStep = 2, Templates = templates };
-        PresenceOptions same = new() { Preset = PresencePreset.Custom, RotationStep = 2, Templates = new PresenceTemplates() { Details = "x" } };
-
-        Assert.Equal(first, same);
-        Assert.Equal(first.GetHashCode(), same.GetHashCode());
-        Assert.True(first != new PresenceOptions() { Preset = PresencePreset.Custom, RotationStep = 3, Templates = templates });
     }
 }

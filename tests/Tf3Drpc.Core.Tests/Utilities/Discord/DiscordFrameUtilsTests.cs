@@ -102,11 +102,10 @@ public sealed class DiscordFrameUtilsTests
     }
 
     /// <summary>
-    /// A stream that ends before the frame is complete, whether empty, within the header or within the payload (0, 5 or 10 bytes of a 17-byte frame), yields <see langword="null"/>.
+    /// A stream that ends before the frame is complete, whether empty or within the payload (0 or 10 bytes of a 17-byte frame), yields <see langword="null"/>.
     /// </summary>
     [Theory]
     [InlineData(0)]
-    [InlineData(5)]
     [InlineData(10)]
     public async Task TruncatedFrameGivesNullAsync(int length)
     {

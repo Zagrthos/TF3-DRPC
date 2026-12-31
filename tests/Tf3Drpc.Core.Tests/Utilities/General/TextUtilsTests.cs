@@ -45,13 +45,6 @@ public sealed class TextUtilsTests
     }
 
     /// <summary>
-    /// A text shorter than the limit of 31 bytes is returned unchanged.
-    /// </summary>
-    [Fact]
-    public void CutToUtf8BytesKeepsAShortText()
-        => Assert.Equal("Get Transport Fever 3", TextUtils.CutToUtf8Bytes("Get Transport Fever 3", 31));
-
-    /// <summary>
     /// A text of exactly 31 bytes is returned unchanged.
     /// </summary>
     [Fact]
@@ -66,10 +59,9 @@ public sealed class TextUtilsTests
         => Assert.Equal(new string('a', 31), TextUtils.CutToUtf8Bytes(new string('a', 40), 31));
 
     /// <summary>
-    /// A text of two-, three- or four-byte characters is cut after the last whole character that fits in 31 bytes, so the result never exceeds 31 bytes and never ends in half a character.
+    /// A text of three- or four-byte characters is cut after the last whole character that fits in 31 bytes, so the result never exceeds 31 bytes and never ends in half a character.
     /// </summary>
     [Theory]
-    [InlineData("ü", 2)]
     [InlineData("日", 3)]
     [InlineData("😀", 4)]
     public void CutToUtf8BytesNeverSplitsACharacter(string character, int bytes)

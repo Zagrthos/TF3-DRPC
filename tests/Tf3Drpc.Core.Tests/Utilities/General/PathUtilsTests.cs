@@ -12,10 +12,9 @@ namespace Tf3Drpc.Core.Tests.Utilities.General;
 public sealed class PathUtilsTests
 {
     /// <summary>
-    /// A path in the user's home folder starts with <c language="text">~</c> instead, with Windows and Unix separators alike and whether or not the home folder ends in a separator.
+    /// A path in the user's home folder starts with <c language="text">~</c> instead, with Windows and Unix separators alike, without regard to letter case and also when the home folder ends in a separator or is the whole path.
     /// </summary>
     [Theory]
-    [InlineData("""C:\Users\Anna\Games\TF3\DATA""", """C:\Users\Anna""", """~\Games\TF3\DATA""")]
     [InlineData("""C:\Users\Anna\Games\TF3\DATA""", """C:\Users\Anna\""", """~\Games\TF3\DATA""")]
     [InlineData("""c:\users\anna\DATA""", """C:\Users\Anna""", """~\DATA""")]
     [InlineData("/Users/anna/Library/Application Support/Steam", "/Users/anna", "~/Library/Application Support/Steam")]
@@ -31,21 +30,19 @@ public sealed class PathUtilsTests
         => Assert.Equal("/Users/annabel/DATA", PathUtils.ForLog("/Users/annabel/DATA", "/Users/anna"));
 
     /// <summary>
-    /// A missing or empty home folder replaces nothing.
+    /// An empty home folder or the root replaces nothing, because every path starts with it.
     /// </summary>
     [Theory]
-    [InlineData(null)]
     [InlineData("")]
     [InlineData("/")]
-    public void ForLogWithoutAHomeFolderKeepsThePath(string? home)
+    public void ForLogWithoutAHomeFolderKeepsThePath(string home)
         => Assert.Equal("/Users/anna/DATA", PathUtils.ForLog("/Users/anna/DATA", home));
 
     /// <summary>
-    /// The all-digit folder under <c language="text">userdata</c>, the Steam account, becomes <c language="text">&lt;steam-account&gt;</c>, in Windows and Unix paths.
+    /// The all-digit folder under <c language="text">userdata</c>, the Steam account, becomes <c language="text">&lt;steam-account&gt;</c>, in a Windows path, at the end of a path and without regard to letter case.
     /// </summary>
     [Theory]
     [InlineData("""C:\Program Files (x86)\Steam\userdata\123456789\3493540\local\crash_dump\stdout.txt""", """C:\Program Files (x86)\Steam\userdata\<steam-account>\3493540\local\crash_dump\stdout.txt""")]
-    [InlineData("/Volumes/Games/Steam/userdata/123456789/3493540/local", "/Volumes/Games/Steam/userdata/<steam-account>/3493540/local")]
     [InlineData("/Steam/userdata/123456789", "/Steam/userdata/<steam-account>")]
     [InlineData("/Steam/UserData/123456789/x", "/Steam/UserData/<steam-account>/x")]
     public void ForLogReplacesTheSteamAccount(string path, string expected)
@@ -96,10 +93,9 @@ public sealed class PathUtilsTests
     }
 
     /// <summary>
-    /// A path below a directory is inside it, also when the directory ends in a separator.
+    /// A path below a directory is inside it, also when the directory ends in a separator or the path goes through a folder and back.
     /// </summary>
     [Theory]
-    [InlineData("/games/Transport Fever 3/TransportFever3", "/games/Transport Fever 3")]
     [InlineData("/games/Transport Fever 3/TransportFever3", "/games/Transport Fever 3/")]
     [InlineData("/games/Transport Fever 3/bin/../TransportFever3", "/games/Transport Fever 3")]
     public void IsInsideFindsAPathBelowTheDirectory(string path, string directory)

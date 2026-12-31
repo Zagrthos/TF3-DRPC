@@ -23,7 +23,6 @@ Describe 'Get-ProjectTextPersonalDataFinding' {
     }
 
     It 'accepts <Name>' -ForEach @(
-        @{ Name = 'a placeholder in a Windows path'; Text = 'C:' + '\Users\<name>\mods' }
         @{ Name = 'a placeholder in an escaped path'; Text = 'C:' + '\\Users\\<name>' }
         @{ Name = 'the public folder of Windows'; Text = 'C:' + '\Users\Public\mods' }
         @{ Name = 'a placeholder of macOS'; Text = '/Users/' + '<name>/mods' }

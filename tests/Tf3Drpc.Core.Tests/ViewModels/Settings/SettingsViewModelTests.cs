@@ -110,8 +110,10 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         _viewModel.DetailsTemplate = "a";
 
         _mockServices.RaiseExiting();
+        int changesOnExit = _mockServices.Changes.Count;
         Advance(SettingsConstants.TemplateSaveDelay * 2);
 
+        Assert.Equal(1, changesOnExit);
         Assert.Equal(["templates a"], _mockServices.Changes);
     }
 
