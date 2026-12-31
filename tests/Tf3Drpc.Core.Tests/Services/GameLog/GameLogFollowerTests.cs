@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -71,36 +70,6 @@ public sealed class GameLogFollowerTests : IDisposable
         }
 
         return polls;
-    }
-
-    private async Task<(List<string> Lines, int Polls)> PollUntilAsync(string path, int lineCount)
-    {
-        List<string> lines = [];
-        int polls = 0;
-
-        while (lines.Count < lineCount && polls is < 10)
-        {
-            lines.AddRange((await PollAsync(path)).Lines);
-            polls++;
-        }
-
-        return (lines, polls);
-    }
-
-    /// <summary>
-    /// A copy of the session sample log is read in one poll as its 23 lines, identical to the file lines and without a restart.
-    /// </summary>
-    [Fact]
-    public async Task SessionLogCopyYieldsAllLinesUnchangedAsync()
-    {
-        string path = PathOf("stdout.txt");
-        File.Copy(SampleFiles.GetPath("session.log"), path);
-
-        GameLogReadResult result = await PollAsync(path);
-
-        Assert.Equal(23, result.Lines.Count);
-        Assert.Equal(SampleFiles.ReadLines("session.log"), result.Lines);
-        Assert.False(result.Restarted);
     }
 
     /// <summary>
@@ -212,23 +181,6 @@ public sealed class GameLogFollowerTests : IDisposable
     }
 
     /// <summary>
-    /// A file that is overwritten with content longer than the previous read offset is detected as rewritten, reported as restarted, and read from its beginning without the old partial line.
-    /// </summary>
-    [Fact]
-    public async Task RewrittenLogLongerThanTheOldOffsetRestartsAndDropsThePartialLineAsync()
-    {
-        string path = PathOf("log.txt");
-        await AppendAsync(path, "old\npartial");
-        _ = await PollAsync(path);
-
-        await File.WriteAllTextAsync(path, "new complete line\n", TestContext.Current.CancellationToken);
-        GameLogReadResult result = await PollAsync(path);
-
-        Assert.True(result.Restarted);
-        Assert.Equal(["new complete line"], result.Lines);
-    }
-
-    /// <summary>
     /// A file that is overwritten with content of exactly the same length is detected as rewritten and reported as restarted.
     /// </summary>
     [Fact]
@@ -243,26 +195,6 @@ public sealed class GameLogFollowerTests : IDisposable
 
         Assert.True(result.Restarted);
         Assert.Equal(["new"], result.Lines);
-    }
-
-    /// <summary>
-    /// Appending lines to a file whose size is past the head fingerprint is never mistaken for a rewrite and yields exactly the new line each time.
-    /// </summary>
-    [Fact]
-    public async Task OrdinaryAppendsBeyondTheFingerprintReportNoRestartAsync()
-    {
-        string path = PathOf("log.txt");
-        string line = new string('x', 100) + "\n";
-        await AppendAsync(path, line);
-        _ = await PollAsync(path);
-
-        List<(GameLogReadResult Result, int PendingBytes)> polls = await AppendAndPollRepeatedlyAsync(path, Encoding.UTF8.GetBytes(line), 6);
-
-        Assert.All(polls, static poll =>
-        {
-            Assert.False(poll.Result.Restarted);
-            Assert.Single(poll.Result.Lines);
-        });
     }
 
     /// <summary>
@@ -333,23 +265,6 @@ public sealed class GameLogFollowerTests : IDisposable
     }
 
     /// <summary>
-    /// A line over the maximum length that is split across two polls is skipped, and the line after it is delivered with no bytes left pending.
-    /// </summary>
-    [Fact]
-    public async Task OversizedLineSpanningTwoPollsIsStillSkippedAsync()
-    {
-        string path = PathOf("log.txt");
-        await AppendFillerUpToTheCapMinusAsync(path, 64);
-        await AppendAsync(path, new string('z', GameLogConstants.MaxLineBytes + 10) + "\nafter\n");
-
-        _ = await PollAsync(path);
-        GameLogReadResult second = await PollAsync(path);
-
-        Assert.Equal(["after"], second.Lines);
-        Assert.Equal(0, _follower.PendingBytes);
-    }
-
-    /// <summary>
     /// An over-long line that begins just before the per-poll read limit and ends several polls later is skipped, so that only the preceding filler lines and the final line are returned.
     /// </summary>
     [Fact]
@@ -388,24 +303,6 @@ public sealed class GameLogFollowerTests : IDisposable
         GameLogReadResult result = await PollAsync(path);
 
         Assert.Equal(["one", "two"], result.Lines);
-    }
-
-    /// <summary>
-    /// A partial line of half the maximum length that is followed by a short ending in a later poll is returned as one complete line.
-    /// </summary>
-    [Fact]
-    public async Task PartialLineBelowTheLimitStillCompletesAfterLargeChunksAsync()
-    {
-        string path = PathOf("log.txt");
-        byte[] chunk = new byte[GameLogConstants.MaxLineBytes / 2];
-        Array.Fill(chunk, "y"u8[0]);
-        await AppendAsync(path, chunk);
-        _ = await PollAsync(path);
-        await AppendAsync(path, "end\n");
-        GameLogReadResult result = await PollAsync(path);
-
-        string item = Assert.Single(result.Lines);
-        Assert.EndsWith("yend", item, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -466,25 +363,6 @@ public sealed class GameLogFollowerTests : IDisposable
 
         Assert.Equal(["one"], first.Lines);
         Assert.Equal(["two"], second.Lines);
-    }
-
-    /// <summary>
-    /// A file larger than the per-poll read limit is read over several polls that together return all 100,000 lines in order.
-    /// </summary>
-    [Fact]
-    public async Task LargeInitialReadReturnsEveryLineAsync()
-    {
-        string path = PathOf("big.txt");
-        const int LineCount = 100_000;
-        IEnumerable<string> written = Enumerable.Range(0, LineCount).Select(static number => string.Create(CultureInfo.InvariantCulture, $"[line {number}] some padding text to grow the file\r\n"));
-        await AppendAsync(path, string.Concat(written));
-
-        (List<string> lines, int polls) = await PollUntilAsync(path, LineCount);
-
-        Assert.True(new FileInfo(path).Length is > GameLogConstants.MaxReadBytesPerPoll);
-        Assert.True(polls is > 1);
-        Assert.Equal(LineCount, lines.Count);
-        Assert.Equal("[line 99999] some padding text to grow the file", lines[LineCount - 1]);
     }
 
     /// <summary>

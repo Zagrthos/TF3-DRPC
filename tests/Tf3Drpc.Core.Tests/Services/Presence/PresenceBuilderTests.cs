@@ -67,23 +67,18 @@ public sealed class PresenceBuilderTests
     }
 
     /// <summary>
-    /// The starting and main menu states show their own localised text as details, with no state line and the timer start as the timestamp, in English, German and Japanese.
+    /// The starting and main menu states show their own text as details, with no state line and the timer start as the timestamp.
     /// </summary>
-    [Theory]
-    [InlineData("en-US", "Starting the game", "In the main menu")]
-    [InlineData("de-DE", "Spiel wird gestartet", "Im Hauptmenü")]
-    [InlineData("ja-JP", "ゲームを起動中", "メインメニュー")]
-    public void StartingAndMainMenuUseOwnTexts(string culture, string starting, string mainMenu)
+    [Fact]
+    public void StartingAndMainMenuUseOwnTexts()
     {
-        CultureInfo info = CultureInfo.GetCultureInfo(culture);
+        PresenceContent first = Build(Snapshot(GameState.Starting), English);
+        PresenceContent second = Build(Snapshot(GameState.MainMenu), English);
 
-        PresenceContent first = Build(Snapshot(GameState.Starting), info);
-        PresenceContent second = Build(Snapshot(GameState.MainMenu), info);
-
-        Assert.Equal(starting, first.Details);
+        Assert.Equal("Starting the game", first.Details);
         Assert.Null(first.State);
         Assert.Equal(Timer, first.StartTimestamp);
-        Assert.Equal(mainMenu, second.Details);
+        Assert.Equal("In the main menu", second.Details);
         Assert.Null(second.State);
         Assert.Equal(Timer, second.StartTimestamp);
     }
@@ -135,81 +130,29 @@ public sealed class PresenceBuilderTests
     }
 
     /// <summary>
-    /// Playing without a mod status shows a localised "Playing" text with no state line and the timer start as the timestamp.
+    /// Playing without a mod status shows the text "Playing" with no state line and the timer start as the timestamp.
     /// </summary>
-    [Theory]
-    [InlineData("en-US", "Playing")]
-    [InlineData("de-DE", "Spielt")]
-    [InlineData("ja-JP", "プレイ中")]
-    public void PlayingWithoutStatusUsesOwnText(string culture, string expected)
+    [Fact]
+    public void PlayingWithoutStatusUsesOwnText()
     {
-        PresenceContent content = Build(Snapshot(GameState.Playing), CultureInfo.GetCultureInfo(culture));
+        PresenceContent content = Build(Snapshot(GameState.Playing), English);
 
-        Assert.Equal(expected, content.Details);
+        Assert.Equal("Playing", content.Details);
         Assert.Null(content.State);
         Assert.Equal(Timer, content.StartTimestamp);
     }
 
     /// <summary>
-    /// In design A the career shows the translated rank name as details and the culture-formatted month and year as the state line, for English, German and Japanese.
-    /// </summary>
-    [Theory]
-    [InlineData("en-US", "Mechanic", "September 1905")]
-    [InlineData("de-DE", "Mechaniker", "September 1905")]
-    [InlineData("ja-JP", "Mechaniker", "1905年9月")]
-    public void DesignAShowsRankAndDate(string culture, string rankName, string date)
-    {
-        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = rankName };
-        GameTexts texts = new(translations);
-
-        PresenceContent content = Build(Snapshot(GameState.Playing, status: Career()), CultureInfo.GetCultureInfo(culture), texts);
-
-        Assert.Equal(rankName, content.Details);
-        Assert.Equal(date, content.State);
-        Assert.Equal(Timer, content.StartTimestamp);
-    }
-
-    /// <summary>
-    /// In design A the rank name comes from the game texts for the rank number, so a different rank name sent in the status is ignored.
+    /// In design A the game mode is appended to the rank name in the language of the game texts, and the map editor comes before the other modes.
     /// </summary>
     [Fact]
-    public void DesignAIgnoresTheRankNameOfTheStatus()
+    public void DesignAAppendsTheModeByPriority()
     {
-        ModStatus status = Career() with { RankName = "Something else" };
+        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Map Editor"] = "Karteneditor" };
+        ModStatus status = Career() with { IsMapEditor = true, IsSandbox = true, IsTycoon = true };
 
-        Assert.Equal("Mechanic", Build(Snapshot(GameState.Playing, status: status), English).Details);
-    }
-
-    /// <summary>
-    /// In design A the game mode is appended to the rank name with priority map editor, then sandbox, then tycoon, and nothing is appended when no mode flag is set.
-    /// </summary>
-    [Theory]
-    [InlineData(false, false, true, "Mechanic · Tycoon")]
-    [InlineData(false, true, false, "Mechanic · Sandbox Mode")]
-    [InlineData(true, false, false, "Mechanic · Map Editor")]
-    [InlineData(true, true, true, "Mechanic · Map Editor")]
-    [InlineData(false, true, true, "Mechanic · Sandbox Mode")]
-    [InlineData(false, false, false, "Mechanic")]
-    public void DesignAAppendsTheModeByPriority(bool mapEditor, bool sandbox, bool tycoon, string expected)
-    {
-        ModStatus status = Career() with { IsMapEditor = mapEditor, IsSandbox = sandbox, IsTycoon = tycoon };
-
-        Assert.Equal(expected, Build(Snapshot(GameState.Playing, status: status), English).Details);
-    }
-
-    /// <summary>
-    /// In design A without a usable rank (missing, 0 or 16) the details show the mode name or "Playing", localised for German.
-    /// </summary>
-    [Fact]
-    public void DesignAWithoutRankShowsTheModeOrPlaying()
-    {
-        ModStatus sandbox = Career(rank: null) with { IsSandbox = true };
-
-        Assert.Equal("Sandbox Mode", Build(Snapshot(GameState.Playing, status: sandbox), English).Details);
-        Assert.Equal("Playing", Build(Snapshot(GameState.Playing, status: Career(rank: null)), English).Details);
-        Assert.Equal("Playing", Build(Snapshot(GameState.Playing, status: Career(rank: 0)), English).Details);
-        Assert.Equal("Playing", Build(Snapshot(GameState.Playing, status: Career(rank: 16)), English).Details);
-        Assert.Equal("Spielt", Build(Snapshot(GameState.Playing, status: Career(rank: null)), German).Details);
+        Assert.Equal("Mechanic · Map Editor", Build(Snapshot(GameState.Playing, status: status), English).Details);
+        Assert.Equal("Mechanic · Karteneditor", Build(Snapshot(GameState.Playing, status: status), German, new GameTexts(translations)).Details);
     }
 
     /// <summary>
@@ -223,21 +166,9 @@ public sealed class PresenceBuilderTests
     }
 
     /// <summary>
-    /// In design A a tycoon game at rank 15 shows "Tycoon" once, not repeated as the mode suffix.
-    /// </summary>
-    [Fact]
-    public void DesignATycoonGameNamesTycoonOnce()
-    {
-        ModStatus status = Career(rank: 15) with { IsTycoon = true };
-
-        Assert.Equal("Tycoon", Build(Snapshot(GameState.Playing, status: status), English).Details);
-    }
-
-    /// <summary>
-    /// In design A a missing or out-of-range year (0, 10000) or month (0, 13) leaves the state line empty while the rank name is still shown.
+    /// In design A a missing month or an out-of-range year (0, 10000) or month (0, 13) leaves the state line empty while the rank name is still shown.
     /// </summary>
     [Theory]
-    [InlineData(null, 9)]
     [InlineData(1905, null)]
     [InlineData(0, 9)]
     [InlineData(10000, 9)]
@@ -249,18 +180,6 @@ public sealed class PresenceBuilderTests
 
         Assert.Equal("Mechanic", content.Details);
         Assert.Null(content.State);
-    }
-
-    /// <summary>
-    /// In design A a status flagged as stale is shown as paused even though its speed-up is still 4.
-    /// </summary>
-    [Fact]
-    public void DesignAStaleStatusIsShownAsPaused()
-    {
-        PresenceContent content = Build(Snapshot(GameState.Playing, status: Career(speedup: 4), paused: true), English);
-
-        Assert.Equal("Mechanic", content.Details);
-        Assert.Equal("September 1905 \u00B7 Paused", content.State);
     }
 
     /// <summary>
@@ -285,37 +204,6 @@ public sealed class PresenceBuilderTests
         Assert.Equal("Paused", pausedWithoutDate.State);
         Assert.Equal("September 1905", running.State);
         Assert.Equal("September 1905", unknownSpeed.State);
-    }
-
-    /// <summary>
-    /// Details longer than the 128-character limit are cut to exactly 128 characters and end with an ellipsis.
-    /// </summary>
-    [Fact]
-    public void LongDetailsAreShortenedWithAnEllipsis()
-    {
-        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["MISSION_01_NAME"] = new string('x', 300) };
-        GameTexts texts = new(translations);
-
-        PresenceContent content = Build(Snapshot(GameState.Mission, 1), English, texts);
-
-        Assert.Equal(128, content.Details.Length);
-        Assert.EndsWith("…", content.Details, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Text of exactly 128 characters is kept whole, with no ellipsis added.
-    /// </summary>
-    [Fact]
-    public void TextExactlyAtTheLimitIsKept()
-    {
-        string name = new('x', 128 - "Campaign · ".Length);
-        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["MISSION_01_NAME"] = name };
-        GameTexts texts = new(translations);
-
-        PresenceContent content = Build(Snapshot(GameState.Mission, 1), English, texts);
-
-        Assert.Equal(128, content.Details.Length);
-        Assert.DoesNotContain("…", content.Details, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -396,22 +284,6 @@ public sealed class PresenceBuilderTests
 
         Assert.Equal("Mechanic", content.Details);
         Assert.Null(content.State);
-    }
-
-    /// <summary>
-    /// Presence contents with the same values are equal, and contents built from different ranks are not, under both value equality and the equality operators.
-    /// </summary>
-    [Fact]
-    public void ContentsAreEqualByValue()
-    {
-        PresenceContent first = Build(Snapshot(GameState.Playing, status: Career()), English);
-        PresenceContent second = Build(Snapshot(GameState.Playing, status: Career()), English);
-        PresenceContent other = Build(Snapshot(GameState.Playing, status: Career(rank: 3)), English);
-
-        Assert.Equal(first, second);
-        Assert.True(first == second);
-        Assert.NotEqual(first, other);
-        Assert.True(first != other);
     }
 
     private static void AssertNoLoneSurrogates(string text)

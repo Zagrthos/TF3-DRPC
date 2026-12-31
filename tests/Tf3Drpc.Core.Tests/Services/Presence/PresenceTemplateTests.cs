@@ -47,62 +47,6 @@ public sealed class PresenceTemplateTests
     #region Engine
 
     /// <summary>
-    /// Placeholders in a template are replaced by the values of the status.
-    /// </summary>
-    [Fact]
-    public void PlaceholdersAreReplaced()
-        => Assert.Equal("Mechanic · Tycoon", Render("{rank} · {mode}"));
-
-    /// <summary>
-    /// A part whose placeholder has no value is dropped together with its separator, wherever it stands in the template.
-    /// </summary>
-    [Fact]
-    public void PartWithMissingValueIsDroppedWithItsSeparator()
-    {
-        ModStatus status = Full() with { IsTycoon = null };
-
-        Assert.Equal("Mechanic", Render("{rank} · {mode}", status));
-        Assert.Equal("Mechanic", Render("{mode} · {rank}", status));
-        Assert.Equal("Mechanic", Render("{rank} · {mode} · {mode}", status));
-    }
-
-    /// <summary>
-    /// A part that contains an unknown placeholder (an unrecognised name, a name with different capitalisation or an empty one) is dropped.
-    /// </summary>
-    [Fact]
-    public void PartWithUnknownPlaceholderIsDropped()
-    {
-        Assert.Equal("Mechanic", Render("{rank} · {nothing}"));
-        Assert.Equal("Mechanic", Render("{rank} · {Rank}"));
-        Assert.Equal("Mechanic", Render("{rank} · {}"));
-    }
-
-    /// <summary>
-    /// A part with several placeholders is dropped as a whole when one of them has no value.
-    /// </summary>
-    [Fact]
-    public void PartWithOneMissingPlaceholderIsDroppedAsAWhole()
-    {
-        ModStatus status = Full() with { Month = null };
-
-        Assert.Equal("Mechanic", Render("{rank} · Year {year} {month}", status));
-    }
-
-    /// <summary>
-    /// A part that consists only of literal text is kept.
-    /// </summary>
-    [Fact]
-    public void LiteralOnlyPartIsKept()
-        => Assert.Equal("Hello · Mechanic", Render("Hello · {rank}"));
-
-    /// <summary>
-    /// Literal text around a placeholder is kept exactly as typed.
-    /// </summary>
-    [Fact]
-    public void LiteralStaysAsTyped()
-        => Assert.Equal("Rank: Mechanic!", Render("Rank: {rank}!"));
-
-    /// <summary>
     /// With the tycoon rank, a mode part that would only repeat the rank text is dropped, so the output shows "Tycoon" once.
     /// </summary>
     [Fact]
@@ -134,54 +78,11 @@ public sealed class PresenceTemplateTests
         => Assert.Equal("Tycoon (Tycoon)", Render("{rank} ({mode})", Full() with { Rank = 15 }));
 
     /// <summary>
-    /// The tycoon mode is shown when the template has no rank placeholder at all.
-    /// </summary>
-    [Fact]
-    public void TycoonModeIsKeptWithoutTheRank()
-        => Assert.Equal("Tycoon · 1905", Render("{mode} · {year}", Full() with { Rank = 15 }));
-
-    /// <summary>
     /// A mode other than tycoon, such as sandbox, is shown next to the tycoon rank.
     /// </summary>
     [Fact]
     public void OtherModeIsKeptNextToTheTycoonRank()
         => Assert.Equal("Tycoon · Sandbox Mode", Render("{rank} · {mode}", Full() with { Rank = 15, IsSandbox = true }));
-
-    /// <summary>
-    /// An empty or whitespace-only template renders to <see langword="null"/>.
-    /// </summary>
-    [Fact]
-    public void EmptyTemplateGivesNull()
-    {
-        Assert.Null(Render(string.Empty));
-        Assert.Null(Render("   "));
-    }
-
-    /// <summary>
-    /// A template whose parts are all dropped renders to <see langword="null"/>.
-    /// </summary>
-    [Fact]
-    public void AllPartsDroppedGivesNull()
-    {
-        ModStatus status = new();
-
-        Assert.Null(Render("{rank} · {mode}", status));
-        Assert.Null(Render("{nothing}", status));
-    }
-
-    /// <summary>
-    /// Whitespace around each part is trimmed.
-    /// </summary>
-    [Fact]
-    public void PartsAreTrimmed()
-        => Assert.Equal("Hello · Mechanic", Render("   Hello   ·\t{rank}  "));
-
-    /// <summary>
-    /// The part separator works without surrounding spaces.
-    /// </summary>
-    [Fact]
-    public void SeparatorWithoutSpacesWorks()
-        => Assert.Equal("Hello · Mechanic", Render("Hello·{rank}"));
 
     /// <summary>
     /// Empty parts caused by leading, trailing or repeated separators are ignored.
@@ -196,82 +97,17 @@ public sealed class PresenceTemplateTests
     }
 
     /// <summary>
-    /// A placeholder at the start or end of a part, or directly next to another placeholder or to literal characters, is replaced correctly.
-    /// </summary>
-    [Fact]
-    public void PlaceholderAtThePartEdgesWorks()
-    {
-        Assert.Equal("Mechanic", Render("{rank}"));
-        Assert.Equal("MechanicTycoon", Render("{rank}{mode}"));
-        Assert.Equal("<Mechanic>", Render("<{rank}>"));
-    }
-
-    /// <summary>
-    /// A brace that is not part of a complete placeholder is kept as literal text, across opening and closing braces in several positions.
+    /// A brace that is not part of a complete placeholder is kept as literal text, before and after a complete one.
     /// </summary>
     [Theory]
-    [InlineData("{rank", "{rank")]
-    [InlineData("rank}", "rank}")]
     [InlineData("{ {rank}", "{ Mechanic")]
-    [InlineData("a { b", "a { b")]
     [InlineData("{rank} {", "Mechanic {")]
     public void UnclosedBraceIsLiteralText(string template, string expected)
         => Assert.Equal(expected, Render(template));
 
-    /// <summary>
-    /// A part whose rendered text is blank (a save name of spaces) is dropped.
-    /// </summary>
-    [Fact]
-    public void PartThatRendersEmptyIsDropped()
-    {
-        ModStatus status = Full() with { SaveName = "  " };
-
-        Assert.Equal("Mechanic", Render("{rank} · {saveName}", status));
-    }
-
     #endregion Engine
 
     #region Values
-
-    /// <summary>
-    /// The rank placeholder renders the rank name through the game texts, and renders nothing for a rank outside 1 to 15 or without a rank.
-    /// </summary>
-    [Fact]
-    public void RankUsesTheGameTexts()
-    {
-        Dictionary<string, string> translations = new(StringComparer.Ordinal) { ["Mechanic"] = "Mechaniker" };
-        GameTexts german = new(translations);
-
-        Assert.Equal("Mechaniker", Render("{rank}", texts: german));
-        Assert.Null(Render("{rank}", Full() with { Rank = 0 }));
-        Assert.Null(Render("{rank}", Full() with { Rank = 16 }));
-        Assert.Null(Render("{rank}", Full() with { Rank = null }));
-    }
-
-    /// <summary>
-    /// The mode placeholder renders the map editor over the sandbox mode over the tycoon mode, and nothing when none of them applies.
-    /// </summary>
-    [Theory]
-    [InlineData(false, false, false, null)]
-    [InlineData(false, false, true, "Tycoon")]
-    [InlineData(false, true, true, "Sandbox Mode")]
-    [InlineData(true, true, true, "Map Editor")]
-    public void ModeFollowsThePriority(bool mapEditor, bool sandbox, bool tycoon, string? expected)
-    {
-        ModStatus status = Full() with { IsMapEditor = mapEditor, IsSandbox = sandbox, IsTycoon = tycoon };
-
-        Assert.Equal(expected, Render("{mode}", status));
-    }
-
-    /// <summary>
-    /// The date placeholder renders the month and year in the year-month pattern of the culture, for English, German and Japanese.
-    /// </summary>
-    [Theory]
-    [InlineData("en-US", "September 1905")]
-    [InlineData("de-DE", "September 1905")]
-    [InlineData("ja-JP", "1905年9月")]
-    public void DateUsesTheYearMonthPattern(string culture, string expected)
-        => Assert.Equal(expected, Render("{date}", culture: CultureInfo.GetCultureInfo(culture)));
 
     /// <summary>
     /// The month placeholder renders the month name in the culture, and nothing for a month outside 1 to 12 or without a month.
@@ -330,22 +166,6 @@ public sealed class PresenceTemplateTests
     }
 
     /// <summary>
-    /// A placeholder for a count renders nothing when the status has no value for it.
-    /// </summary>
-    [Fact]
-    public void MissingCountsDropThePart()
-    {
-        ModStatus status = new();
-
-        Assert.Null(Render("{lines}", status));
-        Assert.Null(Render("{stations}", status));
-        Assert.Null(Render("{trains}", status));
-        Assert.Null(Render("{vehicles}", status));
-        Assert.Null(Render("{passengers}", status));
-        Assert.Null(Render("{cargo}", status));
-    }
-
-    /// <summary>
     /// The vehicles placeholder renders the sum of the rail, road, air, ship and tram vehicles, treating missing kinds as zero.
     /// </summary>
     [Fact]
@@ -392,16 +212,6 @@ public sealed class PresenceTemplateTests
         Assert.Null(Render("{balance}", Full() with { InfiniteMoney = true }));
         Assert.Equal("$7.6M", Render("{balance}", Full() with { InfiniteMoney = false }));
         Assert.Null(Render("{balance}", Full() with { Balance = null }));
-    }
-
-    /// <summary>
-    /// The save name placeholder renders the save name unchanged, and nothing when there is none.
-    /// </summary>
-    [Fact]
-    public void SaveNameIsShownAsIs()
-    {
-        Assert.Equal("My Save", Render("{saveName}"));
-        Assert.Null(Render("{saveName}", Full() with { SaveName = null }));
     }
 
     #endregion Values

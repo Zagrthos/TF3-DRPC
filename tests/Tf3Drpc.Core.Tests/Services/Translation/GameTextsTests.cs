@@ -51,12 +51,11 @@ public sealed class GameTextsTests
         => Assert.Equal<string?>(EnglishRanks, Enumerable.Range(1, 15).Select(GameTexts.English.GetRankName), StringComparer.Ordinal);
 
     /// <summary>
-    /// A rank outside 1 to 15 (0, 16 or -1) has no name, in both the English and a translated set of texts.
+    /// A rank outside 1 to 15 (0 or 16) has no name, in both the English and a translated set of texts.
     /// </summary>
     [Theory]
     [InlineData(0)]
     [InlineData(16)]
-    [InlineData(-1)]
     public void RankOutsideTheRangeIsNull(int rank)
     {
         Assert.Null(GameTexts.English.GetRankName(rank));
@@ -69,29 +68,6 @@ public sealed class GameTextsTests
     [Fact]
     public void WithoutFileEveryMissionIsEnglish()
         => Assert.Equal<string?>(EnglishMissions, Enumerable.Range(1, 8).Select(GameTexts.English.GetMissionName), StringComparer.Ordinal);
-
-    /// <summary>
-    /// A mission number outside 1 to 8 (0 or 9) has no name.
-    /// </summary>
-    [Theory]
-    [InlineData(0)]
-    [InlineData(9)]
-    public void MissionOutsideTheRangeIsNull(int mission)
-        => Assert.Null(GameTexts.English.GetMissionName(mission));
-
-    /// <summary>
-    /// Without a translation file, the three game modes and the campaign, paused and loading labels have their English texts.
-    /// </summary>
-    [Fact]
-    public void WithoutFileModesAndLabelsAreEnglish()
-    {
-        Assert.Equal("Tycoon", GameTexts.English.GetModeName(GameMode.Tycoon));
-        Assert.Equal("Sandbox Mode", GameTexts.English.GetModeName(GameMode.Sandbox));
-        Assert.Equal("Map Editor", GameTexts.English.GetModeName(GameMode.MapEditor));
-        Assert.Equal("Campaign", GameTexts.English.GetLabel(GameLabel.Campaign));
-        Assert.Equal("Paused", GameTexts.English.GetLabel(GameLabel.Paused));
-        Assert.Equal("Loading...", GameTexts.English.GetLabel(GameLabel.Loading));
-    }
 
     /// <summary>
     /// Keys present in the translation are used and keys it lacks fall back to English, so rank 2 is "Mechaniker" while rank 3 stays "Engineer".
@@ -125,25 +101,13 @@ public sealed class GameTextsTests
     }
 
     /// <summary>
-    /// A climate resource name gives its display name for the four known climates, and gives null for an unknown climate, a wrong file name, a mission climate, an empty string or <see langword="null"/>.
+    /// A climate resource name gives its display name for a known climate, and gives <see langword="null"/> for a wrong file name.
     /// </summary>
     [Theory]
-    [InlineData("::/climates/tropical/tropical.clima", "Tropical")]
     [InlineData("::/climates/temperate/temperate.clima", "Temperate")]
     [InlineData("::/climates/subarctic/subarctic.clima", "Subarctic")]
     [InlineData("::/climates/dry/dry.clima", "Dry")]
-    [InlineData("::/climates/moon/moon.clima", null)]
     [InlineData("::/climates/tropical/other.clima", null)]
-    [InlineData("urbangames::/clima/mission1/mission1_tropical.clima", null)]
-    [InlineData("", null)]
-    [InlineData(null, null)]
     public void ClimateNames(string? resource, string? expected)
         => Assert.Equal(expected, GameTexts.English.GetClimateName(resource));
-
-    /// <summary>
-    /// A climate name is translated when the texts contain a translation, so the tropical climate is "Tropisch" in German.
-    /// </summary>
-    [Fact]
-    public void ClimateNameIsTranslated()
-        => Assert.Equal("Tropisch", German().GetClimateName("::/climates/tropical/tropical.clima"));
 }

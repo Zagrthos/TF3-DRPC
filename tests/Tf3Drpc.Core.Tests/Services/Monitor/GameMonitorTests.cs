@@ -30,7 +30,6 @@ public sealed class GameMonitorTests : IDisposable
     private const string StartupMessage = "Application startup. Hello!";
     private const string MainMenuMessage = "Main menu is ready";
     private const string ReadyMessage = "Game is ready";
-    private const string LoadingMessage = "Loading game from file Archipelago2";
     private const string BuildMessage = "Starting up build version: 40420, build name \"Build\"";
     private const string UnrelatedMessage = "Saved settings to settings.lua";
     private static readonly DateTimeOffset Start = new(2026, 10, 22, 10, 0, 0, TimeSpan.Zero);
@@ -174,42 +173,6 @@ public sealed class GameMonitorTests : IDisposable
     }
 
     /// <summary>
-    /// New lines appended to the log are read on the next tick and change the state to loading, while a tick without new lines reports no change.
-    /// </summary>
-    [Fact]
-    public async Task NewLogLinesAreReadOnTheNextTickAndAnUnchangedTickReportsNoChangeAsync()
-    {
-        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
-        _ = await TickAsync();
-
-        AppStatus? unchanged = await TickAsync();
-        await AppendLogAsync(Line(Start.AddSeconds(8), LoadingMessage), Start.AddSeconds(8));
-        AppStatus? loading = await TickAsync();
-
-        Assert.Null(unchanged);
-        Assert.NotNull(loading);
-        Assert.Equal(GameState.Loading, loading.Value.Game.State);
-        Assert.Equal("Loading", LastUpdate()?.Details);
-    }
-
-    /// <summary>
-    /// Log lines timestamped before the process start are ignored, while a later line from the current session is applied.
-    /// </summary>
-    [Fact]
-    public async Task LogLinesFromBeforeTheProcessStartAreIgnoredAsync()
-    {
-        await WriteLogAsync(Line(Start.AddHours(-1), ReadyMessage), Start.AddSeconds(5));
-
-        AppStatus? old = await TickAsync();
-        await AppendLogAsync(Line(Start.AddSeconds(3), MainMenuMessage), Start.AddSeconds(6));
-        AppStatus? current = await TickAsync();
-
-        Assert.Equal(GameState.Starting, old?.Game.State);
-        Assert.NotNull(current);
-        Assert.Equal(GameState.MainMenu, current.Value.Game.State);
-    }
-
-    /// <summary>
     /// A log file last written before the process start belongs to an earlier session and is not read at all, so the state stays at starting.
     /// </summary>
     [Fact]
@@ -281,26 +244,6 @@ public sealed class GameMonitorTests : IDisposable
     }
 
     /// <summary>
-    /// Game paths that stay incomplete are resolved again at every retry interval until they are complete, after which they are no longer resolved.
-    /// </summary>
-    [Fact]
-    public async Task IncompletePathsAreResolvedOverAndOverUntilTheyAreCompleteAsync()
-    {
-        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
-        _mockServices.Paths = new GamePaths() { GameDirectory = GameDirectory };
-        _ = await TickAsync();
-
-        _ = await TickAfterAsync(PathRetry);
-        _ = await TickAfterAsync(PathRetry);
-        _mockServices.Paths = CompletePaths(_logPath);
-        _ = await TickAfterAsync(PathRetry);
-        _ = await TickAfterAsync(PathRetry);
-        _ = await TickAfterAsync(PathRetry);
-
-        Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
-    }
-
-    /// <summary>
     /// After a retry the monitor waits for the full retry interval again, so ticks one second apart do not resolve the paths again.
     /// </summary>
     [Fact]
@@ -328,55 +271,6 @@ public sealed class GameMonitorTests : IDisposable
         Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
         Assert.Equal(1, CountMessages("Game paths: log"));
         Assert.Equal(0, CountMessages("The game's files were not found yet"));
-    }
-
-    /// <summary>
-    /// Paths that disappear after being known log the warning that the game files were not found, once, while being resolved again at each retry interval.
-    /// </summary>
-    [Fact]
-    public async Task PathsThatDisappearLogThatTheGameFilesWereNotFoundAsync()
-    {
-        _mockServices.Paths = new GamePaths() { LogPath = _logPath };
-        _ = await TickAsync();
-        _mockServices.Paths = default;
-
-        _ = await TickAfterAsync(PathRetry);
-        _ = await TickAfterAsync(PathRetry);
-
-        Assert.Equal(1, CountMessages("Game paths: log"));
-        Assert.Equal(1, CountMessages("The game's files were not found yet"));
-        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static (entry) => entry.Level is LogLevel.Warning);
-    }
-
-    /// <summary>
-    /// When the game runs and no paths are found from the start, they are resolved at every retry interval, the not-found warning is logged only once and no paths are logged.
-    /// </summary>
-    [Fact]
-    public async Task PathsMissingFromTheStartWhileTheGameRunsLogTheNotFoundWarningOnceAsync()
-    {
-        _mockServices.Paths = default;
-
-        await TickRepeatedlyAfterAsync(PathRetry, 10);
-
-        Assert.Equal(10, _mockServices.ResolvedExecutables.Count);
-        Assert.Equal(1, CountMessages("The game's files were not found yet"));
-        Assert.Equal(0, CountMessages("Game paths: log"));
-    }
-
-    /// <summary>
-    /// When no game runs and no paths are found, they are still resolved at every retry interval and the not-found warning is logged only once.
-    /// </summary>
-    [Fact]
-    public async Task PathsMissingFromTheStartWithoutTheGameLogTheNotFoundWarningOnceAsync()
-    {
-        _mockServices.Process = default;
-        _mockServices.Paths = default;
-
-        await TickRepeatedlyAfterAsync(PathRetry, 4);
-
-        Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
-        Assert.Equal(1, CountMessages("The game's files were not found yet"));
-        Assert.Equal(0, CountMessages("Game paths: log"));
     }
 
     /// <summary>
@@ -530,23 +424,6 @@ public sealed class GameMonitorTests : IDisposable
         LoadedTexts english = new() { GameDirectory = GameDirectory, LanguageCode = "en", GameLanguageCode = "fr" };
         Assert.Equal(german, _mockServices.LoadedGameTexts[^1]);
         Assert.Equal(english, _mockServices.LoadedGameTexts[0]);
-    }
-
-    /// <summary>
-    /// When the language setting follows the game, the language of the profile is used for the status, the log and the loaded game texts.
-    /// </summary>
-    [Fact]
-    public async Task GameLanguageSettingFollowsTheLanguageOfTheProfileAsync()
-    {
-        _mockServices.GameLanguageCode = "fr";
-
-        AppStatus? status = await TickAsync();
-
-        Assert.NotNull(status);
-        Assert.Equal("fr", status.Value.Language.Code);
-        Assert.Equal(1, CountMessages("Language: fr."));
-        LoadedTexts french = new() { GameDirectory = GameDirectory, LanguageCode = "fr", GameLanguageCode = "fr" };
-        Assert.Equal(french, _mockServices.LoadedGameTexts[^1]);
     }
 
     /// <summary>

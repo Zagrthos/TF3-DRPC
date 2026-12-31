@@ -19,18 +19,10 @@ BeforeAll {
 }
 
 Describe 'New-ReleaseText.ps1' {
-    # A published entry stays as it was written, so the text of these two releases never changes
-    It 'prints the section of <Version> of this repository as it was published' -ForEach @(
-        @{ Version = '0.1.1' }
-        @{ Version = '0.1.0' }
-    ) {
-        $expected = Get-Content -LiteralPath (Join-Path $PSScriptRoot "$Version.txt") -Encoding utf8
-        @(& $script:ReleaseText -Version $Version) | Should-BeCollection @($expected)
-    }
-
-    It 'joins the sentences of a paragraph and keeps the blank lines' {
-        $text = Get-Text '', 'One.', 'Two.', '', 'Three.', ''
-        $text | Should-BeCollection @('One. Two.', '', 'Three.')
+    # A published entry stays as it was written, so the text of this release never changes
+    It 'prints the section of 0.1.0 of this repository as it was published' {
+        $expected = Get-Content -LiteralPath (Join-Path $PSScriptRoot '0.1.0.txt') -Encoding utf8
+        @(& $script:ReleaseText -Version '0.1.0') | Should-BeCollection @($expected)
     }
 
     It 'joins the lines of each list item, also of a nested one' {

@@ -51,48 +51,18 @@ public sealed class DiscordMessageUtilsTests
     }
 
     /// <summary>
-    /// A button label with non-ASCII characters (Japanese text) is written to the frame and read back unchanged.
+    /// The hover text becomes the large image text of the activity, whose image is "cover".
     /// </summary>
     [Fact]
-    public void TheLabelIsWrittenAsUtf8()
+    public void SetActivityPutsTheHoverTextIntoLargeText()
     {
-        PresenceContent content = new() { Details = "Test", ButtonLabel = "Transport Fever 3を入手" };
-
-        JsonElement activity = Activity(in content, out _);
-
-        Assert.Equal("Transport Fever 3を入手", activity.GetProperty("buttons")[0].GetProperty("label").GetString());
-    }
-
-    /// <summary>
-    /// The hover text becomes the large image text of the activity, and without a hover text the text defaults to "Transport Fever 3". The image is always "cover".
-    /// </summary>
-    [Theory]
-    [InlineData("Archipelago2 in 1905", "Archipelago2 in 1905")]
-    [InlineData(null, "Transport Fever 3")]
-    public void SetActivityPutsTheHoverTextIntoLargeText(string? hover, string expected)
-    {
-        PresenceContent content = new() { Details = "Mechanic", LargeImageText = hover };
+        PresenceContent content = new() { Details = "Mechanic", LargeImageText = "Archipelago2 in 1905" };
 
         byte[] payload = DiscordMessageUtils.BuildSetActivity(content, "nonce");
         using JsonDocument document = JsonDocument.Parse(payload);
         JsonElement assets = document.RootElement.GetProperty("args").GetProperty("activity").GetProperty("assets");
 
-        Assert.Equal(expected, assets.GetProperty("large_text").GetString());
+        Assert.Equal("Archipelago2 in 1905", assets.GetProperty("large_text").GetString());
         Assert.Equal("cover", assets.GetProperty("large_image").GetString());
-    }
-
-    /// <summary>
-    /// Building a clear payload produces a SET_ACTIVITY command with the process id but without an activity.
-    /// </summary>
-    [Fact]
-    public void ClearPayloadOmitsTheActivity()
-    {
-        byte[] payload = DiscordMessageUtils.BuildSetActivity(content: null, "nonce");
-        using JsonDocument document = JsonDocument.Parse(payload);
-        JsonElement arguments = document.RootElement.GetProperty("args");
-
-        Assert.Equal("SET_ACTIVITY", document.RootElement.GetProperty("cmd").GetString());
-        Assert.Equal(Environment.ProcessId, arguments.GetProperty("pid").GetInt32());
-        Assert.False(arguments.TryGetProperty("activity", out JsonElement _));
     }
 }

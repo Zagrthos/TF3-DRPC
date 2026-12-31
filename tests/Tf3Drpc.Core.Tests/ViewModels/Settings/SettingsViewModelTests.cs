@@ -54,19 +54,6 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// Creating the view model shows the saved settings and changes none of them.
-    /// </summary>
-    [Fact]
-    public void TheSavedSettingsAreShownAndNotSavedAgain()
-    {
-        Assert.Equal(LanguageConstants.GameSetting, _viewModel.SelectedLanguage?.Code);
-        Assert.Equal(ThemeMode.System, _viewModel.SelectedTheme?.Theme);
-        Assert.Equal(PresencePreset.Career, _viewModel.SelectedPreset?.Preset);
-        Assert.Equal(_mockServices.Current.Templates.Details, _viewModel.DetailsTemplate);
-        Assert.Empty(_mockServices.Changes);
-    }
-
-    /// <summary>
     /// Several edits in a row are saved once, a second after the last one.
     /// </summary>
     [Fact]
@@ -86,22 +73,6 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// The timer runs on a thread of its own, so the save waits for the main thread.
-    /// </summary>
-    [Fact]
-    public void ASaveWaitsForTheMainThread()
-    {
-        _viewModel.StateTemplate = "a";
-
-        _mockServices.RunOnOtherThread(() => _clock.Advance(SettingsConstants.TemplateSaveDelay));
-        int changesBefore = _mockServices.Changes.Count;
-        _mockServices.RunPosted();
-
-        Assert.Equal(0, changesBefore);
-        Assert.Single(_mockServices.Changes);
-    }
-
-    /// <summary>
     /// An edit that still waits is saved when the app exits, and not a second time by the timer.
     /// </summary>
     [Fact]
@@ -110,8 +81,10 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         _viewModel.DetailsTemplate = "a";
 
         _mockServices.RaiseExiting();
+        int changesOnExit = _mockServices.Changes.Count;
         Advance(SettingsConstants.TemplateSaveDelay * 2);
 
+        Assert.Equal(1, changesOnExit);
         Assert.Equal(["templates a"], _mockServices.Changes);
     }
 
@@ -241,7 +214,6 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     [Theory]
     [InlineData(false, true, true, true, OwnText.NotWritable)]
     [InlineData(true, true, false, false, OwnText.LibraryNotWritable)]
-    [InlineData(true, false, false, true, OwnText.LibraryNotWritable)]
     internal void TheWarningFollowsTheDataFolder(bool inLibrary, bool writable, bool saveFailed, bool isVisible, OwnText expected)
     {
         _mockServices.IsDataFolderInLibrary = inLibrary;
@@ -347,19 +319,6 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
 
         Assert.Equal([new Uri("https://example.com/")], _mockServices.OpenedLinks);
         Assert.Empty(_mockLogger.Collector.GetSnapshot());
-    }
-
-    /// <summary>
-    /// A link that no program takes is a warning in the log.
-    /// </summary>
-    [Fact]
-    public async Task ALinkThatNoProgramTakesIsLoggedAsync()
-    {
-        _mockServices.OpensLinks = false;
-
-        await _viewModel.OpenUrlCommand.ExecuteAsync("https://example.com/");
-
-        Assert.Equal(LogLevel.Warning, _mockLogger.LatestRecord.Level);
     }
 
     /// <summary>

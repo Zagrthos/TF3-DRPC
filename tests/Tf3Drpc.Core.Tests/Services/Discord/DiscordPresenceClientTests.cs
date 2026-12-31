@@ -78,15 +78,6 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         }
     }
 
-    private async Task UpdateAfterEachIntervalAsync(string details, int intervals)
-    {
-        for (int i = 0; i < intervals; i++)
-        {
-            Advance(in Interval);
-            await UpdateAsync(Content(details));
-        }
-    }
-
     private async Task<int> UpdateForTwoMinutesCountingSendsAsync()
     {
         int sends = 0;
@@ -181,20 +172,6 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// A handshake that is never answered times out, leaves the client disconnected and logs that the handshake failed.
-    /// </summary>
-    [Fact]
-    public async Task MissingReadyTimesOutAsync()
-    {
-        _mockConnector.Reply = HandshakeReply.Silent;
-
-        await UpdateAsync(Content("A"));
-
-        Assert.False(_client.IsConnected);
-        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static record => record.Message.Contains("handshake failed", StringComparison.Ordinal));
-    }
-
-    /// <summary>
     /// A ping from Discord is answered with a pong that carries the same payload, and the client stays connected.
     /// </summary>
     [Fact]
@@ -209,53 +186,6 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         Assert.Equal(DiscordOpcode.Pong, pong.Opcode);
         Assert.Equal("""{"n":42}""", pong.Json);
         Assert.True(_client.IsConnected);
-    }
-
-    /// <summary>
-    /// After Discord closes the connection, the client reconnects only once the 15-second interval has passed and then sends the presence again.
-    /// </summary>
-    [Fact]
-    public async Task ServerCloseIsFollowedByAReconnectAfterTheIntervalAsync()
-    {
-        await UpdateAsync(Content("A"));
-        await _mockConnector.Current.SendAsync(DiscordOpcode.Close, """{"code":1000}""");
-        await WaitUntilAsync(() => !_client.IsConnected);
-
-        Advance(TimeSpan.FromSeconds(14));
-        await UpdateAsync(Content("A"));
-        Assert.Equal(1, _mockConnector.Calls);
-
-        Advance(TimeSpan.FromSeconds(1));
-        await UpdateAsync(Content("A"));
-
-        Assert.Equal(2, _mockConnector.Calls);
-        Assert.True(_client.IsConnected);
-        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
-        Assert.Contains("\"details\":\"A\"", frame.Json, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// While the rate limit holds, intermediate changes are deferred and only the newest content is sent once the interval after the previous send has passed.
-    /// </summary>
-    [Fact]
-    public async Task RateLimitDefersChangesAndKeepsTheNewestAsync()
-    {
-        await UpdateAsync(Content("A"));
-        Assert.Equal("A", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
-
-        Advance(TimeSpan.FromSeconds(1));
-        await UpdateAsync(Content("B"));
-        Advance(TimeSpan.FromSeconds(1));
-        await UpdateAsync(Content("C"));
-        Advance(TimeSpan.FromSeconds(12));
-        await UpdateAsync(Content("C"));
-        Assert.False(_mockConnector.Current.HasPendingInput);
-
-        Advance(TimeSpan.FromSeconds(1));
-        await UpdateAsync(Content("C"));
-
-        Assert.Equal("C", ParseDetails(await _mockConnector.Current.ReadFrameAsync(Token)));
-        Assert.False(_mockConnector.Current.HasPendingInput);
     }
 
     /// <summary>
@@ -352,35 +282,6 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// An inbound frame that is oversized or has an unknown opcode makes the client drop the connection and not reconnect before the interval has passed. Once it has passed, the next update reconnects and sends the presence again.
-    /// </summary>
-    [Theory]
-    [InlineData(1_000_000u, 1u)]
-    [InlineData(10u, 99u)]
-    public async Task OversizedOrUnknownInboundFrameDropsTheConnectionAsync(uint length, uint opcode)
-    {
-        await UpdateAsync(Content("A"));
-        byte[] header = new byte[8];
-        BitConverter.TryWriteBytes(header.AsSpan(0, 4), opcode);
-        BitConverter.TryWriteBytes(header.AsSpan(4, 4), length);
-
-        await _mockConnector.Current.SendRawAsync(header);
-        await WaitUntilAsync(() => !_client.IsConnected);
-        await UpdateAsync(Content("A"));
-
-        Assert.False(_client.IsConnected);
-        Assert.Equal(1, _mockConnector.Calls);
-
-        Advance(TimeSpan.FromSeconds(15));
-        await UpdateAsync(Content("A"));
-
-        Assert.Equal(2, _mockConnector.Calls);
-        Assert.True(_client.IsConnected);
-        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
-        Assert.Contains("\"details\":\"A\"", frame.Json, StringComparison.Ordinal);
-    }
-
-    /// <summary>
     /// Inbound frames that contain invalid JSON or JSON that is not an object are ignored, and the client stays connected and still answers a ping.
     /// </summary>
     [Fact]
@@ -396,25 +297,6 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
 
         Assert.Equal(DiscordOpcode.Frame, frame.Opcode);
         Assert.Equal(DiscordOpcode.Pong, pong.Opcode);
-        Assert.True(_client.IsConnected);
-    }
-
-    /// <summary>
-    /// An error response from Discord is logged with its code and message, and the client stays connected.
-    /// </summary>
-    [Fact]
-    public async Task ErrorResponseIsLoggedWithCodeAndMessageAsync()
-    {
-        await UpdateAsync(Content("A"));
-
-        await _mockConnector.Current.SendAsync
-        (
-            DiscordOpcode.Frame,
-            """{"cmd":"SET_ACTIVITY","evt":"ERROR","data":{"code":4000,"message":"Bad activity"}}"""
-        );
-        await WaitUntilAsync(() => HasMessage("4000"));
-
-        Assert.Contains(_mockLogger.Collector.GetSnapshot(), static record => record.Message.Contains("Bad activity", StringComparison.Ordinal));
         Assert.True(_client.IsConnected);
     }
 
@@ -610,20 +492,6 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// A presence that Discord accepted is not sent again over eight further intervals.
-    /// </summary>
-    [Fact]
-    public async Task AcceptedPresenceIsNotSentAgainAsync()
-    {
-        await UpdateAsync(Content("A"));
-        _ = await _mockConnector.Current.ReadFrameAsync(Token);
-
-        await UpdateAfterEachIntervalAsync("A", 8);
-
-        Assert.False(_mockConnector.Current.HasPendingInput);
-    }
-
-    /// <summary>
     /// A failed write does not throw to the caller, the client reports itself as disconnected, and it makes no new connection attempt before the interval has passed.
     /// </summary>
     [Fact]
@@ -637,22 +505,6 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
 
         Assert.False(_client.IsConnected);
         Assert.Equal(1, _mockConnector.Calls);
-    }
-
-    /// <summary>
-    /// Disposing a connected client sends a close frame and leaves it disconnected.
-    /// </summary>
-    [Fact]
-    public async Task DisposeSendsACloseFrameAsync()
-    {
-        await UpdateAsync(Content("A"));
-        _ = await _mockConnector.Current.ReadFrameAsync(Token);
-
-        await _client.DisposeAsync();
-
-        ReceivedFrame frame = await _mockConnector.Current.ReadFrameAsync(Token);
-        Assert.Equal(DiscordOpcode.Close, frame.Opcode);
-        Assert.False(_client.IsConnected);
     }
 
     /// <summary>

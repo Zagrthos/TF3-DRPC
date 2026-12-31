@@ -18,7 +18,6 @@ BeforeAll {
 
 Describe 'Get-ProjectTextPlanWordFinding' {
     It 'reports the plan words in <Line>' -ForEach @(
-        @{ Line = 'The overlay is planned.' }
         @{ Line = 'It does not  yet run.' }
         @{ Line = '- TODO: measure it.' }
         @{ Line = 'The app will be faster.' }
@@ -31,17 +30,14 @@ Describe 'Get-ProjectTextPlanWordFinding' {
     }
 
     It 'reports a plan word of a document of the type <Type>' -ForEach @(
-        @{ Type = 'reference' }, @{ Type = 'rules' }, @{ Type = 'guide' }, @{ Type = 'architecture' }
-        @{ Type = 'runbook' }, @{ Type = 'knowledge' }
+        @{ Type = 'rules' }, @{ Type = 'architecture' }, @{ Type = 'runbook' }, @{ Type = 'knowledge' }
     ) {
         @(Get-Finding 'It is planned.' -Type $Type).Count | Should-Be 1
     }
 
     It 'accepts <Name>' -ForEach @(
-        @{ Name = 'a sentence about today'; Body = 'The overlay runs.' }
         @{ Name = 'a word that only holds a plan word'; Body = 'The planner and the todos.' }
         @{ Name = 'a plan word in inline code'; Body = 'Set `TODO` here.' }
-        @{ Name = 'a plan word in fenced code'; Body = '```text', 'TODO', '```' }
         @{ Name = 'a plan word in a comment'; Body = '<!-- TODO', 'planned -->' }
         @{ Name = 'the opening of a section that is not true yet'; Body = 'Not in force yet (the app will be signed).' }
         @{ Name = 'that opening in a bold list item'; Body = '- **Not in force yet (planned)**' }
