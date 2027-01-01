@@ -67,16 +67,19 @@ public sealed class GameLogReaderTests : IDisposable
     }
 
     /// <summary>
-    /// Without a process start time, a log file is read even if it was last written a year before the reference start.
+    /// Without a process start time, a log file is read even if it was last written a year before the reference start, and a later poll gives only the events added since.
     /// </summary>
     [Fact]
     public async Task WithoutStartTimeTheFileIsAlwaysReadAsync()
     {
         string path = WriteLog(ReadyLine, Start.AddYears(-1));
 
-        GameLogPollResult result = await PollAsync(path, notWrittenBefore: null);
+        GameLogPollResult first = await PollAsync(path, notWrittenBefore: null);
+        await File.AppendAllTextAsync(path, ReadyLine, TestContext.Current.CancellationToken);
+        GameLogPollResult second = await PollAsync(path, notWrittenBefore: null);
 
-        Assert.Single(result.Events);
+        Assert.Single(first.Events);
+        Assert.Single(second.Events);
     }
 
     /// <summary>

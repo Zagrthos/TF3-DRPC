@@ -173,6 +173,22 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// A ping that arrives before Discord is ready is answered with a pong that carries the same payload, and the handshake goes on until the client is connected.
+    /// </summary>
+    [Fact]
+    public async Task APingDuringTheHandshakeIsAnsweredAndTheClientConnectsAsync()
+    {
+        _mockConnector.Reply = HandshakeReply.PingThenReady;
+
+        await UpdateAsync(Content("A"));
+        ReceivedFrame pong = await _mockConnector.Current.ReadFrameAsync(Token);
+
+        Assert.True(_client.IsConnected);
+        Assert.Equal(DiscordOpcode.Pong, pong.Opcode);
+        Assert.Equal("""{"n":7}""", pong.Json);
+    }
+
+    /// <summary>
     /// A ping from Discord is answered with a pong that carries the same payload, and the client stays connected.
     /// </summary>
     [Fact]
@@ -524,7 +540,7 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// A rejected presence whose content changes is sent after the normal interval, without the back-off applied to unchanged content.
+    /// A rejected presence whose content changes is sent after the normal interval, without the back-off applied to unchanged content. The back-off starts anew with it, so its own first rejection is followed by a try after the normal interval too.
     /// </summary>
     [Fact]
     public async Task RejectedPresenceChangedContentIsSentAtTheNormalIntervalAsync()
@@ -538,9 +554,12 @@ public sealed class DiscordPresenceClientTests : IAsyncDisposable
         await WaitUntilAsync(() => ErrorCount() is 2);
         Advance(in Interval);
         await UpdateAsync(Content("B"));
-        await WaitUntilAsync(() => _mockConnector.ActivityCount is 3);
+        await WaitUntilAsync(() => ErrorCount() is 3);
+        Advance(in Interval);
+        await UpdateAsync(Content("B"));
+        await WaitUntilAsync(() => _mockConnector.ActivityCount is 4);
 
-        Assert.Equal(3, _mockConnector.ActivityCount);
+        Assert.Equal(4, _mockConnector.ActivityCount);
     }
 
     /// <summary>

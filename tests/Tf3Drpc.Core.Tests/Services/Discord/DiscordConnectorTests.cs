@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 
+using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Services.Discord;
 
 using Xunit;
@@ -89,6 +91,23 @@ public sealed class DiscordConnectorTests : IDisposable
         await using Stream? stream = await new DiscordConnector(_directory).ConnectAsync(2, Token);
 
         Assert.Null(stream);
+    }
+
+    /// <summary>
+    /// The sockets are in the folder of the first variable that holds an absolute path, which is <c language="text">TMPDIR</c> on a Mac, and in the fixed folder when none does.
+    /// </summary>
+    [Theory]
+    [InlineData("/run/first", "/folders/second", "/run/first")]
+    [InlineData(null, "/folders/second", "/folders/second")]
+    [InlineData("relative", "/folders/second", "/folders/second")]
+    [InlineData("", null, DiscordIpcConstants.FallbackDirectory)]
+    public void TheSocketFolderComesFromTheFirstAbsoluteVariable(string? runtimeDirectory, string? temporaryDirectory, string expected)
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows uses named pipes, not Unix sockets.");
+
+        Dictionary<string, string?> variables = new(StringComparer.Ordinal) { ["XDG_RUNTIME_DIR"] = runtimeDirectory, ["TMPDIR"] = temporaryDirectory };
+
+        Assert.Equal(expected, DiscordConnector.GetSocketDirectory(name => variables.GetValueOrDefault(name)));
     }
 
     private Socket Listen(string name)
