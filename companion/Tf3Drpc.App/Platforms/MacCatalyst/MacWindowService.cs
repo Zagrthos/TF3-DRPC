@@ -16,14 +16,17 @@ using static Tf3Drpc.App.Platforms.MacCatalyst.ObjCRuntimeUtils;
 namespace Tf3Drpc.App.Platforms.MacCatalyst;
 
 /// <summary>
-/// Owns the AppKit window behind the settings window: it starts hidden and closing only hides it.
+/// Owns the AppKit window behind the settings window: it starts hidden, closing only hides it, and the app is in the Dock while it is open.
 /// </summary>
 [SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The service and its close target live as long as the app. The container holds it as an instance and never disposes it (2026-10-24).")]
 internal sealed class MacWindowService : IWindowService
 {
     private const nint CloseButton = 0;
+    private const nint RegularPolicy = 0;
+    private const nint AccessoryPolicy = 1;
     private const nint MoveToActiveSpace = 1 << 1;
     private const nint FullScreenAuxiliary = 1 << 8;
+    private const string DockIdentifier = "com.apple.dock";
     private const string LightAppearance = "NSAppearanceNameAqua";
     private const string DarkAppearance = "NSAppearanceNameDarkAqua";
     private const string WindowUpdatedNotification = "NSWindowDidUpdateNotification";
@@ -148,7 +151,27 @@ internal sealed class MacWindowService : IWindowService
     }
 
     internal void Hide()
-        => Send(in _window, "orderOut:", 0);
+    {
+        Send(in _window, "orderOut:", 0);
+        SetActivationPolicy(AccessoryPolicy);
+    }
+
+    /// <summary>
+    /// An accessory has only the menu bar icon. A regular app is also in the Dock and in Cmd+Tab, which find its window behind another one.
+    /// </summary>
+    private static void SetActivationPolicy(in nint policy)
+        => SendInteger(SharedApplication, "setActivationPolicy:", in policy);
+
+    /// <summary>
+    /// The Dock has no window and no menu bar, so nobody sees that it was active for a moment.
+    /// </summary>
+    private static void ActivateDock()
+    {
+        using NSString identifier = new(DockIdentifier);
+        nint docks = Send(GetClass("NSRunningApplication"), "runningApplicationsWithBundleIdentifier:", identifier.Handle);
+        nint dock = Send(in docks, "firstObject");
+        SendInteger(in dock, "activateWithOptions:", 0);
+    }
 
     /// <summary>
     /// As on Windows, because AppKit's own method uses the display of the active app. The first screen is the one with the menu bar.
@@ -199,8 +222,16 @@ internal sealed class MacWindowService : IWindowService
             return;
         }
 
-        if (!GetBoolean(in _window, "isVisible"))
+        bool opens = !GetBoolean(in _window, "isVisible");
+
+        if (opens)
             CenterOnPrimaryDisplay();
+
+        SetActivationPolicy(RegularPolicy);
+
+        // A second start activates the app while it has no menu bar of its own, and macOS shows one only when the app becomes active.
+        if (opens && GetBoolean(SharedApplication, "isActive"))
+            ActivateDock();
 
         // A menu bar app is not active on its own. Without this the window opens behind the others.
         Send(SharedApplication, "activate");

@@ -101,5 +101,5 @@ The macOS end-to-end test confirmed:
   Both are meant to look native.
 - **Exception that nobody caught:** WinUI lets the app mark it as handled, so the app goes on after one in an entry of the tray menu ([every place](companion/015-architecture.md)).
   The Mac code does nothing of the kind, so the app logs it and ends.
-- **macOS only:** Cmd+Q through the exit steps, the take-over of the old `DATA` folder, "Open Data Folder", the menu bar app without a Dock icon (`LSUIElement`), no App Sandbox.
-- **Windows only:** hiding the window from Alt+Tab while it's hidden; a macOS menu bar app isn't in the app switcher anyway.
+- **macOS only:** Cmd+Q through the exit steps, the take-over of the old `DATA` folder, "Open Data Folder", a Dock icon only while the window is open (`LSUIElement`), no App Sandbox.
+- **Windows only:** hiding the window from Alt+Tab while it's hidden; on the Mac the app is in the app switcher only while the window is open.
