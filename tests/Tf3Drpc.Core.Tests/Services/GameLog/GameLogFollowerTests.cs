@@ -215,6 +215,26 @@ public sealed class GameLogFollowerTests : IDisposable
     }
 
     /// <summary>
+    /// Appending lines to a file whose size is past the head fingerprint is never mistaken for a rewrite and yields exactly the new line each time.
+    /// </summary>
+    [Fact]
+    public async Task OrdinaryAppendsBeyondTheFingerprintReportNoRestartAsync()
+    {
+        string path = PathOf("log.txt");
+        string line = new string('x', 100) + "\n";
+        await AppendAsync(path, line);
+        _ = await PollAsync(path);
+
+        List<(GameLogReadResult Result, int PendingBytes)> polls = await AppendAndPollRepeatedlyAsync(path, Encoding.UTF8.GetBytes(line), 6);
+
+        Assert.All(polls, static poll =>
+        {
+            Assert.False(poll.Result.Restarted);
+            Assert.Single(poll.Result.Lines);
+        });
+    }
+
+    /// <summary>
     /// A line that grows beyond the maximum line length without a line break is dropped, the pending bytes stay within that limit, and reading resumes with the line that follows.
     /// </summary>
     [Fact]

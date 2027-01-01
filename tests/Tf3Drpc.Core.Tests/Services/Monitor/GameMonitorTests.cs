@@ -264,6 +264,26 @@ public sealed class GameMonitorTests : IDisposable
     }
 
     /// <summary>
+    /// Game paths that stay incomplete are resolved again at every retry interval until they are complete, after which they are no longer resolved.
+    /// </summary>
+    [Fact]
+    public async Task IncompletePathsAreResolvedOverAndOverUntilTheyAreCompleteAsync()
+    {
+        await WriteLogAsync(Line(Start.AddSeconds(5), ReadyMessage), Start.AddSeconds(5));
+        _mockServices.Paths = new GamePaths() { GameDirectory = GameDirectory };
+        _ = await TickAsync();
+
+        _ = await TickAfterAsync(PathRetry);
+        _ = await TickAfterAsync(PathRetry);
+        _mockServices.Paths = CompletePaths(_logPath);
+        _ = await TickAfterAsync(PathRetry);
+        _ = await TickAfterAsync(PathRetry);
+        _ = await TickAfterAsync(PathRetry);
+
+        Assert.Equal(4, _mockServices.ResolvedExecutables.Count);
+    }
+
+    /// <summary>
     /// After a retry the monitor waits for the full retry interval again, so ticks one second apart do not resolve the paths again.
     /// </summary>
     [Fact]
