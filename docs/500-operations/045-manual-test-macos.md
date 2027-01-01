@@ -11,7 +11,7 @@ status: current
 # Test by hand on macOS
 
 This page lists what differs from [test by hand on Windows](015-manual-test.md) when you test on a Mac.
-Every one of [its steps](015-manual-test.md#steps) applies on macOS, run on macOS 27 with the Native AOT publish, except the double-click on the tray icon (see the menu bar below).
+Every one of [its steps](015-manual-test.md#steps) applies on macOS, run on macOS 27 with the Native AOT publish, except the double-click on the tray icon (see [what differs](#what-differs)).
 Last checked on the Mac on 2026-10-24 with build 40425 of the game.
 
 ## What differs

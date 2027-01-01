@@ -1,8 +1,8 @@
 # TF3-DRPC
 
 TF3-DRPC shows a Transport Fever 3 game in the Discord status of the player.
-It has two parts: a game mod in Lua that writes the state of the game to the game log (`mod/`), and a portable companion app with .NET MAUI and Native AOT for Windows and the Mac that reads the log and talks to Discord (`companion/`).
-The tests are in `tests/`, and the tools are in `tools/` and `scripts/`.
+It has two parts: a game mod in Lua that writes the state of the game to the game log ([`mod/`](mod)), and a portable companion app with .NET MAUI and Native AOT for Windows and the Mac that reads the log and talks to Discord ([`companion/`](companion)).
+The tests are in [`tests/`](tests), and the tools are in [`tools/`](tools) and [`scripts/`](scripts).
 
 ## Source of truth
 

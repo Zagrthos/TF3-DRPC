@@ -30,7 +30,7 @@ Artwork of others can have terms that are not clear, and nobody can take a publi
 
 1. **The readme is the start page of a player and holds only the installation, the first use and links,** because a player reads it once and looks the rest up later.
    The heading *Requirements* and the third step of the installation keep their words, because the published releases link them.
-2. **A guide in `docs/300-guides/` is for a player who reads it on GitHub, so it has 150 to 500 words and none of the fixed parts of a guide,** because around a short page they are longer than its content.
+2. **A guide in [`docs/300-guides/`](../300-guides) is for a player who reads it on GitHub, so it has 150 to 500 words and none of the fixed parts of a guide,** because around a short page they are longer than its content.
    It starts with what the player does, shows every way that the app offers, and leaves out how the app works inside.
 3. **A guide names the version when a published one still behaves differently,** because a player reads the guides of `main` and uses a release.
 4. **The section of a version in [CHANGELOG.md](../../CHANGELOG.md) has no relative link,** because it is also the text of the GitHub release and of the Mod Hub, which cannot resolve one.
@@ -48,7 +48,7 @@ Artwork of others can have terms that are not clear, and nobody can take a publi
 ## Structure
 
 1. **A term that several documents use is explained in the [glossary](../400-reference/005-glossary.md),** and the other documents link it.
-2. **A record of a test run, a release or a review goes to `docs/700-records/`,** with the type `history` and from the [template](../900-templates/record.md), because it says what was true on its date and is not corrected later.
+2. **A record of a test run, a release or a review goes to [`docs/700-records/`](../700-records),** with the type `history` and from the [template](../900-templates/record.md), because it says what was true on its date and is not corrected later.
    What still holds goes to the page that owns the subject.
 3. **A review of the code goes to `reviews/<area>/<date>/`** with its scripts and its evidence, from the [review template](../900-templates/review.md) and its [list of findings](../900-templates/review-findings.md), and gets a row in the [index of the reviews](../../reviews/README.md).
    It can be deleted once its fixes are merged, because Git keeps it.

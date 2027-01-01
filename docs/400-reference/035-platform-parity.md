@@ -17,7 +17,7 @@ Last checked on Windows on 2026-12-24 with build 40464 of the game and on the Ma
 
 Windows compiles the Mac code but cannot link, publish or run it, so a change to it is checked on a Mac.
 A pull request that changes Mac code from Windows says that it did not run there.
-Every difference below is done or checked on a Mac (macOS 27, the Native AOT publish), unless its entry says otherwise.
+Every difference in the [summary](#summary) is done or checked on a Mac (macOS 27, the Native AOT publish), unless its entry says otherwise.
 The data folder in the Library, the take-over of the old folder and "Open Data Folder" were not checked on a Mac yet.
 
 ## Summary
@@ -25,10 +25,10 @@ The data folder in the Library, the take-over of the old folder and "Open Data F
 | Feature | Windows | macOS | Verdict |
 |---|---|---|---|
 | Game build in the settings window | Read from `Starting up build version: <number>` in the game log | The same line in `stdout.txt`; the window showed "Transport Fever 3 · Build 40425" | **Checked** |
-| Preset tooltips | Hovering an entry of "Status appearance" shows what the preset would put on Discord | The same, as the entry's tooltip in the pop-up menu | **Done** ([below](#preset-tooltips)) |
-| Minimum window size 400 × 500 | Enforced by the XAML | Holds as well | **Checked**, nothing to fix ([below](#minimum-window-size)) |
-| Cmd+W | No equivalent | Only hides the window, like the close button | **Checked**, nothing to fix ([below](#cmdw)) |
-| Theme setting | Checked: light, dark and "Same as the system" switch the window at once, also at start | The same; the native title bar needed the window's appearance | **Fixed and checked** ([below](#theme-setting)) |
+| Preset tooltips | Hovering an entry of "Status appearance" shows what the preset would put on Discord | The same, as the entry's tooltip in the pop-up menu | **Done** ([preset tooltips](#preset-tooltips)) |
+| Minimum window size 400 × 500 | Enforced by the XAML | Holds as well | **Checked**, nothing to fix ([minimum window size](#minimum-window-size)) |
+| Cmd+W | No equivalent | Only hides the window, like the close button | **Checked**, nothing to fix ([Cmd+W](#cmdw)) |
+| Theme setting | Checked: light, dark and "Same as the system" switch the window at once, also at start | The same; the native title bar needed the window's appearance | **Fixed and checked** ([theme setting](#theme-setting)) |
 | Game process and its path | A search by name (`Process.GetProcessesByName`, `MainModule` for the path), taking the first process of the current user; while the game runs, a lookup by process ID and start time (`Process.TryGetProcessById`) | Same code (`GameProcessService`); the owner check is `proc_pidinfo` against `geteuid()` instead of the process token | **Search by name checked** on both platforms with the end-to-end test; **lookup by process ID checked** on Windows with the game, unchecked on macOS; **owner check** checked on Windows with the game, unit-proved on macOS with a scratch program (own process yes, `launchd` no) and unchecked there with the game ([status](015-status.md#known-limits)) |
 | Discord connection | Named pipe of the current user (`PipeOptions.CurrentUserOnly`) | Unix socket of the current user in `$TMPDIR`, through the same pipe client | **Checked** with the end-to-end test before the owner check; with it, checked with the real Discord, on Windows with the app and on macOS with the live test only ([status](015-status.md#known-limits)) |
 | Click on the tray icon | Double-click opens the settings, right-click the menu | A click opens the menu, with Settings… in it | Keep: each follows its platform |
@@ -36,7 +36,7 @@ The data folder in the Library, the take-over of the old folder and "Open Data F
 | Window look | Mica or Acrylic, MAUI title bar with icon and version | Native title bar with the version as subtitle, grouped boxes | Keep: each looks native |
 | More contrast | A contrast theme: the page's own colours become the ones that the user chose | "Increase contrast": the page shows the program's own set with at least 7:1 | Keep: the Mac has no colours of the user to take. Not seen on either system yet (2026-12-28) |
 | Announcement of a warning | Given to the screen reader when the window shows it | The same, but only while VoiceOver runs | Keep: MAUI does it so. Not checked on a Mac yet (2026-12-28) |
-| An exception in an entry of the tray menu | Logged, and the app goes on | Logged, and the app ends | Keep, not tried on a Mac ([below](#kept-different)) |
+| An exception in an entry of the tray menu | Logged, and the app goes on | Logged, and the app ends | Keep, not tried on a Mac ([kept different](#kept-different)) |
 | Cmd+Q, App Translocation, Gatekeeper | Not applicable | macOS only | Keep |
 | Data folder | `DATA` beside the program | `~/Library/Application Support/com.zagrthos.tf3drpc/`, which takes over an old `DATA` folder beside the `.app` | Keep: a downloaded Mac app can run from a place where it cannot write ([portable operation](companion/045-portable-operation.md#where-the-data-folder-is)) |
 | Menu item that opens the data folder | None, because the folder is beside the program | "Open Data Folder" in the menu bar menu | Keep: Finder hides the Library |

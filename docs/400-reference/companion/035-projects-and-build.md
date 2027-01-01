@@ -94,7 +94,7 @@ What that changes is in [Runtime Async](../../000-handbook/120-csharp-json-aot-a
 ## Publish size
 
 The Windows publish is about 84 MB, and `TF3-DRPC.exe` about 26 MB.
-Without the measures below it was 305 MB.
+Without the measures in this table it was 305 MB.
 
 | Measure | Saving |
 |---|---|

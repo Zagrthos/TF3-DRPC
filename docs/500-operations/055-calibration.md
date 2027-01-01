@@ -102,7 +102,7 @@ Nothing here needs a clicked guess: every number is read off a saved screenshot.
 
    Then, with the game running, run `./tools/test-run/tf3ctl.ps1 state` in the main menu and in game, `run-game.ps1 load` and `quit`, and `tf3ctl.ps1 photo`.
 
-   **Expect:** the answers below, and a run that starts, loads and quits without a warning about missing calibration.
+   **Expect:** the answers of this table, and a run that starts, loads and quits without a warning about missing calibration.
 
    | Picture | `state` | `downloads` | `photo` |
    |---|---|---|---|

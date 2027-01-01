@@ -47,7 +47,7 @@ Example values in brackets:
 - A line is about 1.3 KB, roughly 0.5 MB of log per hour of play.
 - Each value is read inside its own `pcall`, and a shared source (the game time, the company data) is read once: if an API call breaks after a game update, only the keys that depend on it are missing and the mod logs one `[drpc] reading <name> failed` warning.
   The date is converted once and `year`, `month` and `day` are then read one by one.
-- A value whose type differs from the table above is left out, and the mod logs one `[drpc] <key> has an unexpected type <type>` warning per key.
+- A value whose type differs from the one in the table of the keys is left out, and the mod logs one `[drpc] <key> has an unexpected type <type>` warning per key.
   Otherwise the companion would reject the whole line.
 - **Numbers:**
   - Whole numbers below 2^53 are written as integers with `%.0f`.

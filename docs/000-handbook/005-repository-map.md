@@ -16,15 +16,15 @@ This page lists what the folders of this repository hold and where the facts of 
 
 | Path | What it is |
 |---|---|
-| [companion/](../../companion/) | The companion app: `Tf3Drpc.Core` with the logic and `Tf3Drpc.App` with the window for Windows and the Mac. The solution, `global.json` and the build files are at the root |
+| [companion/](../../companion/) | The companion app: `Tf3Drpc.Core` with the logic and `Tf3Drpc.App` with the window for Windows and the Mac. The solution, [`global.json`](../../global.json) and the build files are at the root |
 | [mod/zagrthos_drpc/](../../mod/zagrthos_drpc/) | The game mod in Lua. `_metadata/0.png` is its cover in the Mod Hub, and the pictures after it are its gallery, 1920 by 1080 |
 | [assets/discord/](../../assets/discord/) | The pictures of the Discord application. `cover.png` is also the source of the app icon |
 | [tools/](../../tools/) | `install-mod.ps1` links the mod into the game, `build-release.ps1` builds the zip of a release, and `New-ReleaseText.ps1` writes the text for GitHub and the Mod Hub |
 | [tools/test-run/](../../tools/test-run/README.md) | The scripts that drive the game and the app in a test run |
 | [scripts/](../../scripts/) | The [local check](../500-operations/030-local-check.md), the checks of the texts and the script for the [third-party notices](../500-operations/070-third-party-notices.md) |
-| [src/CodeRules.Analyzers/](../../src/CodeRules.Analyzers/) | The [analysers](240-rul-analysers.md) for our C# rules, with their tests in `tests/CodeRules.Analyzers.Tests/` |
+| [src/CodeRules.Analyzers/](../../src/CodeRules.Analyzers/) | The [analysers](240-rul-analysers.md) for our C# rules, with their tests in [`tests/CodeRules.Analyzers.Tests/`](../../tests/CodeRules.Analyzers.Tests) |
 | [tests/](../../tests/) | The tests of the app in `Tf3Drpc.Core.Tests/`, and those of the scripts, the Git hooks and the analysers |
-| [docs/](../README.md) | The documents, and in `docs/400-reference/log-samples/` real lines of the game log, most of them for the tests |
+| [docs/](../README.md) | The documents, and in [`docs/400-reference/log-samples/`](../400-reference/log-samples) real lines of the game log, most of them for the tests |
 | [reviews/](../../reviews/README.md) | Reviews of the code with their evidence |
 | [.github/](../../.github/) | The workflows, the issue forms, and the settings of Dependabot and CodeQL |
 | [.githooks/](../../.githooks/) | The [Git hooks](../500-operations/050-hooks.md) |
