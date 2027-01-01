@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 
 using Tf3Drpc.Core.Enums.Game;
+using Tf3Drpc.Core.Enums.Presence;
 using Tf3Drpc.Core.Models.GameLog;
 using Tf3Drpc.Core.Services.Presence;
 using Tf3Drpc.Core.Services.Translation;
@@ -24,6 +25,7 @@ public sealed class PresenceBuilderTests
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
     private static readonly CultureInfo Japanese = CultureInfo.GetCultureInfo("ja-JP");
     private static readonly DateTimeOffset Timer = new(2026, 10, 13, 21, 15, 24, TimeSpan.Zero);
+    private static readonly PresenceOptions Options = new() { Preset = PresencePreset.Career };
 
     private static GameStateSnapshot Snapshot(GameState state, int? mission = null, ModStatus? status = null, bool? paused = null)
         => new() { State = state, MissionNumber = mission, TimerStart = Timer, Status = status, IsPaused = paused ?? (status?.Speedup is 0) };
@@ -33,7 +35,7 @@ public sealed class PresenceBuilderTests
 
     private static PresenceContent Build(in GameStateSnapshot snapshot, CultureInfo culture, GameTexts? texts = null)
     {
-        bool built = PresenceBuilder.TryBuild(in snapshot, culture, texts ?? GameTexts.English, out PresenceContent content);
+        bool built = PresenceBuilder.TryBuild(in snapshot, culture, texts ?? GameTexts.English, in Options, out PresenceContent content);
 
         Assert.True(built);
 
@@ -48,7 +50,7 @@ public sealed class PresenceBuilderTests
     [InlineData(GameState.Closing)]
     internal void NotRunningAndClosingClearThePresence(GameState state)
     {
-        bool built = PresenceBuilder.TryBuild(Snapshot(state), English, GameTexts.English, out PresenceContent _);
+        bool built = PresenceBuilder.TryBuild(Snapshot(state), English, GameTexts.English, in Options, out PresenceContent _);
 
         Assert.False(built);
     }
@@ -63,7 +65,7 @@ public sealed class PresenceBuilderTests
         GameStateSnapshot snapshot = Snapshot((GameState)99);
 #pragma warning restore MA0181
 
-        Assert.Throws<UnreachableException>(() => PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, out PresenceContent _));
+        Assert.Throws<UnreachableException>(() => PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, in Options, out PresenceContent _));
     }
 
     /// <summary>

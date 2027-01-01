@@ -54,26 +54,12 @@ public sealed class PresencePresetTests
     private static PresenceContent Build(ModStatus status, PresencePreset preset, CultureInfo? culture = null, GameTexts? texts = null, long step = 0)
     {
         GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = status, IsPaused = status.Speedup is 0 };
-        bool built = PresenceBuilder.TryBuild(in snapshot, culture ?? English, texts ?? GameTexts.English, preset, step, out PresenceContent content);
+        PresenceOptions options = new() { Preset = preset, RotationStep = step };
+        bool built = PresenceBuilder.TryBuild(in snapshot, culture ?? English, texts ?? GameTexts.English, in options, out PresenceContent content);
 
         Assert.True(built);
 
         return content;
-    }
-
-    /// <summary>
-    /// The short <see cref="PresenceBuilder"/> overload without a preset builds the career layout, here "Mechanic · Tycoon" above "September 1905".
-    /// </summary>
-    [Fact]
-    public void CareerIsTheDefaultOfTheShortOverload()
-    {
-        GameStateSnapshot snapshot = new() { State = GameState.Playing, TimerStart = Timer, Status = Status() };
-
-        PresenceBuilder.TryBuild(in snapshot, English, GameTexts.English, out PresenceContent shortOverload);
-
-        Assert.Equal(Build(Status(), PresencePreset.Career), shortOverload);
-        Assert.Equal("Mechanic · Tycoon", shortOverload.Details);
-        Assert.Equal("September 1905", shortOverload.State);
     }
 
     /// <summary>
