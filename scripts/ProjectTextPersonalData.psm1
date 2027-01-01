@@ -52,10 +52,8 @@ $script:Exemptions = @(
         Kind = @('email')
     }
     @{
-        # The tests of the app read and shorten paths of invented users
-        Glob = @(
-            'tests/Tf3Drpc.Core.Tests/Utilities/Game/KeyValuesUtilsTests.cs',
-            'tests/Tf3Drpc.Core.Tests/Utilities/General/PathUtilsTests.cs')
+        # The tests of the app shorten paths of invented users
+        Glob = @('tests/Tf3Drpc.Core.Tests/Utilities/General/PathUtilsTests.cs')
         Kind = @('user-folder')
     }
 )
