@@ -121,11 +121,11 @@ Change the title or the summary in the document and never here ([the index](000-
 | Document | Summary |
 |---|---|
 | [CI and the workflows](500-operations/005-ci.md) | The checks that gate main, what this project adds to the local check, and every workflow with its trigger, its jobs, its permissions and its runners, and Dependabot. |
-| [The checks of the texts](500-operations/010-text-checks.md) | The rules, parameters and exit codes of the conventions check and of the checks of the pull request text, and the configuration of a project for every check. |
+| [The checks of the texts](500-operations/010-text-checks.md) | The rules, parameters and exit codes of the conventions check, of the spelling check and of the checks of the pull request text, and the configuration of a project for every check. |
 | [Test by hand on Windows](500-operations/015-manual-test.md) | Test the app by hand with the game and Discord on Windows, and where to look when something is wrong. |
 | [The check of the PowerShell scripts](500-operations/020-powershell-check.md) | What Test-PowerShell.ps1 checks and formats, its parameters and exit codes, our own rules, the pinned modules and the rules that are off. |
 | [Releases](500-operations/025-releases.md) | The version scheme, and how a release of the app and the mod is prepared, published and checked, and how a failed run is repeated. |
-| [The local check](500-operations/030-local-check.md) | The parameters, parts and steps of Invoke-LocalCheck.ps1, the project module, the choice of the parts, the stamp, the push, the commit status and the folders. |
+| [The local check](500-operations/030-local-check.md) | The parameters, parts and steps of Invoke-LocalCheck.ps1, the project module, the choice of the parts, the repeat, the stamp, the push, the commit status and the folders. |
 | [Review a dependency bump](500-operations/035-review-a-dependency-bump.md) | The commands and steps of this repository for the review of a release of a dependency, from the release notes to the validation beyond the local check. |
 | [The .NET steps of the local check](500-operations/040-dotnet-local-check.md) | The ready-made steps that restore, build, test and measure the coverage of a .NET solution in the local check, their parameters, and how a script reads a property of MSBuild. |
 | [Test by hand on macOS](500-operations/045-manual-test-macos.md) | What differs on the Mac when the app is tested by hand. |
@@ -137,12 +137,10 @@ Change the title or the summary in the document and never here ([the index](000-
 | [The test-run scripts](500-operations/075-test-run-scripts.md) | The scripts that drive the game and the app, how they work, the languages, the screen checks and their limits, the click points and the values to replace. |
 | [The script tests on Linux](500-operations/080-script-tests-on-linux.md) | What the step Script tests on Linux runs in its container, what it needs, sees and keeps, and how Invoke-ScriptTest.ps1 runs the script tests by hand. |
 | [The choice of the script tests](500-operations/090-choice-of-the-script-tests.md) | Which folders of tests/scripts a run of the local check takes, what the test graph reads, and how the tests run. |
-| [The repeat of the local check](500-operations/100-repeat-of-the-local-check.md) | Which results of earlier runs the local check keeps on a branch, what runs again, when everything runs, and the file that holds the results. |
 | [The form of a workflow](500-operations/110-form-of-a-workflow.md) | What the step Workflow form of the local check refuses in a workflow and in an action of the repository, each with its reason, and how a comment waives a rule. |
 | [The pins of the actions](500-operations/120-pins-of-the-actions.md) | What the local check and Test-WorkflowPin.ps1 ask GitHub about each pinned action, what each finding means, and the exception for an advisory without a fix. |
 | [The documentation check](500-operations/160-documentation-check.md) | The parameters, rules and notices of Test-Documentation.ps1, the links into neighbouring repositories, the files that it treats differently, the waiver for a line and the markers of the index. |
 | [The pinned tools](500-operations/170-pinned-tools.md) | What the pin of a tool holds, in which file it stands, where the local check takes the tool from, and what to look at when a pin moves. |
-| [The spelling check](500-operations/200-spelling-check.md) | What Test-BritishSpelling.ps1 reads, its parameters and its word list, the names that it leaves out, and how a file, a word or a line gets an exception. |
 
 ## Knowledge
 
