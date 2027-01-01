@@ -25,46 +25,6 @@ internal static class PresenceBuilder
     /// <summary>
     /// Builds the presence. <see langword="false"/> means the presence is cleared.
     /// </summary>
-    public static bool TryBuild
-    (
-        in GameStateSnapshot snapshot,
-        CultureInfo culture,
-        GameTexts gameTexts,
-        out PresenceContent content
-    )
-    {
-        PresenceOptions options = new() { Preset = PresencePreset.Career };
-
-        return TryBuild(in snapshot, culture, gameTexts, in options, out content);
-    }
-
-    /// <summary>
-    /// Builds the presence with a preset. <see langword="false"/> means the presence is cleared.
-    /// </summary>
-    /// <param name="snapshot">The game state.</param>
-    /// <param name="culture">The culture of the texts and numbers.</param>
-    /// <param name="gameTexts">The game's own texts.</param>
-    /// <param name="preset">The layout while playing.</param>
-    /// <param name="rotationStep">The step of the alternating preset, counted in <see cref="PresenceConstants.AlternatingInterval"/>.</param>
-    /// <param name="content">The presence.</param>
-    public static bool TryBuild
-    (
-        in GameStateSnapshot snapshot,
-        CultureInfo culture,
-        GameTexts gameTexts,
-        PresencePreset preset,
-        long rotationStep,
-        out PresenceContent content
-    )
-    {
-        PresenceOptions options = new() { Preset = preset, RotationStep = rotationStep };
-
-        return TryBuild(in snapshot, culture, gameTexts, in options, out content);
-    }
-
-    /// <summary>
-    /// Builds the presence with options. <see langword="false"/> means the presence is cleared.
-    /// </summary>
     /// <param name="snapshot">The game state.</param>
     /// <param name="culture">The culture of the texts and numbers.</param>
     /// <param name="gameTexts">The game's own texts.</param>

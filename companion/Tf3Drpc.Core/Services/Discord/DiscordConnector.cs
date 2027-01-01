@@ -33,7 +33,7 @@ internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscor
         // An absolute path makes the pipe client connect to that Unix socket.
         string pipeName = (OperatingSystem.IsWindows())
             ? name
-            : Path.Join(_socketDirectory ?? GetSocketDirectory(), name);
+            : Path.Join(_socketDirectory ?? GetSocketDirectory(Environment.GetEnvironmentVariable), name);
 
         // Connecting to an endpoint that does not exist waits for the whole timeout, so skip it.
         string existencePath = (OperatingSystem.IsWindows()) ? (PipeDirectoryPrefix + name) : pipeName;
@@ -76,13 +76,14 @@ internal sealed class DiscordConnector(string? socketDirectory = null) : IDiscor
     /// <summary>
     /// A variable counts only with an absolute path. A relative one would depend on the working directory.
     /// </summary>
-    private static string GetSocketDirectory()
+    /// <param name="readVariable">Reads a variable of the environment.</param>
+    internal static string GetSocketDirectory(Func<string, string?> readVariable)
     {
         string[] variables = ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"];
 
         for (int i = 0; i < variables.Length; i++)
         {
-            string? value = Environment.GetEnvironmentVariable(variables[i]);
+            string? value = readVariable(variables[i]);
 
             if (!string.IsNullOrEmpty(value) && Path.IsPathFullyQualified(value))
                 return value;

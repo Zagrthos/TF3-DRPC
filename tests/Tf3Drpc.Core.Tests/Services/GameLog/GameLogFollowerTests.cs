@@ -181,20 +181,23 @@ public sealed class GameLogFollowerTests : IDisposable
     }
 
     /// <summary>
-    /// A file that is overwritten with content longer than the previous read offset is detected as rewritten, reported as restarted, and read from its beginning without the old partial line.
+    /// A file that is overwritten with content longer than the previous read offset is detected as rewritten, reported as restarted, and read from its beginning without the old partial line. That holds for a short file and for one that fills the head fingerprint.
     /// </summary>
-    [Fact]
-    public async Task RewrittenLogLongerThanTheOldOffsetRestartsAndDropsThePartialLineAsync()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(GameLogConstants.HeadFingerprintBytes)]
+    public async Task RewrittenLogLongerThanTheOldOffsetRestartsAndDropsThePartialLineAsync(int fillerLength)
     {
         string path = PathOf("log.txt");
-        await AppendAsync(path, "old\npartial");
+        string filler = new('x', fillerLength);
+        await AppendAsync(path, "old" + filler + "\npartial");
         _ = await PollAsync(path);
 
-        await File.WriteAllTextAsync(path, "new complete line\n", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path, "new complete line" + filler + "\n", TestContext.Current.CancellationToken);
         GameLogReadResult result = await PollAsync(path);
 
         Assert.True(result.Restarted);
-        Assert.Equal(["new complete line"], result.Lines);
+        Assert.Equal(["new complete line" + filler], result.Lines);
     }
 
     /// <summary>
@@ -418,13 +421,23 @@ public sealed class GameLogFollowerTests : IDisposable
     }
 
     /// <summary>
-    /// A file that another stream still holds open for writing can be read, and later writes to it are picked up by the next poll.
+    /// A file that another stream still holds open, with the right to write and to delete it, can be read, and later writes to it are picked up by the next poll.
     /// </summary>
     [Fact]
-    public async Task FileHeldOpenForWritingCanBeFollowedAsync()
+    public async Task FileHeldOpenForWritingAndDeletingCanBeFollowedAsync()
     {
         string path = PathOf("log.txt");
-        await using FileStream writer = new(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+
+        // Windows gives the right to delete with this option, and then refuses every reader that does not share it.
+        await using FileStream writer = new
+        (
+            path,
+            FileMode.Create,
+            FileAccess.Write,
+            FileShare.ReadWrite | FileShare.Delete,
+            bufferSize: 4096,
+            FileOptions.DeleteOnClose
+        );
 
         await writer.WriteAsync("one\r\n"u8.ToArray(), TestContext.Current.CancellationToken);
         await writer.FlushAsync(TestContext.Current.CancellationToken);

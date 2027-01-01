@@ -117,6 +117,11 @@ internal sealed class FakeConnector(CancellationToken cancellationToken) : IDisc
 
                 break;
 
+            case HandshakeReply.PingThenReady:
+                await server.SendAsync(DiscordOpcode.Ping, """{"n":7}""");
+                await server.SendReadyAsync();
+                break;
+
             case HandshakeReply.Error:
                 await server.SendAsync(DiscordOpcode.Frame, """{"cmd":"DISPATCH","evt":"ERROR","data":{"code":4000,"message":"Invalid client ID"}}""");
                 break;

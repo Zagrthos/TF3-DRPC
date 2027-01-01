@@ -205,12 +205,13 @@ public sealed class DataFolderMoverTests : IDisposable
     }
 
     /// <summary>
-    /// A folder that nothing proves to be the app's stays with all it holds, also with settings of another program.
+    /// A folder that nothing proves to be the app's stays with all it holds, also with an empty settings file or the settings of another program.
     /// </summary>
     [Theory]
     [InlineData("""{ "language": "de", "preset": "loud" }""")]
     [InlineData("""["language", "storeButton"]""")]
     [InlineData("not JSON")]
+    [InlineData("")]
     public void AFolderOfAnotherProgramIsNotTouched(string settings)
     {
         Write(_oldFolder, Settings, settings);
