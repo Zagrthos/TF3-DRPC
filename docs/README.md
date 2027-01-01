@@ -121,7 +121,7 @@ Change the title or the summary in the document and never here ([the index](000-
 | Document | Summary |
 |---|---|
 | [CI and the workflows](500-operations/005-ci.md) | The checks that gate main, what this project adds to the local check, and every workflow with its trigger, its jobs, its permissions and its runners, and Dependabot. |
-| [The checks of the texts](500-operations/010-text-checks.md) | The rules, parameters and exit codes of the conventions and spelling checks and of the pull request text, and the configuration of a project. |
+| [The checks of the texts](500-operations/010-text-checks.md) | The rules, parameters and exit codes of the conventions check and of the checks of the pull request text, and the configuration of a project for every check. |
 | [Test by hand on Windows](500-operations/015-manual-test.md) | Test the app by hand with the game and Discord on Windows, and where to look when something is wrong. |
 | [The check of the PowerShell scripts](500-operations/020-powershell-check.md) | What Test-PowerShell.ps1 checks and formats, its parameters and exit codes, our own rules, the pinned modules and the rules that are off. |
 | [Releases](500-operations/025-releases.md) | The version scheme, and how a release of the app and the mod is prepared, published and checked, and how a failed run is repeated. |
@@ -142,6 +142,7 @@ Change the title or the summary in the document and never here ([the index](000-
 | [The pins of the actions](500-operations/120-pins-of-the-actions.md) | What the local check and Test-WorkflowPin.ps1 ask GitHub about each pinned action, what each finding means, and the exception for an advisory without a fix. |
 | [The documentation check](500-operations/160-documentation-check.md) | The parameters, rules and notices of Test-Documentation.ps1, the links into neighbouring repositories, the files that it treats differently, the waiver for a line and the markers of the index. |
 | [The pinned tools](500-operations/170-pinned-tools.md) | What the pin of a tool holds, in which file it stands, where the local check takes the tool from, and what to look at when a pin moves. |
+| [The spelling check](500-operations/200-spelling-check.md) | What Test-BritishSpelling.ps1 reads, its parameters and its word list, the names that it leaves out, and how a file, a word or a line gets an exception. |
 
 ## Knowledge
 
