@@ -24,6 +24,7 @@ The section of a version is also the text of its GitHub release and of the Mod H
 - The red of the warnings in the settings window is easier to read, in light and in dark mode.
 - A screen reader reads a warning of the settings window when it appears, and can jump between the section titles.
 - On the Mac the system's own menus and dialogues of the app are in your language.
+- On the Mac the app is in the Dock and in Cmd+Tab while its settings window is open, so you find the window again behind other apps.
 
 ## [0.1.1] - 2026-12-24
 

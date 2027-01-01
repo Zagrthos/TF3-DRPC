@@ -104,7 +104,7 @@ The menu matches the Windows tray and has one item more, "Open Data Folder", whi
 
 ## macOS project settings
 
-- `LSUIElement=true` (no Dock icon) as an `AppManifestEntry` item in the project file.
+- `LSUIElement=true` as an `AppManifestEntry` item in the project file, so the app starts without a Dock icon and has one only [while its window is open](065-settings-window.md#macos-window-behaviour).
 - No App Sandbox: the MAUI template turns it on, so the entry is removed from [Entitlements.plist](../../../companion/Tf3Drpc.App/Platforms/MacCatalyst/Entitlements.plist) (see [the game log](../025-game-log.md#finding-the-game-and-its-log)).
 - The app is never published through the Mac App Store, because the store requires the App Sandbox, which blocks the Steam folder and Discord's socket.
 - The UIKit scene lifecycle, which the Xcode 27 SDKs require and the MAUI templates include.

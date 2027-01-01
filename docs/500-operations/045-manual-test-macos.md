@@ -27,6 +27,8 @@ Last checked on the Mac on 2026-10-24 with build 40425 of the game.
   A click or a double-click on it opens the menu, as for any menu bar icon; the settings window opens with "Settings…" there.
   A second start hands over to the running app, which shows its settings window.
   Cmd+Q in the settings window quits like Exit; Cmd+W only hides it, like the close button.
+- While the settings window is open the app is in the Dock and in Cmd+Tab, and a click on the Dock icon brings the window back from behind another app.
+  When the window is closed, the Dock icon goes away and the menu bar icon stays.
 - The preset tooltips appear when the pointer rests on an entry of the open "Status appearance" menu, beside the menu.
   The menu is a window of its own, so capture the screen region; find the entry's frame through the Accessibility API (its `AXMenuItem`).
 - The theme follows the macOS appearance (System Settings → Appearance) with "Same as the system"; with "Light mode" or "Dark mode" the native title bar has to match the page.
