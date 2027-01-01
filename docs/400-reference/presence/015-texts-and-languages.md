@@ -45,7 +45,7 @@ Keys:
 | Modes | `MOD_TYCOON_NAME` (Tycoon), `MOD_SANDBOX_NAME` (Sandbox Mode), `Map Editor` |
 | Missions | `MISSION_01_NAME` to `MISSION_08_NAME`, number from the mod id `urbangames_campaign_mission_0X` (Saving Mardi Gras, Alpine Crossing, Desert Adventure, Biggest Festival Ever, Oil for the People, Island Expansion, Big City Problems, Final Countdown) |
 | Climates | `Temperate`, `Subarctic`, `Tropical`, `Dry` for `::/climates/<name>/<name>.clima`; other climates get no name |
-| Labels | `Campaign`, `Paused`, `Loading...`; for the presets `Lines`, `Vehicles`, `Stations`, `Trains`, `Passengers`, `Cargo`, `Year`, `Climate`, `Company Value`; `New Game` for the save name of an unsaved game |
+| Labels | `Campaign`, `Paused`, `Loading...`; for the presets `Lines`, `Vehicles`, `Stations`, `Year`; `New Game` for the save name of an unsaved game |
 
 ## Formatting
 

@@ -11,11 +11,6 @@ internal enum GameLabel
     Lines,
     Vehicles,
     Stations,
-    Trains,
-    Passengers,
-    Cargo,
     Year,
-    Climate,
-    CompanyValue,
     NewGame
 }

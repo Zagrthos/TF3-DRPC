@@ -113,12 +113,7 @@ internal static class EnumExtensions
                 GameLabel.Lines => "Lines",
                 GameLabel.Vehicles => "Vehicles",
                 GameLabel.Stations => "Stations",
-                GameLabel.Trains => "Trains",
-                GameLabel.Passengers => "Passengers",
-                GameLabel.Cargo => "Cargo",
                 GameLabel.Year => "Year",
-                GameLabel.Climate => "Climate",
-                GameLabel.CompanyValue => "Company Value",
                 GameLabel.NewGame => "New Game",
                 _ => string.Empty
             };
