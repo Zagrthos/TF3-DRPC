@@ -33,7 +33,7 @@ Run every command from the root of the repository.
 - Work on the mod or on a new build of the game starts with the update of the skill `tf3-modding` ([the modding skill](docs/000-handbook/045-git-workflow.md#the-modding-skill)).
 - A key of the status line that changes its meaning raises `v` ([Lua rules](docs/000-handbook/125-lua.md#writing-to-the-log)).
 - A pull request says what was not checked, such as the other system ([validation](docs/000-handbook/055-validation.md)).
-- A change of scope and every merge need the owner's answer ([scope](docs/000-handbook/010-working-rules.md#scope-and-decisions), [merges](docs/000-handbook/010-working-rules.md#reviews-and-merges)).
+- A change of scope needs the owner's answer, and pushes, merges and releases follow the standing permission ([scope](docs/000-handbook/010-working-rules.md#scope-and-decisions), [reviews and merges](docs/000-handbook/010-working-rules.md#reviews-and-merges)).
 
 ## Review guidelines
 
