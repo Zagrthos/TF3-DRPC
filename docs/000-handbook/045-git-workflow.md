@@ -21,7 +21,7 @@ These rules complete the [working rules](010-working-rules.md) and the rules for
    What is quick is still worth a run before the push, such as the hooks, the text checks and the tests of the changed code.
 3. **Read the result of each check before a merge,** because `gh pr checks` can end with exit code 0 although a check was cancelled.
 4. **A job for the Mac that has no runner after 3 minutes is started again later and not waited for,** because GitHub often has none and cancels the job after about 15 minutes without a log.
-   A pull request can be merged without it only when the job is not one of the three above.
+   A pull request can be merged without it only when the job is none of the checks that the first rule of this section names.
 
 ## Stacked pull requests
 
@@ -48,7 +48,7 @@ It is replaced as a whole and never edited, and it stays where the package puts 
 
 1. **Work on the mod or on a new build of the game starts with a comparison of the versions,** because an old copy names functions that no longer exist.
    Compare its `VERSION` with the [published version](https://tf3-docs.transportfever.net/agents/skill-version.txt).
-2. **When they differ, replace the folder with the [published package](https://tf3-docs.transportfever.net/downloads/tf3-modding-skill.zip) and read what changed in `SKILL.md`, `AGENTS.md` and `README.md`,** because an agent follows these files.
+2. **When they differ, replace the folder with the [published package](https://tf3-docs.transportfever.net/downloads/tf3-modding-skill.zip) and read what changed in `SKILL.md`, [`AGENTS.md`](../../.claude/skills/tf3-modding/AGENTS.md) and [`README.md`](../../.claude/skills/tf3-modding/README.md),** because an agent follows these files.
 3. **Commit that folder alone and push it to `main` without a pull request.**
    This is the one exception to [the rule that every change needs one](010-working-rules.md#the-gate-and-the-push), because there is nothing of ours to review in it and all other work waits for it.
    Without the right to push, open a pull request.

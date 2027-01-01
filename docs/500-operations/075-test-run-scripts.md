@@ -20,7 +20,7 @@ The scripts work with the game and the app in any of the 13 game languages: no U
 
 ## The scripts
 
-The paths in the examples count from `tools/test-run/`.
+The paths in the examples count from [`tools/test-run/`](../../tools/test-run).
 `$PSScriptRoot` is used everywhere, so the working directory doesn't matter, and relative output paths count from where you are.
 
 | Script | What it does | Example |

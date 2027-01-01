@@ -21,7 +21,7 @@ This page lists what an issue or a pull request of this repository can be labell
 | `area-discord` | The connection to Discord and what the status shows | Hand |
 | `area-macos` | Only on the Mac: menu bar, settings window, Gatekeeper, the experimental app | Hand |
 | `area-mod` | The game mod in Lua and the status line that it writes | Hand |
-| `area-tools` | The scripts in `tools/` | Hand |
+| `area-tools` | The scripts in [`tools/`](../../tools) | Hand |
 | `area-translations` | The app's own texts in its 13 languages | The translation form, hand |
 | `area-windows` | Only on Windows: tray, settings window, publish | Hand |
 

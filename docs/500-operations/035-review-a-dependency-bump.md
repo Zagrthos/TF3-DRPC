@@ -40,7 +40,7 @@ Follow it from the top and skip no check.
 
 ## Move a pin of a tool
 
-`scripts/tool-pins-project.json` holds the tools of this project and `scripts/tool-pins.json` the general ones, which come with their next version ([the pinned tools](170-pinned-tools.md)).
+[`scripts/tool-pins-project.json`](../../scripts/tool-pins-project.json) holds the tools of this project and [`scripts/tool-pins.json`](../../scripts/tool-pins.json) the general ones, which come with their next version ([the pinned tools](170-pinned-tools.md)).
 The project pins no tool of its own today, so a pin that the first step marks with `(general)` waits for that version, and only a pin in the project file moves here.
 
 1. List the pins that are behind:
@@ -102,10 +102,10 @@ The project pins no tool of its own today, so a pin that the first step marks wi
    **Expect:** the files, options and members that use it.
    **Otherwise:** nothing uses it, so say so and stop.
 2. Read the place where it is used most:
-   - **MAUI and the Windows App SDK:** `companion/Tf3Drpc.App/`, above all the targets in the project file and `Platforms/`.
-   - **WinUIEx:** `companion/Tf3Drpc.App/Platforms/Windows/WindowsTrayService.cs`.
+   - **MAUI and the Windows App SDK:** [`companion/Tf3Drpc.App/`](../../companion/Tf3Drpc.App), above all the targets in the project file and `Platforms/`.
+   - **WinUIEx:** [`companion/Tf3Drpc.App/Platforms/Windows/WindowsTrayService.cs`](../../companion/Tf3Drpc.App/Platforms/Windows/WindowsTrayService.cs).
    - **CommunityToolkit.Mvvm:** the view models, and what its generator writes for them.
-   - **An analyser:** `.editorconfig`, because a new rule can turn a build red.
+   - **An analyser:** [`.editorconfig`](../../.editorconfig), because a new rule can turn a build red.
    - **NReco.Logging.File:** the set-up of the log in `companion/Tf3Drpc.App/`.
 
    **Expect:** a list of the members, options and rules in use, to hold against the release notes.
@@ -130,7 +130,7 @@ The project pins no tool of its own today, so a pin that the first step marks wi
 
 1. Apply what fits the repository, by these rules:
    - **Dependabot branch:** merge `main` into it first.
-     When the diff shows a whole file as changed, `git add --renormalize <file>` stores it with the line endings of `.gitattributes`.
+     When the diff shows a whole file as changed, `git add --renormalize <file>` stores it with the line endings of [`.gitattributes`](../../.gitattributes).
    - **New package:** pin it where [Placement](../400-reference/055-dependency-review.md#placement) says, check its licence and its own dependencies, and name it as a call-out in the pull request ([framework first](../000-handbook/010-working-rules.md#framework-first)).
    - **Changelog:** a new version gets an entry only when a player notices it, such as a corrected fault or a smaller download.
 

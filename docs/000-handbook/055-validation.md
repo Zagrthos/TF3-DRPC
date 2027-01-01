@@ -18,7 +18,7 @@ What the tests cover is in the [test strategy](../200-development/045-test-strat
 | The companion app | A build in Debug and in Release and the tests, without a new warning. A publish with Native AOT when packages, project files, XAML, JSON or calls of the system change. A run with the game and Discord when the behaviour changes |
 | The mod | A run in the game, and no problem reported by the Lua language server ([work on the mod](../200-development/035-mod-development.md)) |
 | A text of the app | The settings window in German and Russian, because their texts are the longest |
-| The scripts in `tools/test-run/` | A [scripted run](../500-operations/065-scripted-runs.md) with the game |
+| The scripts in [`tools/test-run/`](../../tools/test-run) | A [scripted run](../500-operations/065-scripted-runs.md) with the game |
 | Documents | The checks of the texts ([documentation pass](030-documentation.md#after-every-change)) |
 
 1. **A change adds no warning of the build, the analysers, the trimming or Native AOT,** because the known ones are few enough to read, and a new one would hide among many.

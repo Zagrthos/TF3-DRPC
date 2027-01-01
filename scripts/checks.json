@@ -6,9 +6,23 @@
     "exclude": [".claude/skills/tf3-modding/**", "CODE_OF_CONDUCT.md"]
   },
   "conventions": {
-    "rules": ["project-file", "sentence-case"],
+    "rules": ["project-file", "sentence-case", "link-first-mention"],
     "names": ["Discord", "Documents", "Finder", "Library", "Sandbox", "Steam", "Transport Fever", "Tycoon"],
-    "exempt": { "*": [".claude/skills/tf3-modding/**"] }
+    "$exempt": "The pages and skill files that link-first-mention skips are copies, which are corrected where they are written",
+    "exempt": {
+      "*": [".claude/skills/tf3-modding/**"],
+      "link-first-mention": [
+        ".agents/skills/review-dependency-release/SKILL.md",
+        ".agents/skills/review-dependency-release/notes/*.md",
+        ".claude/skills/review-dependency-release/SKILL.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        ".github/copilot-instructions.md",
+        "CLAUDE.md",
+        "docs/000-handbook/??0-*.md",
+        "docs/500-operations/??0-*.md",
+        "docs/900-templates/*.md"
+      ]
+    }
   },
   "frameworkFirst": {
     "$code": "The app is in companion/ and the mod in mod/, which the default does not name.",

@@ -11,7 +11,7 @@ status: current
 # Build and publish
 
 How to build, test and publish the companion app, and build a release zip.
-The `dotnet` commands run at the root of the repository, where `global.json` and the solution are.
+The `dotnet` commands run at the root of the repository, where [`global.json`](../../global.json) and the solution are.
 
 ## Before you start
 

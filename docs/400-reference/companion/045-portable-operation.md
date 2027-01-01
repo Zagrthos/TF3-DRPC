@@ -94,7 +94,7 @@ The app turns off window state restoration and further frame saves; stopping the
 ## Check
 
 - A bounded check on Windows found nothing outside `DATA/` (see [other checks](../../500-operations/015-manual-test.md#other-checks)).
-- On macOS the check ran while the app still kept `DATA` beside the `.app`: the only files seen outside it were the two above, and the bounded check over a 45-minute game run found nothing else (both files were older than its marker).
+- On macOS the check ran while the app still kept `DATA` beside the `.app`: the only files seen outside it were the two of [the operating-system data](#operating-system-data), and the bounded check over a 45-minute game run found nothing else (both files were older than its marker).
 - A full trace with Process Monitor or `fs_usage` is not part of the check, because the bounded check is enough.
 
 ## Logs

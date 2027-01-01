@@ -10,7 +10,7 @@ status: current
 
 # C# rules of this project
 
-These rules complete the general C# pages for the code in `companion/` and its tests.
+These rules complete the general C# pages for the code in [`companion/`](../../companion) and its tests.
 What Native AOT asks for is in [Native AOT in this project](135-native-aot.md).
 
 ## Analysers

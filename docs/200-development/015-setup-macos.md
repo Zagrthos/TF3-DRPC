@@ -28,7 +28,7 @@ A `brew upgrade` that brings a new SDK feature band needs them installed again.
 
 ### Install the workloads
 
-Install the pinned workload set and the Mac Catalyst workload from a folder outside the repository, because `dotnet workload` refuses `--version` inside a folder whose `global.json` already pins one.
+Install the pinned workload set and the Mac Catalyst workload from a folder outside the repository, because `dotnet workload` refuses `--version` inside a folder whose [`global.json`](../../global.json) already pins one.
 The version is `sdk.workloadVersion` in [global.json](../../global.json):
 
 ```sh

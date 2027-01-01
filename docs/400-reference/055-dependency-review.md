@@ -32,13 +32,13 @@ Read [AGENTS.md](../../AGENTS.md) first, then [Native AOT](../000-handbook/135-n
 
 | Kind | Where | Moves together with |
 |---|---|---|
-| A NuGet package | `Directory.Packages.props` | The packages of the same release, such as the two of Roslynator |
+| A NuGet package | [`Directory.Packages.props`](../../Directory.Packages.props) | The packages of the same release, such as the two of Roslynator |
 | The parts of the Windows App SDK that the app leaves out | `Directory.Packages.props` | The Windows App SDK that MAUI brings. The app names them only to exclude their files |
-| The .NET SDK and its workloads | `global.json`, with `version` and `workloadVersion` | Each other, and the version of Xcode that the Mac workload needs |
+| The .NET SDK and its workloads | [`global.json`](../../global.json), with `version` and `workloadVersion` | Each other, and the version of Xcode that the Mac workload needs |
 | MAUI | The workload set in `global.json`, through `$(MauiVersion)` | The .NET SDK |
 | Xcode | The runner image and the step that selects it in the workflows | The Mac workload |
-| The CodeQL packs | `.github/codeql/codeql-config.yml` | Nothing |
-| A tool of the checks | `scripts/tool-pins.json` and `scripts/tool-pins-project.json` | The hash of each platform, or of the package of a PowerShell module, which `Update-ToolPin.ps1` writes with the version |
+| The CodeQL packs | [`.github/codeql/codeql-config.yml`](../../.github/codeql/codeql-config.yml) | Nothing |
+| A tool of the checks | [`scripts/tool-pins.json`](../../scripts/tool-pins.json) and [`scripts/tool-pins-project.json`](../../scripts/tool-pins-project.json) | The hash of each platform, or of the package of a PowerShell module, which `Update-ToolPin.ps1` writes with the version |
 | An action | A full commit SHA in the workflow with its version in a comment | Nothing, or the tool that it brings |
 
 Dependabot opens grouped pull requests each week: one for the actions, and one each for the patch and the minor versions of the NuGet packages.
@@ -62,7 +62,7 @@ An item that needs one of these does not apply, however convenient.
 ## Workarounds
 
 The commands that find the workarounds are in the [runbook](../500-operations/035-review-a-dependency-bump.md#workarounds).
-All of these are targets in `companion/Tf3Drpc.App/Tf3Drpc.App.csproj`.
+All of these are targets in [`companion/Tf3Drpc.App/Tf3Drpc.App.csproj`](../../companion/Tf3Drpc.App/Tf3Drpc.App.csproj).
 
 | Workaround | Where | Removal condition |
 |---|---|---|
