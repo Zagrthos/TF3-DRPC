@@ -29,6 +29,7 @@ Last checked on the Mac on 2026-10-24 with build 40425 of the game.
   Cmd+Q in the settings window quits like Exit; Cmd+W only hides it, like the close button.
 - While the settings window is open the app is in the Dock and in Cmd+Tab, and a click on the Dock icon brings the window back from behind another app.
   When the window is closed, the Dock icon goes away and the menu bar icon stays.
+  The menu at the top is that of TF3-DRPC as soon as the window opens, with "Settings…" and also with a second start of the app.
 - The preset tooltips appear when the pointer rests on an entry of the open "Status appearance" menu, beside the menu.
   The menu is a window of its own, so capture the screen region; find the entry's frame through the Accessibility API (its `AXMenuItem`).
 - The theme follows the macOS appearance (System Settings → Appearance) with "Same as the system"; with "Light mode" or "Dark mode" the native title bar has to match the page.

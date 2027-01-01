@@ -33,6 +33,8 @@ Last checked on Windows on 2026-10-22 and on the Mac on 2026-10-24 with build 40
 - While the window is open the app has a Dock icon and is in Cmd+Tab, because nothing else finds a window behind another app.
   When it is closed, only the menu bar icon stays (`setActivationPolicy`).
   The policy changes before the window opens, because a later change makes macOS leave a full-screen Space.
+  A second start makes the app active before it has the Dock icon, and the menu at the top then stays that of the app before.
+  So `MacWindowService` activates the Dock for a moment, and macOS shows the menu of the app when it becomes active again.
 - The game runs in a full-screen Space of its own, and macOS does not switch Spaces for a menu bar app, so the window moves to the active Space and may join a full-screen one (`collectionBehavior` `MoveToActiveSpace` and `FullScreenAuxiliary`); without that it opened on the desktop Space, unseen while the game was in front.
   Over the game it stays in front until it is closed, as an auxiliary window over a full-screen app does, even when the game is the active app again.
 

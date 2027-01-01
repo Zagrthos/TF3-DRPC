@@ -26,6 +26,7 @@ internal sealed class MacWindowService : IWindowService
     private const nint AccessoryPolicy = 1;
     private const nint MoveToActiveSpace = 1 << 1;
     private const nint FullScreenAuxiliary = 1 << 8;
+    private const string DockIdentifier = "com.apple.dock";
     private const string LightAppearance = "NSAppearanceNameAqua";
     private const string DarkAppearance = "NSAppearanceNameDarkAqua";
     private const string WindowUpdatedNotification = "NSWindowDidUpdateNotification";
@@ -162,6 +163,17 @@ internal sealed class MacWindowService : IWindowService
         => SendInteger(SharedApplication, "setActivationPolicy:", in policy);
 
     /// <summary>
+    /// The Dock has no window and no menu bar, so nobody sees that it was active for a moment.
+    /// </summary>
+    private static void ActivateDock()
+    {
+        using NSString identifier = new(DockIdentifier);
+        nint docks = Send(GetClass("NSRunningApplication"), "runningApplicationsWithBundleIdentifier:", identifier.Handle);
+        nint dock = Send(in docks, "firstObject");
+        SendInteger(in dock, "activateWithOptions:", 0);
+    }
+
+    /// <summary>
     /// As on Windows, because AppKit's own method uses the display of the active app. The first screen is the one with the menu bar.
     /// </summary>
     private void CenterOnPrimaryDisplay()
@@ -210,10 +222,16 @@ internal sealed class MacWindowService : IWindowService
             return;
         }
 
-        if (!GetBoolean(in _window, "isVisible"))
+        bool opens = !GetBoolean(in _window, "isVisible");
+
+        if (opens)
             CenterOnPrimaryDisplay();
 
         SetActivationPolicy(RegularPolicy);
+
+        // A second start activates the app while it has no menu bar of its own, and macOS shows one only when the app becomes active.
+        if (opens && GetBoolean(SharedApplication, "isActive"))
+            ActivateDock();
 
         // A menu bar app is not active on its own. Without this the window opens behind the others.
         Send(SharedApplication, "activate");
