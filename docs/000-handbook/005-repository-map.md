@@ -22,7 +22,7 @@ This page lists what the folders of this repository hold and where the facts of 
 | [tools/](../../tools/) | `install-mod.ps1` links the mod into the game, `build-release.ps1` builds the zip of a release, and `New-ReleaseText.ps1` writes the text for GitHub and the Mod Hub |
 | [tools/test-run/](../../tools/test-run/README.md) | The scripts that drive the game and the app in a test run |
 | [scripts/](../../scripts/) | The [local check](../500-operations/030-local-check.md), the checks of the texts and the script for the [third-party notices](../500-operations/070-third-party-notices.md) |
-| [src/CodeRules.Analyzers/](../../src/CodeRules.Analyzers/) | The [analysers](240-rul-analysers.md) for our C# rules, with their tests in [`tests/CodeRules.Analyzers.Tests/`](../../tests/CodeRules.Analyzers.Tests) |
+| [src/CodeRules.Analyzers/](../../src/CodeRules.Analyzers/) | The [analysers](240-rul-analysers.md) for our C# rules |
 | [tests/](../../tests/) | The tests of the app in `Tf3Drpc.Core.Tests/`, and those of the scripts, the Git hooks and the analysers |
 | [docs/](../README.md) | The documents, and in [`docs/400-reference/log-samples/`](../400-reference/log-samples) real lines of the game log, most of them for the tests |
 | [reviews/](../../reviews/README.md) | Reviews of the code with their evidence |

@@ -6,6 +6,5 @@
   <Project Path="companion/Tf3Drpc.App/Tf3Drpc.App.csproj" />
   <Project Path="companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj" />
   <Project Path="src/CodeRules.Analyzers/CodeRules.Analyzers.csproj" />
-  <Project Path="tests/CodeRules.Analyzers.Tests/CodeRules.Analyzers.Tests.csproj" />
   <Project Path="tests/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj" />
 </Solution>

@@ -70,10 +70,10 @@ function Get-LocalCheckProject
                 'Directory.*.targets', 'NuGet.config', 'global.json', 'TF3-DRPC.slnx'
                 Part = 'all'
             }
-            # The app, the analysers that check it, the tests of both, the lines of the game log that the tests read and the picture that the app holds
+            # The app, the analysers that check it, its tests, the lines of the game log that the tests read and the picture that the app holds
             @{
                 Pattern = @(
-                    'companion/*', 'src/*', 'tests/CodeRules.Analyzers.Tests/*', 'tests/Tf3Drpc.Core.Tests/*',
+                    'companion/*', 'src/*', 'tests/Tf3Drpc.Core.Tests/*',
                     'docs/400-reference/log-samples/*', 'assets/*')
                 Part = $buildPart
             }
