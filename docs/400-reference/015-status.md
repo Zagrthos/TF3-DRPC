@@ -25,7 +25,8 @@ Open work is tracked in the [issues](https://github.com/Zagrthos/TF3-DRPC/issues
 
 These are accepted as they are.
 
-- The edge cases of the mod's hardening (NaN or infinity, a clock set back, a balance above 2^31, a failing date field, values of an unexpected type, a malformed configuration pair) were covered only by the Lua harnesses of the mod reviews, which were removed on 2026-11-30; they are in git history under `reviews/mod/` at commit `d7cfd74`, and none of the cases occurred in the game runs.
+- The edge cases of the mod's hardening, such as NaN or a clock set back, never occurred in a run of the game.
+  Only [the tests of the mod](../200-development/045-test-strategy.md#the-mod) cover them.
 - Version `0.1.1` was released on 2026-12-24 without a run with the game on macOS, because no Mac with the game was at hand.
   What changed there since `0.1.0` and is unchecked: the lookup of the running game by its process ID and the notice of its end (`Process.TryGetProcessById`), the owner check of the game process, the game folder from Steam's library list ([Windows and macOS parity](035-platform-parity.md)), the app's own connection to Discord while the game runs, and the game's Update 1.
   What was checked on a Mac without the game is in [the release's record](../700-records/015-release-0-1-1.md#results).

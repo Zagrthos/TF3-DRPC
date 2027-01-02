@@ -142,5 +142,6 @@ Never delete or move the tag, whatever the state is.
 
 - **The `gh` CLI publishes the release,** because the release actions of GitHub are archived, and one of somebody else would get write access to the releases.
 - **The attestation has a job of its own,** so the jobs that run the build never hold the permission to sign.
-- **The restore has no lock files,** because the target framework of the app depends on the system, so each one would need its own.
-  A locked restore could also refuse a publish for one runtime or a newer patch of the SDK, which nobody has tried yet.
+- **The restore has no lock files,** because a locked restore refuses every other patch of the SDK, which [global.json](../../global.json) allows (tried on 2027-01-02).
+  The SDK adds the compiler for Native AOT and the trimmer as packages of its own version, so the lock file no longer fits (`NU1004`).
+  It would also need a file for each system, the runtime identifier in every project and the same packages in Debug and in Release.

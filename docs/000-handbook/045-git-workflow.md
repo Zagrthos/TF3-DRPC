@@ -14,7 +14,7 @@ These rules complete the [working rules](010-working-rules.md) and the rules for
 
 ## The gate
 
-1. **GitHub Actions decides whether a pull request can be merged:** the checks `Windows`, `macOS`, `Docs`, `Pull request check` and `Pull request text` have to pass ([CI and the workflows](../500-operations/005-ci.md)).
+1. **GitHub Actions decides whether a pull request can be merged:** the checks `Windows`, `macOS`, `Test the mod`, `Docs`, `Pull request check` and `Pull request text` have to pass ([CI and the workflows](../500-operations/005-ci.md)).
    A contributor without a Mac still gets the result for the Mac.
 2. **A plain `git push` is enough, and nobody has to run the whole [local check](../500-operations/030-local-check.md) before it.**
    This differs from [the general rule](010-working-rules.md#the-gate-and-the-push), because GitHub runs the same script on every pull request, which costs a public repository nothing.
