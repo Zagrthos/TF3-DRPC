@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
+using SharedCode.Testing;
+
 using Tf3Drpc.Core.Enums.Game;
 using Tf3Drpc.Core.Models.Settings;
 using Tf3Drpc.Core.Services.Monitor;
@@ -36,7 +38,7 @@ public sealed class GameMonitorTests : IDisposable
     private static readonly DateTimeOffset Start = new(2026, 10, 22, 10, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan PathRetry = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan ProfileRead = TimeSpan.FromSeconds(30);
-    private readonly string _directory = Path.Join(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly TemporaryFolder _folder = new("tf3drpc-tests-");
     private readonly string _logPath;
     private readonly FakeClock _stubClock = new(Start.AddSeconds(10));
     private readonly FakeMonitorServices _mockServices = new();
@@ -48,8 +50,7 @@ public sealed class GameMonitorTests : IDisposable
     /// </summary>
     public GameMonitorTests()
     {
-        Directory.CreateDirectory(_directory);
-        _logPath = Path.Join(_directory, "stdout.txt");
+        _logPath = _folder.PathOf("stdout.txt");
         _mockServices.Process = Running(in Start);
         _mockServices.Paths = CompletePaths(_logPath);
         _monitor = new GameMonitor(_mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _mockServices, _stubClock, _mockLogger);
@@ -59,7 +60,7 @@ public sealed class GameMonitorTests : IDisposable
     /// Deletes the temporary folder and every file in it.
     /// </summary>
     public void Dispose()
-        => Directory.Delete(_directory, recursive: true);
+        => _folder.Dispose();
 
     private static GameProcessInfo Running(in DateTimeOffset startedAt)
         => new() { IsRunning = true, ExecutablePath = ExecutablePath, StartTime = startedAt };
@@ -386,7 +387,7 @@ public sealed class GameMonitorTests : IDisposable
     [Fact]
     public async Task LogOfThePreviousSessionIsResolvedAgainAfterTheRetryIntervalAndTheCurrentLogIsReadAsync()
     {
-        string oldLog = Path.Join(_directory, "old.txt");
+        string oldLog = _folder.PathOf("old.txt");
         await WriteLogAsync(oldLog, Line(Start.AddHours(-3), ReadyMessage), Start.AddHours(-3));
         _mockServices.Paths = CompletePaths(oldLog);
 

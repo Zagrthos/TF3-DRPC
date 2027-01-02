@@ -5,6 +5,8 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 
+using SharedCode.Testing;
+
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Services.Discord;
 
@@ -17,17 +19,12 @@ namespace Tf3Drpc.Core.Tests.Services.Discord;
 /// </summary>
 public sealed class DiscordConnectorTests : IDisposable
 {
-    private readonly string _directory = Path.Join(Path.GetTempPath(), "drpc-" + Guid.NewGuid().ToString("N")[..8]);
-
-    /// <summary>
-    /// Creates the scratch folder of the sockets.
-    /// </summary>
-    public DiscordConnectorTests()
-        => Directory.CreateDirectory(_directory);
+    // A short prefix, because the path of a Unix socket has a low limit of length.
+    private readonly TemporaryFolder _folder = new("drpc-");
 
     /// <inheritdoc/>
     public void Dispose()
-        => Directory.Delete(_directory, recursive: true);
+        => _folder.Dispose();
 
     private static CancellationToken Token
         => TestContext.Current.CancellationToken;
@@ -55,7 +52,7 @@ public sealed class DiscordConnectorTests : IDisposable
             Token
         );
 
-        await using Stream? stream = await new DiscordConnector(_directory).ConnectAsync(0, Token);
+        await using Stream? stream = await new DiscordConnector(_folder.FullName).ConnectAsync(0, Token);
 
         Assert.NotNull(stream);
         await stream.WriteAsync(new byte[] { 7 }, Token);
@@ -73,7 +70,7 @@ public sealed class DiscordConnectorTests : IDisposable
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows uses named pipes, not Unix sockets.");
 
-        await using Stream? stream = await new DiscordConnector(_directory).ConnectAsync(1, Token);
+        await using Stream? stream = await new DiscordConnector(_folder.FullName).ConnectAsync(1, Token);
 
         Assert.Null(stream);
     }
@@ -88,7 +85,7 @@ public sealed class DiscordConnectorTests : IDisposable
 
         Listen("discord-ipc-2").Dispose();
 
-        await using Stream? stream = await new DiscordConnector(_directory).ConnectAsync(2, Token);
+        await using Stream? stream = await new DiscordConnector(_folder.FullName).ConnectAsync(2, Token);
 
         Assert.Null(stream);
     }
@@ -113,7 +110,7 @@ public sealed class DiscordConnectorTests : IDisposable
     private Socket Listen(string name)
     {
         Socket listener = new(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-        listener.Bind(new UnixDomainSocketEndPoint(Path.Join(_directory, name)));
+        listener.Bind(new UnixDomainSocketEndPoint(_folder.PathOf(name)));
         listener.Listen(1);
 
         return listener;
