@@ -17,7 +17,6 @@
     <ProjectReference Include="..\..\companion\Tf3Drpc.Core\Tf3Drpc.Core.csproj" />
   </ItemGroup>
 
-  <!-- The shared test helpers, compiled into the tests -->
   <ItemGroup>
     <Compile Include="..\..\src\SharedCode\Testing\FolderLink.cs" LinkBase="SharedCode\Testing" />
     <Compile Include="..\..\src\SharedCode\Testing\TemporaryFolder.cs" LinkBase="SharedCode\Testing" />
