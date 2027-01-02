@@ -19,7 +19,9 @@ namespace Tf3Drpc.Core.Tests.Services.Discord;
 /// </summary>
 public sealed class DiscordConnectorTests : IDisposable
 {
-    // A short prefix, because the path of a Unix socket has a low limit of length.
+    /// <summary>
+    /// A short prefix, because the path of a Unix socket has a low limit of length.
+    /// </summary>
     private readonly TemporaryFolder _folder = new("drpc-");
 
     /// <inheritdoc/>
