@@ -4,6 +4,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Security;
 
+using SharedCode.Files;
+
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Enums.General;
 using Tf3Drpc.Core.Services.Settings;
@@ -43,7 +45,8 @@ internal static class DataFolderMover
 
     private static DataFolderMoveResult MoveFiles(string oldDirectory, string newDirectory)
     {
-        if (IsSameFolder(oldDirectory, newDirectory))
+        // The Mac does not tell the case of letters apart, and taking two folders for one only does nothing.
+        if (FolderPathUtils.IsSameFolder(oldDirectory, newDirectory, StringComparison.OrdinalIgnoreCase))
             return DataFolderMoveResult.NothingToDo;
 
         DirectoryInfo oldFolder = new(oldDirectory);
@@ -271,12 +274,6 @@ internal static class DataFolderMover
             // A folder that holds something stays, and so does one that is not there.
         }
     }
-
-    /// <summary>
-    /// The Mac does not tell the case of letters apart, and taking two folders for one only does nothing.
-    /// </summary>
-    private static bool IsSameFolder(string first, string second)
-        => string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(first)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)), StringComparison.OrdinalIgnoreCase);
 
     private static bool IsLink(FileSystemInfo entry)
         => entry.LinkTarget is not null;

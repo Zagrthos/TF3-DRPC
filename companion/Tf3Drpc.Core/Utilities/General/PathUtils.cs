@@ -1,18 +1,19 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
+
+using SharedCode.Telemetry;
 
 using Tf3Drpc.Core.Constants;
 
 namespace Tf3Drpc.Core.Utilities.General;
 
 /// <summary>
-/// Helpers for file system paths.
+/// Shortens paths for the app log.
 /// </summary>
 internal static class PathUtils
 {
     /// <summary>
-    /// Shortens a path for the app log: the user's home folder becomes <c language="text">~</c>, and the digits folder under <c language="text">userdata</c>, the Steam account, becomes <c language="text">&lt;steam-account&gt;</c>.
+    /// Shortens a path for the app log: the user's home folder, wherever it stands in the text, becomes <c language="text">~</c>, and the digits folder under <c language="text">userdata</c>, the Steam account, becomes <c language="text">&lt;steam-account&gt;</c>.
     /// </summary>
     [return: NotNullIfNotNull(nameof(path))]
     public static string? ForLog(string? path)
@@ -27,37 +28,7 @@ internal static class PathUtils
         if (string.IsNullOrEmpty(path))
             return path;
 
-        return HideSteamAccount(HideHome(path, homeDirectory));
-    }
-
-    /// <summary>
-    /// Returns whether a path lies below a directory, comparing the full paths with the given rule for letter case.
-    /// </summary>
-    public static bool IsInside(string path, string directory, StringComparison comparison)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(path);
-        ArgumentException.ThrowIfNullOrEmpty(directory);
-
-        string fullPath = Path.GetFullPath(path);
-        string fullDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
-
-        if ((fullPath.Length <= fullDirectory.Length) || !fullPath.StartsWith(fullDirectory, comparison))
-            return false;
-
-        return IsSeparator(fullPath[fullDirectory.Length]);
-    }
-
-    private static string HideHome(string path, string? homeDirectory)
-    {
-        string home = (homeDirectory ?? string.Empty).TrimEnd('/', '\\');
-
-        if ((home.Length is 0) || !path.StartsWith(home, StringComparison.OrdinalIgnoreCase))
-            return path;
-
-        if ((path.Length > home.Length) && !IsSeparator(path[home.Length]))
-            return path;
-
-        return PathConstants.HomeReplacement + path[home.Length..];
+        return HideSteamAccount(PathPrivacyUtils.ReplaceFolder(path, homeDirectory, PathConstants.HomeReplacement));
     }
 
     private static string HideSteamAccount(string path)
