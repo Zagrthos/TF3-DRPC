@@ -21,3 +21,5 @@
 -companion/Tf3Drpc.App/Services/Game/GameProcessService.cs:cs/missed-using-statement =1
 # The provider of the log file is handed to the container of the services and lives as long as the app (2026-12-28).
 -companion/Tf3Drpc.App/MauiProgram.cs:cs/local-not-disposed =1
+# The condition of the loop also deletes the file, which a filter would hide in a predicate (2027-01-02).
+-src/SharedCode/Logging/DailyLogFileUtils.cs:cs/linq/missed-where =1

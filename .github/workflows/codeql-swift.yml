@@ -10,6 +10,7 @@ on:
       - '**.swift'
       - '!reviews/**'
       - '.github/workflows/codeql-swift.yml'
+      - '.github/workflows/codeql-analysis.yml'
       - '.github/codeql/**'
   push:
     branches: [main]

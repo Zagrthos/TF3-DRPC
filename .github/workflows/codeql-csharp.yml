@@ -21,6 +21,7 @@ on:
       - 'NuGet.config'
       - 'global.json'
       - '.github/workflows/codeql-csharp.yml'
+      - '.github/workflows/codeql-analysis.yml'
       - '.github/codeql/**'
       - 'scripts/SarifFilter.psm1'
       - 'scripts/PathGlob.psm1'
@@ -46,7 +47,7 @@ concurrency:
 
 jobs:
   windows:
-    name: Windows
+    name: C# on Windows
     permissions:
       contents: read
       security-events: write # uploads the results of the analysis
@@ -63,7 +64,7 @@ jobs:
       filter: .github/codeql/sarif-filter-windows.txt
 
   macos:
-    name: macOS
+    name: C# on macOS
     permissions:
       contents: read
       security-events: write # uploads the results of the analysis
