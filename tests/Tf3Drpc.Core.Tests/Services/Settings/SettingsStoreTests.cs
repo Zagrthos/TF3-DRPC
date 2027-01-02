@@ -55,7 +55,7 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Saving twice to the same path leaves no ".tmp" file, replaces the earlier content with the later one and leaves only the settings file in the folder.
+    /// Saving twice to the same path replaces the earlier content with the later one and leaves only the settings file in the folder.
     /// </summary>
     [Fact]
     public void SaveLeavesNoTemporaryFileAndReplacesAnExistingFile()
@@ -68,7 +68,6 @@ public sealed class SettingsStoreTests : IDisposable
         SettingsStore.TrySave(path, german);
         SettingsStore.TrySave(path, french);
 
-        Assert.False(File.Exists(path + ".tmp"));
         Assert.Equal("fr", SettingsStore.Load(path).Language);
         Assert.Single(Directory.GetFiles(_directory));
     }
@@ -100,7 +99,7 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Saving over a file that another stream holds open returns false without throwing and leaves no ".tmp" file. The test runs only on Windows, because only Windows enforces the file share.
+    /// Saving over a file that another stream holds open returns false without throwing and leaves no temporary file. The test runs only on Windows, because only Windows enforces the file share.
     /// </summary>
     [Fact]
     public void SaveOverALockedFileFailsWithoutThrowing()
@@ -115,7 +114,7 @@ public sealed class SettingsStoreTests : IDisposable
         bool saved = SettingsStore.TrySave(path, french);
 
         Assert.False(saved);
-        Assert.False(File.Exists(path + ".tmp"));
+        Assert.Single(Directory.GetFiles(_directory));
     }
 
     /// <summary>

@@ -22,3 +22,5 @@ It stores:
 
 An invalid value falls back to its default without resetting the others, whatever its JSON type (a `language`, `theme` or `preset` that isn't a string, a `storeButton` that isn't `true` or `false`, `templates` that isn't an object); a template over 512 characters is cut.
 A missing or broken file means defaults; the app writes to a temporary file and renames it, so a crash can't leave a half-written file.
+The rename is tried again for under a second while another program, such as a virus scanner, holds the file.
+A save that was killed can leave `settings.json.<id>.tmp` beside the file, which nothing reads.

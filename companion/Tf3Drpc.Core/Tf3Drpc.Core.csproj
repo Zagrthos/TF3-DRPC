@@ -15,6 +15,8 @@
 
   <!-- The shared classes that the app uses. Only this project compiles them, and the app sees them as it sees our own types -->
   <ItemGroup>
+    <Compile Include="..\..\src\SharedCode\Files\FileRetryUtils.cs" LinkBase="SharedCode\Files" />
+    <Compile Include="..\..\src\SharedCode\Files\FileSaveUtils.cs" LinkBase="SharedCode\Files" />
     <Compile Include="..\..\src\SharedCode\Files\FolderPathUtils.cs" LinkBase="SharedCode\Files" />
     <Compile Include="..\..\src\SharedCode\Telemetry\PathPrivacyUtils.cs" LinkBase="SharedCode\Telemetry" />
   </ItemGroup>

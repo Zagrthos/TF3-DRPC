@@ -45,7 +45,7 @@ So an update takes over the old folder when the new app is moved with Finder to 
 
 - The folder counts as the app's only when it holds a daily log or a `settings.json` with the keys `language` and `storeButton`, which every version wrote.
   Another program or the user can have a folder of that name in the same place, and that one is not touched, also when it is empty.
-- Only files that the app wrote count: `settings.json`, its temporary file, leftovers of the write test and the daily logs directly in `logs`.
+- Only files that the app wrote count: `settings.json`, the temporary file `settings.json.tmp` of those versions, leftovers of the write test and the daily logs directly in `logs`.
   The temporary file and the leftovers are deleted and not copied.
 - Each file is copied to a temporary name, written to the disk, read back, compared byte by byte and only then given its name, without overwriting.
   A log keeps the time of its last writing, which the clean-up of old logs goes by.

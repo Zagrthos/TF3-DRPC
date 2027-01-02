@@ -5,6 +5,8 @@ using System.Security;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using SharedCode.Files;
+
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Enums.Presence;
 using Tf3Drpc.Core.Enums.Settings;
@@ -88,8 +90,6 @@ internal static class SettingsStore
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        string temporaryPath = path + SettingsConstants.TemporaryExtension;
-
         try
         {
             string? directory = Path.GetDirectoryName(Path.GetFullPath(path));
@@ -97,22 +97,12 @@ internal static class SettingsStore
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
 
-            using (FileStream stream = new(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                JsonSerializer.Serialize(stream, Normalize(settings), IndentedContext.AppSettings);
-
-                // The rename can otherwise reach the disk before the content, and a loss of power then leaves an empty file.
-                stream.Flush(flushToDisk: true);
-            }
-
-            File.Move(temporaryPath, path, overwrite: true);
+            FileSaveUtils.Save(path, JsonSerializer.SerializeToUtf8Bytes(Normalize(settings), IndentedContext.AppSettings));
 
             return true;
         }
         catch (Exception exception) when (IsExpected(exception))
         {
-            TryDelete(temporaryPath);
-
             return false;
         }
     }
@@ -165,18 +155,6 @@ internal static class SettingsStore
 
     private static string? CutTemplate(string? template)
         => (template is null) ? null : TextUtils.CutToLength(template, PresenceConstants.MaxTemplateLength);
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception exception) when (IsExpected(exception))
-        {
-            // The temporary file stays behind. The next save overwrites it.
-        }
-    }
 
     private static bool IsExpected(Exception exception)
         => exception is IOException or UnauthorizedAccessException or SecurityException or JsonException or ArgumentException or NotSupportedException;
