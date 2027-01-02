@@ -1,4 +1,4 @@
-# The results of CodeQL for C# on Windows that are no findings, which .github/workflows/codeql-csharp.yml removes with scripts/SarifFilter.psm1.
+# The results of CodeQL for C# on Windows that are no findings. .github/workflows/codeql-csharp.yml names this file, and codeql-analysis.yml removes them with scripts/SarifFilter.psm1.
 # docs/500-operations/060-codeql.md#the-filter describes the lines. Every entry has a comment line above it with its reason and its date.
 
 # Generated code of the XAML, the resources and the source generators is not reviewed (2026-12-27).
