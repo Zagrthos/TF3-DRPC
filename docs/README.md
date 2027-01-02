@@ -65,6 +65,7 @@ Change the title or the summary in the document and never here ([the index](000-
 | [MAUI rules](000-handbook/480-maui.md) | How a MAUI application for Windows and the Mac is built, binds and starts, and how it handles themes, emphasis, screen readers, dialogues, controls and the form of a Mac application. |
 | [Interface rules](000-handbook/490-interface-rules.md) | The rules for every application with a window, on Windows and the Mac, about views, colours, text, dialogues, controls, settings, where it writes and how a change is validated. |
 | [Unsafe code and native functions in C#](000-handbook/500-csharp-native-code.md) | When unsafe code is allowed, the limit for stackalloc, how long a method may use borrowed memory, and how a native function is declared and its error code read. |
+| [Ready-made sources](000-handbook/540-ready-made-sources.md) | The C# classes that a project compiles in from src/SharedCode instead of writing its own, how it compiles them in and what each of them needs. |
 
 ## Architecture
 
