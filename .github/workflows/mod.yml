@@ -1,16 +1,16 @@
 # Tests the game script of the mod with Lua 5.2, the version of the game (docs/200-development/045-test-strategy.md).
+# Every pull request starts it, because a merge waits for its check and a path filter would leave that one open forever.
 name: Mod
 
 on:
   pull_request:
-    paths: &paths
+  push:
+    branches: [main]
+    paths:
       - 'mod/**/*.lua'
       - 'tests/mod/**'
       - 'docs/400-reference/log-samples/session.log'
       - '.github/workflows/mod.yml'
-  push:
-    branches: [main]
-    paths: *paths
   workflow_dispatch:
 
 permissions:
