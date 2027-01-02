@@ -78,6 +78,70 @@ updates:
       # The packages of the general analysers, which every project references, so Dependabot finds them from each folder
       - dependency-name: "Microsoft.CodeAnalysis.CSharp"
       - dependency-name: "PolySharp"
+# Shared settings: start
+      # The packages of Shared.Packages.props, whose next version brings the new ones.
+      # Each entry names the kinds of updates, because an entry without them stops the security updates too.
+      - dependency-name: "Meziantou.Analyzer"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Microsoft.CodeAnalysis.BannedApiAnalyzers"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Microsoft.Extensions.TimeProvider.Testing"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Microsoft.Testing.Extensions.CrashDump"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Microsoft.Testing.Extensions.HangDump"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Roslynator.Analyzers"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Roslynator.CodeAnalysis.Analyzers"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Roslynator.CodeFixes"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Roslynator.Formatting.Analyzers"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "Roslynator.Refactorings"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "SonarAnalyzer.CSharp"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+      - dependency-name: "xunit.v3"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+# Shared settings: end
     groups:
       patch:
         applies-to: version-updates

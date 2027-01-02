@@ -3,7 +3,7 @@ title: Projects and build setup
 type: reference
 summary: The projects, their folders, the build settings and the size of the published app.
 audience: [agent, human]
-covers: [TF3-DRPC.slnx, global.json, .editorconfig, Directory.Build.props, Directory.Build.targets, Directory.Packages.props, NuGet.config, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, tests/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj]
+covers: [TF3-DRPC.slnx, global.json, .editorconfig, Directory.Build.props, Directory.Build.targets, Directory.Packages.props, Shared.Packages.props, NuGet.config, companion/Tf3Drpc.App/Tf3Drpc.App.csproj, companion/Tf3Drpc.Core/Tf3Drpc.Core.csproj, tests/Tf3Drpc.Core.Tests/Tf3Drpc.Core.Tests.csproj]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -60,8 +60,9 @@ The rules are in [C# rules of this project](../../000-handbook/115-csharp.md) an
   - [src/CodeRules.Analyzers](../../../src/CodeRules.Analyzers/): the analysers of the rules `RUL0001` and up, which run in every other project ([what they check](../../000-handbook/240-rul-analysers.md)).
   - [src/SharedCode](../../../src/SharedCode/): [ready-made classes](../../000-handbook/540-ready-made-sources.md), which `Tf3Drpc.Core` and its tests compile in file by file, as their project files name them.
   - [BannedSymbols.txt](../../../BannedSymbols.txt) and [BannedSymbols.Aot.txt](../../../BannedSymbols.Aot.txt): what our code must not call, with the reason.
-  - [Directory.Packages.props](../../../Directory.Packages.props): central package versions.
-    The analysers and `ThisAssembly.AssemblyInfo` are `GlobalPackageReference`s.
+  - [Directory.Packages.props](../../../Directory.Packages.props): central package versions, with `ThisAssembly.AssemblyInfo` as a `GlobalPackageReference`.
+  - [Shared.Packages.props](../../../Shared.Packages.props): the versions of the analysers, which are `GlobalPackageReference`s, and of most test packages.
+    The file above imports it.
   - [NuGet.config](../../../NuGet.config): nuget.org only.
     Feeds from a user- or machine-wide NuGet configuration would otherwise cause NU1507.
   - [The app project](../../../companion/Tf3Drpc.App/Tf3Drpc.App.csproj): MAUI, Windows, Native AOT, size and security settings, and the build targets listed under [publish size](#publish-size) and [extra app targets](#extra-app-targets).

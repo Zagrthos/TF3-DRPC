@@ -3,7 +3,7 @@ title: Review a dependency bump
 type: runbook
 summary: The commands and steps of this repository for the review of a release of a dependency, from the release notes to the validation beyond the local check.
 audience: [agent, human]
-covers: [Directory.Packages.props, global.json, scripts/tool-pins.json, scripts/tool-pins-project.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
+covers: [Directory.Packages.props, Shared.Packages.props, global.json, scripts/tool-pins.json, scripts/tool-pins-project.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
 last_reviewed: 2026-12-27
 status: current
 ---

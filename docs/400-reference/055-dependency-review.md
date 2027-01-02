@@ -3,7 +3,7 @@ title: Dependency review
 type: reference
 summary: The facts of this project for the review of a dependency release, namely what it covers, where versions are pinned, what the project lacks and the known workarounds.
 audience: [agent, human]
-covers: [Directory.Packages.props, global.json, scripts/tool-pins*.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
+covers: [Directory.Packages.props, Shared.Packages.props, global.json, scripts/tool-pins*.json, .github/workflows/**, .github/codeql/codeql-config.yml, .github/dependabot.yml]
 last_reviewed: 2026-12-27
 status: current
 ---
@@ -32,7 +32,8 @@ Read [AGENTS.md](../../AGENTS.md) first, then [Native AOT](../000-handbook/135-n
 
 | Kind | Where | Moves together with |
 |---|---|---|
-| A NuGet package | [`Directory.Packages.props`](../../Directory.Packages.props) | The packages of the same release, such as the two of Roslynator |
+| A NuGet package | [`Directory.Packages.props`](../../Directory.Packages.props) | The packages of the same release |
+| The analysers and the test packages of [Shared.Packages.props](../../Shared.Packages.props) | That file, whose next version brings the new ones | The `Roslynator` packages with each other |
 | The parts of the Windows App SDK that the app leaves out | `Directory.Packages.props` | The Windows App SDK that MAUI brings. The app names them only to exclude their files |
 | The .NET SDK and its workloads | [`global.json`](../../global.json), with `version` and `workloadVersion` | Each other, and the version of Xcode that the Mac workload needs |
 | MAUI | The workload set in `global.json`, through `$(MauiVersion)` | The .NET SDK |
