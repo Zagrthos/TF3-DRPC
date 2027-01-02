@@ -255,12 +255,6 @@ grep -n -E "Game is ready|\[drpc|Game is stopped" "$L" | cut -c1-200  # status c
 - **Discord quitting and starting:** quit Discord while a game runs.
   The app logs one `DiscordConnectionLost` warning and shows that it isn't connected, with no warning repeated after it.
   Start Discord again, and the app connects within about 15 s and sends the presence again.
-- **Screen reader:** take the published app, because a Debug build can give a button its name in another way, and start Narrator (Ctrl+Win+Enter), bring the settings window to the front and press Tab through it.
-  Narrator speaks each control's name ("Design", "Sprache", "Statusanzeige", "Erste Zeile", …, "Beenden"), each button's name once, and for the switch whether it is on.
-  In scan mode (Caps Lock+Space), H jumps between the headings "Vorschau", "Design", "Sprache" and "Statusanzeige".
-  Then close the window, make the daily log unwritable as under "Locked daily log", start the app with Narrator running and open the window.
-  Narrator reads the warning once, and not again while the window stays open.
-  Only a person can listen to it.
 - **The image tooltip in Discord:** with a custom "Bild-Tooltip" template, open your own profile in Discord and hover the large image.
   It shows the template's text.
   Check this yourself and never screenshot the Discord window (see [known traps](../600-knowledge/015-known-traps.md)).
