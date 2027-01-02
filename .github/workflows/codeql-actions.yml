@@ -37,3 +37,5 @@ jobs:
       language: actions
       category: /language:actions
       queries: security-extended
+      runner: ubuntu-24.04
+      timeout-minutes: 30
