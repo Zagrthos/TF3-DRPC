@@ -29,6 +29,7 @@ on:
       - 'assets/discord/cover.png'
       - 'Shared.Build.props'
       - 'Shared.Build.targets'
+      - 'Shared.Packages.props'
       - 'BannedSymbols*.txt'
       - 'src/CodeRules.Analyzers/**'
       - 'src/SharedCode/**'
@@ -98,7 +99,7 @@ jobs:
               case "${file}" in
                 companion/*|tests/Tf3Drpc.Core.Tests/*|TF3-DRPC.slnx|Directory.*.props|Directory.Build.targets|\
                 NuGet.config|global.json|docs/400-reference/log-samples/*|assets/discord/cover.png|\
-                Shared.Build.props|Shared.Build.targets|BannedSymbols*.txt|src/CodeRules.Analyzers/*|src/SharedCode/*|\
+                Shared.Build.props|Shared.Build.targets|Shared.Packages.props|BannedSymbols*.txt|src/CodeRules.Analyzers/*|src/SharedCode/*|\
                 tools/build-release.ps1|scripts/New-ThirdPartyNotice.ps1|scripts/ThirdParty*.psm1|\
                 scripts/DotnetCommand.psm1|scripts/ProcessRunner.psm1|scripts/licences/*|\
                 LICENSE|.editorconfig|.gitattributes|.github/workflows/ci.yml)

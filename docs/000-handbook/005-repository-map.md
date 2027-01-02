@@ -57,7 +57,7 @@ This page lists what the folders of this repository hold and where the facts of 
 | Fact | Home |
 |---|---|
 | The version and how it is chosen | [The version scheme](../500-operations/025-releases.md#the-version-scheme) |
-| Versions of the dependencies | [Directory.Packages.props](../../Directory.Packages.props) and [global.json](../../global.json), and [what moves together](../400-reference/055-dependency-review.md#placement) |
+| Versions of the dependencies | [Directory.Packages.props](../../Directory.Packages.props), [Shared.Packages.props](../../Shared.Packages.props) for the analysers and most test packages, [global.json](../../global.json), and [what moves together](../400-reference/055-dependency-review.md#placement) |
 | Code style and severities | [.editorconfig](../../.editorconfig) and the files that [the C# rules](115-csharp.md#analysers) name |
 | What a player does with the app | The guides in [docs/300-guides/](../300-guides/), and the installation in the [readme](../../README.md#installation) |
 | The systems that the app runs on | [Platform](../400-reference/companion/025-platform.md), and for players the [readme](../../README.md#requirements) |

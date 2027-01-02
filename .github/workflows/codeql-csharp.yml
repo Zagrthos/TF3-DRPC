@@ -16,6 +16,7 @@ on:
       - 'Directory.Build.targets'
       - 'Shared.Build.props'
       - 'Shared.Build.targets'
+      - 'Shared.Packages.props'
       - 'src/CodeRules.Analyzers/**'
       - 'src/SharedCode/**'
       - 'NuGet.config'
