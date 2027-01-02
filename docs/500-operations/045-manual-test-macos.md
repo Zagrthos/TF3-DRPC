@@ -36,9 +36,6 @@ Last checked on the Mac on 2026-10-24 with build 40425 of the game.
 - The store button setting is a sliding switch, not a check box, and no grey box stands around it while it is off.
 - "Increase contrast" (System Settings → Accessibility → Display) takes the place of the contrast theme: turned on and off while the window is open, the page changes at once, in light and in dark mode, to black or white backgrounds with strong borders.
   Start the app once with it on, and the window has these colours from the start.
-- The screen reader is VoiceOver (Cmd+F5): it reads each control's name, and each button's name once.
-  VO+Cmd+H jumps between the headings.
-  With the data folder unwritable (`chmod u-w` on it, and `chmod u+w` afterwards), it reads the warning once when the window opens.
 - The keyboard check needs "Keyboard navigation" on (System Settings → Keyboard), and then Tab reaches the pickers, the fields, the switch and the buttons.
 - The menu "Services", "Hide" and the system's other menu items are in the language of the Mac when the app has that language.
 - The game runs in a full-screen Space of its own.
