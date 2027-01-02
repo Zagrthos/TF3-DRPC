@@ -3,7 +3,7 @@ title: Portable operation
 type: reference
 summary: The data folder of each system, what the app never writes, the take-over of the old folder on the Mac and the log files.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, companion/Tf3Drpc.App/Services/General/LogFileCleaner.cs, companion/Tf3Drpc.App/Services/General/AppLifecycleService.cs, companion/Tf3Drpc.Core/Services/Settings/SettingsStore.cs, companion/Tf3Drpc.Core/Services/General/DataFolderMover.cs]
+covers: [companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, src/SharedCode/Logging/DailyLogFileUtils.cs, companion/Tf3Drpc.App/Services/General/AppLifecycleService.cs, companion/Tf3Drpc.Core/Services/Settings/SettingsStore.cs, companion/Tf3Drpc.Core/Services/General/DataFolderMover.cs]
 last_reviewed: 2026-12-28
 status: current
 ---
@@ -100,6 +100,8 @@ The app turns off window state restoration and further frame saves; stopping the
 ## Logs
 
 - NReco.Logging.File writes one file per day, `logs/TF3-DRPC_<yyyy-MM-dd>.log` in the data folder, and files older than 7 days are deleted at start (a locked file is skipped).
+- [DailyLogFileUtils](../../../src/SharedCode/Logging/DailyLogFileUtils.cs) names the file of a day and deletes the old ones.
+  It follows no link, so nothing goes from a `logs` folder that is a link, and a linked file stays.
 - A day's file holds at most 5 MiB; then NReco goes on in `TF3-DRPC_<yyyy-MM-dd>1.log` and, when that is full too, overwrites the first file, so a day takes at most 10 MiB however much is logged.
 - Paths in the log are shortened: the user's home folder is written as `~`, wherever it stands in a path, and the Steam account folder under `userdata` as `<steam-account>`, so a pasted log carries neither (`PathUtils.ForLog`).
   Exceptions are logged as they are, with whatever path they contain.

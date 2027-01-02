@@ -8,8 +8,6 @@ internal static class DataFolderConstants
     public const string SettingsFileName = "settings.json";
     public const string LogFolderName = "logs";
     public const string LogFilePrefix = "TF3-DRPC_";
-    public const string LogFileDateFormat = "yyyy-MM-dd";
-    public const string LogFileExtension = ".log";
     public const string WriteProbePrefix = ".write-test-";
 
     /// <summary>

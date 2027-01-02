@@ -5,12 +5,12 @@ using System.IO;
 using System.Security;
 
 using SharedCode.Files;
+using SharedCode.Logging;
 
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Enums.General;
 using Tf3Drpc.Core.Services.Settings;
 using Tf3Drpc.Core.Structs.General;
-using Tf3Drpc.Core.Utilities.General;
 
 namespace Tf3Drpc.Core.Services.General;
 
@@ -162,7 +162,7 @@ internal static class DataFolderMover
         for (int i = 0; i < entries.Length; i++)
         {
             string name = entries[i].Name;
-            bool isLog = LogFileUtils.IsDailyLog(name);
+            bool isLog = DailyLogFileUtils.IsDailyLog(name, DataFolderConstants.LogFilePrefix);
 
             if (!isLog && !name.StartsWith(DataFolderConstants.WriteProbePrefix, StringComparison.Ordinal))
                 continue;

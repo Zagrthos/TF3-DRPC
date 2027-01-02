@@ -18,6 +18,7 @@
     <Compile Include="..\..\src\SharedCode\Files\FileRetryUtils.cs" LinkBase="SharedCode\Files" />
     <Compile Include="..\..\src\SharedCode\Files\FileSaveUtils.cs" LinkBase="SharedCode\Files" />
     <Compile Include="..\..\src\SharedCode\Files\FolderPathUtils.cs" LinkBase="SharedCode\Files" />
+    <Compile Include="..\..\src\SharedCode\Logging\DailyLogFileUtils.cs" LinkBase="SharedCode\Logging" />
     <Compile Include="..\..\src\SharedCode\Telemetry\PathPrivacyUtils.cs" LinkBase="SharedCode\Telemetry" />
   </ItemGroup>
 
