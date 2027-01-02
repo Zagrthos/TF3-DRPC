@@ -1,0 +1,42 @@
+# Tests the game script of the mod with Lua 5.2, the version of the game (docs/200-development/045-test-strategy.md).
+name: Mod
+
+on:
+  pull_request:
+    paths: &paths
+      - 'mod/**/*.lua'
+      - 'tests/mod/**'
+      - 'docs/400-reference/log-samples/session.log'
+      - '.github/workflows/mod.yml'
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mod-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Test the mod
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # One test needs a system with a decimal comma
+      - name: Install Lua 5.2 and the German locale
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends lua5.2 locales
+          sudo localedef --inputfile=de_DE --charmap=ISO-8859-1 de_DE.ISO-8859-1
+
+      - name: Test
+        run: lua5.2 tests/mod/drpc.script.test.lua

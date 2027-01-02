@@ -80,7 +80,7 @@ Change the title or the summary in the document and never here ([the index](000-
 | [Set up a Mac](200-development/015-setup-macos.md) | The extra steps of the set-up on a Mac. |
 | [Build and publish](200-development/025-build-and-publish.md) | Build, test and publish the companion app, and build the release zip. |
 | [Work on the mod](200-development/035-mod-development.md) | Run the mod from the checkout and see what it writes. |
-| [Testing strategy](200-development/045-test-strategy.md) | What is tested automatically, what needs a person, and how the tests of the companion app are built. |
+| [Testing strategy](200-development/045-test-strategy.md) | What is tested automatically, what needs a person, and how the tests of the companion app and the mod are built. |
 
 ## Guides
 

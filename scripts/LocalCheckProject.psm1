@@ -77,8 +77,8 @@ function Get-LocalCheckProject
                     'docs/400-reference/log-samples/*', 'assets/*')
                 Part = $buildPart
             }
-            # The mod, the scripts beside scripts/ and files that no step reads. The general rules add the check of a PowerShell script
-            @{ Pattern = 'mod/*', 'tools/*', 'reviews/*', '.luarc.json', 'LICENSE' }
+            # The mod and its tests, which the workflow mod.yml runs, the scripts beside scripts/ and files that no step reads. The general rules add the check of a PowerShell script
+            @{ Pattern = 'mod/*', 'tests/mod/*', 'tools/*', 'reviews/*', '.luarc.json', 'LICENSE' }
             # The tests of the release text read the script and the section of a released version
             @{ Pattern = 'tools/New-ReleaseText.ps1', 'CHANGELOG.md'; Test = 'tests/scripts/New-ReleaseText' }
         )
@@ -101,6 +101,7 @@ function Get-LocalCheckProject
             'codeql-swift.yml' = 'pull_request', 'push', 'schedule'
             'docs.yml' = 'pull_request', 'push'
             'links.yml' = 'schedule'
+            'mod.yml' = 'pull_request', 'push'
             'pull-request.yml' = 'pull_request'
             'pull-request-text.yml' = 'pull_request'
             'release.yml' = 'push'
