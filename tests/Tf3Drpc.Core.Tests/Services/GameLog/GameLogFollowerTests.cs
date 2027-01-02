@@ -6,6 +6,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+using SharedCode.Testing;
+
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Models.GameLog;
 using Tf3Drpc.Core.Services.GameLog;
@@ -19,23 +21,14 @@ namespace Tf3Drpc.Core.Tests.Services.GameLog;
 /// </summary>
 public sealed class GameLogFollowerTests : IDisposable
 {
-    private readonly string _directory = Path.Join(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly TemporaryFolder _folder = new("tf3drpc-tests-");
     private readonly GameLogFollower _follower = new();
-
-    /// <summary>
-    /// Creates a temporary directory for the log files of the test.
-    /// </summary>
-    public GameLogFollowerTests()
-        => Directory.CreateDirectory(_directory);
 
     /// <summary>
     /// Deletes the temporary directory and the log files in it.
     /// </summary>
     public void Dispose()
-        => Directory.Delete(_directory, recursive: true);
-
-    private string PathOf(string name)
-        => Path.Join(_directory, name);
+        => _folder.Dispose();
 
     private static async Task AppendAsync(string path, byte[] bytes)
         => await File.AppendAllBytesAsync(path, bytes, TestContext.Current.CancellationToken);
@@ -78,7 +71,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task IncrementalAppendsYieldOnlyNewLinesAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendAsync(path, "one\r\ntwo\r\n");
 
         GameLogReadResult first = await PollAsync(path);
@@ -97,7 +90,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task PartialLineIsKeptUntilItsLineBreakArrivesAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendAsync(path, "complete\nunfin");
 
         GameLogReadResult first = await PollAsync(path);
@@ -117,7 +110,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task Utf8SequenceSplitAcrossReadsIsDecodedCorrectlyAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         byte[] bytes = Encoding.UTF8.GetBytes("Holzfällerlager\r\n");
         int split = Array.IndexOf<byte>(bytes, 0xC3) + 1;
         await AppendAsync(path, bytes[..split]);
@@ -136,7 +129,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task CrlfAndLfAreBothAcceptedAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendAsync(path, "a\r\nb\nc\r\n\nd\n");
 
         GameLogReadResult result = await PollAsync(path);
@@ -150,7 +143,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task Utf8BomIsIgnoredAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendAsync(path, [0xEF, 0xBB, 0xBF]);
         await AppendAsync(path, "first\nsecond\n");
 
@@ -165,7 +158,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task TruncationRestartsAndReadsFromTheBeginningAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendAsync(path, "old one\nold two\npartial");
         _ = await PollAsync(path);
 
@@ -188,7 +181,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [InlineData(GameLogConstants.HeadFingerprintBytes)]
     public async Task RewrittenLogLongerThanTheOldOffsetRestartsAndDropsThePartialLineAsync(int fillerLength)
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         string filler = new('x', fillerLength);
         await AppendAsync(path, "old" + filler + "\npartial");
         _ = await PollAsync(path);
@@ -206,7 +199,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task RewrittenLogOfEqualLengthRestartsAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendAsync(path, "old\n");
         _ = await PollAsync(path);
 
@@ -223,7 +216,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task OrdinaryAppendsBeyondTheFingerprintReportNoRestartAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         string line = new string('x', 100) + "\n";
         await AppendAsync(path, line);
         _ = await PollAsync(path);
@@ -243,7 +236,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task UnterminatedLineIsDroppedOnceTooLongAndTheNextLineIsReadAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         byte[] chunk = new byte[4 * 1024 * 1024];
         Array.Fill(chunk, "x"u8[0]);
         await AppendAsync(path, "before\n");
@@ -269,7 +262,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task ManyShortLinesAreReadInBatchesOfAtMostTheCapAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         const int LineCount = ((2 * GameLogConstants.MaxReadBytesPerPoll) + 1000) / 2;
         await AppendAsync(path, string.Concat(Enumerable.Repeat("x\n", LineCount)));
 
@@ -290,7 +283,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task LineJustBelowTheLimitSpanningTwoPollsIsDeliveredAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         string text = new('z', GameLogConstants.MaxLineBytes - 10);
         await AppendFillerUpToTheCapMinusAsync(path, 64);
         await AppendAsync(path, text + "\nafter\n");
@@ -310,7 +303,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task OversizedLineSpanningTwoPollsIsStillSkippedAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendFillerUpToTheCapMinusAsync(path, 64);
         await AppendAsync(path, new string('z', GameLogConstants.MaxLineBytes + 10) + "\nafter\n");
 
@@ -327,7 +320,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task OversizedLineStartingNearTheCapAndEndingLaterIsSkippedAcrossSeveralPollsAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendFillerUpToTheCapMinusAsync(path, 64);
         await AppendAsync(path, new string('z', GameLogConstants.MaxReadBytesPerPoll + 10) + "\nafter\n");
 
@@ -350,7 +343,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task OversizedLineCompletedWithinOnePollIsSkippedAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         byte[] chunk = new byte[GameLogConstants.MaxLineBytes + 10];
         Array.Fill(chunk, "x"u8[0]);
         await AppendAsync(path, "one\n");
@@ -368,7 +361,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task PartialLineBelowTheLimitStillCompletesAfterLargeChunksAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         byte[] chunk = new byte[GameLogConstants.MaxLineBytes / 2];
         Array.Fill(chunk, "y"u8[0]);
         await AppendAsync(path, chunk);
@@ -386,7 +379,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task MissingFileGivesNoLinesAndKeepsPositionAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
 
         GameLogReadResult missing = await PollAsync(path);
         await AppendAsync(path, "a\n");
@@ -407,8 +400,8 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task PathChangeRestartsFromTheBeginningAsync()
     {
-        string first = PathOf("a.txt");
-        string second = PathOf("b.txt");
+        string first = _folder.PathOf("a.txt");
+        string second = _folder.PathOf("b.txt");
         await AppendAsync(first, "a1\na2\n");
         await AppendAsync(second, "b1\n");
 
@@ -426,7 +419,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task FileHeldOpenForWritingAndDeletingCanBeFollowedAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
 
         // Windows gives the right to delete with this option, and then refuses every reader that does not share it.
         await using FileStream writer = new
@@ -456,7 +449,7 @@ public sealed class GameLogFollowerTests : IDisposable
     [Fact]
     public async Task CancelledTokenThrowsAsync()
     {
-        string path = PathOf("log.txt");
+        string path = _folder.PathOf("log.txt");
         await AppendAsync(path, "a\n");
         using CancellationTokenSource source = new();
         await source.CancelAsync();

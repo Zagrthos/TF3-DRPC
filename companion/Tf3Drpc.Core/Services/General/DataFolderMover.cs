@@ -4,11 +4,13 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Security;
 
+using SharedCode.Files;
+using SharedCode.Logging;
+
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Enums.General;
 using Tf3Drpc.Core.Services.Settings;
 using Tf3Drpc.Core.Structs.General;
-using Tf3Drpc.Core.Utilities.General;
 
 namespace Tf3Drpc.Core.Services.General;
 
@@ -43,7 +45,8 @@ internal static class DataFolderMover
 
     private static DataFolderMoveResult MoveFiles(string oldDirectory, string newDirectory)
     {
-        if (IsSameFolder(oldDirectory, newDirectory))
+        // The Mac does not tell the case of letters apart, and taking two folders for one only does nothing.
+        if (FolderPathUtils.IsSameFolder(oldDirectory, newDirectory, StringComparison.OrdinalIgnoreCase))
             return DataFolderMoveResult.NothingToDo;
 
         DirectoryInfo oldFolder = new(oldDirectory);
@@ -159,7 +162,7 @@ internal static class DataFolderMover
         for (int i = 0; i < entries.Length; i++)
         {
             string name = entries[i].Name;
-            bool isLog = LogFileUtils.IsDailyLog(name);
+            bool isLog = DailyLogFileUtils.IsDailyLog(name, DataFolderConstants.LogFilePrefix);
 
             if (!isLog && !name.StartsWith(DataFolderConstants.WriteProbePrefix, StringComparison.Ordinal))
                 continue;
@@ -271,12 +274,6 @@ internal static class DataFolderMover
             // A folder that holds something stays, and so does one that is not there.
         }
     }
-
-    /// <summary>
-    /// The Mac does not tell the case of letters apart, and taking two folders for one only does nothing.
-    /// </summary>
-    private static bool IsSameFolder(string first, string second)
-        => string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(first)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)), StringComparison.OrdinalIgnoreCase);
 
     private static bool IsLink(FileSystemInfo entry)
         => entry.LinkTarget is not null;

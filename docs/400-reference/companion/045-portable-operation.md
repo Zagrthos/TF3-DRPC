@@ -3,7 +3,7 @@ title: Portable operation
 type: reference
 summary: The data folder of each system, what the app never writes, the take-over of the old folder on the Mac and the log files.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, companion/Tf3Drpc.App/Services/General/LogFileCleaner.cs, companion/Tf3Drpc.App/Services/General/AppLifecycleService.cs, companion/Tf3Drpc.Core/Services/Settings/SettingsStore.cs, companion/Tf3Drpc.Core/Services/General/DataFolderMover.cs]
+covers: [companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, companion/Tf3Drpc.App/Platforms/*/*PathService.cs, src/SharedCode/Logging/DailyLogFileUtils.cs, companion/Tf3Drpc.App/Services/General/AppLifecycleService.cs, companion/Tf3Drpc.Core/Services/Settings/SettingsStore.cs, companion/Tf3Drpc.Core/Services/General/DataFolderMover.cs]
 last_reviewed: 2026-12-28
 status: current
 ---
@@ -45,7 +45,7 @@ So an update takes over the old folder when the new app is moved with Finder to 
 
 - The folder counts as the app's only when it holds a daily log or a `settings.json` with the keys `language` and `storeButton`, which every version wrote.
   Another program or the user can have a folder of that name in the same place, and that one is not touched, also when it is empty.
-- Only files that the app wrote count: `settings.json`, its temporary file, leftovers of the write test and the daily logs directly in `logs`.
+- Only files that the app wrote count: `settings.json`, the temporary file `settings.json.tmp` of those versions, leftovers of the write test and the daily logs directly in `logs`.
   The temporary file and the leftovers are deleted and not copied.
 - Each file is copied to a temporary name, written to the disk, read back, compared byte by byte and only then given its name, without overwriting.
   A log keeps the time of its last writing, which the clean-up of old logs goes by.
@@ -100,8 +100,10 @@ The app turns off window state restoration and further frame saves; stopping the
 ## Logs
 
 - NReco.Logging.File writes one file per day, `logs/TF3-DRPC_<yyyy-MM-dd>.log` in the data folder, and files older than 7 days are deleted at start (a locked file is skipped).
+- [DailyLogFileUtils](../../../src/SharedCode/Logging/DailyLogFileUtils.cs) names the file of a day and deletes the old ones.
+  It follows no link, so nothing goes from a `logs` folder that is a link, and a linked file stays.
 - A day's file holds at most 5 MiB; then NReco goes on in `TF3-DRPC_<yyyy-MM-dd>1.log` and, when that is full too, overwrites the first file, so a day takes at most 10 MiB however much is logged.
-- Paths in the log are shortened: the user's home folder is written as `~` and the Steam account folder under `userdata` as `<steam-account>`, so a pasted log carries neither (`PathUtils.ForLog`).
+- Paths in the log are shortened: the user's home folder is written as `~`, wherever it stands in a path, and the Steam account folder under `userdata` as `<steam-account>`, so a pasted log carries neither (`PathUtils.ForLog`).
   Exceptions are logged as they are, with whatever path they contain.
 - The log folder is probed on its own: if it can't be written, or the file logger fails to start, the app runs without a log file.
 - A log file that can't be written (for example because another program holds today's file open) is reported once by NReco's `HandleFileError`; the settings window then shows its own warning, separate from the one about settings, through `IPathService.IsLogFileAvailable` and a message.

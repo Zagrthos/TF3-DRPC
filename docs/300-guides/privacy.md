@@ -3,7 +3,7 @@ title: Privacy
 type: guide
 summary: See what your Discord status tells others, what the app reads and writes on your computer, and what never leaves it.
 audience: [agent, human]
-covers: [companion/Tf3Drpc.Core/Services/Presence/PresencePresets.cs, companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, companion/Tf3Drpc.App/Services/General/LogFileCleaner.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPathService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPathService.cs]
+covers: [companion/Tf3Drpc.Core/Services/Presence/PresencePresets.cs, companion/Tf3Drpc.App/Services/General/PathServiceBase.cs, src/SharedCode/Logging/DailyLogFileUtils.cs, companion/Tf3Drpc.App/Platforms/Windows/WindowsPathService.cs, companion/Tf3Drpc.App/Platforms/MacCatalyst/MacPathService.cs]
 last_reviewed: 2026-12-30
 status: current
 ---

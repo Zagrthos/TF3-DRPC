@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.IO;
 using System.Security;
 
@@ -14,9 +13,10 @@ using Microsoft.Maui.LifecycleEvents;
 
 using NReco.Logging.File;
 
+using SharedCode.Logging;
+
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.App.Extensions.General;
-using Tf3Drpc.App.Services.General;
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Messages.General;
 
@@ -101,31 +101,33 @@ internal static class MauiProgram
         if (!pathService.IsLogDirectoryWritable)
             return;
 
-        LogFileCleaner.DeleteOldFiles(pathService.LogDirectory, TimeProvider.System.GetUtcNow());
-        const string FileName = $"{DataFolderConstants.LogFilePrefix}{{0:{DataFolderConstants.LogFileDateFormat}}}{DataFolderConstants.LogFileExtension}";
-        string template = Path.Join(pathService.LogDirectory, FileName);
+        DailyLogFileUtils.DeleteOldFiles(pathService.LogDirectory, DataFolderConstants.LogFilePrefix, AppConstants.LogRetentionDays, TimeProvider.System);
 
         // The provider is created here, not lazily by the container, so that a failure cannot escape the start of the app.
         try
         {
             FileLoggerOptions options = new()
             {
-                FormatLogFileName = static name => string.Format(CultureInfo.InvariantCulture, name, TimeProvider.System.GetLocalNow()),
+                // Only the name is formatted, because a folder with braces in its name is not a valid format.
+                FormatLogFileName = _ => GetCurrentLogFile(pathService.LogDirectory),
 
                 // A day's log rolls over between two files of 5 MiB, so nothing written to the log can fill the disk.
                 FileSizeLimitBytes = AppConstants.LogFileSizeLimitBytes,
                 MaxRollingFiles = AppConstants.LogFilesPerDay,
                 HandleFileError = _ => ReportLogFileFailure(pathService)
             };
-            FileLoggerProvider provider = new(template, options);
+            FileLoggerProvider provider = new(GetCurrentLogFile(pathService.LogDirectory), options);
             logging.Services.AddSingleton<ILoggerProvider>(_ => provider);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException or FormatException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException)
         {
             // The app runs without a log file. The settings window shows the storage problem.
             ReportLogFileFailure(pathService);
         }
     }
+
+    private static string GetCurrentLogFile(string logDirectory)
+        => Path.Join(logDirectory, DailyLogFileUtils.GetFileName(DataFolderConstants.LogFilePrefix, TimeProvider.System));
 
     /// <summary>
     /// Runs on the logger's thread and for every failed write. Only the first report reaches the window.

@@ -3,6 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 
+using SharedCode.Testing;
+
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Models.GameLog;
 using Tf3Drpc.Core.Services.GameLog;
@@ -19,29 +21,26 @@ public sealed class GameLogReaderTests : IDisposable
 {
     private const string ReadyLine = "[2026-10-13 21:15:24Z - MESSAGE  - Main Thread      - Main           ]  Game is ready\r\n";
     private static readonly DateTimeOffset Start = new(2026, 10, 13, 21, 0, 0, TimeSpan.Zero);
-    private readonly string _directory = Path.Join(Path.GetTempPath(), "tf3drpc-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly TemporaryFolder _folder = new("tf3drpc-tests-");
     private readonly FakeClock _stubClock = new(Start.AddHours(1));
     private readonly GameLogReader _reader;
 
     /// <summary>
-    /// Sets up a temporary directory for the log file, a reader and a clock set one hour after the process start.
+    /// Sets up a reader and a clock set one hour after the process start.
     /// </summary>
     public GameLogReaderTests()
-    {
-        _reader = new GameLogReader(_stubClock);
-        Directory.CreateDirectory(_directory);
-    }
+        => _reader = new GameLogReader(_stubClock);
 
     /// <summary>
     /// Deletes the temporary directory and the log file in it.
     /// </summary>
     public void Dispose()
-        => Directory.Delete(_directory, recursive: true);
+        => _folder.Dispose();
 
     [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "It writes a few lines into a temporary folder, and synchronous tests call it too (2026-12-27).")]
     private string WriteLog(string content, in DateTimeOffset written)
     {
-        string path = Path.Join(_directory, "stdout.txt");
+        string path = _folder.PathOf("stdout.txt");
         File.WriteAllText(path, content);
         File.SetLastWriteTimeUtc(path, written.UtcDateTime);
 
@@ -139,7 +138,7 @@ public sealed class GameLogReaderTests : IDisposable
     [Fact]
     public async Task MissingFileGivesAnEmptyResultAsync()
     {
-        GameLogPollResult result = await PollAsync(Path.Join(_directory, "missing.txt"), notWrittenBefore: null);
+        GameLogPollResult result = await PollAsync(_folder.PathOf("missing.txt"), notWrittenBefore: null);
 
         Assert.Empty(result.Events);
         Assert.False(result.Restarted);

@@ -23,6 +23,7 @@ This page lists what the folders of this repository hold and where the facts of 
 | [tools/test-run/](../../tools/test-run/README.md) | The scripts that drive the game and the app in a test run |
 | [scripts/](../../scripts/) | The [local check](../500-operations/030-local-check.md), the checks of the texts and the script for the [third-party notices](../500-operations/070-third-party-notices.md) |
 | [src/CodeRules.Analyzers/](../../src/CodeRules.Analyzers/) | The [analysers](240-rul-analysers.md) for our C# rules |
+| [src/SharedCode/](../../src/SharedCode/) | [Ready-made classes](540-ready-made-sources.md), of which `Tf3Drpc.Core` and its tests compile in single files |
 | [tests/](../../tests/) | The tests of the app in `Tf3Drpc.Core.Tests/`, those of the mod in [`tests/mod/`](../../tests/mod/), and those of the scripts and the Git hooks |
 | [docs/](../README.md) | The documents, and in [`docs/400-reference/log-samples/`](../400-reference/log-samples) real lines of the game log, most of them for the tests |
 | [reviews/](../../reviews/README.md) | Reviews of the code with their evidence |

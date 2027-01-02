@@ -19,34 +19,23 @@ on:
 permissions:
   contents: read
 
+# A pull request from a fork can start this workflow, so it only reads the cache
+cache-mode: read
+
 concurrency:
   group: codeql-actions-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  analyze:
-    name: Analyze (actions)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    # A pull request from a fork can start this job, so it only reads the cache
-    cache-mode: read
+  actions:
+    name: Workflows
     permissions:
       contents: read
       security-events: write # uploads the results of the analysis
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          config-file: ./.github/codeql/codeql-config.yml
-          languages: actions
-          build-mode: none
-          queries: security-extended
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          category: /language:actions
+    uses: $/.github/workflows/codeql-analysis.yml
+    with:
+      language: actions
+      category: /language:actions
+      queries: security-extended
+      runner: ubuntu-24.04
+      timeout-minutes: 30

@@ -7,36 +7,16 @@ using Xunit;
 namespace Tf3Drpc.Core.Tests.Utilities.General;
 
 /// <summary>
-/// Tests of <see cref="PathUtils"/>, which shortens paths for the app log and checks whether a path lies in a folder.
+/// Tests of <see cref="PathUtils"/>, which shortens paths for the app log.
 /// </summary>
 public sealed class PathUtilsTests
 {
     /// <summary>
-    /// A path in the user's home folder starts with <c language="text">~</c> instead, with Windows and Unix separators alike, without regard to letter case and also when the home folder ends in a separator or is the whole path.
-    /// </summary>
-    [Theory]
-    [InlineData("""C:\Users\Anna\Games\TF3\DATA""", """C:\Users\Anna\""", """~\Games\TF3\DATA""")]
-    [InlineData("""c:\users\anna\DATA""", """C:\Users\Anna""", """~\DATA""")]
-    [InlineData("/Users/anna/Library/Application Support/Steam", "/Users/anna", "~/Library/Application Support/Steam")]
-    [InlineData("/Users/anna", "/Users/anna", "~")]
-    public void ForLogReplacesTheHomeFolder(string path, string home, string expected)
-        => Assert.Equal(expected, PathUtils.ForLog(path, home));
-
-    /// <summary>
-    /// A folder that only starts with the same letters as the home folder, such as "/Users/annabel", is not in it and stays as it is.
+    /// The home folder becomes <c language="text">~</c> also where it does not start the text, such as behind the prefix of a long path.
     /// </summary>
     [Fact]
-    public void ForLogKeepsAFolderBesideTheHomeFolder()
-        => Assert.Equal("/Users/annabel/DATA", PathUtils.ForLog("/Users/annabel/DATA", "/Users/anna"));
-
-    /// <summary>
-    /// An empty home folder or the root replaces nothing, because every path starts with it.
-    /// </summary>
-    [Theory]
-    [InlineData("")]
-    [InlineData("/")]
-    public void ForLogWithoutAHomeFolderKeepsThePath(string home)
-        => Assert.Equal("/Users/anna/DATA", PathUtils.ForLog("/Users/anna/DATA", home));
+    public void ForLogReplacesTheHomeFolderWhereverItStands()
+        => Assert.Equal("""\\?\~\DATA""", PathUtils.ForLog("""\\?\C:\Users\Anna\DATA""", """C:\Users\Anna"""));
 
     /// <summary>
     /// The all-digit folder under <c language="text">userdata</c>, the Steam account, becomes <c language="text">&lt;steam-account&gt;</c>, in a Windows path, at the end of a path and without regard to letter case.
@@ -90,35 +70,5 @@ public sealed class PathUtilsTests
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
         Assert.Equal(PathUtils.ForLog(home + "/DATA", home), PathUtils.ForLog(home + "/DATA"));
-    }
-
-    /// <summary>
-    /// A path below a directory is inside it, also when the directory ends in a separator or the path goes through a folder and back.
-    /// </summary>
-    [Theory]
-    [InlineData("/games/Transport Fever 3/TransportFever3", "/games/Transport Fever 3/")]
-    [InlineData("/games/Transport Fever 3/bin/../TransportFever3", "/games/Transport Fever 3")]
-    public void IsInsideFindsAPathBelowTheDirectory(string path, string directory)
-        => Assert.True(PathUtils.IsInside(path, directory, StringComparison.Ordinal));
-
-    /// <summary>
-    /// A sibling folder with the same start, the directory itself, a parent folder and a path that leaves the directory with dots are not inside.
-    /// </summary>
-    [Theory]
-    [InlineData("/games/Transport Fever 3 Decoy/TransportFever3", "/games/Transport Fever 3")]
-    [InlineData("/games/Transport Fever 3", "/games/Transport Fever 3")]
-    [InlineData("/games", "/games/Transport Fever 3")]
-    [InlineData("/games/Transport Fever 3/../Decoy/TransportFever3", "/games/Transport Fever 3")]
-    public void IsInsideRefusesWhatLiesOutside(string path, string directory)
-        => Assert.False(PathUtils.IsInside(path, directory, StringComparison.Ordinal));
-
-    /// <summary>
-    /// The letter case counts only with the ordinal rule.
-    /// </summary>
-    [Fact]
-    public void IsInsideFollowsTheCaseRule()
-    {
-        Assert.False(PathUtils.IsInside("/GAMES/tf3/TransportFever3", "/games/TF3", StringComparison.Ordinal));
-        Assert.True(PathUtils.IsInside("/GAMES/tf3/TransportFever3", "/games/TF3", StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -17,6 +17,11 @@
     <ProjectReference Include="..\..\companion\Tf3Drpc.Core\Tf3Drpc.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\..\src\SharedCode\Testing\FolderLink.cs" LinkBase="SharedCode\Testing" />
+    <Compile Include="..\..\src\SharedCode\Testing\TemporaryFolder.cs" LinkBase="SharedCode\Testing" />
+  </ItemGroup>
+
   <!-- NuGets -->
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />

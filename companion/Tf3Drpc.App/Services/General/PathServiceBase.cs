@@ -6,13 +6,14 @@ using System.Security;
 using System.Text;
 using System.Threading;
 
+using SharedCode.Files;
+
 using Tf3Drpc.App.Constants;
 using Tf3Drpc.Core.Constants;
 using Tf3Drpc.Core.Services.General;
 using Tf3Drpc.Core.Structs.Game;
 using Tf3Drpc.Core.Structs.General;
 using Tf3Drpc.Core.Utilities.Game;
-using Tf3Drpc.Core.Utilities.General;
 
 namespace Tf3Drpc.App.Services.General;
 
@@ -196,7 +197,7 @@ internal abstract class PathServiceBase : IPathService
     {
         try
         {
-            return PathUtils.IsInside(path, directory, PathComparison);
+            return FolderPathUtils.IsInsideFolder(path, directory, PathComparison);
         }
         catch (Exception exception) when (exception is IOException or SecurityException or ArgumentException or NotSupportedException)
         {

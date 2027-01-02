@@ -3,10 +3,11 @@
 version: 2
 
 updates:
-  # This project does not change links.yml and pull-request-text.yml, and their next version brings the new pins
+  # This project does not change codeql-analysis.yml, links.yml and pull-request-text.yml, and their next version brings the new pins
   - package-ecosystem: "github-actions"
     directory: "/"
     exclude-paths:
+      - ".github/workflows/codeql-analysis.yml"
       - ".github/workflows/links.yml"
       - ".github/workflows/pull-request-text.yml"
     schedule:

@@ -1,4 +1,4 @@
-# The results of CodeQL for C# on Windows that are no findings, which .github/workflows/codeql-csharp.yml removes with scripts/SarifFilter.psm1.
+# The results of CodeQL for C# on Windows that are no findings. .github/workflows/codeql-csharp.yml names this file, and codeql-analysis.yml removes them with scripts/SarifFilter.psm1.
 # docs/500-operations/060-codeql.md#the-filter describes the lines. Every entry has a comment line above it with its reason and its date.
 
 # Generated code of the XAML, the resources and the source generators is not reviewed (2026-12-27).
@@ -21,3 +21,5 @@
 -companion/Tf3Drpc.App/Services/Game/GameProcessService.cs:cs/missed-using-statement =1
 # The provider of the log file is handed to the container of the services and lives as long as the app (2026-12-28).
 -companion/Tf3Drpc.App/MauiProgram.cs:cs/local-not-disposed =1
+# The condition of the loop also deletes the file, which a filter would hide in a predicate (2027-01-02).
+-src/SharedCode/Logging/DailyLogFileUtils.cs:cs/linq/missed-where =1

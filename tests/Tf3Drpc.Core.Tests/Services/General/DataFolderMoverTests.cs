@@ -2,6 +2,8 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
+using SharedCode.Testing;
+
 using Tf3Drpc.Core.Enums.General;
 using Tf3Drpc.Core.Services.General;
 using Tf3Drpc.Core.Structs.General;
@@ -19,7 +21,7 @@ public sealed class DataFolderMoverTests : IDisposable
     private const string Mine = """{ "language": "de", "storeButton": false }""";
     private const string Log = "logs/TF3-DRPC_2026-12-01.log";
     private const string FinderFile = ".DS_Store";
-    private readonly string _root = Path.Join(Path.GetTempPath(), "tf3drpc-move-" + Guid.NewGuid().ToString("N"));
+    private readonly TemporaryFolder _root = new("tf3drpc-move-");
     private readonly string _oldFolder;
     private readonly string _newFolder;
 
@@ -28,16 +30,15 @@ public sealed class DataFolderMoverTests : IDisposable
     /// </summary>
     public DataFolderMoverTests()
     {
-        _oldFolder = Path.Join(_root, "app", "DATA");
-        _newFolder = Path.Join(_root, "library", "companion");
-        Directory.CreateDirectory(_root);
+        _oldFolder = _root.PathOf("app", "DATA");
+        _newFolder = _root.PathOf("library", "companion");
     }
 
     /// <summary>
     /// Deletes the temporary folder and every file in it.
     /// </summary>
     public void Dispose()
-        => Directory.Delete(_root, recursive: true);
+        => _root.Dispose();
 
     /// <summary>
     /// Without an old folder nothing happens, and the new folder is not created.
@@ -61,7 +62,7 @@ public sealed class DataFolderMoverTests : IDisposable
     {
         Write(_oldFolder, Settings, Mine);
 
-        DataFolderMove move = DataFolderMover.Move(_oldFolder, Path.Join(_root, "app", "data") + Path.DirectorySeparatorChar);
+        DataFolderMove move = DataFolderMover.Move(_oldFolder, _root.PathOf("app", "data") + Path.DirectorySeparatorChar);
 
         Assert.Equal(DataFolderMoveResult.NothingToDo, move.Result);
         Assert.Equal(Mine, Read(_oldFolder, Settings));
@@ -196,9 +197,9 @@ public sealed class DataFolderMoverTests : IDisposable
     public void ANewFolderThatCannotBeCreatedKeepsEverything()
     {
         Write(_oldFolder, Settings, Mine);
-        Write(_root, "blocker", "a file, not a folder");
+        Write(_root.FullName, "blocker", "a file, not a folder");
 
-        DataFolderMove move = DataFolderMover.Move(_oldFolder, Path.Join(_root, "blocker", "companion"));
+        DataFolderMove move = DataFolderMover.Move(_oldFolder, _root.PathOf("blocker", "companion"));
 
         Assert.Equal(DataFolderMoveResult.Failed, move.Result);
         Assert.Equal(Mine, Read(_oldFolder, Settings));
@@ -263,9 +264,9 @@ public sealed class DataFolderMoverTests : IDisposable
     [Fact]
     public void ALinkedNewFolderIsNoFailureWithoutAnOldFolder()
     {
-        string elsewhere = Path.Join(_root, "elsewhere");
+        string elsewhere = _root.PathOf("elsewhere");
         Directory.CreateDirectory(elsewhere);
-        Assert.SkipUnless(TryLinkFolder(_newFolder, elsewhere), "No symbolic link can be created here.");
+        Assert.SkipUnless(TryLinkFolder(_newFolder, elsewhere), "The link could not be created.");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
@@ -281,8 +282,8 @@ public sealed class DataFolderMoverTests : IDisposable
     public void ALinkedOldFileIsNotTakenOver(string name, string proof)
     {
         Write(_oldFolder, proof, Mine);
-        Write(_root, "elsewhere", "linked");
-        Assert.SkipUnless(TryLinkFile(Path.Join(_oldFolder, name), Path.Join(_root, "elsewhere")), "No symbolic link can be created here.");
+        Write(_root.FullName, "elsewhere", "linked");
+        Assert.SkipUnless(TryLinkFile(Path.Join(_oldFolder, name), _root.PathOf("elsewhere")), "No symbolic link can be created here.");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
@@ -290,7 +291,7 @@ public sealed class DataFolderMoverTests : IDisposable
         Assert.False(File.Exists(Path.Join(_newFolder, name)));
         Assert.Equal("linked", Read(_oldFolder, name));
         Assert.Equal(Mine, Read(_oldFolder, proof));
-        Assert.Equal("linked", Read(_root, "elsewhere"));
+        Assert.Equal("linked", Read(_root.FullName, "elsewhere"));
     }
 
     /// <summary>
@@ -301,9 +302,9 @@ public sealed class DataFolderMoverTests : IDisposable
     [InlineData("logs")]
     public void ALinkedOldFolderIsNotFollowed(string name)
     {
-        string elsewhere = Path.Join(_root, "elsewhere");
+        string elsewhere = _root.PathOf("elsewhere");
         Write(elsewhere, "TF3-DRPC_2026-12-01.log", "linked");
-        Assert.SkipUnless(TryLinkFolder(Path.Join(_oldFolder, name), elsewhere), "No symbolic link can be created here.");
+        Assert.SkipUnless(TryLinkFolder(Path.Join(_oldFolder, name), elsewhere), "The link could not be created.");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
@@ -321,7 +322,7 @@ public sealed class DataFolderMoverTests : IDisposable
     public void ANewFolderThatLinksToTheOldOneKeepsTheFiles(string name)
     {
         Write(_oldFolder, Log, "first");
-        Assert.SkipUnless(TryLinkFolder(Path.Join(_newFolder, name), Path.Join(_oldFolder, name)), "No symbolic link can be created here.");
+        Assert.SkipUnless(TryLinkFolder(Path.Join(_newFolder, name), Path.Join(_oldFolder, name)), "The link could not be created.");
 
         DataFolderMove move = DataFolderMover.Move(_oldFolder, _newFolder);
 
@@ -377,16 +378,7 @@ public sealed class DataFolderMoverTests : IDisposable
         string link = Path.TrimEndingDirectorySeparator(path);
         Directory.CreateDirectory(Path.GetDirectoryName(link)!);
 
-        try
-        {
-            Directory.CreateSymbolicLink(link, target);
-
-            return true;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
+        return FolderLink.TryCreate(link, target);
     }
 
     [SuppressMessage("Design", "MA0045:Do not use blocking calls, even when the calling method must become async", Justification = "A helper of synchronous tests with tiny files (2026-12-27).")]

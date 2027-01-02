@@ -58,6 +58,7 @@ The rules are in [C# rules of this project](../../000-handbook/115-csharp.md) an
   - [Directory.Build.targets](../../../Directory.Build.targets): imports the second one.
   - [.editorconfig](../../../.editorconfig): the severity of every analyser rule, with [our own entries](../../000-handbook/115-csharp.md#analysers) at the end.
   - [src/CodeRules.Analyzers](../../../src/CodeRules.Analyzers/): the analysers of the rules `RUL0001` and up, which run in every other project ([what they check](../../000-handbook/240-rul-analysers.md)).
+  - [src/SharedCode](../../../src/SharedCode/): [ready-made classes](../../000-handbook/540-ready-made-sources.md), which `Tf3Drpc.Core` and its tests compile in file by file, as their project files name them.
   - [BannedSymbols.txt](../../../BannedSymbols.txt) and [BannedSymbols.Aot.txt](../../../BannedSymbols.Aot.txt): what our code must not call, with the reason.
   - [Directory.Packages.props](../../../Directory.Packages.props): central package versions.
     The analysers and `ThisAssembly.AssemblyInfo` are `GlobalPackageReference`s.
